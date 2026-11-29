@@ -147,7 +147,7 @@ const ST = [
     stairs:true,
     task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
-    facts:["Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura!","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
+    facts:["Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
   { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
     task:"Gerichtsverhandlung! Richter Paul hört beide Teams an. Der Fall: Ist eine Bratwurst ohne Senf Ragebait? Danach das große Matheduell.",
     facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Urteil von Richter Paul: Der Schatz ist freigegeben! Ab zurück zum Start."] },
@@ -247,7 +247,9 @@ function render(){
 
   const done = !!S.solved[i];
   el.innerHTML = `<div class="card">${head}
-    ${st.stairs ? `<div class="row"><label for="est">Schätzt: Wie viele Stufen hat die Treppe?</label><input type="number" inputmode="numeric" id="est" value="${S.est}"></div>` : ""}
+    ${st.stairs ? `<div class="row"><label for="est">Schätzt: Wie viele Stufen hat die Treppe?</label><input type="number" inputmode="numeric" id="est" value="${S.est}"${done?" disabled":""}></div>` : ""}
+    ${st.stairs && !done ? `<p><b>Wer genau richtig schätzt, bekommt 5000 Extra-Aura!</b> Die Schätzung zählt, sobald ihr die Hinweisfrage gelöst habt.</p>` : ""}
+    ${st.stairs && done ? `<div class="block fact"><p>${S.bonus50 ? "🤯 Genau 50 geschätzt! <b>+5000 Aura</b>. Absolute Aura-Legende!" : "Eure Schätzung war "+(S.est||"?")+". Für genau 50 hätte es 5000 Extra-Aura gegeben."}</p></div>` : ""}
     <div class="block task"><h3>Aufgabe</h3><p>${st.task}</p></div>
     ${st.stairs ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
     ${st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>Hinweisfrage</h3><p>${st.q}</p></div>
@@ -255,7 +257,7 @@ function render(){
            : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}`}
   </div>`}`;
   if (st.stairs){
-    $("est").oninput = e => { S.est=e.target.value; save(); };
+    if (!S.solved[i]) $("est").oninput = e => { S.est=e.target.value; save(); };
     $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
@@ -271,7 +273,7 @@ function wireCommon(i){
   if ($("skipT")) $("skipT").onclick = () => { $("skip").hidden = !$("skip").hidden; };
   if ($("pinGo")) $("pinGo").onclick = async () => { if (await matches("pin", $("pin").value)) solve(i); };
 }
-function solve(i){ if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; S.solved[i] = true; S.aura += 100; save(); render(); }
+function solve(i){ if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; S.aura += 100; save(); render(); }
 function go(i){ S.step = Math.min(i, ST.length-1); save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 function winHTML(){
   return `<div class="win"><h2>ALBERT!</h2>
