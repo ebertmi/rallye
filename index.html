@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16213b">
+<title>Pauls Coburg-Rallye</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{
+  --night:#16213b; --card:#1e2c4d; --ink:#f3ecdc; --muted:#a9b3c9;
+  --lantern:#ffb547; --berry:#e2574c; --pine:#5fae8a; --violet:#b69cff; --line:#33456f;
+  --display:"Lilita One","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--night);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5;
+  padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) 60px max(14px,env(safe-area-inset-left))}
+.wrap{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;line-height:1.1}
+h1{font-size:1.7rem} h1 span{color:var(--lantern)}
+h2{font-size:1.5rem}
+h3{font-size:1.05rem;color:var(--lantern)}
+p{margin:0}
+.kick{font-weight:800;color:var(--lantern);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:8px 12px}
+.dots{display:flex;gap:5px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dot.done{background:var(--pine)} .dot.now{background:var(--lantern)}
+.aurabox{display:flex;align-items:center;gap:6px}
+.aurabox b{font-family:var(--display);font-size:1.5rem;color:var(--violet);font-variant-numeric:tabular-nums;min-width:2.5ch;text-align:right}
+.aurabox small{color:var(--muted);font-weight:800}
+.card{background:var(--card);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.head{display:flex;gap:12px;align-items:center}
+.num{flex:none;width:44px;height:44px;border-radius:50%;background:var(--lantern);color:var(--night);display:grid;place-items:center;font-family:var(--display);font-size:1.4rem}
+.num.red{background:var(--berry);color:#fff;font-size:1rem}
+.block{display:flex;flex-direction:column;gap:4px}
+.block.task{background:rgba(255,181,71,.08);border-left:3px solid var(--lantern);padding:10px 12px;border-radius:0 10px 10px 0}
+.block.q{background:rgba(182,156,255,.1);border-left:3px solid var(--violet);padding:10px 12px;border-radius:0 10px 10px 0}
+.block.q h3{color:var(--violet)}
+.block.fact{background:rgba(95,174,138,.1);border-left:3px solid var(--pine);padding:10px 12px;border-radius:0 10px 10px 0}
+.block.fact h3{color:var(--pine)}
+.block ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.walk{color:var(--muted)}
+.walk b{color:var(--ink)}
+input[type=text],input[type=number],input[type=password]{width:100%;font:inherit;font-size:1.15rem;font-weight:800;letter-spacing:.05em;
+  background:var(--night);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:10px 12px}
+input.up{text-transform:uppercase}
+input:focus{outline:none;border-color:var(--lantern)}
+.row{display:grid;grid-template-columns:1fr 96px;gap:8px;align-items:center}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:11px 16px;background:var(--line);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--lantern);outline-offset:2px}
+button.go{background:var(--lantern);color:var(--night);width:100%;font-size:1.05rem}
+button.plus{background:var(--pine);color:var(--night);padding:7px 12px}
+button.minus{background:var(--berry);color:#fff;padding:7px 12px}
+button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-decoration:underline;font-size:.85rem}
+.msg{min-height:1.3em;font-weight:800}
+.msg.bad{color:var(--berry)} .msg.ok{color:var(--pine)}
+.gotletter{display:flex;align-items:center;gap:12px;font-weight:800}
+.bx{width:44px;height:52px;border:2.5px solid var(--lantern);border-radius:8px;display:grid;place-items:center;font-family:var(--display);font-size:1.7rem;color:var(--lantern);background:rgba(255,181,71,.12)}
+.letters{display:flex;gap:6px;flex-wrap:wrap}
+.op{font-family:var(--display);font-size:1.8rem;color:var(--lantern);text-align:right;padding-right:36px;line-height:1;margin:-6px 0}
+.calc{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-family:var(--display);font-size:1.3rem}
+.calc .v{min-width:46px;padding:4px 8px;border-radius:8px;background:var(--night);text-align:center}
+.calc .res{background:rgba(255,181,71,.15);color:var(--lantern)}
+.big{font-family:var(--display);font-size:2.2rem;color:var(--violet);text-align:center}
+.win{text-align:center;padding:20px;border-radius:16px;background:linear-gradient(135deg,#3a2a5c,#1e2c4d);border:2px solid var(--lantern);display:flex;flex-direction:column;gap:10px}
+.win h2{font-size:2.4rem;color:var(--lantern)}
+.panel{background:var(--card);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.foot{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--muted);font-size:.85rem;text-align:center}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.card,.win{animation:pop .35s ease-out}@keyframes pop{from{transform:translateY(8px);opacity:0}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kick">Pauls Geburtstags-Rallye · Coburg</div>
+    <h1>Das Geheimnis des <span>Mauritius</span></h1>
+  </header>
+
+  <div class="top">
+    <div class="dots" id="dots" aria-label="Fortschritt"></div>
+    <div class="aurabox"><small>AURA</small><b id="aura">0</b></div>
+  </div>
+
+  <main id="screen"></main>
+
+  <section class="panel" aria-label="Spielleiter">
+    <button class="link" id="leaderToggle">Spielleiter: Aura vergeben</button>
+    <div id="leader" hidden>
+      <div class="btns">
+        <button class="plus" data-a="100">+100</button>
+        <button class="plus" data-a="67">+67</button>
+        <button class="minus" data-a="-50">−50</button>
+        <button class="minus" data-a="-100">−100</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">
+    <span>Alles wird nur auf diesem Handy gespeichert.</span>
+    <button class="link" id="reset">Rallye neu starten</button>
+    <div class="inline" id="confirm" hidden><span>Wirklich alles löschen?</span><button class="minus" id="yes">Ja</button><button id="no">Nein</button></div>
+  </div>
+</div>
+
+<script>
+/* Antworten sind nur als gekürzte SHA-256-Hashes gespeichert, damit der Quelltext nichts verrät. */
+const H = {
+  1:["7354ce90e9dd4f0c","9ba4603411f7d791","3973e39da1e86203","b05d8fdd5c455b0b"],
+  2:["74d6a45820a4d7db","b6291b9e3f503c14","a242c3878854431f","4cd9318bbee3d72b","6388819f67cc43da"],
+  3:["4db22d02136b5c29","509cfb89f66e9705","232246acd7196e09","2b3f47cca6bb82cb","4d0801af31b9938e","4479aa29108a1d7b","b46c57f0d93beaa1","ba4a7f17b2d8c858","36e82e257a8e83dc","7d146c33537d964e"],
+  4:["8abba993ed2b7659","c422dd9b921a44d4","7f705ea1700ff553","61a737704d6ae4a2","fc4e179685d954c6","3d96b64f9e13cc83"],
+  5:["29640639f8b637bb","2c5082223d9eddad","9a60a3306bceb0de","7012a47ee274cd74","952ad05288986521"],
+  6:["86b3ed3fe938c41c","f1104f8f26ac53a9","f17d6bbe34e37326","cd8d2ae14af7b6f2","c38736515d473bd4","736007c3d3270633"],
+  word:["e0ead436f8fe01f5"], pin:["de650d61f5bd166a"]
+};
+const L = ["","Qg==","Ug==","RQ==","VA==","QQ==","TA=="];
+
+const ST = [
+  { kind:"start", title:"Albertsplatz", walk:"Hier geht es los.",
+    story:"Oben auf dem Coburger Rathaus steht seit 1750 der heilige Mauritius, der Schutzpatron der Stadt. Die Coburger haben ihm einen geheimen Spitznamen gegeben. Mauritius hat gehört, dass in der Stadt ein Name versteckt ist, der Coburg berühmt gemacht hat. Runterklettern kann er nicht, sonst wäre das ein Crashout vor der ganzen Stadt. Also helft ihr ihm: An jeder Station löst ihr eine Frage und bekommt einen Buchstaben. Am Ende bildet ihr daraus das Lösungswort.",
+    task:"Findet hier am Platz ein Stück der alten Stadtmauer. Legt alle gleichzeitig eine Hand drauf, Beweisfoto!" },
+  { title:"Weihnachtsmarkt", walk:"Lauft die <b>Ketschengasse</b> hoch bis zum <b>Marktplatz</b>. Sucht das Rathaus.",
+    task:"Oben auf dem Rathaus steht Mauritius mit einem Stab. Der Stab ist genau 31 cm lang. Jedes Team schneidet eine Schnur ab, die so lang ist, wie ihr 31 cm schätzt. Der Zollstock entscheidet!",
+    q:"Wir suchen einen Snack. Wenn er zubereitet wird, riecht man ihn oft schon von Weitem. Und eigentlich sollte er genau so lang sein wie der Stab von Mauritius. Was ist es?",
+    facts:["Der Stab von Mauritius ist genau so lang wie eine rohe Coburger Bratwurst, nämlich 31 cm. Deshalb nennen die Coburger ihn das „Bratwurstmännle“!","Coburger Bratwürste werden über Kiefernzapfen gegrillt.","Das Denkmal in der Mitte vom Platz steht seit 1865.","<b>Merkzahl fürs Matheduell: 31</b> (cm Stab). Ist schon für euch gespeichert!"] },
+  { title:"Hofapotheke", walk:"Geht zur Ecke <b>Marktplatz / Steingasse</b>. Dort ist die Hofapotheke.",
+    task:"Taschenlampen an! Findet die zwei Steinfiguren an der Hauswand. Danach der Schnüffeltest: Welche Gewürze stecken in den Döschen?",
+    q:"Wie heißt der Heilige mit dem Kind auf der Schulter? Nikolaus, Christophorus oder Martin?",
+    facts:["Die Hofapotheke ist eine der ältesten Apotheken der Stadt, mit gotischem Gewölbe im Laden.","Die andere Figur ist eine Madonna mit Kind.","Auf dem Dachboden werden bis heute Kräuter getrocknet."] },
+  { title:"Gurken-Alex-Brunnen", walk:"Geht in die <b>Herrngasse</b> bis zum Brunnen mit der kleinen Bronzefigur.",
+    task:"Das ist Gurken-Alex, ein echtes Coburger Original. Auf Festen verkaufte er etwas aus einem Fass und rief dabei laut durch die Gassen. Marktschreier-Battle: Erfindet einen Verkaufsspruch für gebrannte Mandeln und ruft ihn so laut wie Gurken-Alex! Paul vergibt die Aura.",
+    q:"Ich bin grün und länglich und schwimme sauer im Glas oder im Fass. Gurken-Alex hat mich auf Festen verkauft. Was bin ich?",
+    facts:["Beim Verkaufen rief er laut „Kümmerlinge, Kümmerlinge!“. So nennt man kleine saure Gürkchen.","Gurken-Alex hieß eigentlich Alexander Otto. Er war winzig und trug Klamotten, die zwei Nummern zu groß waren.","Er wurde am 26. August 1884 geboren und starb am 23. März 1960. Wie alt wurde er? Fangfrage: nicht 76, sondern 75, weil er seinen Geburtstag 1960 nicht mehr erlebt hat.","<b>Merkzahl fürs Matheduell: 75</b>. Ist schon für euch gespeichert!","Den Brunnen gibt es seit 1986. Er wurde mit 55.000 D-Mark aus Spenden bezahlt."] },
+  { title:"Schlossplatz", walk:"Lauft die Herrngasse weiter bis zum großen Platz mit dem <b>Schloss Ehrenburg</b>.",
+    task:"Zählt die hell erleuchteten Fenster an der Vorderseite vom Schloss. Wer am nächsten schätzt, gewinnt. Dann Gruppenfoto in Peak-Pose!",
+    q:"Welche Königin von England hat in der Ehrenburg gewohnt?",
+    facts:["Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
+  { title:"Ernestinum", walk:"Über das <b>Steintor</b> und die <b>Obere Anlage</b> zum Gymnasium Ernestinum am Glockenberg.",
+    cache:true,
+    task:"Jetzt wird es geheim: Irgendwo am Schulgelände ist ein Geocache versteckt. Hinweis: Da, wo die Schüler morgens ihre Fahrräder abstellen. Schaut mal drunter! Im Cache steckt eure Hinweisfrage.",
+    q:"English riddle: I am a video game with only three letters. My first word is Grand, my last word is Auto. Everybody is waiting for my number six. What am I?",
+    facts:["Nice! Jetzt geht es zu einer geheimnisvollen Treppe."] },
+  { title:"Sturmstreppe", walk:"Geht zur <b>Sturmstreppe</b>. Noch nicht runtergehen!",
+    stairs:true,
+    task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen geht es zum Sturmsbrunnen.",
+    q:"Welches Tier sitzt oben auf dem Sturmsbrunnen?",
+    facts:["Der Brunnen ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier ein Gasthaus mit Biergarten.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch.","Der erste Brunnen von 1618 war aus Holz. 1899 wurde er abgerissen, weil er dem Verkehr im Weg stand."] },
+  { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
+    task:"Gerichtsverhandlung! Richter Paul hört beide Teams an. Der Fall: Ist eine Bratwurst ohne Senf Ragebait? Danach das große Matheduell.",
+    facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Urteil von Richter Paul: Der Schatz ist freigegeben! Ab zurück zum Start."] },
+  { kind:"final", title:"Zurück am Albertsplatz", walk:"Lauft zurück zum Platz, an dem ihr gestartet seid." }
+];
+
+const KEY = "coburg-rallye-v2";
+let S = { team:"", step:0, solved:{}, est:"", cnt:"", m1:"", m2:"", m3:"", m4:"", mr:"", aura:0, won:false };
+try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch(e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
+const $ = id => document.getElementById(id);
+const norm = s => s.toUpperCase().replace(/Ä/g,"AE").replace(/Ö/g,"OE").replace(/Ü/g,"UE").replace(/ß/g,"SS").replace(/[^A-Z0-9]/g,"");
+async function hash(t){
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t));
+  return [...new Uint8Array(d)].map(b=>b.toString(16).padStart(2,"0")).join("").slice(0,16);
+}
+async function matches(key, text){ try { return H[key].includes(await hash(norm(text))); } catch(e){ return false; } }
+const letters = () => Object.keys(S.solved).filter(k=>/^[1-6]$/.test(k)).sort().map(k=>atob(L[k]));
+
+function dots(){
+  $("dots").innerHTML = ST.map((_,i)=>`<span class="dot${i<S.step?" done":i===S.step?" now":""}"></span>`).join("");
+  $("aura").textContent = S.aura;
+}
+function factsHTML(st){ return st.facts ? `<div class="block fact"><h3>Wusstet ihr?</h3><ul>${st.facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>` : ""; }
+function nextBtn(){ return `<button class="go" id="next">Weiter zur nächsten Station</button>`; }
+function leaderSkip(i){ return `<button class="link" id="skipT">Spielleiter: Station freischalten</button>
+  <div class="inline" id="skip" hidden><input type="password" inputmode="numeric" id="pin" placeholder="PIN" style="max-width:140px"><button id="pinGo">OK</button></div>`; }
+
+function render(){
+  dots();
+  const i = S.step, st = ST[i], el = $("screen");
+  const head = `<div class="head"><span class="num${st.kind?" red":""}">${st.kind==="start"?"Start":st.kind==="final"?"Ziel":i}</span><div><h2>${st.title}</h2></div></div>
+    <p class="walk">${st.walk}</p>`;
+
+  if (st.kind === "start"){
+    el.innerHTML = `<div class="card">${head}
+      <div class="block"><h3>Die Geschichte</h3><p>${st.story}</p></div>
+      <div class="block task"><h3>Aufgabe</h3><p>${st.task}</p></div>
+      <label for="team"><b>Euer Teamname</b></label>
+      <input type="text" id="team" autocomplete="off" value="${esc(S.team)}" placeholder="z. B. Die Bratwurst-Crew">
+      <button class="go" id="start">Los geht's!</button><div class="msg" id="msg"></div></div>`;
+    $("team").oninput = e => { S.team = e.target.value; save(); };
+    $("start").onclick = () => { if (!S.team.trim()){ $("msg").className="msg bad"; $("msg").textContent="Erst einen Teamnamen eintragen."; return; } go(1); };
+    return;
+  }
+
+  if (st.kind === "court"){
+    const done = !!S.solved[i];
+    el.innerHTML = `<div class="card">${head}
+      <div class="block task"><h3>Aufgabe</h3><p>${st.task}</p></div>
+      <div class="block q"><h3>Das große Matheduell</h3>
+        <p>Das Gericht brannte 1945 ab, der Neubau wurde 1957 eröffnet. Wie viele Jahre gab es kein Gerichtsgebäude?</p></div>
+      <div class="block q"><h3>Jetzt rechnet ihr!</h3></div>
+      <div class="row"><label for="m2">Alter von Gurken-Alex</label><input type="number" inputmode="numeric" id="m2" value="${S.m2}"></div>
+      <div class="op">−</div>
+      <div class="row"><label for="m1">Länge vom Bratwurststab (cm)</label><input type="number" inputmode="numeric" id="m1" value="${S.m1}"></div>
+      <div class="op">+</div>
+      <div class="row"><label for="m3">Jahre ohne Gericht</label><input type="number" inputmode="numeric" id="m3" value="${S.m3}"></div>
+      <div class="op">+</div>
+      <div class="row"><label for="m4">Pauls Alter</label><input type="number" inputmode="numeric" id="m4" value="${S.m4}"></div>
+      <div class="op">=</div>
+      <div class="row"><label for="mr"><b>Euer Ergebnis</b></label><input type="number" inputmode="numeric" id="mr" value="${S.mr}"></div>
+      ${done?"":`<button class="go" id="calcGo">Ergebnis prüfen</button><div class="msg" id="msg"></div>`}
+      <div class="big" id="six" ${done?"":"hidden"}>SIX-SEVEN!</div>
+      <div id="after" ${done?"":"hidden"}>${factsHTML(st)}</div>
+      <div id="nextWrap" ${done?"":"hidden"}>${nextBtn()}</div>
+      ${done?"":leaderSkip(i)}</div>`;
+    ["m1","m2","m3","m4","mr"].forEach(k => $(k).oninput = e => { S[k]=e.target.value; save(); });
+    if ($("calcGo")) $("calcGo").onclick = () => {
+      const n = ["m1","m2","m3","m4","mr"].map(k => Number(S[k]));
+      const wrongIn = n[0]!==31 ? "Die Länge vom Stab stimmt noch nicht." : n[1]!==75 ? "Das Alter von Gurken-Alex stimmt noch nicht. Denkt an die Fangfrage!" : n[2]!==12 ? "Die Jahre ohne Gericht stimmen noch nicht." : n[3]!==11 ? "Wie alt ist Paul heute?" : "";
+      if (wrongIn) { $("msg").className="msg bad"; $("msg").textContent = wrongIn; return; }
+      if (n[4]!==67) { $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
+      solve(i);
+    };
+    wireCommon(i);
+    return;
+  }
+
+  if (st.kind === "final"){
+    const got = letters();
+    el.innerHTML = S.won ? winHTML() : `<div class="card">${head}
+      <div class="block q"><h3>Das Lösungswort</h3><p>Eure Buchstaben sind noch durcheinander. Bildet daraus ein Wort. Tipp: Schaut euch mal genau um, wo ihr gerade steht!</p></div>
+      <div class="letters">${got.map(l=>`<span class="bx">${l}</span>`).join("")}</div>
+      <input type="text" class="up" id="word" autocomplete="off" maxlength="12" placeholder="Lösungswort">
+      <button class="go" id="check">Prüfen</button><div class="msg" id="msg"></div></div>`;
+    if (!S.won) $("check").onclick = async () => {
+      if (await matches("word", $("word").value)) { S.won = true; S.aura += 100; save(); render(); }
+      else { $("msg").className="msg bad"; $("msg").textContent="Noch nicht. Schere, nochmal probieren!"; }
+    };
+    return;
+  }
+
+  const done = !!S.solved[i];
+  el.innerHTML = `<div class="card">${head}
+    ${st.stairs ? `<div class="row"><label for="est">Schätzt: Wie viele Stufen hat die Treppe?</label><input type="number" inputmode="numeric" id="est" value="${S.est}"></div>` : ""}
+    <div class="block task"><h3>Aufgabe</h3><p>${st.task}</p></div>
+    ${st.stairs ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
+    ${st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>Hinweisfrage</h3><p>${st.q}</p></div>
+    ${done ? `<div class="gotletter"><span class="bx">${atob(L[i])}</span><span>Euer Buchstabe für das Lösungswort!</span></div>${factsHTML(st)}${nextBtn()}`
+           : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}`}
+  </div>`}`;
+  if (st.stairs){
+    $("est").oninput = e => { S.est=e.target.value; save(); };
+    $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
+  }
+  if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
+  if ($("check")) $("check").onclick = async () => {
+    if (await matches(String(i), $("ans").value)) { solve(i); }
+    else { $("msg").className="msg bad"; $("msg").textContent="Leider falsch. Schere, nochmal!"; }
+  };
+  wireCommon(i);
+}
+
+function wireCommon(i){
+  if ($("next")) $("next").onclick = () => go(i+1);
+  if ($("skipT")) $("skipT").onclick = () => { $("skip").hidden = !$("skip").hidden; };
+  if ($("pinGo")) $("pinGo").onclick = async () => { if (await matches("pin", $("pin").value)) solve(i); };
+}
+function solve(i){ if (i===1) S.m1 = "31"; if (i===3) S.m2 = "75"; S.solved[i] = true; S.aura += 100; save(); render(); }
+function go(i){ S.step = Math.min(i, ST.length-1); save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
+function winHTML(){
+  return `<div class="win"><h2>ALBERT!</h2>
+    <p>Prinz Albert wurde 1819 auf Schloss Rosenau bei Coburg geboren und heiratete Queen Victoria von England. Er ist Coburgs berühmtester Sohn. Und ihr steht gerade auf seinem Platz!</p>
+    <p class="big">Gelöst!</p><p>Mauritius ist euch unendlich dankbar. Jetzt darf Paul die Schatzkiste öffnen.</p></div>`;
+}
+function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+
+document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { S.aura += Number(b.dataset.a); save(); dots(); });
+$("leaderToggle").onclick = () => { $("leader").hidden = !$("leader").hidden; };
+$("reset").onclick = () => { $("confirm").hidden = false; };
+$("no").onclick = () => { $("confirm").hidden = true; };
+$("yes").onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} location.reload(); };
+
+render();
+</script>
+</body>
+</html>
