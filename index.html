@@ -68,6 +68,7 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 .msg.bad{color:var(--berry)} .msg.ok{color:var(--pine)}
 .got{display:flex;flex-direction:column;gap:8px}
 .gotlabel{font-weight:800}
+.doneline{font-weight:800;color:var(--pine);margin:0}
 .gotnum{font-weight:800;color:var(--pine)}
 .word{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
 .word .wl{font-family:var(--display);font-size:1.35rem;color:var(--ink);opacity:.75;width:22px;text-align:center}
@@ -234,6 +235,7 @@ function helpHTML(i){
 }
 function pinkMode(){ const on = !!(S.help && S.help[S.step]); document.body.classList.toggle("pink", on);
   document.querySelector('meta[name="theme-color"]').content = on ? "#d81b7f" : "#16213b"; }
+function doneLine(t){ return `<p class="doneline">✔ ${t}</p>`; }
 function hintHTML(i){
   const n = ST[i+1]; if (!n) return "";
   return `<div class="block hint"><h3>${i===0 ? "② Hinweis zur ersten Station" : "③ Hinweis zur nächsten Station"}</h3>
@@ -268,7 +270,7 @@ function render(){
     }
     el.innerHTML = `<div class="card">${head}
       <p>Team <b>${esc(S.team)}</b>, los geht's!</p>
-      <div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>
+      ${S.started ? doneLine("Aufgabe erledigt: Stadtmauer-Foto") : `<div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>`}
       ${S.started ? nextBtn(i) : `<button class="go" id="start">Aufgabe erledigt!</button>`}</div>`;
     if ($("start")) $("start").onclick = () => { S.started = true; save(); render(); };
     wireCommon(i);
@@ -277,6 +279,12 @@ function render(){
 
   if (st.kind === "court"){
     const done = !!S.solved[i];
+    if (done){
+      el.innerHTML = `<div class="card">${head}${doneLine("Aufgabe erledigt: Gerichtsverhandlung")}
+        ${doneLine("Matheduell: 75 − 31 + 12 + 11 + 18 + 50 − 68 = 67")}
+        <div class="big">SIX-SEVEN!</div>${gotHTML(i)}${nextBtn(i)}</div>`;
+      wireCommon(i); return;
+    }
     el.innerHTML = `<div class="card">${head}
       <div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>
       <div class="block q"><h3>Das große Matheduell</h3>
@@ -333,19 +341,19 @@ function render(){
 
   const done = !!S.solved[i];
   el.innerHTML = `<div class="card">${head}
-    ${st.stairs ? `<div class="row"><label for="est">Schätzt: Wie viele Stufen hat die Treppe?</label><input type="number" inputmode="numeric" id="est" value="${S.est}"${done?" disabled":""}></div>` : ""}
+    ${st.stairs && !done ? `<div class="row"><label for="est">Schätzt: Wie viele Stufen hat die Treppe?</label><input type="number" inputmode="numeric" id="est" value="${S.est}"></div>` : ""}
     ${st.stairs && !done ? `<p><b>Wer genau richtig schätzt, bekommt 5000 Extra-Aura!</b> Die Schätzung zählt, sobald ihr die Buchstaben-Frage gelöst habt.</p>` : ""}
     ${st.stairs && done ? `<div class="block fact"><p>${S.bonus50 ? "🤯 Genau 50 geschätzt! <b>+5000 Aura</b>. Absolute Aura-Legende!" : "Eure Schätzung war "+(S.est||"?")+". Für genau 50 hätte es 5000 Extra-Aura gegeben."}</p></div>` : ""}
-    <div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>
-    ${st.stairs ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
+    ${done ? doneLine("Aufgabe erledigt") : `<div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>`}
+    ${st.stairs && !done ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
     ${st.count ? (S[st.count.key] ? `<p class="gotnum">✔ ${st.count.done}: <b>${S[st.count.key]}</b></p>` : `<div class="row"><label for="cntIn"><b>${st.count.label}</b></label><input type="number" inputmode="numeric" id="cntIn"></div><button class="go" id="cntGo">Zahl prüfen</button><div class="msg" id="cmsg"></div>${helpHTML(i)}${leaderSkip(i)}</div>`) : ""}
-    ${st.count && !S[st.count.key] ? "" : st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>
+    ${st.count && !S[st.count.key] ? "" : st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `${done ? "" : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>`}
     ${done ? `${gotHTML(i)}${factsHTML(st)}${nextBtn(i)}`
            : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${st.count?"":helpHTML(i)}${leaderSkip(i)}`}
   </div>`}`;
   if (st.stairs){
-    if (!S.solved[i]) $("est").oninput = e => { S.est=e.target.value; save(); };
-    $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
+    if ($("est")) $("est").oninput = e => { S.est=e.target.value; save(); };
+    if ($("cnt")) $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
   if ($("cntGo")) $("cntGo").onclick = () => {
     if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); S.aura += 67; save(); render(); }
