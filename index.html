@@ -29,6 +29,8 @@ p{margin:0}
 .dots{display:flex;gap:5px;flex-wrap:wrap}
 .dot{width:12px;height:12px;border-radius:50%;background:var(--line)}
 .dot.done{background:var(--pine)} .dot.now{background:var(--lantern)}
+.right{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0}
+.teamname{font-weight:800;color:var(--lantern);font-size:.9rem;max-width:52vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .aurabox{display:flex;align-items:center;gap:6px}
 .aurabox b{font-family:var(--display);font-size:1.5rem;color:var(--violet);font-variant-numeric:tabular-nums;min-width:2.5ch;text-align:right}
 .aurabox small{color:var(--muted);font-weight:800}
@@ -94,7 +96,7 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 
   <div class="top">
     <div class="dots" id="dots" aria-label="Fortschritt"></div>
-    <div class="aurabox"><small>AURA</small><b id="aura">0</b></div>
+    <div class="right"><div class="teamname" id="teamname" hidden></div><div class="aurabox"><small>AURA</small><b id="aura">0</b></div></div>
   </div>
 
   <main id="screen"></main>
@@ -180,6 +182,7 @@ const letters = () => Object.keys(S.solved).filter(k=>/^[1-6]$/.test(k)).sort().
 function dots(){
   $("dots").innerHTML = ST.map((_,i)=>`<span class="dot${i<S.step?" done":i===S.step?" now":""}"></span>`).join("");
   $("aura").textContent = S.aura;
+  $("teamname").hidden = !S.teamSet; $("teamname").textContent = S.team;
 }
 function factsHTML(st){ return st.facts ? `<div class="block fact"><h3>Wusstet ihr?</h3><ul>${st.facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>` : ""; }
 function gotHTML(i){
