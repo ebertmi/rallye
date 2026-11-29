@@ -198,7 +198,7 @@ const ST = [
     facts:["<b>Merkzahl fürs Matheduell: 50</b> (Stufen). Ist schon für euch gespeichert!","Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
   { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
     task:"Gerichtsverhandlung! Richter Paul hört beide Teams an. Der Fall: Ist eine Bratwurst ohne Senf Ragebait? Danach das große Matheduell.",
-    facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Urteil von Richter Paul: Der Schatz ist freigegeben! Ab zurück zum Start."] },
+    facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Urteil von Richter Paul: Die Belohnung ist freigegeben! Ab zurück zum Start."] },
   { kind:"final", title:"Zurück am Albertsplatz", walk:"Lauft zurück zum Platz, an dem ihr gestartet seid." }
 ];
 
@@ -388,7 +388,7 @@ const ART=[
  // Roller
  `${PALM}<g stroke="#1a0b2e" stroke-width="5" stroke-linecap="round" fill="none"><path d="M30 96 L90 96"/><path d="M84 96 L74 44"/><path d="M66 44 L84 44"/></g><g fill="#1a0b2e"><circle cx="32" cy="98" r="9"/><circle cx="88" cy="98" r="9"/></g><g fill="#7ef9ff"><circle cx="32" cy="98" r="4"/><circle cx="88" cy="98" r="4"/></g>`,
  // Gebrannte Mandeln
- `<path d="M30 54 L90 54 L80 104 L40 104Z" fill="#fff"/><path d="M30 54 L90 54 L86 70 L34 70Z" fill="#ff4f9a"/><g fill="#a0522d"><ellipse cx="46" cy="50" rx="8" ry="5"/><ellipse cx="60" cy="46" rx="8" ry="5" transform="rotate(20 60 46)"/><ellipse cx="74" cy="50" rx="8" ry="5" transform="rotate(-15 74 50)"/><ellipse cx="54" cy="40" rx="7" ry="4.5"/><ellipse cx="68" cy="38" rx="7" ry="4.5" transform="rotate(30 68 38)"/></g><text x="60" y="92" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#2a0f45">SCHATZ</text>`,
+ `<path d="M30 54 L90 54 L80 104 L40 104Z" fill="#fff"/><path d="M30 54 L90 54 L86 70 L34 70Z" fill="#ff4f9a"/><g fill="#a0522d"><ellipse cx="46" cy="50" rx="8" ry="5"/><ellipse cx="60" cy="46" rx="8" ry="5" transform="rotate(20 60 46)"/><ellipse cx="74" cy="50" rx="8" ry="5" transform="rotate(-15 74 50)"/><ellipse cx="54" cy="40" rx="7" ry="4.5"/><ellipse cx="68" cy="38" rx="7" ry="4.5" transform="rotate(30 68 38)"/></g><text x="60" y="92" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#2a0f45">BELOHNUNG</text>`,
  // Sonnenuntergang
  `<circle cx="60" cy="74" r="30" fill="#ffe27a"/><g fill="#ff8fb8"><rect x="20" y="62" width="80" height="4"/><rect x="26" y="72" width="68" height="4"/><rect x="32" y="82" width="56" height="4"/></g><rect x="0" y="92" width="120" height="28" fill="#5b2a86"/>${PALM}<g transform="translate(-60 6) scale(.9)">${PALM}</g>`,
  // Skateboard
@@ -422,7 +422,7 @@ function go(i){ S.step = Math.min(i, ST.length-1); save(); render(); window.scro
 function winHTML(){
   return `<div class="win"><h2>ALBERT!</h2>
     <p>Prinz Albert wurde 1819 auf Schloss Rosenau bei Coburg geboren und heiratete Queen Victoria von England. Er ist Coburgs berühmtester Sohn. Und ihr steht gerade auf seinem Platz!</p>
-    <p class="big">Gelöst!</p><p>Mauritius ist euch unendlich dankbar. Jetzt darf Paul die Schatzkiste öffnen.</p></div>`;
+    <p class="big">Gute Käse!</p><p>Mauritius ist euch unendlich dankbar. Jetzt darf Paul die Belohnung verteilen.</p></div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
