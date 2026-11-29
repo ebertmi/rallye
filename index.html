@@ -105,8 +105,14 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 @keyframes passIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#gta .pn,#gta .logo,#gta .pass{animation-duration:.01s;animation-delay:0s}}
 
-body.pink{--night:#d81b7f;--card:#b5106a;--line:#ff7ac0;--muted:#ffd6ec;background:#ff3fa4}
-body.pink .block.task,body.pink .block.q,body.pink .block.fact{background:rgba(255,255,255,.12)}
+body.pink{--night:#ffd6ea;--card:#fff5fa;--ink:#3b0a26;--muted:#7d2457;--line:#e58bb8;--lantern:#a8380c;--violet:#6b2fb8;--pine:#1f6b4a;--sky:#0b5f8a;--berry:#b0123f;color-scheme:light;background:#ff9fcf}
+body.pink .top,body.pink .panel{background:var(--card)}
+body.pink button.go,body.pink button.arrive,body.pink .num{color:#fff}
+body.pink .helpbtn{background:#b0125f}
+body.pink .block.helpbox{background:#fff;border-color:#b0125f}
+body.pink .block.helpbox h3{color:#b0125f}
+body.pink input::placeholder{color:#853660}
+body.pink .kick,body.pink h1 span{color:#8a2a00}
 .helpbtn{background:#ff4f9a;color:#fff;width:100%}
 .block.helpbox{background:rgba(255,79,154,.15);border:2px solid #ff4f9a;padding:10px 12px;border-radius:12px;gap:8px}
 .block.helpbox h3{color:#ffd6ec}
