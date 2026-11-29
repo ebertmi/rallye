@@ -186,10 +186,11 @@ const ST = [
     facts:["Auf dem Dach sind 18 Spitzen, zwei davon versteckt an den Rändern.","<b>Merkzahl fürs Matheduell: 18</b> (Spitzen). Ist schon für euch gespeichert!","Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
   { title:"Ernestinum", walk:"Über das <b>Steintor</b> und die <b>Obere Anlage</b> zum Gymnasium Ernestinum am Glockenberg.",
     cache:true, gta:true,
+    gate:{label:"Auf eurem Zettel aus dem Cache steht eine Zahl, die <b>fast Six-Seven</b> ist. Tragt sie hier ein!", answer:68, key:"m7", wrong:"Das ist nicht die Zahl vom Zettel. Schaut nochmal genau hin!"},
     task:"Jetzt wird es geheim: In der Nähe der Schule ist ein Geocache versteckt. Hinweis:<br><i>„Schule ist cool, das ist ja klar – doch bleibt nicht ewig, sonst liegt ihr bald da!“</i><br>Sucht ein altes Schild, auf dem <b>Friedhof</b> steht, und schaut dahinter! Im Cache steckt eure Buchstaben-Frage und der Hinweis zur nächsten Station.",
     q:"English riddle: I am a video game with only three letters. My first word is Grand, my last word is Auto. Everybody is waiting for my number six. What am I?",
-    facts:["Nice! Jetzt geht es zu einer geheimnisvollen Treppe.","<b>Merkzahl fürs Matheduell:</b> Sie steht auf eurem Zettel aus dem Cache. Gut aufheben!"] },
-  { title:"Sturmstreppe", walk:"Wohin jetzt? Das verrät euch der Zettel aus dem Cache. Oben angekommen: Noch nicht runtergehen!",
+    facts:["Nice! GTA 6 kennt hier jeder, aber ihr habt es auf Englisch geknackt.","Hebt euren Zettel aus dem Cache gut auf, ihr braucht ihn gleich noch!"] },
+  { title:"Sturmstreppe", walk:"Richtig! Die Zahl ist für das Matheduell gespeichert. Den Weg zur nächsten Station verrät euch euer <b>Zettel aus dem Cache</b>. Folgt ihm!",
     stairs:true,
     task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
@@ -239,7 +240,12 @@ function hintHTML(i){
     ${n.clue ? `<p class="clue">„${n.clue}“</p>` : ""}
     <p>${n.walk}</p></div>`;
 }
-function nextBtn(i){ return `${hintHTML(i)}<button class="arrive" id="next">Wir sind da!</button>`; }
+function nextBtn(i){
+  const g = ST[i].gate;
+  if (g && !S[g.key]) return `<div class="block hint"><h3>③ Bevor es weitergeht</h3><p>${g.label}</p>
+    <input type="number" inputmode="numeric" id="gateIn" placeholder="Zahl vom Zettel"><button class="arrive" id="gateGo">Zahl prüfen</button><div class="msg" id="gmsg"></div></div>`;
+  return `${hintHTML(i)}<button class="arrive" id="next">Wir sind da!</button>`;
+}
 function leaderSkip(i){ return `<button class="link" id="skipT">Spielleiter: Station freischalten</button>
   <div class="inline" id="skip" hidden><input type="password" inputmode="numeric" id="pin" placeholder="PIN" style="max-width:140px"><button id="pinGo">OK</button></div>`; }
 
@@ -355,6 +361,9 @@ function render(){
 }
 
 function wireCommon(i){
+  if ($("gateGo")) $("gateGo").onclick = () => { const g = ST[i].gate;
+    if (Number($("gateIn").value) === g.answer){ S[g.key] = String(g.answer); save(); render(); }
+    else { $("gmsg").className="msg bad"; $("gmsg").textContent = g.wrong; } };
   if ($("next")) $("next").onclick = () => go(i+1);
   if ($("skipT")) $("skipT").onclick = () => { $("skip").hidden = !$("skip").hidden; };
   if ($("pinGo")) $("pinGo").onclick = async () => { if (await matches("pin", $("pin").value)) solve(i); };
