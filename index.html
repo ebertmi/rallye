@@ -68,6 +68,7 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 .msg.bad{color:var(--berry)} .msg.ok{color:var(--pine)}
 .got{display:flex;flex-direction:column;gap:8px}
 .gotlabel{font-weight:800}
+.geo{display:block;text-align:center;font-family:var(--display);font-size:1.3rem;padding:12px;border-radius:12px;background:var(--night);color:var(--sky);text-decoration:none;border:2px solid var(--sky)}
 .doneline{font-weight:800;color:var(--pine);margin:0}
 .gotnum{font-weight:800;color:var(--pine)}
 .word{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
@@ -186,7 +187,7 @@ const ST = [
     task:"Zählt die Spitzen auf dem Dach der Ehrenburg. Schaut ganz genau hin, auch an den Rändern! Dann Gruppenfoto in Peak-Pose!",
     q:"Welche Königin von England hat in der Ehrenburg gewohnt?",
     facts:["Auf dem Dach sind 18 Spitzen, zwei davon versteckt an den Rändern.","<b>Merkzahl fürs Matheduell: 18</b> (Spitzen). Ist schon für euch gespeichert!","Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
-  { title:"Ernestinum", walk:"Über das <b>Steintor</b> und die <b>Obere Anlage</b> zum Gymnasium Ernestinum am Glockenberg.",
+  { title:"Ernestinum", geo:[50.256140, 10.968427], clue:"Geheime Koordinaten! Tippt drauf, dann zeigt euch die Karte das Ziel.", walk:"Lauft dorthin, wo der Punkt auf der Karte ist.",
     cache:true, gta:true,
     gate:{label:"Auf eurem Zettel aus dem Cache steht eine Zahl, die <b>fast Six-Seven</b> ist. Tragt sie hier ein!", answer:68, key:"m7", wrong:"Das ist nicht die Zahl vom Zettel. Schaut nochmal genau hin!"},
     task:"Jetzt wird es geheim: In der Nähe der Schule ist ein Geocache versteckt. Hinweis:<br><i>„Schule ist cool, das ist ja klar – doch bleibt nicht ewig, sonst liegt ihr bald da!“</i><br>Sucht ein altes Schild, auf dem <b>Friedhof</b> steht, und schaut dahinter! Im Cache steckt eure Buchstaben-Frage und der Hinweis zur nächsten Station.",
@@ -235,12 +236,17 @@ function helpHTML(i){
 }
 function pinkMode(){ const on = !!(S.help && S.help[S.step]); document.body.classList.toggle("pink", on);
   document.querySelector('meta[name="theme-color"]').content = on ? "#d81b7f" : "#16213b"; }
+function mapsUrl([la,lo]){
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
+  return ios ? `https://maps.apple.com/?ll=${la},${lo}&q=Ziel` : `https://www.google.com/maps/search/?api=1&query=${la},${lo}`;
+}
 function doneLine(t){ return `<p class="doneline">✔ ${t}</p>`; }
 function hintHTML(i){
   const n = ST[i+1]; if (!n) return "";
   return `<div class="block hint"><h3>${i===0 ? "② Hinweis zur ersten Station" : "③ Hinweis zur nächsten Station"}</h3>
     ${n.img ? `<img src="${n.img}" alt="Foto-Hinweis zur nächsten Station">` : ""}
     ${n.clue ? `<p class="clue">„${n.clue}“</p>` : ""}
+    ${n.geo ? `<a class="geo" href="${mapsUrl(n.geo)}" target="_blank" rel="noopener">📍 ${n.geo[0].toFixed(6)}, ${n.geo[1].toFixed(6)}</a>` : ""}
     <p>${n.walk}</p></div>`;
 }
 function nextBtn(i){
