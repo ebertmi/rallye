@@ -183,17 +183,17 @@ const ST = [
     count:{label:"Wie viele Spitzen habt ihr gezählt?", answer:18, key:"spitzen", done:"Gezählte Spitzen", wrong:"Das sind noch nicht alle. Schaut nochmal ganz genau hin, auch an den Rändern!"},
     task:"Zählt die Spitzen auf dem Dach der Ehrenburg. Schaut ganz genau hin, auch an den Rändern! Dann Gruppenfoto in Peak-Pose!",
     q:"Welche Königin von England hat in der Ehrenburg gewohnt?",
-    facts:["Auf dem Dach sind 18 Spitzen, zwei davon versteckt an den Rändern.","<b>Merkzahl: 18 Spitzen</b>. Ist für später gespeichert!","Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
+    facts:["Auf dem Dach sind 18 Spitzen, zwei davon versteckt an den Rändern.","<b>Merkzahl fürs Matheduell: 18</b> (Spitzen). Ist schon für euch gespeichert!","Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
   { title:"Ernestinum", walk:"Über das <b>Steintor</b> und die <b>Obere Anlage</b> zum Gymnasium Ernestinum am Glockenberg.",
     cache:true, gta:true,
     task:"Jetzt wird es geheim: In der Nähe der Schule ist ein Geocache versteckt. Hinweis:<br><i>„Schule ist cool, das ist ja klar – doch bleibt nicht ewig, sonst liegt ihr bald da!“</i><br>Sucht ein altes Schild, auf dem <b>Friedhof</b> steht, und schaut dahinter! Im Cache steckt eure Buchstaben-Frage und der Hinweis zur nächsten Station.",
     q:"English riddle: I am a video game with only three letters. My first word is Grand, my last word is Auto. Everybody is waiting for my number six. What am I?",
-    facts:["Nice! Jetzt geht es zu einer geheimnisvollen Treppe."] },
+    facts:["Nice! Jetzt geht es zu einer geheimnisvollen Treppe.","<b>Merkzahl fürs Matheduell:</b> Sie steht auf eurem Zettel aus dem Cache. Gut aufheben!"] },
   { title:"Sturmstreppe", walk:"Wohin jetzt? Das verrät euch der Zettel aus dem Cache. Oben angekommen: Noch nicht runtergehen!",
     stairs:true,
     task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
-    facts:["Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
+    facts:["<b>Merkzahl fürs Matheduell: 50</b> (Stufen). Ist schon für euch gespeichert!","Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
   { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
     task:"Gerichtsverhandlung! Richter Paul hört beide Teams an. Der Fall: Ist eine Bratwurst ohne Senf Ragebait? Danach das große Matheduell.",
     facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Urteil von Richter Paul: Der Schatz ist freigegeben! Ab zurück zum Start."] },
@@ -201,7 +201,7 @@ const ST = [
 ];
 
 const KEY = "coburg-rallye-v3";
-let S = { team:"", step:0, solved:{}, est:"", cnt:"", m1:"", m2:"", m3:"", m4:"", mr:"", aura:0, won:false };
+let S = { team:"", step:0, solved:{}, est:"", cnt:"", m1:"", m2:"", m3:"", m4:"", m5:"", m6:"", m7:"", mr:"", aura:0, won:false };
 try { const r = localStorage.getItem(KEY); if (r) S = Object.assign(S, JSON.parse(r)); } catch(e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e) {} };
 const $ = id => document.getElementById(id);
@@ -282,6 +282,12 @@ function render(){
       <div class="row"><label for="m3">Jahre ohne Gericht</label><input type="number" inputmode="numeric" id="m3" value="${S.m3}"></div>
       <div class="op">+</div>
       <div class="row"><label for="m4">Pauls Alter</label><input type="number" inputmode="numeric" id="m4" value="${S.m4}"></div>
+      <div class="op">+</div>
+      <div class="row"><label for="m5">Spitzen der Ehrenburg</label><input type="number" inputmode="numeric" id="m5" value="${S.m5}"></div>
+      <div class="op">+</div>
+      <div class="row"><label for="m6">Stufen der Sturmstreppe</label><input type="number" inputmode="numeric" id="m6" value="${S.m6}"></div>
+      <div class="op">−</div>
+      <div class="row"><label for="m7">Zahl aus dem Geocache</label><input type="number" inputmode="numeric" id="m7" value="${S.m7}"></div>
       <div class="op">=</div>
       <div class="row"><label for="mr"><b>Euer Ergebnis</b></label><input type="number" inputmode="numeric" id="mr" value="${S.mr}"></div>
       <div class="big" id="six" ${done?"":"hidden"}>SIX-SEVEN!</div>
@@ -291,12 +297,12 @@ function render(){
       <div id="after" ${done?"":"hidden"}>${factsHTML(st)}</div>
       <div id="nextWrap" ${done?"":"hidden"}>${nextBtn(i)}</div>
       ${done?"":leaderSkip(i)}</div>`;
-    ["m1","m2","m3","m4","mr"].forEach(k => $(k).oninput = e => { S[k]=e.target.value; save(); });
+    ["m1","m2","m3","m4","m5","m6","m7","mr"].forEach(k => $(k).oninput = e => { S[k]=e.target.value; save(); });
     if ($("calcGo")) $("calcGo").onclick = async () => {
-      const n = ["m1","m2","m3","m4","mr"].map(k => Number(S[k]));
-      const wrongIn = n[0]!==31 ? "Die Länge vom Stab stimmt noch nicht." : n[1]!==75 ? "Das Alter von Gurken-Alex stimmt noch nicht. Denkt an die Fangfrage!" : n[2]!==12 ? "Die Jahre ohne Gericht stimmen noch nicht." : n[3]!==11 ? "Wie alt ist Paul heute?" : "";
+      const n = ["m1","m2","m3","m4","m5","m6","m7","mr"].map(k => Number(S[k]));
+      const wrongIn = n[0]!==31 ? "Die Länge vom Stab stimmt noch nicht." : n[1]!==75 ? "Das Alter von Gurken-Alex stimmt noch nicht. Denkt an die Fangfrage!" : n[2]!==12 ? "Die Jahre ohne Gericht stimmen noch nicht." : n[3]!==11 ? "Wie alt ist Paul heute?" : n[4]!==18 ? "Die Spitzen der Ehrenburg stimmen noch nicht." : n[5]!==50 ? "Die Stufen der Sturmstreppe stimmen noch nicht." : n[6]!==68 ? "Die Zahl aus dem Geocache stimmt noch nicht. Schaut auf euren Zettel!" : "";
       if (wrongIn) { $("msg").className="msg bad"; $("msg").textContent = wrongIn; return; }
-      if (n[4]!==67) { $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
+      if (n[7]!==67) { $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
       $("six").hidden = false;
       if (!(await matches(String(i), $("ans").value))) { $("msg").className="msg bad"; $("msg").textContent = "Rechnung stimmt! Aber die Buchstaben-Frage noch nicht."; return; }
       solve(i);
@@ -355,7 +361,7 @@ function wireCommon(i){
 }
 
 /* Selbst gezeichnete Comic-Panels (keine Original-Grafiken) */
-const SKY=[["#ff7eb3","#ffb86b"],["#7b5cff","#ff7eb3"],["#2ec5ce","#b2f7ef"],["#ff9a5a","#ffe27a"],["#a66cff","#2ec5ce"],["#ff6fa5","#7b5cff"],["#3fd2c7","#fdf5a6"],["#ff8f6b","#a66cff"],["#ff6fa5","#ffd27a"]];
+const SKY=[["#ff7eb3","#ffb86b"],["#7b5cff","#ff7eb3"],["#2ec5ce","#b2f7ef"],["#ff9a5a","#ffe27a"],["#a66cff","#2ec5ce"],["#ff6fa5","#7b5cff"],["#3fd2c7","#fdf5a6"],["#ff8f6b","#a66cff"],["#ff6fa5","#ffd27a"],["#7b5cff","#2ec5ce"],["#ffb86b","#ff6fa5"],["#a66cff","#ffd6ec"]];
 const PALM=`<g fill="#2a0f45"><path d="M70 120 C72 95 74 75 80 55 L84 56 C79 76 77 96 76 120Z"/><path d="M82 55 C70 45 55 46 44 54 C58 50 70 52 82 57Z"/><path d="M82 55 C92 42 108 40 118 46 C104 46 94 50 83 58Z"/><path d="M82 55 C80 40 70 32 60 30 C70 38 76 46 81 57Z"/><path d="M82 55 C90 48 104 54 110 64 C100 58 92 56 83 58Z"/></g>`;
 const ART=[
  // Coburg mit Veste
@@ -375,7 +381,13 @@ const ART=[
  // Gebrannte Mandeln
  `<path d="M30 54 L90 54 L80 104 L40 104Z" fill="#fff"/><path d="M30 54 L90 54 L86 70 L34 70Z" fill="#ff4f9a"/><g fill="#a0522d"><ellipse cx="46" cy="50" rx="8" ry="5"/><ellipse cx="60" cy="46" rx="8" ry="5" transform="rotate(20 60 46)"/><ellipse cx="74" cy="50" rx="8" ry="5" transform="rotate(-15 74 50)"/><ellipse cx="54" cy="40" rx="7" ry="4.5"/><ellipse cx="68" cy="38" rx="7" ry="4.5" transform="rotate(30 68 38)"/></g><text x="60" y="92" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#2a0f45">SCHATZ</text>`,
  // Sonnenuntergang
- `<circle cx="60" cy="74" r="30" fill="#ffe27a"/><g fill="#ff8fb8"><rect x="20" y="62" width="80" height="4"/><rect x="26" y="72" width="68" height="4"/><rect x="32" y="82" width="56" height="4"/></g><rect x="0" y="92" width="120" height="28" fill="#5b2a86"/>${PALM}<g transform="translate(-60 6) scale(.9)">${PALM}</g>`
+ `<circle cx="60" cy="74" r="30" fill="#ffe27a"/><g fill="#ff8fb8"><rect x="20" y="62" width="80" height="4"/><rect x="26" y="72" width="68" height="4"/><rect x="32" y="82" width="56" height="4"/></g><rect x="0" y="92" width="120" height="28" fill="#5b2a86"/>${PALM}<g transform="translate(-60 6) scale(.9)">${PALM}</g>`,
+ // Skateboard
+ `<rect x="0" y="100" width="120" height="20" fill="#5b2a86"/><g transform="rotate(-14 60 86)"><rect x="26" y="82" width="68" height="7" rx="3.5" fill="#ff4f9a" stroke="#2a0f45" stroke-width="2.5"/><circle cx="38" cy="93" r="4.5" fill="#7ef9ff" stroke="#2a0f45" stroke-width="2"/><circle cx="82" cy="93" r="4.5" fill="#7ef9ff" stroke="#2a0f45" stroke-width="2"/></g><g stroke="#2a0f45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M60 38 L58 60"/><path d="M58 60 L46 72 L44 84"/><path d="M58 60 L70 70 L76 80"/><path d="M59 44 L42 36"/><path d="M59 44 L78 50"/></g><circle cx="61" cy="30" r="7" fill="#2a0f45"/><text x="60" y="114" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#fff">SKATEN</text>`,
+ // Schwimmen
+ `<rect x="0" y="66" width="120" height="54" fill="#2ec5ce"/><path d="M0 70 Q10 64 20 70 T40 70 T60 70 T80 70 T100 70 T120 70" stroke="#fff" stroke-width="3" fill="none"/><path d="M0 90 Q10 84 20 90 T40 90 T60 90 T80 90 T100 90 T120 90" stroke="#b2f7ef" stroke-width="3" fill="none"/><path d="M52 70 Q44 40 26 50" stroke="#ffcf9e" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="62" cy="64" r="9" fill="#ffcf9e"/><path d="M53 62 Q62 50 71 62Z" fill="#ff4f9a"/><rect x="58" y="62" width="12" height="4" rx="2" fill="#2a0f45"/><g fill="#fff"><circle cx="78" cy="70" r="2.5"/><circle cx="86" cy="66" r="2"/></g><text x="60" y="112" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#2a0f45">SCHWIMMEN</text>`,
+ // Skifahren
+ `<circle cx="96" cy="24" r="12" fill="#ffe27a"/><path d="M0 120 L0 70 L40 40 L70 62 L95 46 L120 64 L120 120Z" fill="#fff"/><path d="M40 40 L30 48 L50 50Z M95 46 L88 52 L102 54Z" fill="#cfe9ff"/><path d="M0 120 L120 70 L120 120Z" fill="#e9f3ff"/><g stroke="#2a0f45" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M58 60 L64 76"/><path d="M64 76 L56 88"/><path d="M64 76 L74 84"/><path d="M60 64 L48 74 L42 96"/><path d="M60 64 L76 66 L84 92"/></g><circle cx="56" cy="53" r="7" fill="#ff4f9a"/><g stroke="#ff4f9a" stroke-width="4" stroke-linecap="round"><path d="M40 94 L72 82"/><path d="M60 98 L90 86"/></g><text x="60" y="114" text-anchor="middle" font-family="Lilita One,sans-serif" font-size="11" fill="#2a0f45">SKI</text>`
 ];
 function panelSVG(k){
   const [a,b]=SKY[k];
@@ -383,7 +395,7 @@ function panelSVG(k){
 }
 function showGTA(done){
   const cells=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[3,3],[1,4],["2/4",4]];
-  const pick=[8,1,2,3,4,5,6,7,0];
+  const pick=[11,1,9,3,4,5,2,10,0];
   const ov=document.createElement("div"); ov.id="gta"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","Mission geschafft");
   ov.innerHTML=`<div class="grid">${cells.map(([c,r],n)=>`<div class="pn" style="grid-column:${c};grid-row:${r};animation-delay:${(n*0.16).toFixed(2)}s">${panelSVG(pick[n])}</div>`).join("")}
     <div class="pn" style="grid-column:2;grid-row:2/4;animation-delay:1.6s">${panelSVG(7).replace(ART[7],PALM)}</div>
@@ -396,7 +408,7 @@ function showGTA(done){
   let closed=false; const close=()=>{ if(closed) return; closed=true; ov.remove(); done(); };
   ov.onclick=close; setTimeout(close,6500);
 }
-function solve(i){ if (ST[i].count && !S[ST[i].count.key]) S[ST[i].count.key] = String(ST[i].count.answer); if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; S.aura += 100; save(); render(); }
+function solve(i){ if (ST[i].count && !S[ST[i].count.key]) S[ST[i].count.key] = String(ST[i].count.answer); if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===3) S.m5 = "18"; if (i===5) S.m6 = "50"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; S.aura += 100; save(); render(); }
 function go(i){ S.step = Math.min(i, ST.length-1); save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 function winHTML(){
   return `<div class="win"><h2>ALBERT!</h2>
