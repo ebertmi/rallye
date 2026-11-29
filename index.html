@@ -67,6 +67,7 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 .msg.bad{color:var(--berry)} .msg.ok{color:var(--pine)}
 .got{display:flex;flex-direction:column;gap:8px}
 .gotlabel{font-weight:800}
+.gotnum{font-weight:800;color:var(--pine)}
 .word{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
 .word .wl{font-family:var(--display);font-size:1.35rem;color:var(--ink);opacity:.75;width:22px;text-align:center}
 .word .bx{width:40px;height:48px;font-size:1.6rem;box-shadow:0 0 0 3px rgba(255,181,71,.25)}
@@ -179,9 +180,10 @@ const ST = [
     q:"Ich bin grün und länglich und schwimme sauer im Glas oder im Fass. Gurken-Alex hat mich auf Festen verkauft. Was bin ich?",
     facts:["Beim Verkaufen rief er laut „Kümmerlinge, Kümmerlinge!“. So nennt man kleine saure Gürkchen.","Gurken-Alex hieß eigentlich Alexander Otto. Er war winzig und trug Klamotten, die zwei Nummern zu groß waren.","Er wurde am 26. August 1884 geboren und starb am 23. März 1960. Wie alt wurde er? Fangfrage: nicht 76, sondern 75, weil er seinen Geburtstag 1960 nicht mehr erlebt hat.","<b>Merkzahl fürs Matheduell: 75</b>. Ist schon für euch gespeichert!","Den Brunnen gibt es seit 1986. Er wurde mit 55.000 D-Mark aus Spenden bezahlt."] },
   { title:"Schlossplatz", help:{img:"img/ehrenburg.jpg", text:"Die roten Pfeile zeigen euch, welche Spitzen gemeint sind. Aber Achtung: Nicht alle haben einen Pfeil bekommen. Zählt weiter!"}, clue:"Ein Herzog aus Bronze hält Wache auf dem großen Platz. Er heißt, wie man guckt, wenn man gar nicht lacht.", walk:"Lauft die Herrngasse weiter, bis sich ein großer Platz öffnet. Sucht den Herzog auf seinem Sockel und stellt euch zu ihm. Von dort aus schaut ihr hinüber zum Schloss.",
-    task:"Zählt die Spitzen auf dem Dach der Ehrenburg. Schaut ganz genau hin, auch an den Rändern! Das Team mit der richtigen Zahl bekommt Aura. Dann Gruppenfoto in Peak-Pose!",
+    count:{label:"Wie viele Spitzen habt ihr gezählt?", answer:18, key:"spitzen", done:"Gezählte Spitzen", wrong:"Das sind noch nicht alle. Schaut nochmal ganz genau hin, auch an den Rändern!"},
+    task:"Zählt die Spitzen auf dem Dach der Ehrenburg. Schaut ganz genau hin, auch an den Rändern! Dann Gruppenfoto in Peak-Pose!",
     q:"Welche Königin von England hat in der Ehrenburg gewohnt?",
-    facts:["Auf dem Dach sind 18 Spitzen, zwei davon versteckt an den Rändern. Hattet ihr alle?","Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
+    facts:["Auf dem Dach sind 18 Spitzen, zwei davon versteckt an den Rändern.","<b>Merkzahl: 18 Spitzen</b>. Ist für später gespeichert!","Für Queen Victoria soll hier eines der ersten Wasserklosetts in Deutschland eingebaut worden sein.","Hausordnung der Ehrenburg: Für Schüler vom Ernestinum ist das königliche Klo streng gesperrt, sonst wird wieder randaliert! Wer es versucht: −100 Aura.","Der Sage nach heißt das Schloss Ehrenburg, weil es ohne Zwangsarbeit der Bauern gebaut wurde."] },
   { title:"Ernestinum", walk:"Über das <b>Steintor</b> und die <b>Obere Anlage</b> zum Gymnasium Ernestinum am Glockenberg.",
     cache:true, gta:true,
     task:"Jetzt wird es geheim: In der Nähe der Schule ist ein Geocache versteckt. Hinweis:<br><i>„Schule ist cool, das ist ja klar – doch bleibt nicht ewig, sonst liegt ihr bald da!“</i><br>Sucht ein altes Schild, auf dem <b>Friedhof</b> steht, und schaut dahinter! Im Cache steckt eure Buchstaben-Frage und der Hinweis zur nächsten Station.",
@@ -324,14 +326,19 @@ function render(){
     ${st.stairs && done ? `<div class="block fact"><p>${S.bonus50 ? "🤯 Genau 50 geschätzt! <b>+5000 Aura</b>. Absolute Aura-Legende!" : "Eure Schätzung war "+(S.est||"?")+". Für genau 50 hätte es 5000 Extra-Aura gegeben."}</p></div>` : ""}
     <div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>
     ${st.stairs ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
-    ${st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>
+    ${st.count ? (S[st.count.key] ? `<p class="gotnum">✔ ${st.count.done}: <b>${S[st.count.key]}</b></p>` : `<div class="row"><label for="cntIn"><b>${st.count.label}</b></label><input type="number" inputmode="numeric" id="cntIn"></div><button class="go" id="cntGo">Zahl prüfen</button><div class="msg" id="cmsg"></div>${helpHTML(i)}${leaderSkip(i)}</div>`) : ""}
+    ${st.count && !S[st.count.key] ? "" : st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>
     ${done ? `${gotHTML(i)}${factsHTML(st)}${nextBtn(i)}`
-           : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${helpHTML(i)}${leaderSkip(i)}`}
+           : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${st.count?"":helpHTML(i)}${leaderSkip(i)}`}
   </div>`}`;
   if (st.stairs){
     if (!S.solved[i]) $("est").oninput = e => { S.est=e.target.value; save(); };
     $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
+  if ($("cntGo")) $("cntGo").onclick = () => {
+    if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); S.aura += 67; save(); render(); }
+    else { $("cmsg").className="msg bad"; $("cmsg").textContent = st.count.wrong; }
+  };
   if ($("help")) $("help").onclick = () => { S.help = S.help || {}; S.help[i] = true; save(); render(); };
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
   if ($("check")) $("check").onclick = async () => {
@@ -389,7 +396,7 @@ function showGTA(done){
   let closed=false; const close=()=>{ if(closed) return; closed=true; ov.remove(); done(); };
   ov.onclick=close; setTimeout(close,6500);
 }
-function solve(i){ if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; S.aura += 100; save(); render(); }
+function solve(i){ if (ST[i].count && !S[ST[i].count.key]) S[ST[i].count.key] = String(ST[i].count.answer); if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; S.aura += 100; save(); render(); }
 function go(i){ S.step = Math.min(i, ST.length-1); save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 function winHTML(){
   return `<div class="win"><h2>ALBERT!</h2>
