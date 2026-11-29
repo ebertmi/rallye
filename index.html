@@ -104,6 +104,13 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 @keyframes logoIn{to{opacity:1;transform:none}}
 @keyframes passIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#gta .pn,#gta .logo,#gta .pass{animation-duration:.01s;animation-delay:0s}}
+
+body.pink{--night:#d81b7f;--card:#b5106a;--line:#ff7ac0;--muted:#ffd6ec;background:#ff3fa4}
+body.pink .block.task,body.pink .block.q,body.pink .block.fact{background:rgba(255,255,255,.12)}
+.helpbtn{background:#ff4f9a;color:#fff;width:100%}
+.block.helpbox{background:rgba(255,79,154,.15);border:2px solid #ff4f9a;padding:10px 12px;border-radius:12px;gap:8px}
+.block.helpbox h3{color:#ffd6ec}
+.block.helpbox img{width:100%;border-radius:10px;display:block}
 </style>
 </head>
 <body>
@@ -157,7 +164,7 @@ const ST = [
   { kind:"start", title:"Albertsplatz", walk:"Hier geht es los.",
     story:"Oben auf dem Coburger Rathaus steht seit 1750 der heilige Mauritius, der Schutzpatron der Stadt. Die Coburger haben ihm einen geheimen Spitznamen gegeben. Mauritius hat gehört, dass in der Stadt ein Name versteckt ist, der Coburg berühmt gemacht hat. Runterklettern kann er nicht, sonst wäre das ein Crashout vor der ganzen Stadt. Also helft ihr ihm: An jeder Station löst ihr eine Frage und bekommt einen Buchstaben. Am Ende bildet ihr daraus das Lösungswort.",
     task:"Findet hier am Platz ein Stück der alten Stadtmauer. Legt alle gleichzeitig eine Hand drauf, Beweisfoto!" },
-  { title:"Weihnachtsmarkt", img:"img/optiker.jpg", clue:"In der Nähe sorgt jemand für Durchblick.", walk:"Sucht diesen Punkt auf dem Boden und stellt euch drauf. Von dort aus schaut ihr hoch zum <b>Rathaus</b>.",
+  { title:"Weihnachtsmarkt", help:{img:"img/mauritius.jpg", text:"Da oben auf dem Giebel steht er! Mit Stab in der Hand."}, img:"img/optiker.jpg", clue:"In der Nähe sorgt jemand für Durchblick.", walk:"Sucht diesen Punkt auf dem Boden und stellt euch drauf. Von dort aus schaut ihr hoch zum <b>Rathaus</b>.",
     task:"Oben auf dem Rathaus steht Mauritius mit einem Stab. Der Stab ist genau 31 cm lang. Jedes Team schneidet eine Schnur ab, die so lang ist, wie ihr 31 cm schätzt. Der Zollstock entscheidet!",
     q:"Wir suchen einen Snack. Wenn er zubereitet wird, riecht man ihn oft schon von Weitem. Und eigentlich sollte er genau so lang sein wie der Stab von Mauritius. Was ist es?",
     facts:["Der Stab von Mauritius ist genau so lang wie eine rohe Coburger Bratwurst, nämlich 31 cm. Deshalb nennen die Coburger ihn das „Bratwurstmännle“!","Coburger Bratwürste werden über Kiefernzapfen gegrillt.","Das Denkmal in der Mitte vom Platz steht seit 1865.","<b>Merkzahl fürs Matheduell: 31</b> (cm Stab). Ist schon für euch gespeichert!"] },
@@ -209,6 +216,14 @@ function gotHTML(i){
   return `<div class="got"><p class="gotlabel">Richtig! Euer Buchstabe für das Lösungswort:</p>
     <div class="word">${[...word].map((c,j)=>`<span class="${j===k?"bx":"wl"}">${c}</span>`).join("")}</div></div>`;
 }
+function helpHTML(i){
+  const h = ST[i].help; if (!h) return "";
+  const on = S.help && S.help[i];
+  return on ? `<div class="block helpbox"><h3>Hilfe!</h3><img src="${h.img}" alt="Foto vom Rathausgiebel mit der Mauritius-Figur"><p>${h.text}</p></div>`
+            : `<button class="helpbtn" id="help">Ich brauche Hiiiiilfe</button>`;
+}
+function pinkMode(){ const on = !!(S.help && S.help[S.step]); document.body.classList.toggle("pink", on);
+  document.querySelector('meta[name="theme-color"]').content = on ? "#d81b7f" : "#16213b"; }
 function hintHTML(i){
   const n = ST[i+1]; if (!n) return "";
   return `<div class="block hint"><h3>${i===0 ? "② Hinweis zur ersten Station" : "③ Hinweis zur nächsten Station"}</h3>
@@ -221,7 +236,7 @@ function leaderSkip(i){ return `<button class="link" id="skipT">Spielleiter: Sta
   <div class="inline" id="skip" hidden><input type="password" inputmode="numeric" id="pin" placeholder="PIN" style="max-width:140px"><button id="pinGo">OK</button></div>`; }
 
 function render(){
-  dots();
+  dots(); pinkMode();
   const i = S.step, st = ST[i], el = $("screen");
   const head = `<div class="head"><span class="num${st.kind?" red":""}">${st.kind==="start"?"Start":st.kind==="final"?"Ziel":i}</span><div><h2>${st.title}</h2></div></div>`;
 
@@ -305,12 +320,13 @@ function render(){
     ${st.stairs ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
     ${st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>
     ${done ? `${gotHTML(i)}${factsHTML(st)}${nextBtn(i)}`
-           : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}`}
+           : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${helpHTML(i)}${leaderSkip(i)}`}
   </div>`}`;
   if (st.stairs){
     if (!S.solved[i]) $("est").oninput = e => { S.est=e.target.value; save(); };
     $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
+  if ($("help")) $("help").onclick = () => { S.help = S.help || {}; S.help[i] = true; save(); render(); };
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
   if ($("check")) $("check").onclick = async () => {
     if (await matches(String(i), $("ans").value)) { solve(i); if (ST[i].gta) showGTA(()=>window.scrollTo({top:0})); }
