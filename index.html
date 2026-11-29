@@ -301,7 +301,6 @@ function render(){
       <div class="block q"><h3>② Buchstaben-Frage</h3><p>Wer spricht im Gericht das Urteil? Heute ist es Paul!</p></div>
       ${done?`${gotHTML(i)}`:`<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort">
       <button class="go" id="calcGo">Ergebnis und Antwort prüfen</button><div class="msg" id="msg"></div>`}
-      <div id="after" ${done?"":"hidden"}>${factsHTML(st)}</div>
       <div id="nextWrap" ${done?"":"hidden"}>${nextBtn(i)}</div>
       ${done?"":leaderSkip(i)}</div>`;
     ["m1","m2","m3","m4","m5","m6","m7","mr"].forEach(k => $(k).oninput = e => { S[k]=e.target.value; save(); });
