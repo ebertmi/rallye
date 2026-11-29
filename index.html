@@ -63,7 +63,11 @@ button.minus{background:var(--berry);color:#fff;padding:7px 12px}
 button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-decoration:underline;font-size:.85rem}
 .msg{min-height:1.3em;font-weight:800}
 .msg.bad{color:var(--berry)} .msg.ok{color:var(--pine)}
-.gotletter{display:flex;align-items:center;gap:12px;font-weight:800}
+.got{display:flex;flex-direction:column;gap:8px}
+.gotlabel{font-weight:800}
+.word{display:flex;flex-wrap:wrap;gap:2px;align-items:center}
+.word .wl{font-family:var(--display);font-size:1.35rem;color:var(--ink);opacity:.75;width:22px;text-align:center}
+.word .bx{width:40px;height:48px;font-size:1.6rem;box-shadow:0 0 0 3px rgba(255,181,71,.25)}
 .bx{width:44px;height:52px;border:2.5px solid var(--lantern);border-radius:8px;display:grid;place-items:center;font-family:var(--display);font-size:1.7rem;color:var(--lantern);background:rgba(255,181,71,.12)}
 .letters{display:flex;gap:6px;flex-wrap:wrap}
 .op{font-family:var(--display);font-size:1.8rem;color:var(--lantern);text-align:right;padding-right:36px;line-height:1;margin:-6px 0}
@@ -126,6 +130,7 @@ const H = {
   word:["e0ead436f8fe01f5"], pin:["de650d61f5bd166a"]
 };
 const L = ["","Qg==","RQ==","VA==","QQ==","TA==","Ug=="];
+const W = [["",0],["QlJBVFdVUlNU",0],["R1VSS0U=",4],["VklDVE9SSUE=",3],["R1RB",2],["TEVJVEVS",0],["UklDSFRFUg==",0]];
 
 const ST = [
   { kind:"start", title:"Albertsplatz", walk:"Hier geht es los.",
@@ -177,6 +182,11 @@ function dots(){
   $("aura").textContent = S.aura;
 }
 function factsHTML(st){ return st.facts ? `<div class="block fact"><h3>Wusstet ihr?</h3><ul>${st.facts.map(f=>`<li>${f}</li>`).join("")}</ul></div>` : ""; }
+function gotHTML(i){
+  const [w,k] = W[i], word = atob(w);
+  return `<div class="got"><p class="gotlabel">Richtig! Euer Buchstabe für das Lösungswort:</p>
+    <div class="word">${[...word].map((c,j)=>`<span class="${j===k?"bx":"wl"}">${c}</span>`).join("")}</div></div>`;
+}
 function hintHTML(i){
   const n = ST[i+1]; if (!n) return "";
   return `<div class="block hint"><h3>${i===0 ? "② Hinweis zur ersten Station" : "③ Hinweis zur nächsten Station"}</h3>
@@ -231,7 +241,7 @@ function render(){
       <div class="row"><label for="mr"><b>Euer Ergebnis</b></label><input type="number" inputmode="numeric" id="mr" value="${S.mr}"></div>
       <div class="big" id="six" ${done?"":"hidden"}>SIX-SEVEN!</div>
       <div class="block q"><h3>② Buchstaben-Frage</h3><p>Wer spricht im Gericht das Urteil? Heute ist es Paul!</p></div>
-      ${done?`<div class="gotletter"><span class="bx">${atob(L[i])}</span><span>Euer Buchstabe für das Lösungswort!</span></div>`:`<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort">
+      ${done?`${gotHTML(i)}`:`<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort">
       <button class="go" id="calcGo">Ergebnis und Antwort prüfen</button><div class="msg" id="msg"></div>`}
       <div id="after" ${done?"":"hidden"}>${factsHTML(st)}</div>
       <div id="nextWrap" ${done?"":"hidden"}>${nextBtn(i)}</div>
@@ -272,7 +282,7 @@ function render(){
     <div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>
     ${st.stairs ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
     ${st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>
-    ${done ? `<div class="gotletter"><span class="bx">${atob(L[i])}</span><span>Euer Buchstabe für das Lösungswort!</span></div>${factsHTML(st)}${nextBtn(i)}`
+    ${done ? `${gotHTML(i)}${factsHTML(st)}${nextBtn(i)}`
            : `<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort"><button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}`}
   </div>`}`;
   if (st.stairs){
