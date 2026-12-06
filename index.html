@@ -389,7 +389,7 @@ function render(){
   if ($("help")) $("help").onclick = () => { S.help = S.help || {}; S.help[i] = true; save(); render(); };
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
   if ($("check")) $("check").onclick = async () => {
-    if (await matches(String(i), $("ans").value)) { if (ST[i].gta) playYeah(); solve(i); if (ST[i].gta) showGTA(()=>window.scrollTo({top:0})); }
+    if (await matches(String(i), $("ans").value)) { if (ST[i].gta) { playYeah(null,true); playOhYeah(2); } solve(i); if (ST[i].gta) showGTA(()=>window.scrollTo({top:0})); }
     else { $("msg").className="msg bad"; $("msg").textContent="Leider falsch. Schere, nochmal!"; }
   };
   wireCommon(i);
@@ -441,18 +441,35 @@ function panelSVG(k){
   const [a,b]=SKY[k];
   return `<svg viewBox="0 0 120 120" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="120" height="120" fill="url(#g${k})"/>${ART[k]}</svg>`;
 }
-/* Sound: selbst erzeugter Gitarren-Powerchord + gesprochenes „Ooooh yeaaah“ (keine fremden Audiodateien) */
+/* Sound: „Ooooh yeah“ aus sound/oh-yeah.mp3 (tiefer gepitcht, langes Oh) über WebAudio,
+   damit es auch zeitversetzt (GTA-Logo) auf dem iPhone spielt. Fallback: Synth + Sprachausgabe. */
+let AC0=null, YEAH=null;
+const YEAH_RAW = fetch("sound/oh-yeah.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+function audioCtx(){
+  try { const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
+    if(!AC0) AC0=new AC(); if(AC0.state==="suspended") AC0.resume(); return AC0; } catch(e){ return null; }
+}
+async function playOhYeah(delay, fallbackText){
+  const ac=audioCtx(); /* im Klick erzeugen = vom Browser freigegeben */
+  const at = ac ? ac.currentTime+(delay||0) : 0;
+  try {
+    if(!ac) throw 0;
+    if(!YEAH){ const raw=await YEAH_RAW; if(!raw) throw 0;
+      YEAH=await new Promise((ok,err)=>ac.decodeAudioData(raw.slice(0),ok,err)); }
+    const src=ac.createBufferSource(), g=ac.createGain(); g.gain.value=1;
+    src.buffer=YEAH; src.connect(g); g.connect(ac.destination); src.start(Math.max(at, ac.currentTime));
+  } catch(e){ setTimeout(()=>playYeah(fallbackText), (delay||0)*1000); }
+}
 function weberEgg(){
-  const au = new Audio("sound/oh-yeah.mp3");
-  au.play().catch(() => playYeah("Ooooooh, yeaaaaah! Weber is in da house!"));
+  playOhYeah(0, "Ooooooh, yeaaaaah! Weber is in da house!");
   const ov=document.createElement("div"); ov.id="weber"; ov.setAttribute("role","status");
   ov.innerHTML=`<div class="wb"><div class="wb1">Ooooh yeaaah!</div><div class="wb2">Weber is in da house!!</div><div class="wb3">🎸🔥🎸</div></div>`;
   document.body.appendChild(ov); const close=()=>ov.remove(); ov.onclick=close; setTimeout(close,4500);
 }
-function playYeah(text){
+function playYeah(text, chordOnly){
   try {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) throw 0;
-    const ac = new AC(), t = ac.currentTime;
+    const ac = audioCtx(); if (!ac) throw 0;
+    const t = ac.currentTime;
     const shaper = ac.createWaveShaper(), n = 1024, curve = new Float32Array(n);
     for (let k=0;k<n;k++){ const x=k*2/n-1; curve[k]=Math.tanh(x*6); } shaper.curve = curve;
     const out = ac.createGain(); out.gain.value = 0.25; shaper.connect(out); out.connect(ac.destination);
@@ -464,6 +481,7 @@ function playYeah(text){
       o.connect(g); g.connect(shaper); o.start(t+at); o.stop(t+at+len+.05);
     }));
   } catch(e) {}
+  if (chordOnly) return;
   try {
     if (!("speechSynthesis" in window)) return;
     const u = new SpeechSynthesisUtterance(text || "Ooooooh, yeaaaaaah!");
