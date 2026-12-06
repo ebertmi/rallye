@@ -137,7 +137,7 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
 #weber .wb1{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.6rem);color:#ffd23f;text-shadow:4px 4px 0 #ff4f9a;transform:rotate(-4deg)}
-#weber .wb2{font-family:var(--display);font-size:clamp(1.6rem,8vw,2.4rem);color:#7ef9ff;text-shadow:3px 3px 0 #1a0b2e;margin-top:10px}
+#weber .wb2{overflow-wrap:anywhere;font-family:var(--display);font-size:clamp(1.6rem,8vw,2.4rem);color:#7ef9ff;text-shadow:3px 3px 0 #1a0b2e;margin-top:10px}
 #weber .wb3{font-size:2.4rem;margin-top:10px}
 @keyframes wbIn{from{transform:scale(.3);opacity:0}}
 </style>
@@ -292,7 +292,7 @@ function render(){
         <input type="text" id="team" autocomplete="off" value="${esc(S.team)}" placeholder="z. B. Die Bratwurst-Crew">
         <button class="go" id="teamGo">Team speichern</button><div class="msg" id="msg"></div></div>`;
       $("team").oninput = e => { S.team = e.target.value; save(); };
-      $("teamGo").onclick = () => { if (!S.team.trim()){ $("msg").className="msg bad"; $("msg").textContent="Erst einen Teamnamen eintragen."; return; } S.teamSet = true; save(); render(); if (/^(weber|webba)$/i.test(S.team.trim())) weberEgg(); };
+      $("teamGo").onclick = () => { if (!S.team.trim()){ $("msg").className="msg bad"; $("msg").textContent="Erst einen Teamnamen eintragen."; return; } S.teamSet = true; save(); render(); teamEgg(S.team.trim()); };
       return;
     }
     el.innerHTML = `<div class="card">${head}
@@ -465,10 +465,11 @@ function oops(){
   if (S.oops) return; S.oops = 1; save();
   try { const a = new Audio("sound/falsch.mp3"); a.play().catch(()=>{}); } catch(e) {}
 }
-function weberEgg(){
-  playOhYeah(0, "Ooooooh, yeaaaaah! Weber is in da house!");
+function teamEgg(name){
+  playOhYeah(0, `Ooooooh, yeaaaaah! ${name} is in da house!`);
   const ov=document.createElement("div"); ov.id="weber"; ov.setAttribute("role","status");
-  ov.innerHTML=`<div class="wb"><div class="wb1">Ooooh yeaaah!</div><div class="wb2">Weber is in da house!!</div><div class="wb3">🎸🔥🎸</div></div>`;
+  ov.innerHTML=`<div class="wb"><div class="wb1">Ooooh yeaaah!</div><div class="wb2"></div><div class="wb3">🎸🔥🎸</div></div>`;
+  ov.querySelector(".wb2").textContent = `${name} is in da house!!`;
   document.body.appendChild(ov); const close=()=>ov.remove(); ov.onclick=close; setTimeout(close,4500);
 }
 function playYeah(text, chordOnly){
