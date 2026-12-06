@@ -342,10 +342,10 @@ function render(){
     if ($("calcGo")) $("calcGo").onclick = async () => {
       const n = ["m1","m2","m3","m4","m5","m6","m7","mr"].map(k => Number(S[k]));
       const wrongIn = n[0]!==31 ? "Die Länge vom Stab stimmt noch nicht." : n[1]!==75 ? "Das Alter von Gurken-Alex stimmt noch nicht. Denkt an die Fangfrage!" : n[2]!==12 ? "Die Jahre ohne Gericht stimmen noch nicht." : n[3]!==11 ? "Wie alt ist Paul heute?" : n[4]!==18 ? "Die Spitzen der Ehrenburg stimmen noch nicht." : n[5]!==50 ? "Die Stufen der Sturmstreppe stimmen noch nicht." : n[6]!==68 ? "Die Zahl aus dem Geocache stimmt noch nicht. Schaut auf euren Zettel!" : "";
-      if (wrongIn) { $("msg").className="msg bad"; $("msg").textContent = wrongIn; return; }
-      if (n[7]!==67) { $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
+      if (wrongIn) { oops(); $("msg").className="msg bad"; $("msg").textContent = wrongIn; return; }
+      if (n[7]!==67) { oops(); $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
       $("six").hidden = false;
-      if (!(await matches(String(i), $("ans").value))) { $("msg").className="msg bad"; $("msg").textContent = "Rechnung stimmt! Aber die Buchstaben-Frage noch nicht."; return; }
+      if (!(await matches(String(i), $("ans").value))) { oops(); $("msg").className="msg bad"; $("msg").textContent = "Rechnung stimmt! Aber die Buchstaben-Frage noch nicht."; return; }
       solve(i);
     };
     wireCommon(i);
@@ -361,7 +361,7 @@ function render(){
       <button class="go" id="check">Prüfen</button><div class="msg" id="msg"></div></div>`;
     if (!S.won) $("check").onclick = async () => {
       if (await matches("word", $("word").value)) { S.won = true; S.aura += 100; save(); render(); }
-      else { $("msg").className="msg bad"; $("msg").textContent="Noch nicht. Schere, nochmal probieren!"; }
+      else { oops(); $("msg").className="msg bad"; $("msg").textContent="Noch nicht. Schere, nochmal probieren!"; }
     };
     return;
   }
@@ -384,13 +384,13 @@ function render(){
   }
   if ($("cntGo")) $("cntGo").onclick = () => {
     if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); S.aura += 67; save(); render(); }
-    else { $("cmsg").className="msg bad"; $("cmsg").textContent = st.count.wrong; }
+    else { oops(); $("cmsg").className="msg bad"; $("cmsg").textContent = st.count.wrong; }
   };
   if ($("help")) $("help").onclick = () => { S.help = S.help || {}; S.help[i] = true; save(); render(); };
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
   if ($("check")) $("check").onclick = async () => {
     if (await matches(String(i), $("ans").value)) { if (ST[i].gta) { playYeah(null,true); playOhYeah(2); } solve(i); if (ST[i].gta) showGTA(()=>window.scrollTo({top:0})); }
-    else { $("msg").className="msg bad"; $("msg").textContent="Leider falsch. Schere, nochmal!"; }
+    else { oops(); $("msg").className="msg bad"; $("msg").textContent="Leider falsch. Schere, nochmal!"; }
   };
   wireCommon(i);
 }
@@ -398,7 +398,7 @@ function render(){
 function wireCommon(i){
   if ($("gateGo")) $("gateGo").onclick = () => { const g = ST[i].gate;
     if (Number($("gateIn").value) === g.answer){ S[g.key] = String(g.answer); save(); render(); }
-    else { $("gmsg").className="msg bad"; $("gmsg").textContent = g.wrong; } };
+    else { oops(); $("gmsg").className="msg bad"; $("gmsg").textContent = g.wrong; } };
   if ($("next")) $("next").onclick = () => go(i+1);
   if ($("skipT")) $("skipT").onclick = () => { $("skip").hidden = !$("skip").hidden; };
   if ($("pinGo")) $("pinGo").onclick = async () => { if (await matches("pin", $("pin").value)) solve(i); };
@@ -459,6 +459,11 @@ async function playOhYeah(delay, fallbackText){
     const src=ac.createBufferSource(), g=ac.createGain(); g.gain.value=1;
     src.buffer=YEAH; src.connect(g); g.connect(ac.destination); src.start(Math.max(at, ac.currentTime));
   } catch(e){ setTimeout(()=>playYeah(fallbackText), (delay||0)*1000); }
+}
+/* Falsche Antwort: Schrei-Sound, aber pro Rallye nur ein einziges Mal (gemerkt in S.oops) */
+function oops(){
+  if (S.oops) return; S.oops = 1; save();
+  try { const a = new Audio("sound/falsch.mp3"); a.play().catch(()=>{}); } catch(e) {}
 }
 function weberEgg(){
   playOhYeah(0, "Ooooooh, yeaaaaah! Weber is in da house!");
