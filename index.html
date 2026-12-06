@@ -443,7 +443,8 @@ function panelSVG(k){
 }
 /* Sound: selbst erzeugter Gitarren-Powerchord + gesprochenes „Ooooh yeaaah“ (keine fremden Audiodateien) */
 function weberEgg(){
-  playYeah("Ooooooh, yeaaaaah! Weber is in da house!");
+  const au = new Audio("sound/oh-yeah.mp3");
+  au.play().catch(() => playYeah("Ooooooh, yeaaaaah! Weber is in da house!"));
   const ov=document.createElement("div"); ov.id="weber"; ov.setAttribute("role","status");
   ov.innerHTML=`<div class="wb"><div class="wb1">Ooooh yeaaah!</div><div class="wb2">Weber is in da house!!</div><div class="wb3">🎸🔥🎸</div></div>`;
   document.body.appendChild(ov); const close=()=>ov.remove(); ov.onclick=close; setTimeout(close,4500);
