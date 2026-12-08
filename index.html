@@ -523,7 +523,7 @@ function wahWah(){
 const DV_LEVELS = [
   { name:"Ganz einfach…", spawn:20, door:{x:372,y:200}, floor:[[0,140],[140,190,100],[190,260],[260,300,232],[300,400]], spikes:[], crush:[], tip:"Der Boden ist nicht euer Freund." },
   { name:"Vorsicht, spitz!", spawn:20, door:{x:372,y:200}, floor:[[0,400]], spikes:[[150,190,118],[240,258,0]], crush:[], tip:"Was man sieht, ist nicht alles." },
-  { name:"Fast geschafft!", spawn:20, door:{x:372,y:200,run:330,to:40}, floor:[[0,400]], spikes:[], crush:[[200,240,160]], tip:"Manchmal hilft Warten. Und Zurücklaufen." }
+  { name:"Fast geschafft!", spawn:20, door:{x:372,y:200,run:330,to:40}, floor:[[0,400]], spikes:[], crush:[[200,240,160],[100,140,172,1]], tip:"Manchmal hilft Warten. Auch auf dem Rückweg!" }
 ];
 function devilGame(onWin, who){
   const ov = document.createElement("div"); ov.id = "devil";
@@ -551,7 +551,7 @@ function devilGame(onWin, who){
     P = {x:L.spawn, y:FLOOR-24, w:16, h:24, vx:0, vy:0, ground:true, face:1};
     F = L.floor.map(([a,b,t]) => ({x:a, w:b-a, y:FLOOR, t:t||0, fall:false, vy:0}));
     SP = L.spikes.map(([a,b,t]) => ({x:a, w:b-a, t:t||0, h:t?0:10}));
-    CR = L.crush.map(([a,b,t]) => ({x:a, w:b-a, h:25, y:-40, t, on:false, vy:0, done:false}));
+    CR = L.crush.map(([a,b,t,back]) => ({x:a, w:b-a, h:25, y:-40, t, back:!!back, on:false, vy:0, done:false}));
     D = {x:L.door.x, y:L.door.y, run:L.door.run||0, to:L.door.to||0, moving:false};
     ov.querySelector("#dlv").textContent = `Level ${lv+1}/${DV_LEVELS.length}: ${L.name}`;
     ov.querySelector("#dtip").textContent = deaths >= 3 ? "Tipp: " + L.tip : "Lauft zur Tür!";
@@ -572,7 +572,7 @@ function devilGame(onWin, who){
     const front = P.x + P.w;
     F.forEach(f => { if (f.t && !f.fall && front > f.t) f.fall = true; if (f.fall){ f.vy += .6; f.y += f.vy; } });
     SP.forEach(s => { if (s.t && front > s.t && s.h < 10) s.h = Math.min(10, s.h + 2.5); });
-    CR.forEach(c => { if (!c.on && !c.done && front > c.t) c.on = true;
+    CR.forEach(c => { if (!c.on && !c.done && (c.back ? D.moving && P.x < c.t : front > c.t)) c.on = true;
       if (c.on){ c.vy += 1.1; c.y += c.vy; if (c.y >= FLOOR - c.h){ c.y = FLOOR - c.h; c.on = false; c.done = true; } if (hit(P,c)) die(); } });
     if (D.run && !D.moving && P.x > D.run) D.moving = true;
     if (D.moving && D.x > D.to){ D.x = Math.max(D.to, D.x - 7); }
