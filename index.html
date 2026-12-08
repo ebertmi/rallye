@@ -134,6 +134,17 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 .num::before{content:"";position:absolute;width:34px;height:29px;top:-17px;left:12px;transform:rotate(18deg);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M4 26 Q14 2 30 6 Q36 8 34 18 L30 16 Q26 26 36 26Z' fill='%23e2574c'/%3E%3Crect x='2' y='24' width='36' height='8' rx='4' fill='%23fff'/%3E%3Ccircle cx='34' cy='18' r='5' fill='%23fff'/%3E%3C/svg%3E") no-repeat center/contain}
 @media (prefers-reduced-motion:reduce){.garland .bulb{animation:none}}
 
+#devil{position:fixed;inset:0;z-index:55;background:#0d0520;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px 16px;touch-action:none;user-select:none;-webkit-user-select:none}
+#devil .dtop{width:100%;max-width:600px;display:flex;align-items:center;gap:10px;font-family:var(--display)}
+#devil .dtop b{flex:1;font-weight:400;font-size:1.15rem;color:#ffd23f}
+#devil #dclose{background:none;border:2px solid #fff6;color:#fff;border-radius:10px;width:40px;height:40px;font-size:1.1rem}
+#devil canvas{width:100%;max-width:600px;aspect-ratio:400/240;border-radius:12px;border:3px solid #ff4f9a;image-rendering:pixelated}
+#devil #dtip{margin:0;min-height:1.4em;text-align:center;color:#7ef9ff}
+#devil .dpad{width:100%;max-width:600px;display:flex;gap:12px}
+#devil .dpad button{flex:1;height:84px;border-radius:18px;border:3px solid #fff4;background:#2a1650;color:#fff;font-size:2.2rem;touch-action:none}
+#devil .dpad .dj{flex:1.3;background:#ff4f9a;border-color:#ffd23f}
+#devil .dpad button.on{transform:scale(.95);filter:brightness(1.3)}
+#devil .link{color:#fff}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
 #weber .wb1{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.6rem);color:#ffd23f;text-shadow:4px 4px 0 #ff4f9a;transform:rotate(-4deg)}
@@ -195,7 +206,7 @@ const ST = [
   { kind:"start", title:"Albertsplatz", walk:"Hier geht es los.",
     story:"Oben auf dem Coburger Rathaus steht seit 1750 der heilige Mauritius, der Schutzpatron der Stadt. Die Coburger haben ihm einen geheimen Spitznamen gegeben. Mauritius hat gehört, dass in der Stadt ein Name versteckt ist, der Coburg berühmt gemacht hat. Runterklettern kann er nicht, sonst wäre das ein Crashout vor der ganzen Stadt. Also helft ihr ihm: An jeder Station löst ihr eine Frage und bekommt einen Buchstaben. Am Ende bildet ihr daraus das Lösungswort.",
     task:"Findet hier am Platz ein Stück der alten Stadtmauer. Legt alle gleichzeitig eine Hand drauf, Beweisfoto!" },
-  { title:"Weihnachtsmarkt", help:{img:"img/mauritius.jpg", text:"Da oben auf dem Giebel steht er! Mit Stab in der Hand."}, img:"img/optiker.jpg", clue:"In der Nähe sorgt jemand für Durchblick.", walk:"Sucht diesen Punkt auf dem Boden und stellt euch drauf. Von dort aus schaut ihr hoch zum <b>Rathaus</b>.",
+  { title:"Weihnachtsmarkt", devil:true, help:{img:"img/mauritius.jpg", text:"Da oben auf dem Giebel steht er! Mit Stab in der Hand."}, img:"img/optiker.jpg", clue:"In der Nähe sorgt jemand für Durchblick.", walk:"Sucht diesen Punkt auf dem Boden und stellt euch drauf. Von dort aus schaut ihr hoch zum <b>Rathaus</b>.",
     task:"Oben auf dem Rathaus steht Mauritius mit einem Stab. Der Stab ist genau 31 cm lang. Jedes Team schneidet eine Schnur ab, die so lang ist, wie ihr 31 cm schätzt. Der Zollstock entscheidet!",
     q:"Wir suchen einen Snack. Wenn er zubereitet wird, riecht man ihn oft schon von Weitem. Und eigentlich sollte er genau so lang sein wie der Stab von Mauritius. Was ist es?",
     facts:["Der Stab von Mauritius ist genau so lang wie eine rohe Coburger Bratwurst, nämlich 31 cm. Deshalb nennen die Coburger ihn das „Bratwurstmännle“!","<b>Merkzahl fürs Matheduell: 31</b> (cm Stab). Ist schon für euch gespeichert!"] },
@@ -274,6 +285,8 @@ function nextBtn(i){
   const g = ST[i].gate;
   if (g && !S[g.key]) return `<div class="block hint"><h3>③ Bevor es weitergeht</h3><p>${g.label}</p>
     <input type="number" inputmode="numeric" id="gateIn" placeholder="Zahl vom Zettel"><button class="arrive" id="gateGo">Zahl prüfen</button><div class="msg" id="gmsg"></div></div>`;
+  if (ST[i].devil && !S.devil) return `<div class="block hint"><h3>③ Hinweis gesperrt! 🔒</h3><p>Den Hinweis zur nächsten Station gibt es erst, wenn ihr das <b>Fies-Level</b> schafft. Drei kurze Level, eine Tür. Klingt leicht? Ist es nicht. 😈</p>
+    <button class="arrive" id="devilGo">Minispiel starten</button></div>`;
   return `${hintHTML(i)}<button class="arrive" id="next">Wir sind da!</button>`;
 }
 function leaderSkip(i){ return `<button class="link" id="skipT">Spielleiter: Station freischalten</button>
@@ -407,6 +420,7 @@ function wireCommon(i){
     if (Number($("gateIn").value) === g.answer){ S[g.key] = String(g.answer); save(); render(); }
     else { oops(); $("gmsg").className="msg bad"; $("gmsg").textContent = g.wrong; } };
   if ($("next")) $("next").onclick = () => go(i+1);
+  if ($("devilGo")) $("devilGo").onclick = () => devilGame(() => { S.devil = 1; S.aura += 67; save(); render(); });
   if ($("skipT")) $("skipT").onclick = () => { $("skip").hidden = !$("skip").hidden; };
   if ($("pinGo")) $("pinGo").onclick = async () => { if (await matches("pin", $("pin").value)) solve(i); };
 }
@@ -494,6 +508,102 @@ function wahWah(){
       o.start(t); o2.start(t); o.stop(t+len+.05); o2.stop(t+len+.05);
     });
   } catch(e) {}
+}
+/* Minispiel „Fies-Level“: eigenes Troll-Jump'n'Run, 3 kurze Level. Geschafft = Hinweis frei. */
+const DV_LEVELS = [
+  { name:"Ganz einfach…", spawn:20, door:{x:372,y:200}, floor:[[0,140],[140,190,100],[190,260],[260,300,232],[300,400]], spikes:[], crush:[], tip:"Der Boden ist nicht euer Freund." },
+  { name:"Vorsicht, spitz!", spawn:20, door:{x:372,y:200}, floor:[[0,400]], spikes:[[150,190,118],[240,258,0],[322,350,296]], crush:[], tip:"Was man sieht, ist nicht alles." },
+  { name:"Fast geschafft!", spawn:20, door:{x:372,y:200,run:330,to:40}, floor:[[0,400]], spikes:[], crush:[[200,240,160]], tip:"Manchmal hilft Warten. Und Zurücklaufen." }
+];
+function devilGame(onWin){
+  const ov = document.createElement("div"); ov.id = "devil";
+  ov.innerHTML = `<div class="dtop"><b id="dlv"></b><span id="ddeaths">💀 0</span><button id="dclose" aria-label="Schließen">✕</button></div>
+    <canvas id="dcv" width="400" height="240" aria-label="Minispiel"></canvas>
+    <p id="dtip"></p>
+    <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
+    <div id="dgive" hidden><button class="link" id="dgiveBtn">Zu schwer? Spielleiter: überspringen</button><div class="inline" id="dskip" hidden><input type="password" inputmode="numeric" id="dpin" placeholder="PIN" style="max-width:140px"><button id="dpinGo">OK</button></div></div>`;
+  document.body.appendChild(ov); document.body.style.overflow = "hidden";
+  const cv = ov.querySelector("#dcv"), cx = cv.getContext("2d"), dpr = Math.min(3, window.devicePixelRatio||1);
+  cv.width = 400*dpr; cv.height = 240*dpr; cx.scale(dpr,dpr);
+  const keys = {L:false,R:false,J:false};
+  ov.querySelectorAll(".dpad button").forEach(b => {
+    const k = b.dataset.k, on = e => { e.preventDefault(); keys[k] = true; b.classList.add("on"); }, off = e => { e.preventDefault(); keys[k] = false; b.classList.remove("on"); };
+    b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
+    b.addEventListener("contextmenu", e => e.preventDefault());
+  });
+  const km = {ArrowLeft:"L",ArrowRight:"R",ArrowUp:"J"," ":"J"};
+  const kd = e => { if (km[e.key]) { keys[km[e.key]] = true; e.preventDefault(); } }, ku = e => { if (km[e.key]) keys[km[e.key]] = false; };
+  addEventListener("keydown", kd); addEventListener("keyup", ku);
+  let lv = 0, deaths = 0, P, F, SP, CR, D, dead = 0, fin = 0, raf = 0, last = 0, acc = 0;
+  const FLOOR = 200, G = .5, JV = -8.2, SPD = 2.4;
+  function load(){
+    const L = DV_LEVELS[lv];
+    P = {x:L.spawn, y:FLOOR-18, w:14, h:18, vx:0, vy:0, ground:true, face:1};
+    F = L.floor.map(([a,b,t]) => ({x:a, w:b-a, y:FLOOR, t:t||0, fall:false, vy:0}));
+    SP = L.spikes.map(([a,b,t]) => ({x:a, w:b-a, t:t||0, h:t?0:10}));
+    CR = L.crush.map(([a,b,t]) => ({x:a, w:b-a, h:25, y:-40, t, on:false, vy:0, done:false}));
+    D = {x:L.door.x, y:L.door.y, run:L.door.run||0, to:L.door.to||0, moving:false};
+    ov.querySelector("#dlv").textContent = `Level ${lv+1}/3: ${L.name}`;
+    ov.querySelector("#dtip").textContent = deaths >= 3 ? "Tipp: " + L.tip : "Lauft zur Tür!";
+  }
+  const hit = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
+  function solids(){ return F.map(f => ({x:f.x, y:f.y, w:f.w, h:40})).concat(CR.filter(c=>c.on||c.done).map(c => ({x:c.x, y:c.y, w:c.w, h:c.h}))); }
+  function die(){
+    if (dead) return; dead = 30; deaths++; ov.querySelector("#ddeaths").textContent = "💀 " + deaths;
+    if (deaths >= 15) ov.querySelector("#dgive").hidden = false;
+  }
+  function step(){
+    if (dead){ if (--dead === 0) load(); return; }
+    if (fin){ return; }
+    P.vx = (keys.R?SPD:0) - (keys.L?SPD:0); if (P.vx) P.face = Math.sign(P.vx);
+    if (keys.J && P.ground){ P.vy = JV; P.ground = false; }
+    if (!keys.J && P.vy < -3) P.vy = -3; /* kurz tippen = kleiner Sprung */
+    P.vy = Math.min(P.vy + G, 10);
+    const front = P.x + P.w;
+    F.forEach(f => { if (f.t && !f.fall && front > f.t) f.fall = true; if (f.fall){ f.vy += .6; f.y += f.vy; } });
+    SP.forEach(s => { if (s.t && front > s.t && s.h < 10) s.h = Math.min(10, s.h + 2.5); });
+    CR.forEach(c => { if (!c.on && !c.done && front > c.t) c.on = true;
+      if (c.on){ c.vy += 1.1; c.y += c.vy; if (c.y >= FLOOR - c.h){ c.y = FLOOR - c.h; c.on = false; c.done = true; } if (hit(P,c)) die(); } });
+    if (D.run && !D.moving && P.x > D.run) D.moving = true;
+    if (D.moving && D.x > D.to){ D.x = Math.max(D.to, D.x - 7); }
+    const S2 = solids();
+    P.x += P.vx; P.x = Math.max(0, Math.min(400-P.w, P.x));
+    S2.forEach(s => { if (hit(P,s)){ if (P.vx > 0) P.x = s.x - P.w; else if (P.vx < 0) P.x = s.x + s.w; } });
+    P.y += P.vy; P.ground = false;
+    S2.forEach(s => { if (hit(P,s)){ if (P.vy > 0){ P.y = s.y - P.h; P.vy = 0; P.ground = true; } else if (P.vy < 0){ P.y = s.y + s.h; P.vy = 0; } } });
+    if (P.y > 250) die();
+    SP.forEach(s => { if (s.h > 3 && hit(P, {x:s.x+2, y:FLOOR-s.h, w:s.w-4, h:s.h})) die(); });
+    if (!D.moving || D.x === D.to) if (hit(P, {x:D.x, y:D.y-28, w:20, h:28})){
+      if (lv < 2){ lv++; load(); } else { fin = 1; win(); }
+    }
+  }
+  function draw(){
+    cx.fillStyle = "#1a0b2e"; cx.fillRect(0,0,400,240);
+    cx.fillStyle = "rgba(255,255,255,.5)"; for (let k=0;k<30;k++) cx.fillRect((k*137)%400, (k*71)%150, 1.5, 1.5);
+    F.forEach(f => { cx.fillStyle = "#ff4f9a"; cx.fillRect(f.x, f.y, f.w, 40); cx.fillStyle = "#ffd23f"; cx.fillRect(f.x, f.y, f.w, 4); });
+    SP.forEach(s => { if (s.h <= 0) return; cx.fillStyle = "#e8e8ff"; for (let x = s.x; x < s.x+s.w-1; x += 8){ cx.beginPath(); cx.moveTo(x, FLOOR); cx.lineTo(x+4, FLOOR-s.h); cx.lineTo(x+8, FLOOR); cx.fill(); } });
+    CR.forEach(c => { cx.fillStyle = "#7ef9ff"; cx.fillRect(c.x, c.y, c.w, c.h); cx.fillStyle = "#1a0b2e"; cx.fillRect(c.x+8, c.y+8, 6, 4); cx.fillRect(c.x+c.w-14, c.y+8, 6, 4); cx.fillRect(c.x+10, c.y+17, c.w-20, 3); });
+    cx.fillStyle = "#ffd23f"; cx.fillRect(D.x, D.y-28, 20, 28); cx.fillStyle = "#1a0b2e"; cx.fillRect(D.x+3, D.y-25, 14, 25); cx.fillStyle = "#ffd23f"; cx.fillRect(D.x+13, D.y-13, 2, 2);
+    if (!dead){ cx.fillStyle = "#ffffff"; cx.fillRect(P.x, P.y, P.w, P.h); cx.fillStyle = "#1a0b2e"; const ex = P.face > 0 ? P.x+7 : P.x+2; cx.fillRect(ex, P.y+4, 2, 3); cx.fillRect(ex+3, P.y+4, 2, 3); }
+    else { cx.fillStyle = "#ff4f9a"; cx.font = "bold 28px Lilita One, sans-serif"; cx.textAlign = "center"; cx.fillText(["HAHA!","Upsi!","Nochmal!","Fies, oder?","Gaaanz knapp!"][deaths%5], 200, 110); }
+  }
+  function loop(t){
+    raf = requestAnimationFrame(loop);
+    if (!last) last = t; acc += Math.min(100, t - last); last = t;
+    while (acc >= 1000/60){ step(); acc -= 1000/60; }
+    draw();
+  }
+  function close(){ cancelAnimationFrame(raf); removeEventListener("keydown", kd); removeEventListener("keyup", ku); document.body.style.overflow = ""; ov.remove(); }
+  function win(){
+    try { playOhYeah(0); } catch(e) {}
+    ov.querySelector("#dtip").textContent = deaths === 0 ? "Ohne einen Tod?! Absolute Legende!" : `Geschafft! Nach ${deaths} Toden.`;
+    setTimeout(() => { close(); onWin(); }, 1600);
+  }
+  ov.querySelector("#dclose").onclick = close;
+  ov.querySelector("#dgiveBtn").onclick = () => { ov.querySelector("#dskip").hidden = false; };
+  ov.querySelector("#dpinGo").onclick = async () => { if (await matches("pin", ov.querySelector("#dpin").value)) { close(); onWin(); } };
+  load(); raf = requestAnimationFrame(loop);
+  window.__dv = { get P(){return P}, get lv(){return lv}, get deaths(){return deaths}, keys, step };
 }
 function teamEgg(name){
   playOhYeah(0, `Ooooooh, yeaaaaah! ${name} is in da house!`);
