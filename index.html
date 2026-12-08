@@ -285,7 +285,7 @@ function nextBtn(i){
   const g = ST[i].gate;
   if (g && !S[g.key]) return `<div class="block hint"><h3>③ Bevor es weitergeht</h3><p>${g.label}</p>
     <input type="number" inputmode="numeric" id="gateIn" placeholder="Zahl vom Zettel"><button class="arrive" id="gateGo">Zahl prüfen</button><div class="msg" id="gmsg"></div></div>`;
-  if (ST[i].devil && !S.devil) return `<div class="block hint"><h3>③ Hinweis gesperrt! 🔒</h3><p>Den Hinweis zur nächsten Station gibt es erst, wenn ihr das <b>Fies-Level</b> schafft. Eure Figur muss nur zur Tür. Klingt leicht? Ist es nicht. 😈 Wählt eure Figur:</p>
+  if (ST[i].devil && !S.devil) return `<div class="block hint"><h3>③ Hinweis gesperrt! 🔒</h3><p>Den Hinweis zur nächsten Station gibt es erst, wenn ihr das <b>Fies-Level</b> schafft. Drei kurze Level, eure Figur muss nur zur Tür. Klingt leicht? Ist es nicht. 😈 Wählt eure Figur:</p>
     <button class="arrive" id="devilGo">🎅 Als Nikolaus spielen</button><button class="arrive" id="devilGo2">🥒 Als Gurke spielen</button></div>`;
   return `${hintHTML(i)}<button class="arrive" id="next">Wir sind da!</button>`;
 }
@@ -511,9 +511,11 @@ function wahWah(){
     });
   } catch(e) {}
 }
-/* Minispiel „Fies-Level“: eigenes Troll-Jump'n'Run mit Nikolaus oder Gurke, ein Level. Geschafft = Hinweis frei. */
+/* Minispiel „Fies-Level“: eigenes Troll-Jump'n'Run mit Nikolaus oder Gurke, 3 kurze Level. Geschafft = Hinweis frei. */
 const DV_LEVELS = [
-  { name:"Ab zur Tür!", spawn:20, door:{x:372,y:200,run:330,to:40}, floor:[[0,110],[110,160,78],[160,400]], spikes:[[220,250,188]], crush:[], tip:"Der Boden lügt, Stacheln kommen plötzlich, und die Tür ist feige. Lauft auch mal zurück!" }
+  { name:"Ganz einfach…", spawn:20, door:{x:372,y:200}, floor:[[0,140],[140,190,100],[190,260],[260,300,232],[300,400]], spikes:[], crush:[], tip:"Der Boden ist nicht euer Freund." },
+  { name:"Vorsicht, spitz!", spawn:20, door:{x:372,y:200}, floor:[[0,400]], spikes:[[150,190,118],[240,258,0]], crush:[], tip:"Was man sieht, ist nicht alles." },
+  { name:"Fast geschafft!", spawn:20, door:{x:372,y:200,run:330,to:40}, floor:[[0,400]], spikes:[], crush:[[200,240,160]], tip:"Manchmal hilft Warten. Und Zurücklaufen." }
 ];
 function devilGame(onWin, who){
   const ov = document.createElement("div"); ov.id = "devil";
@@ -543,7 +545,7 @@ function devilGame(onWin, who){
     SP = L.spikes.map(([a,b,t]) => ({x:a, w:b-a, t:t||0, h:t?0:10}));
     CR = L.crush.map(([a,b,t]) => ({x:a, w:b-a, h:25, y:-40, t, on:false, vy:0, done:false}));
     D = {x:L.door.x, y:L.door.y, run:L.door.run||0, to:L.door.to||0, moving:false};
-    ov.querySelector("#dlv").textContent = L.name;
+    ov.querySelector("#dlv").textContent = `Level ${lv+1}/${DV_LEVELS.length}: ${L.name}`;
     ov.querySelector("#dtip").textContent = deaths >= 3 ? "Tipp: " + L.tip : "Lauft zur Tür!";
   }
   const hit = (a,b) => a.x < b.x+b.w && a.x+a.w > b.x && a.y < b.y+b.h && a.y+a.h > b.y;
