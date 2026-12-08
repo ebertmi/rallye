@@ -301,15 +301,15 @@ function render(){
     if (!S.teamSet){
       el.innerHTML = `<div class="card">${head}
         <div class="block"><h3>Die Geschichte</h3><p>${st.story}</p></div>
-        <label for="team"><b>Euer Teamname</b></label>
-        <input type="text" id="team" autocomplete="off" value="${esc(S.team)}" placeholder="z. B. Die Bratwurst-Crew">
-        <button class="go" id="teamGo">Team speichern</button><div class="msg" id="msg"></div></div>`;
+        <label for="team"><b>Eure Namen</b></label>
+        <input type="text" id="team" autocomplete="off" value="${esc(S.team)}" placeholder="z. B. Paul, Max und Leo">
+        <button class="go" id="teamGo">Los geht's!</button><div class="msg" id="msg"></div></div>`;
       $("team").oninput = e => { S.team = e.target.value; save(); };
-      $("teamGo").onclick = () => { if (!S.team.trim()){ $("msg").className="msg bad"; $("msg").textContent="Erst einen Teamnamen eintragen."; return; } S.teamSet = true; save(); render(); teamEgg(S.team.trim()); };
+      $("teamGo").onclick = () => { if (!S.team.trim()){ $("msg").className="msg bad"; $("msg").textContent="Erst eure Namen eintragen."; return; } S.teamSet = true; save(); render(); teamEgg(S.team.trim()); };
       return;
     }
     el.innerHTML = `<div class="card">${head}
-      <p>Team <b>${esc(S.team)}</b>, los geht's!</p>
+      <p>Hallo <b>${esc(S.team)}</b>, los geht's!</p>
       ${S.started ? doneLine("Aufgabe erledigt: Stadtmauer-Foto") : `<div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>`}
       ${S.started ? nextBtn(i) : `<button class="go" id="start">Aufgabe erledigt!</button>`}</div>`;
     if ($("start")) $("start").onclick = () => { S.started = true; save(); render(); };
@@ -629,10 +629,10 @@ function devilGame(onWin, who){
   window.__dv = { get P(){return P}, get lv(){return lv}, get deaths(){return deaths}, keys, step };
 }
 function teamEgg(name){
-  playOhYeah(0, `Ooooooh, yeaaaaah! ${name} is in da house!`);
+  playOhYeah(0, `Ooooooh, yeaaaaah! ${name} in da house!`);
   const ov=document.createElement("div"); ov.id="weber"; ov.setAttribute("role","status");
   ov.innerHTML=`<div class="wb"><div class="wb1">Ooooh yeaaah!</div><div class="wb2"></div><div class="wb3">🎸🔥🎸</div></div>`;
-  ov.querySelector(".wb2").textContent = `${name} is in da house!!`;
+  ov.querySelector(".wb2").textContent = `${name} ${/,|&|\+|\bund\b|\band\b/i.test(name) ? "are" : "is"} in da house!!`;
   document.body.appendChild(ov); const close=()=>ov.remove(); ov.onclick=close; setTimeout(close,4500);
 }
 function playYeah(text, chordOnly){
