@@ -144,6 +144,11 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 #devil .dpad .dj{flex:1.3;background:#ff4f9a;border-color:#ffd23f}
 #devil .dpad button.on{transform:scale(.95);filter:brightness(1.3)}
 #devil .link{color:#fff}
+.rvimg{position:relative;overflow:hidden;border-radius:12px;aspect-ratio:3/2;background:#000;margin:8px 0 12px}
+.rvimg img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 50%}
+.rv label{display:flex;justify-content:space-between;font-weight:800;margin-top:10px}
+.rv input[type=range]{width:100%;height:44px;accent-color:var(--violet,#7a3cff);touch-action:pan-y}
+.rvbar{height:12px;border-radius:6px;background:#0002;overflow:hidden;margin:10px 0 4px}.rvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4f9a,#ffd23f,#3fae4f);transition:width .2s}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
 #weber .wb1{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.6rem);color:#ffd23f;text-shadow:4px 4px 0 #ff4f9a;transform:rotate(-4deg)}
@@ -224,12 +229,12 @@ const ST = [
     task:"Jetzt wird es geheim: In der Nähe der Schule ist ein Geocache versteckt. Hinweis:<br><i>„Schule ist cool, das ist ja klar – doch bleibt nicht ewig, sonst liegt ihr bald da!“</i><br>Sucht ein altes Schild, auf dem <b>Friedhof</b> steht, und schaut dahinter! Im Cache steckt ein Zettel mit einer <b>geheimen Zahl</b> fürs Matheduell, eurer Buchstaben-Frage und dem Hinweis zur nächsten Station. Nehmt den Zettel mit, ihr braucht ihn gleich noch!",
     q:"English riddle: I am a video game with only three letters. My first word is Grand, my last word is Auto. Everybody is waiting for my number six. What am I?",
     facts:["Nice! GTA 6 kennt hier jeder, aber ihr habt es auf Englisch geknackt.","Hebt euren Zettel aus dem Cache gut auf, ihr braucht ihn gleich noch!"] },
-  { title:"Sturmstreppe", walk:"Richtig! Die Zahl ist für das Matheduell gespeichert. Den Weg zur nächsten Station verrät euch euer <b>Zettel aus dem Cache</b>. Folgt ihm!",
+  { title:"Sturmstreppe", reveal:true, walk:"Richtig! Die Zahl ist für das Matheduell gespeichert. Den Weg zur nächsten Station verrät euch euer <b>Zettel aus dem Cache</b>. Folgt ihm!",
     stairs:true,
     task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
     facts:["<b>Merkzahl fürs Matheduell: 50</b> (Stufen). Ist schon für euch gespeichert!","Die Sturmstreppe hat genau <b>50 Stufen</b>. Wer lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
-  { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
+  { kind:"court", title:"Gericht am Ketschentor", img:"img/gericht.jpg", walk:"Findet das Gebäude auf dem Foto! Kleiner Tipp: Es geht die <b>Ketschengasse</b> runter.",
     task:"Gerichtsverhandlung! Richter Paul hört beide Teams an. Der Fall: Ist eine Bratwurst ohne Senf Ragebait? Danach das große Matheduell.",
     facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Urteil von Richter Paul: Die Belohnung ist freigegeben! Ab zurück zum Start."] },
   { kind:"final", title:"Zurück am Albertsplatz", walk:"Lauft zurück zum Platz, an dem ihr gestartet seid." }
@@ -293,6 +298,7 @@ function nextBtn(i){
   const g = ST[i].gate;
   if (g && !S[g.key]) return `<div class="block hint"><h3>③ Bevor es weitergeht</h3><p>${g.label}</p>
     <input type="number" inputmode="numeric" id="gateIn" placeholder="Zahl vom Zettel"><button class="arrive" id="gateGo">Zahl prüfen</button><div class="msg" id="gmsg"></div></div>`;
+  if (ST[i].reveal && !S.reveal) return revealHTML();
   if (ST[i].devil && !S.devil) return `<div class="block hint"><h3>③ Hinweis gesperrt! 🔒</h3><p>Den Hinweis zur nächsten Station gibt es erst, wenn ihr das <b>Fies-Level</b> schafft. Drei kurze Level, eure Figur muss nur zur Tür. Klingt leicht? Ist es nicht. 😈 Wählt eure Figur:</p>
     <button class="arrive" id="devilGo">🎅 Als Nikolaus spielen</button><button class="arrive" id="devilGo2">🥒 Als Gurke spielen</button></div>`;
   return `${hintHTML(i)}<button class="arrive" id="next">Wir sind da!</button>`;
@@ -428,6 +434,7 @@ function wireCommon(i){
     if (Number($("gateIn").value) === g.answer){ S[g.key] = String(g.answer); save(); render(); }
     else { oops(); $("gmsg").className="msg bad"; $("gmsg").textContent = g.wrong; } };
   if ($("next")) $("next").onclick = () => go(i+1);
+  if ($("rv")) wireReveal();
   const dvWin = () => { S.devil = 1; S.aura += 67; save(); render(); };
   if ($("devilGo")) $("devilGo").onclick = () => devilGame(dvWin, "nikolaus");
   if ($("devilGo2")) $("devilGo2").onclick = () => devilGame(dvWin, "gurke");
@@ -518,6 +525,44 @@ function wahWah(){
       o.start(t); o2.start(t); o.stop(t+len+.05); o2.stop(t+len+.05);
     });
   } catch(e) {}
+}
+/* Minispiel „Bild-Detektiv“: Mit Reglern das verzerrte Foto vom Gericht wieder klar machen. */
+const RV = [
+  {k:"b", label:"Schärfe",     min:0,    max:14,  step:.1, ok:v => v <= .8},
+  {k:"l", label:"Helligkeit",  min:.15,  max:2.2, step:.01, ok:v => Math.abs(v-1) <= .1},
+  {k:"h", label:"Farbe",       min:-180, max:180, step:1,  ok:v => Math.abs(v) <= 14},
+  {k:"s", label:"Verzerrung",  min:-35,  max:35,  step:.5, ok:v => Math.abs(v) <= 3}
+];
+function rvStart(){ /* zufällige, aber deutlich falsche Startwerte, pro Rallye gemerkt */
+  if (!S.rv){ const r = (a,b) => a + Math.random()*(b-a), pm = () => Math.random() < .5 ? -1 : 1;
+    S.rv = {b:+r(9,13).toFixed(1), l:+(Math.random()<.5 ? r(.2,.45) : r(1.7,2.1)).toFixed(2), h:Math.round(pm()*r(90,170)), s:+(pm()*r(18,30)).toFixed(1)}; save(); }
+  return S.rv;
+}
+function revealHTML(){
+  const v = rvStart();
+  return `<div class="block hint rv" id="rv"><h3>③ Hinweis verschwommen! 🔍</h3>
+    <p>Der Hinweis zur nächsten Station ist ein Foto, aber jemand hat dran rumgedreht. Stellt die Regler so ein, dass das Bild wieder ganz klar ist!</p>
+    <div class="rvimg"><img id="rvi" src="img/gericht.jpg" alt="Verzerrtes Foto"></div>
+    ${RV.map(r=>`<label for="rv_${r.k}"><span>${r.label}</span></label><input type="range" id="rv_${r.k}" min="${r.min}" max="${r.max}" step="${r.step}" value="${v[r.k]}">`).join("")}
+    <div class="rvbar"><i id="rvbar"></i></div><p id="rvmsg" style="text-align:center;font-weight:800;margin:0">Bild zu 0 % klar</p></div>`;
+}
+function wireReveal(){
+  const v = rvStart(), img = $("rvi");
+  const upd = () => {
+    img.style.filter = `blur(${v.b}px) brightness(${v.l}) hue-rotate(${v.h}deg) saturate(${1+Math.abs(v.h)/60})`;
+    img.style.transform = `skewX(${v.s}deg) scale(${1+Math.abs(v.s)/45})`;
+    const part = [Math.max(0,1-v.b/12), Math.max(0,1-Math.abs(v.l-1)/1.1), Math.max(0,1-Math.abs(v.h)/180), Math.max(0,1-Math.abs(v.s)/30)];
+    const okN = RV.filter(r => r.ok(v[r.k])).length, pct = Math.round(part.reduce((a,b)=>a+b,0)/4*100);
+    const done = okN === RV.length;
+    $("rvbar").style.width = (done ? 100 : Math.min(97, pct)) + "%";
+    $("rvmsg").textContent = done ? "Glasklar! 🎉" : `Bild zu ${Math.min(97,pct)} % klar` + (okN ? ` · ${okN} von ${RV.length} Reglern passen` : "");
+    return done;
+  };
+  RV.forEach(r => $("rv_"+r.k).oninput = e => {
+    v[r.k] = Number(e.target.value); S.rv = v; save();
+    if (upd()){ RV.forEach(x => $("rv_"+x.k).disabled = true); S.reveal = 1; S.aura += 67; save(); setTimeout(() => { render(); const h = document.querySelector(".hint"); if (h) h.scrollIntoView({behavior:"smooth"}); }, 1200); }
+  });
+  upd();
 }
 /* Minispiel „Fies-Level“: eigenes Troll-Jump'n'Run mit Nikolaus oder Gurke, 3 kurze Level. Geschafft = Hinweis frei. */
 const DV_LEVELS = [
