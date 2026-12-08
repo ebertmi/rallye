@@ -343,7 +343,7 @@ function render(){
       el.innerHTML = `<div class="card">${head}${doneLine("Aufgabe erledigt: Gerichtsverhandlung")}
         ${doneLine("Mathequiz: 75 − 31 + 12 + 11 + 18 + 50 − 68 = 67")}
         <div class="big">SIX-SEVEN!</div>
-        <div class="block q"><h3>② Buchstaben-Frage</h3><p>Wer spricht im Gericht das Urteil? Heute ist es Paul!</p></div>
+        <div class="block q"><h3>② Buchstaben-Frage</h3><p>Wer spricht im Gericht das Urteil?</p></div>
         <input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort">
         <button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}</div>`;
       $("check").onclick = async () => {
@@ -481,27 +481,36 @@ function panelSVG(k){
 }
 /* Sound: „Ooooh yeah“ aus sound/oh-yeah.mp3 (tiefer gepitcht, langes Oh) über WebAudio,
    damit es auch zeitversetzt (GTA-Logo) auf dem iPhone spielt. Fallback: Synth + Sprachausgabe. */
-let AC0=null, YEAH=null;
-const YEAH_RAW = fetch("sound/oh-yeah.mp3").then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
+let AC0=null;
+/* iOS: Audio läuft nur, wenn es einmal direkt in einem Tipp freigeschaltet wurde. Danach dürfen Sounds
+   auch später kommen (nach dem Prüfen, zeitversetzt beim GTA-Logo). Deshalb: bei jedem Tipp freischalten. */
+try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch(e) {} /* auch bei Stummschalter */
 function audioCtx(){
   try { const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return null;
-    if(!AC0) AC0=new AC(); if(AC0.state==="suspended") AC0.resume(); return AC0; } catch(e){ return null; }
+    if(!AC0) AC0=new AC(); if(AC0.state!=="running") AC0.resume(); return AC0; } catch(e){ return null; }
 }
-async function playOhYeah(delay, fallbackText){
-  const ac=audioCtx(); /* im Klick erzeugen = vom Browser freigegeben */
-  const at = ac ? ac.currentTime+(delay||0) : 0;
+function unlockAudio(){
+  const ac = audioCtx(); if (!ac) return;
+  try { const b = ac.createBuffer(1,1,22050), s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } catch(e) {}
+}
+["pointerdown","touchend","click","keydown"].forEach(ev => document.addEventListener(ev, unlockAudio, {capture:true, passive:true}));
+const SND = {}, SND_RAW = {};
+["oh-yeah","falsch"].forEach(n => SND_RAW[n] = fetch(`sound/${n}.mp3`).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null));
+async function playSound(name, delay, fallback){
+  const ac = audioCtx(), at = ac ? ac.currentTime+(delay||0) : 0;
   try {
-    if(!ac) throw 0;
-    if(!YEAH){ const raw=await YEAH_RAW; if(!raw) throw 0;
-      YEAH=await new Promise((ok,err)=>ac.decodeAudioData(raw.slice(0),ok,err)); }
-    const src=ac.createBufferSource(), g=ac.createGain(); g.gain.value=1;
-    src.buffer=YEAH; src.connect(g); g.connect(ac.destination); src.start(Math.max(at, ac.currentTime));
-  } catch(e){ setTimeout(()=>playYeah(fallbackText), (delay||0)*1000); }
+    if (!ac) throw 0;
+    if (!SND[name]){ const raw = await SND_RAW[name]; if (!raw) throw 0;
+      SND[name] = await new Promise((ok,err)=>ac.decodeAudioData(raw.slice(0),ok,err)); }
+    if (ac.state !== "running") await ac.resume();
+    const src = ac.createBufferSource(); src.buffer = SND[name]; src.connect(ac.destination); src.start(Math.max(at, ac.currentTime));
+  } catch(e){ if (fallback) setTimeout(fallback, (delay||0)*1000); }
 }
+function playOhYeah(delay, fallbackText){ return playSound("oh-yeah", delay, () => playYeah(fallbackText)); }
 /* Falsche Antwort: Schrei-Sound, aber pro Rallye nur ein einziges Mal (gemerkt in S.oops) */
 function oops(){
   if (S.oops) { wahWah(); return; } S.oops = 1; save();
-  try { const a = new Audio("sound/falsch.mp3"); a.play().catch(()=>{}); } catch(e) {}
+  playSound("falsch", 0, () => { try { new Audio("sound/falsch.mp3").play().catch(()=>{}); } catch(e) {} });
 }
 /* Ab der zweiten falschen Antwort: selbst gebaute Verlierer-Posaune „wah wah wah wahhhh“ */
 function wahWah(){
