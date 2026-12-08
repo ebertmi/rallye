@@ -216,7 +216,7 @@ const ST = [
     facts:["Nice! GTA 6 kennt hier jeder, aber ihr habt es auf Englisch geknackt.","Hebt euren Zettel aus dem Cache gut auf, ihr braucht ihn gleich noch!"] },
   { title:"Sturmstreppe", walk:"Richtig! Die Zahl ist für das Matheduell gespeichert. Den Weg zur nächsten Station verrät euch euer <b>Zettel aus dem Cache</b>. Folgt ihm!",
     stairs:true,
-    task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
+    task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen löst ihr die Buchstaben-Frage.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
     facts:["<b>Merkzahl fürs Matheduell: 50</b> (Stufen). Ist schon für euch gespeichert!","Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
   { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
@@ -312,6 +312,19 @@ function render(){
         <div class="big">SIX-SEVEN!</div>${gotHTML(i)}${nextBtn(i)}</div>`;
       wireCommon(i); return;
     }
+    if (S.mathOk){
+      el.innerHTML = `<div class="card">${head}${doneLine("Aufgabe erledigt: Gerichtsverhandlung")}
+        ${doneLine("Matheduell: 75 − 31 + 12 + 11 + 18 + 50 − 68 = 67")}
+        <div class="big">SIX-SEVEN!</div>
+        <div class="block q"><h3>② Buchstaben-Frage</h3><p>Wer spricht im Gericht das Urteil? Heute ist es Paul!</p></div>
+        <input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort">
+        <button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}</div>`;
+      $("check").onclick = async () => {
+        if (await matches(String(i), $("ans").value)) solve(i);
+        else { oops(); $("msg").className="msg bad"; $("msg").textContent = "Leider falsch. Schere, nochmal!"; }
+      };
+      wireCommon(i); return;
+    }
     el.innerHTML = `<div class="card">${head}
       <div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>
       <div class="block q"><h3>Das große Matheduell</h3>
@@ -332,21 +345,15 @@ function render(){
       <div class="row"><label for="m7">Zahl aus dem Geocache</label><input type="number" inputmode="numeric" id="m7" value="${S.m7}"></div>
       <div class="op">=</div>
       <div class="row"><label for="mr"><b>Euer Ergebnis</b></label><input type="number" inputmode="numeric" id="mr" value="${S.mr}"></div>
-      <div class="big" id="six" ${done?"":"hidden"}>SIX-SEVEN!</div>
-      <div class="block q"><h3>② Buchstaben-Frage</h3><p>Wer spricht im Gericht das Urteil? Heute ist es Paul!</p></div>
-      ${done?`${gotHTML(i)}`:`<input type="text" class="up" id="ans" autocomplete="off" placeholder="Eure Antwort">
-      <button class="go" id="calcGo">Ergebnis und Antwort prüfen</button><div class="msg" id="msg"></div>`}
-      <div id="nextWrap" ${done?"":"hidden"}>${nextBtn(i)}</div>
-      ${done?"":leaderSkip(i)}</div>`;
+      <button class="go" id="calcGo">Ergebnis prüfen</button><div class="msg" id="msg"></div>
+      ${leaderSkip(i)}</div>`;
     ["m1","m2","m3","m4","m5","m6","m7","mr"].forEach(k => $(k).oninput = e => { S[k]=e.target.value; save(); });
     if ($("calcGo")) $("calcGo").onclick = async () => {
       const n = ["m1","m2","m3","m4","m5","m6","m7","mr"].map(k => Number(S[k]));
       const wrongIn = n[0]!==31 ? "Die Länge vom Stab stimmt noch nicht." : n[1]!==75 ? "Das Alter von Gurken-Alex stimmt noch nicht. Denkt an die Fangfrage!" : n[2]!==12 ? "Die Jahre ohne Gericht stimmen noch nicht." : n[3]!==11 ? "Wie alt ist Paul heute?" : n[4]!==18 ? "Die Spitzen der Ehrenburg stimmen noch nicht." : n[5]!==50 ? "Die Stufen der Sturmstreppe stimmen noch nicht." : n[6]!==68 ? "Die Zahl aus dem Geocache stimmt noch nicht. Schaut auf euren Zettel!" : "";
       if (wrongIn) { oops(); $("msg").className="msg bad"; $("msg").textContent = wrongIn; return; }
       if (n[7]!==67) { oops(); $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
-      $("six").hidden = false;
-      if (!(await matches(String(i), $("ans").value))) { oops(); $("msg").className="msg bad"; $("msg").textContent = "Rechnung stimmt! Aber die Buchstaben-Frage noch nicht."; return; }
-      solve(i);
+      S.mathOk = 1; save(); render(); window.scrollTo({top:0});
     };
     wireCommon(i);
     return;
@@ -372,7 +379,6 @@ function render(){
     ${st.stairs && !done ? `<p><b>Wer genau richtig schätzt, bekommt 5000 Extra-Aura!</b> Die Schätzung zählt, sobald ihr die Buchstaben-Frage gelöst habt.</p>` : ""}
     ${st.stairs && done ? `<div class="block fact"><p>${S.bonus50 ? "🤯 Genau 50 geschätzt! <b>+5000 Aura</b>. Absolute Aura-Legende!" : "Eure Schätzung war "+(S.est||"?")+". Für genau 50 hätte es 5000 Extra-Aura gegeben."}</p></div>` : ""}
     ${done ? doneLine("Aufgabe erledigt") : `<div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>`}
-    ${st.stairs && !done ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
     ${st.count ? (S[st.count.key] ? `<p class="gotnum">✔ ${st.count.done}: <b>${S[st.count.key]}</b></p>` : `<div class="row"><label for="cntIn"><b>${st.count.label}</b></label><input type="number" inputmode="numeric" id="cntIn"></div><button class="go" id="cntGo">Zahl prüfen</button><div class="msg" id="cmsg"></div>${helpHTML(i)}${leaderSkip(i)}</div>`) : ""}
     ${st.count && !S[st.count.key] ? "" : st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `${done ? "" : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>`}
     ${done ? `${gotHTML(i)}${factsHTML(st)}${nextBtn(i)}`
@@ -380,7 +386,6 @@ function render(){
   </div>`}`;
   if (st.stairs){
     if ($("est")) $("est").oninput = e => { S.est=e.target.value; save(); };
-    if ($("cnt")) $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
   if ($("cntGo")) $("cntGo").onclick = () => {
     if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); S.aura += 67; save(); render(); }
