@@ -216,7 +216,7 @@ const ST = [
     facts:["Nice! GTA 6 kennt hier jeder, aber ihr habt es auf Englisch geknackt.","Hebt euren Zettel aus dem Cache gut auf, ihr braucht ihn gleich noch!"] },
   { title:"Sturmstreppe", walk:"Richtig! Die Zahl ist für das Matheduell gespeichert. Den Weg zur nächsten Station verrät euch euer <b>Zettel aus dem Cache</b>. Folgt ihm!",
     stairs:true,
-    task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen löst ihr die Buchstaben-Frage.",
+    task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
     facts:["<b>Merkzahl fürs Matheduell: 50</b> (Stufen). Ist schon für euch gespeichert!","Die Sturmstreppe hat genau <b>50 Stufen</b>. Welches Team lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
   { kind:"court", title:"Gericht am Ketschentor", walk:"Die <b>Ketschengasse</b> runter bis zum Gericht am Ketschentor.",
@@ -379,6 +379,7 @@ function render(){
     ${st.stairs && !done ? `<p><b>Wer genau richtig schätzt, bekommt 5000 Extra-Aura!</b> Die Schätzung zählt, sobald ihr die Buchstaben-Frage gelöst habt.</p>` : ""}
     ${st.stairs && done ? `<div class="block fact"><p>${S.bonus50 ? "🤯 Genau 50 geschätzt! <b>+5000 Aura</b>. Absolute Aura-Legende!" : "Eure Schätzung war "+(S.est||"?")+". Für genau 50 hätte es 5000 Extra-Aura gegeben."}</p></div>` : ""}
     ${done ? doneLine("Aufgabe erledigt") : `<div class="block task"><h3>① Aufgabe</h3><p>${st.task}</p></div>`}
+    ${st.stairs && !done ? `<div class="row"><label for="cnt">Wirklich gezählt</label><input type="number" inputmode="numeric" id="cnt" value="${S.cnt}"></div>` : ""}
     ${st.count ? (S[st.count.key] ? `<p class="gotnum">✔ ${st.count.done}: <b>${S[st.count.key]}</b></p>` : `<div class="row"><label for="cntIn"><b>${st.count.label}</b></label><input type="number" inputmode="numeric" id="cntIn"></div><button class="go" id="cntGo">Zahl prüfen</button><div class="msg" id="cmsg"></div>${helpHTML(i)}${leaderSkip(i)}</div>`) : ""}
     ${st.count && !S[st.count.key] ? "" : st.cache && !done && !S.cacheFound ? `<button class="go" id="found">Wir haben den Cache gefunden!</button>${leaderSkip(i)}</div>` : `${done ? "" : `<div class="block q"><h3>② Buchstaben-Frage</h3><p>${st.q}</p></div>`}
     ${done ? `${gotHTML(i)}${factsHTML(st)}${nextBtn(i)}`
@@ -386,6 +387,7 @@ function render(){
   </div>`}`;
   if (st.stairs){
     if ($("est")) $("est").oninput = e => { S.est=e.target.value; save(); };
+    if ($("cnt")) $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
   if ($("cntGo")) $("cntGo").onclick = () => {
     if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); S.aura += 67; save(); render(); }
