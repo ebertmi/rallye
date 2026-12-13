@@ -153,6 +153,18 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 @keyframes toastUp{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
 .total{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.4rem);color:var(--lantern);margin:6px 0}
 .credit{font-size:.72rem;opacity:.75;margin:-6px 0 10px}.credit a{color:inherit}
+#crab{position:fixed;inset:0;z-index:65;pointer-events:auto;overflow:hidden;background:rgba(26,11,46,0);transition:background .4s}
+#crab.on{background:rgba(26,11,46,.8)}
+#crab .cr{position:absolute;width:min(78vw,360px);left:50%;top:50%;transform:translate(-50%,-50%);animation:crabJump .9s cubic-bezier(.3,1.4,.5,1) forwards}
+#crab .cr svg{width:100%;height:auto;display:block;animation:crabWiggle .25s ease-in-out .9s infinite alternate}
+#crab .cr.shake svg{animation:crabShake .15s linear 3}
+#crab .cr.off{animation:crabOff .6s ease-in forwards}
+#crab .ctxt{position:absolute;left:16px;right:16px;bottom:10%;background:#1a0b2e;border:3px solid #ff4f9a;border-radius:18px;padding:12px 16px;text-align:center;font-family:var(--display);color:#ffd23f;font-size:clamp(1.4rem,7vw,2.2rem);text-shadow:3px 3px 0 #ff4f9a;padding:0 16px;opacity:0;animation:fadeIn .3s .9s forwards}
+@keyframes crabJump{0%{transform:translate(-160%,120%) rotate(-40deg) scale(.4)}60%{transform:translate(-60%,-90%) rotate(15deg) scale(.9)}100%{transform:translate(-50%,-50%) rotate(0) scale(1)}}
+@keyframes crabWiggle{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.04)}}
+@keyframes crabShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px) rotate(-8deg)}75%{transform:translateX(14px) rotate(8deg)}}
+@keyframes crabOff{to{transform:translate(120%,140%) rotate(220deg) scale(.3);opacity:0}}
+@keyframes fadeIn{to{opacity:1}}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
 #weber .wb1{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.6rem);color:#ffd23f;text-shadow:4px 4px 0 #ff4f9a;transform:rotate(-4deg)}
@@ -311,7 +323,7 @@ function leaderSkip(i){ return `<button class="link" id="skipT">Spielleiter: Sta
   <div class="inline" id="skip" hidden><input type="password" inputmode="numeric" id="pin" placeholder="PIN" style="max-width:140px"><button id="pinGo">OK</button></div>`; }
 
 function render(){
-  dots(); pinkMode();
+  dots(); pinkMode(); crabCheck(S.step);
   const i = S.step, st = ST[i], el = $("screen");
   const head = `<div class="head"><span class="num${st.kind?" red":""}">${st.kind==="start"?"Start":st.kind==="final"?"Ziel":i}</span><div><h2>${st.title}</h2></div></div>`;
 
@@ -727,6 +739,44 @@ function devilGame(onWin, who, LV){
   ov.querySelector("#dpinGo").onclick = async () => { if (await matches("pin", ov.querySelector("#dpin").value)) { close(); onWin(); } };
   load(); raf = requestAnimationFrame(loop);
   window.__dv = { get P(){return P}, get lv(){return lv}, get deaths(){return deaths}, keys, step };
+}
+/* Gimmick: An einer zufälligen Station springt einmal pro Rallye ein Krabbel-Monster ins Bild.
+   Dreimal tippen schüttelt es ab (+67 Aura). Selbst gezeichnet. */
+const CRAB_SVG = `<svg viewBox="0 0 240 200" aria-hidden="true">
+  <g stroke="#6b3b2a" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M70 120 Q30 110 18 150 Q14 165 6 170"/><path d="M78 135 Q50 150 46 185"/>
+    <path d="M170 120 Q210 110 222 150 Q226 165 234 170"/><path d="M162 135 Q190 150 194 185"/>
+    <path d="M80 95 Q40 60 20 70"/><path d="M160 95 Q200 60 220 70"/></g>
+  <ellipse cx="120" cy="110" rx="72" ry="52" fill="#e8c7a0" stroke="#6b3b2a" stroke-width="5"/>
+  <path d="M60 95 Q120 40 180 95" fill="#d9a87a" stroke="#6b3b2a" stroke-width="4"/>
+  <g fill="#c48a5c"><circle cx="85" cy="82" r="5"/><circle cx="150" cy="76" r="6"/><circle cx="118" cy="68" r="4"/></g>
+  <circle cx="92" cy="105" r="17" fill="#fff" stroke="#6b3b2a" stroke-width="4"/><circle cx="148" cy="105" r="17" fill="#fff" stroke="#6b3b2a" stroke-width="4"/>
+  <circle cx="97" cy="108" r="8" fill="#1a0b2e"/><circle cx="143" cy="108" r="8" fill="#1a0b2e"/>
+  <circle cx="100" cy="104" r="3" fill="#fff"/><circle cx="146" cy="104" r="3" fill="#fff"/>
+  <path d="M85 135 Q120 165 155 135 Q120 148 85 135Z" fill="#ff4f9a" stroke="#6b3b2a" stroke-width="4"/>
+  <g fill="#fff" stroke="#6b3b2a" stroke-width="2"><path d="M95 138 l5 10 l5 -8z"/><path d="M113 142 l5 10 l5 -10z"/><path d="M131 141 l5 9 l5 -10z"/></g>
+</svg>`;
+function crabCheck(i){
+  if (S.crabDone || ST[i].kind) return;
+  if (!S.crabAt){ const c = [1,2,3,4,5]; S.crabAt = c[Math.floor(Math.random()*c.length)]; save(); }
+  if (S.crabAt !== i || crabCheck.t) return;
+  crabCheck.t = setTimeout(() => { crabCheck.t = 0; if (S.step === i && !S.crabDone && !document.querySelector("#gta,#devil,#weber")) crabGo(); }, 3000 + Math.random()*5000);
+}
+function crabScreech(){
+  try { const ac = audioCtx(); if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
+    o.type = "sawtooth"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2200, t+.15); o.frequency.exponentialRampToValueAtTime(400, t+.5);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t+.03); g.gain.exponentialRampToValueAtTime(.0001, t+.55);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.6); } catch(e) {}
+}
+function crabGo(){
+  S.crabDone = 1; save(); crabScreech();
+  const ov = document.createElement("div"); ov.id = "crab"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","Krabbel-Monster");
+  ov.innerHTML = `<div class="cr">${CRAB_SVG}</div><div class="ctxt">KRABBEL-ALARM! 😱<br>Dreimal tippen zum Abschütteln!</div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
+  let taps = 0; const cr = ov.querySelector(".cr");
+  ov.onclick = () => { taps++; crabScreech(); cr.classList.remove("shake"); void cr.offsetWidth; cr.classList.add("shake");
+    if (taps >= 3){ ov.onclick = null; cr.classList.add("off"); ov.querySelector(".ctxt").textContent = "Abgeschüttelt! +67 Aura"; S.aura += 67; save(); dots();
+      setTimeout(() => ov.remove(), 1300); } };
 }
 function teamEgg(name){
   playOhYeah(0, `Ooooooh, yeaaaaah! ${name} in da house!`);
