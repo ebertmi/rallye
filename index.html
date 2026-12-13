@@ -757,10 +757,18 @@ const CRAB_SVG = `<svg viewBox="0 0 240 200" aria-hidden="true">
   <g fill="#fff" stroke="#6b3b2a" stroke-width="2"><path d="M95 138 l5 10 l5 -8z"/><path d="M113 142 l5 10 l5 -10z"/><path d="M131 141 l5 9 l5 -10z"/></g>
 </svg>`;
 function crabCheck(i){
+  const force = /[?&#]krabbe/i.test(location.search + location.hash);
+  if (force && !crabCheck.forced){ crabCheck.forced = 1; S.crabDone = 0; S.crabAt = i; save(); }
   if (S.crabDone || ST[i].kind) return;
   if (!S.crabAt){ const c = [1,2,3,4,5]; S.crabAt = c[Math.floor(Math.random()*c.length)]; save(); }
-  if (S.crabAt !== i || crabCheck.t) return;
-  crabCheck.t = setTimeout(() => { crabCheck.t = 0; if (S.step === i && !S.crabDone && !document.querySelector("#gta,#devil,#weber")) crabGo(); }, 3000 + Math.random()*5000);
+  if (i < S.crabAt) return;
+  if (crabCheck.t){ if (crabCheck.at === i) return; clearTimeout(crabCheck.t); }
+  crabCheck.at = i;
+  const fire = () => { crabCheck.t = 0;
+    if (S.crabDone || S.step !== i) return;
+    if (document.querySelector("#gta,#devil,#weber,#crab")) { crabCheck.t = setTimeout(fire, 2000); return; }
+    crabGo(); };
+  crabCheck.t = setTimeout(fire, force ? 1000 : 2000 + Math.random()*3000);
 }
 function crabScreech(){
   try { const ac = audioCtx(); if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
