@@ -152,6 +152,7 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 .toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:70;background:#ffd23f;color:#1a0b2e;font-family:var(--display);font-size:1.8rem;padding:10px 22px;border-radius:16px;box-shadow:0 6px 0 #ff4f9a;pointer-events:none;animation:toastUp 2.2s ease-out forwards}
 @keyframes toastUp{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
 .total{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.4rem);color:var(--lantern);margin:6px 0}
+.credit{font-size:.72rem;opacity:.75;margin:-6px 0 10px}.credit a{color:inherit}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
 #weber .wb1{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.6rem);color:#ffd23f;text-shadow:4px 4px 0 #ff4f9a;transform:rotate(-4deg)}
@@ -237,7 +238,7 @@ const ST = [
     task:"Jetzt geht ihr langsam die Treppe runter und zählt laut jede Stufe. Unten angekommen tragt ihr eure Zahl ein.",
     q:"Rätsel: Ich habe auch Stufen, aber bei mir heißen sie Sprossen. Feuerwehr und Maler brauchen mich, und man kann mich tragen. Was bin ich?",
     facts:["<b>Merkzahl fürs Mathequiz: 50</b> (Stufen). Ist schon für euch gespeichert!","Die Sturmstreppe hat genau <b>50 Stufen</b>. Wer lag mit der Schätzung am nächsten? +67 Aura! Genau getroffen: +5000 Aura.","Die Treppe ist nach Anton Sturm benannt. Er war Wirt und Bierbrauer und hatte hier unten ein Gasthaus mit Biergarten. Früher stand hier auch ein Brunnen, den gibt es heute nicht mehr.","Biergarten-Frage: Was hat Anton Sturm wohl verkauft? Bier! Und was bekommt ihr dafür? −100 Aura. Bei uns gibt es Kinderpunsch."] },
-  { kind:"court", title:"Gericht am Ketschentor", img:"img/gericht.jpg", walk:"Findet das Gebäude auf dem Foto! Kleiner Tipp: Es geht die <b>Ketschengasse</b> runter.",
+  { kind:"court", title:"Gericht am Ketschentor", img:"img/gericht.jpg", get credit(){ return GERICHT_CREDIT; }, walk:"Findet das Gebäude auf dem Foto! Kleiner Tipp: Es geht die <b>Ketschengasse</b> runter.",
     task:"Gerichtsverhandlung! Paul hört beide Teams an. Der Fall: Ist eine Bratwurst ohne Senf Ragebait? Danach das große Mathequiz.",
     facts:["Das erste Haus an dieser Stelle war eine Mädchenschule.","Pauls Urteil: Die Belohnung ist freigegeben! Ab zurück zum Start."] },
   { kind:"final", title:"Zurück am Albertsplatz", walk:"Lauft zurück zum Platz, an dem ihr gestartet seid." }
@@ -292,7 +293,7 @@ function doneLine(t){ return `<p class="doneline">✔ ${t}</p>`; }
 function hintHTML(i){
   const n = ST[i+1]; if (!n) return "";
   return `<div class="block hint"><h3>${i===0 ? "② Hinweis zur ersten Station" : "③ Hinweis zur nächsten Station"}</h3>
-    ${n.img ? `<img src="${n.img}" alt="Foto-Hinweis zur nächsten Station">` : ""}
+    ${n.img ? `<img src="${n.img}" alt="Foto-Hinweis zur nächsten Station">${n.credit ? `<p class="credit">${n.credit}</p>` : ""}` : ""}
     ${n.clue ? `<p class="clue">„${n.clue}“</p>` : ""}
     ${n.geo ? `<a class="geo" href="${mapsUrl(n.geo)}" target="_blank" rel="noopener">📍 ${n.geo[0].toFixed(6)}, ${n.geo[1].toFixed(6)}</a>` : ""}
     <p>${n.walk}</p></div>`;
@@ -555,6 +556,7 @@ function wahWah(){
   } catch(e) {}
 }
 /* Minispiel „Bild-Detektiv“: Mit Reglern das verzerrte Foto vom Gericht wieder klar machen. */
+const GERICHT_CREDIT = `Foto: <a href="https://commons.wikimedia.org/wiki/User:St%C3%B6rfix" target="_blank" rel="noopener">Störfix</a> – Selbst fotografiert, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>, <a href="https://commons.wikimedia.org/wiki/Special:Redirect/page/4290075" target="_blank" rel="noopener">Wikimedia Commons</a>`;
 const RV = [
   {k:"b", label:"Schärfe",     min:0,    max:14,  step:.1, ok:v => v <= .8},
   {k:"l", label:"Helligkeit",  min:.15,  max:2.2, step:.01, ok:v => Math.abs(v-1) <= .1},
@@ -570,7 +572,7 @@ function revealHTML(){
   const v = rvStart();
   return `<div class="block hint rv" id="rv"><h3>③ Hinweis verschwommen! 🔍</h3>
     <p>Der Hinweis zur nächsten Station ist ein Foto, aber jemand hat dran rumgedreht. Stellt die Regler so ein, dass das Bild wieder ganz klar ist!</p>
-    <div class="rvimg"><img id="rvi" src="img/gericht.jpg" alt="Verzerrtes Foto"></div>
+    <div class="rvimg"><img id="rvi" src="img/gericht.jpg" alt="Verzerrtes Foto"></div><p class="credit">${GERICHT_CREDIT}</p>
     ${RV.map(r=>`<label for="rv_${r.k}"><span>${r.label}</span></label><input type="range" id="rv_${r.k}" min="${r.min}" max="${r.max}" step="${r.step}" value="${v[r.k]}">`).join("")}
     <div class="rvbar"><i id="rvbar"></i></div><p id="rvmsg" style="text-align:center;font-weight:800;margin:0">Bild zu 0 % klar</p></div>`;
 }
