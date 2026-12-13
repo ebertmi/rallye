@@ -149,6 +149,9 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 .rv label{display:flex;justify-content:space-between;font-weight:800;margin-top:10px}
 .rv input[type=range]{width:100%;height:44px;accent-color:var(--violet,#7a3cff);touch-action:pan-y}
 .rvbar{height:12px;border-radius:6px;background:#0002;overflow:hidden;margin:10px 0 4px}.rvbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff4f9a,#ffd23f,#3fae4f);transition:width .2s}
+.toast{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:70;background:#ffd23f;color:#1a0b2e;font-family:var(--display);font-size:1.8rem;padding:10px 22px;border-radius:16px;box-shadow:0 6px 0 #ff4f9a;pointer-events:none;animation:toastUp 2.2s ease-out forwards}
+@keyframes toastUp{0%{opacity:0;transform:translate(-50%,20px) scale(.8)}15%{opacity:1;transform:translate(-50%,0) scale(1.05)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-30px)}}
+.total{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.4rem);color:var(--lantern);margin:6px 0}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
 #weber .wb1{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.6rem);color:#ffd23f;text-shadow:4px 4px 0 #ff4f9a;transform:rotate(-4deg)}
@@ -348,7 +351,7 @@ function render(){
         <button class="go" id="check">Antwort prüfen</button><div class="msg" id="msg"></div>${leaderSkip(i)}</div>`;
       $("check").onclick = async () => {
         if (await matches(String(i), await val("ans"))) solve(i);
-        else { oops(); $("msg").className="msg bad"; $("msg").textContent = "Leider falsch. Schere, nochmal!"; }
+        else bad("msg", "Leider falsch. Schere, nochmal!", "q"+i);
       };
       wireCommon(i); return;
     }
@@ -378,9 +381,9 @@ function render(){
     if ($("calcGo")) $("calcGo").onclick = async () => {
       const n = ["m1","m2","m3","m4","m5","m6","m7","mr"].map(k => Number(S[k]));
       const wrongIn = n[0]!==31 ? "Die Länge vom Stab stimmt noch nicht." : n[1]!==75 ? "Das Alter von Gurken-Alex stimmt noch nicht. Denkt an die Fangfrage!" : n[2]!==12 ? "Die Jahre ohne Gericht stimmen noch nicht." : n[3]!==11 ? "Wie alt ist Paul heute?" : n[4]!==18 ? "Die Spitzen der Ehrenburg stimmen noch nicht." : n[5]!==50 ? "Die Stufen der Sturmstreppe stimmen noch nicht." : n[6]!==68 ? "Die Zahl aus dem Geocache stimmt noch nicht. Schaut auf euren Zettel!" : "";
-      if (wrongIn) { oops(); $("msg").className="msg bad"; $("msg").textContent = wrongIn; return; }
-      if (n[7]!==67) { oops(); $("msg").className="msg bad"; $("msg").textContent = "Verrechnet! Schere, nochmal rechnen."; return; }
-      S.mathOk = 1; save(); render(); window.scrollTo({top:0});
+      if (wrongIn) { bad("msg", wrongIn, "math"); return; }
+      if (n[7]!==67) { bad("msg", "Verrechnet! Schere, nochmal rechnen.", "math"); return; }
+      S.mathOk = 1; gain("math"); save(); render(); window.scrollTo({top:0});
     };
     wireCommon(i);
     return;
@@ -394,8 +397,8 @@ function render(){
       <input type="text" class="up" id="word" autocomplete="off" maxlength="12" placeholder="Lösungswort">
       <button class="go" id="check">Prüfen</button><div class="msg" id="msg"></div></div>`;
     if (!S.won) $("check").onclick = async () => {
-      if (await matches("word", await val("word"))) { S.won = true; S.aura += 100; save(); render(); }
-      else { oops(); $("msg").className="msg bad"; $("msg").textContent="Noch nicht. Schere, nochmal probieren!"; }
+      if (await matches("word", await val("word"))) { S.won = true; gain("word"); save(); render(); }
+      else bad("msg", "Noch nicht. Schere, nochmal probieren!", "word");
     };
     return;
   }
@@ -417,22 +420,22 @@ function render(){
     if ($("cnt")) $("cnt").oninput = e => { S.cnt=e.target.value; save(); };
   }
   if ($("cntGo")) $("cntGo").onclick = () => {
-    if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); S.aura += 67; save(); render(); }
-    else { oops(); $("cmsg").className="msg bad"; $("cmsg").textContent = st.count.wrong; }
+    if (Number($("cntIn").value) === st.count.answer){ S[st.count.key] = String(st.count.answer); gain(st.count.key); save(); render(); }
+    else bad("cmsg", st.count.wrong, st.count.key);
   };
   if ($("help")) $("help").onclick = () => { S.help = S.help || {}; S.help[i] = true; save(); render(); };
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
   if ($("check")) $("check").onclick = async () => {
     if (await matches(String(i), await val("ans"))) { if (ST[i].gta) { playYeah(null,true); playOhYeah(2); } solve(i); if (ST[i].gta) showGTA(()=>window.scrollTo({top:0})); }
-    else { oops(); $("msg").className="msg bad"; $("msg").textContent="Leider falsch. Schere, nochmal!"; }
+    else bad("msg", "Leider falsch. Schere, nochmal!", "q"+i);
   };
   wireCommon(i);
 }
 
 function wireCommon(i){
   if ($("gateGo")) $("gateGo").onclick = () => { const g = ST[i].gate;
-    if (Number($("gateIn").value) === g.answer){ S[g.key] = String(g.answer); save(); render(); }
-    else { oops(); $("gmsg").className="msg bad"; $("gmsg").textContent = g.wrong; } };
+    if (Number($("gateIn").value) === g.answer){ S[g.key] = String(g.answer); gain(g.key); save(); render(); }
+    else bad("gmsg", g.wrong, g.key); };
   if ($("next")) $("next").onclick = () => go(i+1);
   if ($("rv")) wireReveal();
   const dvWin = () => { S.devil = 1; S.aura += 67; save(); render(); };
@@ -508,6 +511,20 @@ async function playSound(name, delay, fallback){
 }
 function playOhYeah(delay, fallbackText){ return playSound("oh-yeah", delay, () => playYeah(fallbackText)); }
 /* Falsche Antwort: Schrei-Sound, aber pro Rallye nur ein einziges Mal (gemerkt in S.oops) */
+/* Aura pro Antwort: beim ersten Versuch 100, nach jedem Fehlversuch weniger, ab 3 Fehlversuchen nichts mehr */
+const AURA_STEPS = [100, 67, 33, 0];
+const misses = k => (S.miss && S.miss[k]) || 0;
+const worth = k => AURA_STEPS[Math.min(misses(k), 3)];
+function gain(k){
+  if (S.paid && S.paid[k]) return; S.paid = S.paid || {}; S.paid[k] = 1;
+  const n = worth(k); S.aura += n; save(); dots(); toast(n ? `+${n} Aura` : "Richtig! (keine Aura mehr)");
+}
+function toast(t){ document.querySelectorAll(".toast").forEach(x => x.remove()); const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2200); }
+function bad(id, text, k){
+  S.miss = S.miss || {}; S.miss[k] = misses(k) + 1; save(); oops();
+  const w = worth(k); $(id).className = "msg bad";
+  $(id).textContent = text + (w ? ` Jetzt gibt es noch ${w} Aura.` : " Für diese Antwort gibt es keine Aura mehr.");
+}
 function oops(){
   if (S.oops) { wahWah(); return; } S.oops = 1; save();
   playSound("falsch", 0, () => { try { new Audio("sound/falsch.mp3").play().catch(()=>{}); } catch(e) {} });
@@ -736,12 +753,13 @@ function showGTA(done){
   let closed=false; const close=()=>{ if(closed) return; closed=true; ov.remove(); done(); };
   ov.onclick=close; setTimeout(close,9500);
 }
-function solve(i){ if (ST[i].count && !S[ST[i].count.key]) S[ST[i].count.key] = String(ST[i].count.answer); if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===3) S.m5 = "18"; if (i===5) S.m6 = "50"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; S.aura += 100; save(); render(); }
+function solve(i){ if (ST[i].count && !S[ST[i].count.key]) S[ST[i].count.key] = String(ST[i].count.answer); if (i===1) S.m1 = "31"; if (i===2) S.m2 = "75"; if (i===3) S.m5 = "18"; if (i===5) S.m6 = "50"; if (i===5 && Number(S.est)===50 && !S.bonus50){ S.bonus50 = true; S.aura += 5000; } S.solved[i] = true; gain("q"+i); save(); render(); }
 function go(i){ S.step = Math.min(i, ST.length-1); save(); render(); window.scrollTo({top:0,behavior:"smooth"}); }
 function winHTML(){
   return `<div class="win"><h2>ALBERT!</h2>
     <p>Prinz Albert wurde 1819 auf Schloss Rosenau bei Coburg geboren und heiratete Queen Victoria von England. Er ist Coburgs berühmtester Sohn. Und ihr steht gerade auf seinem Platz!</p>
-    <p class="big">Gute Käse!</p><p>Mauritius ist euch unendlich dankbar. Jetzt darf Paul die Belohnung verteilen.</p></div>`;
+    <p class="big">Gute Käse!</p><p>Mauritius ist euch unendlich dankbar. Jetzt darf Paul die Belohnung verteilen.</p>
+    <p>Eure Gesamt-Aura:</p><p class="total">✨ ${S.aura.toLocaleString("de-DE")} ✨</p></div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
