@@ -154,16 +154,17 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
 .total{font-family:var(--display);font-size:clamp(2.4rem,12vw,3.4rem);color:var(--lantern);margin:6px 0}
 .credit{font-size:.72rem;opacity:.75;margin:-6px 0 10px}.credit a{color:inherit}
 #crab{position:fixed;inset:0;z-index:65;pointer-events:auto;overflow:hidden;background:rgba(26,11,46,0);transition:background .4s}
-#crab.on{background:rgba(26,11,46,.8)}
-#crab .cr{position:absolute;width:min(78vw,360px);left:50%;top:50%;transform:translate(-50%,-50%);animation:crabJump .9s cubic-bezier(.3,1.4,.5,1) forwards}
-#crab .cr svg{width:100%;height:auto;display:block;animation:crabWiggle .25s ease-in-out .9s infinite alternate}
+#crab.on{background:rgba(10,0,4,.88);animation:crabFlash .5s .6s both}
+#crab .cr{position:absolute;width:min(70vw,330px);left:50%;top:50%;transform:translate(-50%,-50%);animation:crabJump .9s cubic-bezier(.2,.8,.3,1) forwards}
+#crab .cr svg{width:100%;height:auto;display:block;animation:crabWiggle .12s steps(2) .9s infinite}
 #crab .cr.shake svg{animation:crabShake .15s linear 3}
 #crab .cr.off{animation:crabOff .6s ease-in forwards}
-#crab .ctxt{position:absolute;left:16px;right:16px;bottom:10%;background:#1a0b2e;border:3px solid #ff4f9a;border-radius:18px;padding:12px 16px;text-align:center;font-family:var(--display);color:#ffd23f;font-size:clamp(1.4rem,7vw,2.2rem);text-shadow:3px 3px 0 #ff4f9a;padding:0 16px;opacity:0;animation:fadeIn .3s .9s forwards}
-@keyframes crabJump{0%{transform:translate(-160%,120%) rotate(-40deg) scale(.4)}60%{transform:translate(-60%,-90%) rotate(15deg) scale(.9)}100%{transform:translate(-50%,-50%) rotate(0) scale(1)}}
-@keyframes crabWiggle{from{transform:rotate(-3deg) scale(1)}to{transform:rotate(3deg) scale(1.04)}}
+#crab .ctxt{position:absolute;z-index:2;left:16px;right:16px;bottom:8%;background:rgba(20,0,4,.92);border:3px solid #c8102e;border-radius:18px;padding:12px 16px;text-align:center;font-family:var(--display);color:#fff3d6;font-size:clamp(1.4rem,7vw,2.2rem);text-shadow:3px 3px 0 #c8102e;padding:0 16px;opacity:0;animation:fadeIn .3s .9s forwards}
+@keyframes crabJump{0%{transform:translate(-50%,40%) scale(.12) rotate(-20deg)}35%{transform:translate(-50%,-110%) scale(.5) rotate(10deg)}70%{transform:translate(-50%,-55%) scale(1.9) rotate(-4deg)}82%{transform:translate(-50%,-48%) scale(1.45) rotate(3deg)}100%{transform:translate(-50%,-50%) scale(1.55) rotate(0)}}
+@keyframes crabWiggle{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(-3px,2px) rotate(-1.5deg)}50%{transform:translate(2px,-3px) rotate(1deg)}75%{transform:translate(3px,1px) rotate(-.5deg)}100%{transform:translate(-1px,-2px) rotate(1.5deg)}}
+@keyframes crabFlash{0%{background:rgba(180,0,20,.85)}100%{background:rgba(10,0,4,.88)}}
 @keyframes crabShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-14px) rotate(-8deg)}75%{transform:translateX(14px) rotate(8deg)}}
-@keyframes crabOff{to{transform:translate(120%,140%) rotate(220deg) scale(.3);opacity:0}}
+@keyframes crabOff{from{transform:translate(-50%,-50%) scale(1.55)}to{transform:translate(40%,170%) rotate(220deg) scale(.3);opacity:0}}
 @keyframes fadeIn{to{opacity:1}}
 #weber{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgba(26,11,46,.96);cursor:pointer}
 #weber .wb{text-align:center;padding:24px;animation:wbIn .5s cubic-bezier(.2,1.5,.4,1)}
@@ -742,19 +743,32 @@ function devilGame(onWin, who, LV){
 }
 /* Gimmick: An einer zufälligen Station springt einmal pro Rallye ein Krabbel-Monster ins Bild.
    Dreimal tippen schüttelt es ab (+67 Aura). Selbst gezeichnet. */
-const CRAB_SVG = `<svg viewBox="0 0 240 200" aria-hidden="true">
-  <g stroke="#6b3b2a" stroke-width="7" stroke-linecap="round" fill="none">
-    <path d="M70 120 Q30 110 18 150 Q14 165 6 170"/><path d="M78 135 Q50 150 46 185"/>
-    <path d="M170 120 Q210 110 222 150 Q226 165 234 170"/><path d="M162 135 Q190 150 194 185"/>
-    <path d="M80 95 Q40 60 20 70"/><path d="M160 95 Q200 60 220 70"/></g>
-  <ellipse cx="120" cy="110" rx="72" ry="52" fill="#e8c7a0" stroke="#6b3b2a" stroke-width="5"/>
-  <path d="M60 95 Q120 40 180 95" fill="#d9a87a" stroke="#6b3b2a" stroke-width="4"/>
-  <g fill="#c48a5c"><circle cx="85" cy="82" r="5"/><circle cx="150" cy="76" r="6"/><circle cx="118" cy="68" r="4"/></g>
-  <circle cx="92" cy="105" r="17" fill="#fff" stroke="#6b3b2a" stroke-width="4"/><circle cx="148" cy="105" r="17" fill="#fff" stroke="#6b3b2a" stroke-width="4"/>
-  <circle cx="97" cy="108" r="8" fill="#1a0b2e"/><circle cx="143" cy="108" r="8" fill="#1a0b2e"/>
-  <circle cx="100" cy="104" r="3" fill="#fff"/><circle cx="146" cy="104" r="3" fill="#fff"/>
-  <path d="M85 135 Q120 165 155 135 Q120 148 85 135Z" fill="#ff4f9a" stroke="#6b3b2a" stroke-width="4"/>
-  <g fill="#fff" stroke="#6b3b2a" stroke-width="2"><path d="M95 138 l5 10 l5 -8z"/><path d="M113 142 l5 10 l5 -10z"/><path d="M131 141 l5 9 l5 -10z"/></g>
+const CRAB_SVG = `<svg viewBox="0 0 300 300" aria-hidden="true">
+  <defs>
+    <radialGradient id="cfl" cx="50%" cy="35%" r="65%"><stop offset="0" stop-color="#f3dcc4"/><stop offset=".55" stop-color="#d4a88c"/><stop offset="1" stop-color="#8a5a4a"/></radialGradient>
+    <linearGradient id="clg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2bfa4"/><stop offset="1" stop-color="#7a4636"/></linearGradient>
+    <radialGradient id="cmo" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#120003"/><stop offset=".6" stop-color="#4a0610"/><stop offset="1" stop-color="#9e1a2a"/></radialGradient>
+  </defs>
+  <g fill="url(#clg)" stroke="#3a1610" stroke-width="3" stroke-linejoin="round">
+    <path d="M95 175 Q55 200 40 245 L18 296 L52 250 Q72 215 110 195Z"/>
+    <path d="M205 175 Q245 200 260 245 L282 296 L248 250 Q228 215 190 195Z"/>
+    <path d="M85 140 Q40 120 22 80 L4 18 L40 72 Q62 105 100 118Z"/>
+    <path d="M215 140 Q260 120 278 80 L296 18 L260 72 Q238 105 200 118Z"/>
+  </g>
+  <g fill="none" stroke="#3a1610" stroke-width="2" opacity=".6">
+    <path d="M30 70 l10 -6 M48 96 l8 -8 M268 70 l-10 -6 M252 96 l-8 -8 M50 240 l10 4 M250 240 l-10 4"/></g>
+  <path d="M60 165 Q58 70 150 55 Q242 70 240 165 Q238 225 150 232 Q62 225 60 165Z" fill="url(#cfl)" stroke="#3a1610" stroke-width="4"/>
+  <g fill="none" stroke="#a5404a" stroke-width="2.2" stroke-linecap="round" opacity=".75">
+    <path d="M150 58 Q140 80 150 100 Q160 118 148 135"/><path d="M95 85 Q110 100 104 120 Q100 135 112 145"/>
+    <path d="M205 85 Q190 100 196 120 Q200 135 188 145"/><path d="M75 140 Q88 150 84 168"/><path d="M225 140 Q212 150 216 168"/></g>
+  <g fill="#b88068" opacity=".7"><ellipse cx="120" cy="88" rx="9" ry="5"/><ellipse cx="182" cy="96" rx="7" ry="4"/><ellipse cx="88" cy="120" rx="5" ry="3"/></g>
+  <ellipse cx="150" cy="180" rx="62" ry="44" fill="#6e1220" stroke="#3a1610" stroke-width="4"/>
+  <ellipse cx="150" cy="182" rx="52" ry="35" fill="url(#cmo)"/>
+  <g fill="#f4ecd2" stroke="#5a2a1e" stroke-width="1.5" stroke-linejoin="round">
+    <path d="M100 170 l8 16 l6 -19z"/><path d="M114 160 l7 18 l7 -20z"/><path d="M130 154 l6 19 l7 -20z"/><path d="M146 152 l5 20 l6 -20z"/><path d="M162 153 l5 20 l7 -19z"/><path d="M178 158 l4 19 l8 -16z"/><path d="M192 167 l0 17 l8 -12z"/>
+    <path d="M104 196 l9 -14 l4 17z"/><path d="M120 206 l6 -18 l7 18z"/><path d="M138 211 l6 -19 l6 19z"/><path d="M156 211 l6 -19 l6 18z"/><path d="M174 206 l6 -18 l7 15z"/><path d="M190 196 l2 -16 l8 12z"/>
+  </g>
+  <g fill="#c9d2a6" opacity=".7"><path d="M128 214 q2 14 -2 22 q-3 -8 2 -22z"/><path d="M172 212 q3 10 0 18 q-4 -6 0 -18z"/></g>
 </svg>`;
 function crabCheck(i){
   const force = /[?&#]krabbe/i.test(location.search + location.hash);
@@ -771,15 +785,21 @@ function crabCheck(i){
   crabCheck.t = setTimeout(fire, force ? 1000 : 2000 + Math.random()*3000);
 }
 function crabScreech(){
-  try { const ac = audioCtx(); if (!ac) return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
-    o.type = "sawtooth"; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(2200, t+.15); o.frequency.exponentialRampToValueAtTime(400, t+.5);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.25, t+.03); g.gain.exponentialRampToValueAtTime(.0001, t+.55);
-    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t+.6); } catch(e) {}
+  try { const ac = audioCtx(); if (!ac) return; const t = ac.currentTime, out = ac.createGain(); out.gain.value = .35; out.connect(ac.destination);
+    [[700,1.0],[1130,.6],[1610,.4]].forEach(([f,v]) => { const o = ac.createOscillator(), g = ac.createGain(), lfo = ac.createOscillator(), lg = ac.createGain();
+      o.type = "sawtooth"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f*2.4, t+.12); o.frequency.exponentialRampToValueAtTime(f*.5, t+.7);
+      lfo.frequency.value = 38; lg.gain.value = f*.08; lfo.connect(lg); lg.connect(o.frequency);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t+.02); g.gain.exponentialRampToValueAtTime(.0001, t+.75);
+      o.connect(g); g.connect(out); o.start(t); lfo.start(t); o.stop(t+.8); lfo.stop(t+.8); });
+    const n = ac.createBuffer(1, ac.sampleRate*.4, ac.sampleRate), d = n.getChannelData(0); for (let k=0;k<d.length;k++) d[k] = (Math.random()*2-1)*(1-k/d.length);
+    const ns = ac.createBufferSource(), bp = ac.createBiquadFilter(), ng = ac.createGain(); ns.buffer = n; bp.type = "bandpass"; bp.frequency.value = 2500; bp.Q.value = 2; ng.gain.value = .5;
+    ns.connect(bp); bp.connect(ng); ng.connect(out); ns.start(t);
+    if (navigator.vibrate) navigator.vibrate([80,40,120]); } catch(e) {}
 }
 function crabGo(){
   S.crabDone = 1; save(); crabScreech();
   const ov = document.createElement("div"); ov.id = "crab"; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","Krabbel-Monster");
-  ov.innerHTML = `<div class="cr">${CRAB_SVG}</div><div class="ctxt">KRABBEL-ALARM! 😱<br>Dreimal tippen zum Abschütteln!</div>`;
+  ov.innerHTML = `<div class="cr">${CRAB_SVG}</div><div class="ctxt">KOPFKRABBE! 😱<br>Schnell dreimal tippen und abschütteln!</div>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("on"));
   let taps = 0; const cr = ov.querySelector(".cr");
   ov.onclick = () => { taps++; crabScreech(); cr.classList.remove("shake"); void cr.offsetWidth; cr.classList.add("shake");
