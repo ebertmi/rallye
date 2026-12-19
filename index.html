@@ -193,7 +193,9 @@ body.pink .kick,body.pink h1 span{color:#8a2a00}
   <section class="panel" aria-label="Spielleiter">
     <button class="link" id="leaderToggle">Spielleiter: Aura vergeben</button>
     <div id="leader" hidden>
-      <div class="btns">
+      <div class="inline" id="lpinBox"><input type="password" inputmode="numeric" id="lpin" placeholder="PIN" style="max-width:140px"><button id="lpinGo">OK</button></div>
+      <div class="msg" id="lmsg"></div>
+      <div class="btns" id="lbtns" hidden>
         <button class="plus" data-a="100">+100</button>
         <button class="plus" data-a="67">+67</button>
         <button class="minus" data-a="-50">−50</button>
@@ -866,6 +868,8 @@ function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt
 
 document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { S.aura += Number(b.dataset.a); save(); dots(); });
 $("leaderToggle").onclick = () => { $("leader").hidden = !$("leader").hidden; };
+const leaderUnlock = async () => { if (await matches("pin", $("lpin").value)) { $("lpinBox").hidden = true; $("lmsg").textContent = ""; $("lbtns").hidden = false; } else { $("lmsg").className = "msg bad"; $("lmsg").textContent = "Falsche PIN."; } $("lpin").value = ""; };
+$("lpinGo").onclick = leaderUnlock;
 $("reset").onclick = () => { $("confirm").hidden = false; };
 $("no").onclick = () => { $("confirm").hidden = true; };
 $("yes").onclick = () => { try { localStorage.removeItem(KEY); } catch(e) {} location.reload(); };
