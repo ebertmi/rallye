@@ -948,8 +948,8 @@ function showGTA2(done, v){
   let closed = false; const close = () => { if (closed) return; closed = true; ov.remove(); done(); };
   ov.onclick = close; setTimeout(close, 9500);
 }
-function gtaVariant(){ const m = /[?&#]gta=(\d)/.exec(location.search + location.hash); return m ? Number(m[1]) : 2; }
-function celebrateGTA(done){ gtaJingle(); const v = gtaVariant(); if (v === 1) showGTA(done); else showGTA2(done, v); }
+function gtaVariant(){ const m = /[?&#]gta=(\d)/.exec(location.search + location.hash); return m ? Number(m[1]) : 1; }
+function celebrateGTA(done){ const v = gtaVariant(); audioCtx(); if (v === 1) { setTimeout(gtaJingle, 1000); showGTA(done); } else { gtaJingle(); showGTA2(done, v); } }
 function showGTA(done){
   const cells=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[3,3],[1,4],[2,4],[3,4]];
   const pick=[11,12,9,1,4,5,2,10,13,0];
