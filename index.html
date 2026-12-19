@@ -978,7 +978,11 @@ function winHTML(){
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { S.aura += Number(b.dataset.a); save(); dots(); });
-if (/[?&#]gta=\d/.test(location.search + location.hash)) setTimeout(() => celebrateGTA(() => {}), 400);
+if (/[?&#]gta=\d/.test(location.search + location.hash)) {
+  const pv = document.createElement("button"); pv.className = "go"; pv.id = "gtaPreview";
+  pv.style.cssText = "position:fixed;left:16px;right:16px;bottom:24px;z-index:60;width:auto";
+  pv.textContent = "▶ GTA-Variante " + gtaVariant() + " mit Sound abspielen";
+  pv.onclick = () => celebrateGTA(() => {}); document.body.appendChild(pv); }
 $("leaderToggle").onclick = () => { $("leader").hidden = !$("leader").hidden; };
 const leaderUnlock = async () => { if (await matches("pin", $("lpin").value)) { $("lpinBox").hidden = true; $("lmsg").textContent = ""; $("lbtns").hidden = false; } else { $("lmsg").className = "msg bad"; $("lmsg").textContent = "Falsche PIN."; } $("lpin").value = ""; };
 $("lpinGo").onclick = leaderUnlock;
