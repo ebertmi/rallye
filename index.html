@@ -105,10 +105,28 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 #gta .pass{font-family:var(--display);font-size:clamp(1.6rem,8vw,2.4rem);color:#ffd23f;text-shadow:3px 3px 0 #000;opacity:0;animation:passIn .4s ease-out 3s forwards;text-align:center}
 #gta .pass small{display:block;font-size:.55em;color:#7ef9ff}
 #gta .skip{color:#cbb8ff;font-weight:800;font-size:.85rem;opacity:.8}
+#gta.g2{padding:0;justify-content:flex-start;background:#3d2f86;overflow:hidden}
+#gta .g2bg{position:absolute;inset:0;width:100%;height:100%;animation:g2zoom 9s ease-out forwards}
+#gta .g2car{animation:g2drive 1.4s cubic-bezier(.2,.9,.3,1) .6s both}
+#gta .g3grid{animation:g3move 1.2s linear infinite}
+#gta .g2top{position:relative;z-index:2;width:100%;padding:max(28px,6vh) 20px 0;display:flex;flex-direction:column;align-items:flex-start}
+#gta .g2logo{position:relative;width:min(62vw,270px);aspect-ratio:1/1.05;opacity:0;transform:scale(1.8);animation:logoIn .5s cubic-bezier(.2,1.3,.4,1) .9s forwards}
+#gta .g2logo svg{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 2px 6px rgba(30,10,60,.5))}
+#gta .g2tt{position:absolute;left:14%;top:14%;font-family:var(--display);color:#fff;text-transform:lowercase;line-height:.8;font-size:clamp(2.6rem,14vw,3.9rem);text-shadow:0 3px 10px rgba(30,10,60,.55)}
+#gta .g2tt span{display:block}
+#gta .g2sub{margin-top:10px;font-family:var(--display);color:#fff;letter-spacing:.14em;text-transform:uppercase;font-size:clamp(1.2rem,6vw,1.8rem);text-shadow:0 2px 8px rgba(30,10,60,.6);opacity:0;animation:passIn .4s ease-out 1.6s forwards}
+#gta .g2line{margin-top:6px;color:#fff;font-weight:800;letter-spacing:.06em;text-transform:uppercase;font-size:clamp(.8rem,3.8vw,1rem);text-shadow:0 1px 4px rgba(30,10,60,.7);opacity:0;animation:passIn .4s ease-out 2s forwards}
+#gta .g2line b{color:#ffd23f}
+#gta.g2v3 .g2tt{color:#ffe7f6;text-shadow:0 0 6px #ff3b9a,0 0 18px #ff3b9a}
+#gta.g2v3 .g2logo svg g{stroke:#7ef9ff}#gta.g2v3 .g2logo svg{filter:drop-shadow(0 0 6px #7ef9ff)}
+#gta .g2skip{position:absolute;bottom:14px;left:0;right:0;text-align:center;z-index:2;color:#fff;text-shadow:0 1px 4px #000}
+@keyframes g2zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes g2drive{from{transform:translateX(260px)}to{transform:none}}
+@keyframes g3move{from{transform:translateY(0)}to{transform:translateY(8px)}}
 @keyframes pnIn{to{opacity:1;transform:none}}
 @keyframes logoIn{to{opacity:1;transform:none}}
 @keyframes passIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){#gta .pn,#gta .logo,#gta .pass{animation-duration:.01s;animation-delay:0s}}
+@media (prefers-reduced-motion:reduce){#gta .pn,#gta .logo,#gta .pass,#gta .g2logo,#gta .g2sub,#gta .g2line,#gta .g2car{animation-duration:.01s;animation-delay:0s}}
 
 body.pink{--night:#ffd6ea;--card:#fff5fa;--ink:#3b0a26;--muted:#7d2457;--line:#e58bb8;--lantern:#a8380c;--violet:#6b2fb8;--pine:#1f6b4a;--sky:#0b5f8a;--berry:#b0123f;color-scheme:light;background:#ff9fcf}
 body.pink .top,body.pink .panel{background:var(--card)}
@@ -447,7 +465,7 @@ function render(){
   if ($("help")) $("help").onclick = () => { S.help = S.help || {}; S.help[i] = true; save(); render(); };
   if ($("found")) $("found").onclick = () => { S.cacheFound = true; S.aura += 67; save(); render(); };
   if ($("check")) $("check").onclick = async () => {
-    if (await matches(String(i), await val("ans"))) { if (ST[i].gta) playOhYeah(.4); solve(i); if (ST[i].gta) showGTA(()=>window.scrollTo({top:0})); }
+    if (await matches(String(i), await val("ans"))) { solve(i); if (ST[i].gta) celebrateGTA(()=>window.scrollTo({top:0})); }
     else bad("msg", "Leider falsch. Schere, nochmal!", "q"+i);
   };
   wireCommon(i);
@@ -839,6 +857,99 @@ function playYeah(text, chordOnly){
     speechSynthesis.speak(u);
   } catch(e) {}
 }
+/* ---- GTA-Einblendung: eigener Jingle + Szenen-Varianten ---- */
+function gtaJingle(){
+  try { const ac = audioCtx(); if (!ac) return; const t0 = ac.currentTime + .05;
+    const out = ac.createGain(); out.gain.value = .32;
+    const dl = ac.createDelay(), fb = ac.createGain(), wet = ac.createGain(); dl.delayTime.value = .23; fb.gain.value = .3; wet.gain.value = .25;
+    out.connect(ac.destination); out.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(ac.destination);
+    const hz = m => 440*Math.pow(2,(m-69)/12);
+    const pad = (at, len, notes, vol) => notes.forEach(m => [-7,7].forEach(dt => {
+      const o = ac.createOscillator(), lp = ac.createBiquadFilter(), g = ac.createGain(), t = t0+at;
+      o.type = "sawtooth"; o.frequency.value = hz(m); o.detune.value = dt;
+      lp.type = "lowpass"; lp.Q.value = 3; lp.frequency.setValueAtTime(400, t); lp.frequency.exponentialRampToValueAtTime(2600, t+.08); lp.frequency.exponentialRampToValueAtTime(900, t+len);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t+.02); g.gain.setValueAtTime(vol*.8, t+len*.6); g.gain.exponentialRampToValueAtTime(.0001, t+len);
+      o.connect(lp); lp.connect(g); g.connect(out); o.start(t); o.stop(t+len+.05); }));
+    const bass = (at, len, m) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0+at;
+      o.type = "triangle"; o.frequency.setValueAtTime(hz(m+12), t); o.frequency.exponentialRampToValueAtTime(hz(m), t+.06);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.9, t+.01); g.gain.exponentialRampToValueAtTime(.0001, t+len);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t+len+.05); };
+    const kick = at => { const o = ac.createOscillator(), g = ac.createGain(), t = t0+at;
+      o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(42, t+.18);
+      g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.0001, t+.3); o.connect(g); g.connect(out); o.start(t); o.stop(t+.35); };
+    const bell = (at, m) => { const o = ac.createOscillator(), g = ac.createGain(), t = t0+at;
+      o.type = "sine"; o.frequency.value = hz(m); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.22, t+.005); g.gain.exponentialRampToValueAtTime(.0001, t+.5);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t+.55); };
+    // F-Moll-Groove: zwei kurze Stabs, dann aufgelöst nach Des-Dur mit Glitzer
+    kick(0); bass(0,.35,41); pad(0,.28,[65,68,72,75],.09);
+    bass(.38,.3,41); pad(.38,.22,[65,68,72,75],.08);
+    kick(.75); bass(.75,.5,44); pad(.75,.45,[63,68,72,75],.09);
+    kick(1.25); bass(1.25,1.8,37); pad(1.25,2.2,[61,65,68,72,75],.1);
+    [80,77,84,80,87].forEach((m,k) => bell(1.3+k*.11, m));
+  } catch(e) {}
+}
+const GTA_LOGO = `<div class="g2logo"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="miter"><path d="M3 3 L22 3 L40 38 L58 3 L77 3 L50 50 L77 97 L58 97 L40 62 L22 97 L3 97 L30 50Z"/><path d="M84 3 L97 3 L97 97 L84 97Z"/></g></svg>
+  <div class="g2tt"><span>grand</span><span>theft</span><span>Paul</span></div></div>`;
+const GTA_PALM = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-3 0 C-2 -40 2 -80 10 -118 L14 -117 C7 -80 4 -40 3 0Z"/>
+  <path d="M12 -118 C-5 -132 -30 -128 -46 -112 C-28 -122 -10 -122 11 -114Z"/><path d="M12 -118 C28 -136 52 -134 66 -120 C48 -126 30 -124 13 -114Z"/>
+  <path d="M12 -118 C8 -140 -6 -152 -20 -154 C-8 -144 2 -132 10 -116Z"/><path d="M12 -118 C26 -116 44 -100 50 -84 C38 -98 26 -108 13 -114Z"/><path d="M12 -118 C0 -112 -16 -96 -20 -80 C-10 -96 2 -108 11 -115Z"/></g>`;
+function gtaSunset(){
+  const far = "#9a7bc8", mid = "#7a5aae", near = "#4d3484";
+  return `<svg class="g2bg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="g2sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2f86"/><stop offset=".38" stop-color="#7d62c4"/><stop offset=".62" stop-color="#d98bc6"/><stop offset=".74" stop-color="#ffb7b0"/><stop offset=".8" stop-color="#ffd2a6"/></linearGradient>
+  <linearGradient id="g2gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f7cc0"/><stop offset="1" stop-color="#5a4a8e"/></linearGradient></defs>
+  <rect width="400" height="700" fill="url(#g2sky)"/>
+  <g fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="6" stroke-linecap="round"><path d="M-20 380 Q150 340 420 360"/><path d="M-20 300 Q200 280 420 250"/></g>
+  <g fill="#3d2f6e"><path d="M60 250 l22 -3 l6 -6 l4 0 l-3 6 l14 -1 l3 2 l-14 2 l-4 6 l-4 0 l2 -6 l-24 2z"/>
+    <path d="M250 300 q6 -6 12 0 q6 -6 12 0" fill="none" stroke="#3d2f6e" stroke-width="2"/><path d="M285 285 q5 -5 10 0 q5 -5 10 0" fill="none" stroke="#3d2f6e" stroke-width="2"/></g>
+  ${GTA_PALM(30,560,.9,far)}${GTA_PALM(120,555,.7,far)}${GTA_PALM(370,548,1.1,far)}${GTA_PALM(330,560,.8,far)}
+  <g stroke="#3a2a6a" stroke-width="2" fill="none"><path d="M300 600 L300 420 M290 432 L310 432 M392 600 L392 380 M382 394 L402 394"/><path d="M290 432 Q340 450 382 394 M310 432 Q350 455 402 394 M0 470 Q150 500 290 432"/></g>
+  <rect y="560" width="400" height="140" fill="url(#g2gr)"/>
+  <g class="g2station" transform="translate(28 0)">
+    <rect x="40" y="470" width="190" height="16" rx="2" fill="#efe6ff" stroke="#3a2a6a" stroke-width="2"/><rect x="40" y="484" width="190" height="6" fill="#ffd23f"/>
+    <text x="135" y="483" text-anchor="middle" font-family="var(--display)" font-size="11" fill="#3a2a6a">PAULS TANKE</text>
+    <rect x="70" y="490" width="7" height="80" fill="#b8a8e0"/><rect x="190" y="490" width="7" height="80" fill="#b8a8e0"/>
+    <g fill="#e2d8ff" stroke="#3a2a6a" stroke-width="1.5"><rect x="105" y="538" width="16" height="32" rx="2"/><rect x="145" y="538" width="16" height="32" rx="2"/></g>
+    <g fill="#ff5fa2"><rect x="108" y="542" width="10" height="6"/><rect x="148" y="542" width="10" height="6"/></g>
+    <rect x="0" y="512" width="70" height="58" fill="#d9ccf5" stroke="#3a2a6a" stroke-width="2"/><rect x="0" y="512" width="70" height="10" fill="#ffd23f"/>
+    <text x="35" y="520" text-anchor="middle" font-family="var(--display)" font-size="7" fill="#3a2a6a">MANDEL-MART</text>
+    <g fill="#8fd3ff" opacity=".8"><rect x="6" y="530" width="24" height="22"/><rect x="38" y="530" width="24" height="22"/></g></g>
+  ${GTA_PALM(250,640,1.4,near)}${GTA_PALM(-10,650,1.2,near)}
+  <g class="g2car"><path d="M170 640 l10 -22 q8 -10 30 -12 l34 -16 q24 -6 58 0 l30 16 q36 2 44 12 l6 20 q-2 6 -10 6 l-182 0 q-14 0 -20 -4z" fill="#2c2448" stroke="#14102a" stroke-width="2"/>
+    <path d="M250 596 q20 -5 50 0 l22 14 l-90 0z" fill="#7d6bb8" opacity=".75"/><rect x="172" y="622" width="14" height="6" rx="2" fill="#ff3b5c"/>
+    <circle cx="210" cy="642" r="16" fill="#14102a"/><circle cx="210" cy="642" r="7" fill="#8a80b0"/><circle cx="340" cy="642" r="16" fill="#14102a"/><circle cx="340" cy="642" r="7" fill="#8a80b0"/></g>
+  </svg>`;
+}
+function gtaNeon(){
+  let grid = ""; for (let k=0;k<9;k++){ const x = -200 + k*100; grid += `<path d="M200 470 L${x} 700"/>`; }
+  for (let k=0;k<6;k++){ const y = 480 + k*k*7.5; grid += `<path d="M0 ${y} L400 ${y}"/>`; }
+  let city = ""; [[0,60,90],[40,40,140],[80,50,110],[128,36,170],[164,60,120],[222,40,190],[260,50,130],[308,44,160],[350,50,100]].forEach(([x,w,h]) => {
+    city += `<rect x="${x}" y="${470-h}" width="${w}" height="${h}" fill="#1b0f3a"/>`;
+    for (let r=470-h+10; r<460; r+=16) for (let c=x+6; c<x+w-6; c+=12) if ((r*7+c*3)%5<2) city += `<rect x="${c}" y="${r}" width="5" height="7" fill="#ffd23f" opacity=".7"/>`; });
+  return `<svg class="g2bg" viewBox="0 0 400 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="g3sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07021a"/><stop offset=".6" stop-color="#2a0b4e"/><stop offset="1" stop-color="#6b1060"/></linearGradient>
+  <linearGradient id="g3sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe66b"/><stop offset="1" stop-color="#ff3b9a"/></linearGradient>
+  <clipPath id="g3cut"><rect x="0" y="0" width="400" height="330"/><rect y="340" width="400" height="10"/><rect y="358" width="400" height="8"/><rect y="372" width="400" height="6"/><rect y="384" width="400" height="5"/><rect y="394" width="400" height="80"/></clipPath></defs>
+  <rect width="400" height="700" fill="url(#g3sky)"/>
+  <g fill="#fff">${Array.from({length:40},(_,k)=>`<circle cx="${(k*97)%400}" cy="${(k*53)%300}" r="${k%3?.8:1.4}" opacity=".7"/>`).join("")}</g>
+  <circle cx="200" cy="380" r="120" fill="url(#g3sun)" clip-path="url(#g3cut)"/>
+  ${city}
+  ${GTA_PALM(40,470,.9,"#12082a")}${GTA_PALM(360,470,1.1,"#12082a")}
+  <rect y="470" width="400" height="230" fill="#12062a"/>
+  <g stroke="#ff3b9a" stroke-width="2" opacity=".8" class="g3grid">${grid}</g>
+  </svg>`;
+}
+function showGTA2(done, v){
+  const ov = document.createElement("div"); ov.id = "gta"; ov.className = "g2 g2v" + v; ov.setAttribute("role","dialog"); ov.setAttribute("aria-label","Mission geschafft");
+  ov.innerHTML = `${v === 3 ? gtaNeon() : gtaSunset()}
+    <div class="g2top">${GTA_LOGO}<div class="g2sub">Mission geschafft</div><div class="g2line">Antwort: <b>GTA</b> | Coburg | Level XI</div></div>
+    <div class="skip g2skip">Tippen zum Weitermachen</div>`;
+  document.body.appendChild(ov);
+  let closed = false; const close = () => { if (closed) return; closed = true; ov.remove(); done(); };
+  ov.onclick = close; setTimeout(close, 9500);
+}
+function gtaVariant(){ const m = /[?&#]gta=(\d)/.exec(location.search + location.hash); return m ? Number(m[1]) : 2; }
+function celebrateGTA(done){ gtaJingle(); const v = gtaVariant(); if (v === 1) showGTA(done); else showGTA2(done, v); }
 function showGTA(done){
   const cells=[[1,1],[2,1],[3,1],[1,2],[3,2],[1,3],[3,3],[1,4],[2,4],[3,4]];
   const pick=[11,12,9,1,4,5,2,10,13,0];
@@ -848,7 +959,7 @@ function showGTA(done){
     <div class="logo"><svg class="xi" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="xig" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b6bff"/><stop offset=".5" stop-color="#ff4f9a"/><stop offset="1" stop-color="#ffb86b"/></linearGradient></defs>
       <g fill="url(#xig)" stroke="#1a0b2e" stroke-width="2.5"><path d="M2 4 L22 4 L66 96 L46 96Z"/><path d="M46 4 L66 4 L22 96 L2 96Z"/><rect x="74" y="4" width="22" height="92"/></g></svg>
       <div class="tt"><span>grand</span><span>theft</span><span>Paul</span></div></div></div>
-    <div class="pass">Mission geschafft!<small>Antwort: GTA · +100 Aura</small></div>
+    <div class="pass">Mission geschafft!<small>Antwort: GTA</small></div>
     <div class="skip">Tippen zum Weitermachen</div>`;
   document.body.appendChild(ov);
   let closed=false; const close=()=>{ if(closed) return; closed=true; ov.remove(); done(); };
@@ -867,6 +978,7 @@ function winHTML(){
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 document.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { S.aura += Number(b.dataset.a); save(); dots(); });
+if (/[?&#]gta=\d/.test(location.search + location.hash)) setTimeout(() => celebrateGTA(() => {}), 400);
 $("leaderToggle").onclick = () => { $("leader").hidden = !$("leader").hidden; };
 const leaderUnlock = async () => { if (await matches("pin", $("lpin").value)) { $("lpinBox").hidden = true; $("lmsg").textContent = ""; $("lbtns").hidden = false; } else { $("lmsg").className = "msg bad"; $("lmsg").textContent = "Falsche PIN."; } $("lpin").value = ""; };
 $("lpinGo").onclick = leaderUnlock;
