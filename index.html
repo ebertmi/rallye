@@ -128,6 +128,24 @@ button.link{background:none;color:var(--muted);padding:4px;font-weight:700;text-
 @keyframes passIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#gta .pn,#gta .logo,#gta .pass,#gta .g2logo,#gta .g2sub,#gta .g2line,#gta .g2car{animation-duration:.01s;animation-delay:0s}}
 
+/* Zusatz-Theme „Vice Night“ (?theme=vice): eigene Sonnenuntergangs- und Neonfarben */
+body.vice{--night:#1b0e40;--card:rgba(28,12,66,.84);--ink:#fff4fb;--muted:#cdb9f0;--lantern:#ff4fa3;--violet:#7ef9ff;--sky:#7ef9ff;--pine:#5dffb0;--berry:#ff6262;--line:#5b3f9e;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='xMidYMax slice'%3E%3Cg fill='%23240f4a'%3E%3Cpath d='M38 120 C40 90 44 60 52 38 L56 39 C49 61 46 90 45 120Z M54 38 C40 26 20 28 8 40 C24 33 38 34 54 42Z M54 38 C66 24 86 24 98 34 C82 32 68 34 55 42Z M54 38 C50 24 40 16 28 14 C40 22 46 30 53 41Z'/%3E%3Cpath d='M348 120 C350 96 352 74 358 56 L362 57 C357 75 355 96 355 120Z M360 56 C348 46 330 48 320 58 C334 52 346 53 360 60Z M360 56 C370 44 388 44 398 52 C384 51 372 53 361 60Z'/%3E%3Cpath d='M0 120 L0 104 Q100 96 200 102 Q300 108 400 98 L400 120Z'/%3E%3C/g%3E%3C/svg%3E") bottom/100% auto no-repeat fixed,linear-gradient(180deg,#140838 0%,#3a1f86 38%,#8a4bb8 66%,#e0699f 86%,#ffa38a 100%) fixed;background-color:#1b0e40}
+body.vice .top,body.vice .card,body.vice .panel{border:1.5px solid rgba(255,79,163,.55);box-shadow:0 0 18px rgba(255,79,163,.28),inset 0 0 14px rgba(126,249,255,.06);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+body.vice h1{color:#fff;text-shadow:0 0 8px #ff4fa3,0 0 22px rgba(255,79,163,.7)}
+body.vice h1 span{color:#7ef9ff;text-shadow:0 0 8px #7ef9ff,0 0 20px rgba(126,249,255,.7)}
+body.vice h2{text-shadow:0 0 10px rgba(255,79,163,.6)}
+body.vice h3,body.vice .kick{text-shadow:0 0 8px currentColor}
+body.vice .num{background:linear-gradient(135deg,#ff4fa3,#ff9a4f);color:#fff;box-shadow:0 0 14px rgba(255,79,163,.7)}
+body.vice button.go{background:linear-gradient(90deg,#ff4fa3,#ff8a5b);color:#fff;box-shadow:0 0 16px rgba(255,79,163,.6);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+body.vice button.arrive{background:linear-gradient(90deg,#4fd8ff,#7ef9ff);color:#1b0e40;box-shadow:0 0 16px rgba(126,249,255,.55)}
+body.vice input[type=text],body.vice input[type=number],body.vice input[type=password]{background:rgba(10,4,30,.75);border-color:#7a4fd0}
+body.vice input:focus{border-color:#7ef9ff;box-shadow:0 0 12px rgba(126,249,255,.5)}
+body.vice .bx{box-shadow:0 0 12px rgba(255,79,163,.6)}
+body.vice .aurabox b{text-shadow:0 0 10px #7ef9ff}
+body.vice .dot.now{box-shadow:0 0 8px #ff4fa3} body.vice .dot.done{box-shadow:0 0 6px #5dffb0}
+body.vice .win{background:linear-gradient(135deg,rgba(58,31,134,.9),rgba(224,105,159,.85));border-color:#7ef9ff;box-shadow:0 0 24px rgba(126,249,255,.5)}
+body.vice .geo{background:rgba(10,4,30,.75)}
 body.pink{--night:#ffd6ea;--card:#fff5fa;--ink:#3b0a26;--muted:#7d2457;--line:#e58bb8;--lantern:#a8380c;--violet:#6b2fb8;--pine:#1f6b4a;--sky:#0b5f8a;--berry:#b0123f;color-scheme:light;background:#ff9fcf}
 body.pink .top,body.pink .panel{background:var(--card)}
 body.pink button.go,body.pink button.arrive,body.pink .num{color:#fff}
@@ -983,6 +1001,10 @@ if (/[?&#]gta=\d/.test(location.search + location.hash)) {
   pv.style.cssText = "position:fixed;left:16px;right:16px;bottom:24px;z-index:60;width:auto";
   pv.textContent = "▶ GTA-Variante " + gtaVariant() + " mit Sound abspielen";
   pv.onclick = () => celebrateGTA(() => {}); document.body.appendChild(pv); }
+(function(){ let th = null; try { th = localStorage.getItem("rallye-theme"); } catch(e) {}
+  const m = /[?&#]theme=(\w+)/.exec(location.search + location.hash);
+  if (m) { th = m[1] === "vice" ? "vice" : null; try { th ? localStorage.setItem("rallye-theme", th) : localStorage.removeItem("rallye-theme"); } catch(e) {} }
+  if (th === "vice") document.body.classList.add("vice"); })();
 $("leaderToggle").onclick = () => { $("leader").hidden = !$("leader").hidden; };
 const leaderUnlock = async () => { if (await matches("pin", $("lpin").value)) { $("lpinBox").hidden = true; $("lmsg").textContent = ""; $("lbtns").hidden = false; } else { $("lmsg").className = "msg bad"; $("lmsg").textContent = "Falsche PIN."; } $("lpin").value = ""; };
 $("lpinGo").onclick = leaderUnlock;
