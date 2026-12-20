@@ -2,7 +2,7 @@
    Drei Spielarten: "run" (Jump'n'Run, scrollt), "car" (Auto mit Schanzen und Nitro), "fly" (fliegender Teppich).
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
 "use strict";
-const VW = 400, VH = 240, FLOOR = 200;
+const VW = 400, VH = 240, FLOOR = 200, EASE = .9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
 const THEMES = [
   {name:"Gemüsegarten", sky:["#1a0b2e","#3b1a5e"], ground:"#ff4f9a", edge:"#ffd23f", deco:"hills", far:"#2b1450", near:"#3a1d66"},
   {name:"Obstwiese",    sky:["#0f1f3a","#2b4a6e"], ground:"#4fae5a", edge:"#ffd23f", deco:"trees", far:"#1d3a52", near:"#24503f"},
@@ -44,19 +44,19 @@ function runLevel(cv, L, ui){
     (L.roof || []).forEach(([a,b]) => F.push({x:a, w:b-a, y:-20, h:60, t:0, fall:false, vy:0, st:0, roof:1}));
     SP = (L.spikes || []).map(([a,b,t,y]) => ({x:a, w:b-a, t:t || 0, h:t ? 0 : 10, y:y || FLOOR}));
     CR = (L.crush || []).map(([a,b,t,back]) => ({x:a, w:b-a, h:25, y:-40, t, back:!!back, on:false, vy:0, done:false}));
-    SW = (L.saws || []).map(([x,y,r,ax,ay,per,ph,kind]) => ({cx:x, cy:y, r, ax, ay, per, ph, kind, x, y}));
+    SW = (L.saws || []).map(([x,y,r,ax,ay,per,ph,kind]) => ({cx:x, cy:y, r, ax, ay, per:per/EASE, ph, kind, x, y}));
     BD = (L.boards || []).map(([x,w,x2,sp]) => ({x, w, x2, sp, go:false, y:FLOOR, h:6}));
     MP = (L.mps || []).map(([x,y,w,ax,ay,per,ph]) => ({cx:x, cy:y, x, y, w, h:14, ax, ay, per, ph, st:0, gone:0, crumble:1}))
       .concat((L.plats || []).map(([x,y,w,ax,ay,per,ph]) => ({cx:x, cy:y, x, y, w, h:10, ax:ax||0, ay:ay||0, per:per||100, ph:ph||0, st:0, gone:0, crumble:0})));
     FL = (L.flames || []).map(([x,dir,len,per,on,ph,y]) => ({x, dir, len, per, on, ph, y:y || FLOOR}));
-    TH = (L.throwers || []).map(([x,y,every,ph]) => ({x, y, every, ph:ph || 0, arm:0}));
+    TH = (L.throwers || []).map(([x,y,every,ph]) => ({x, y, every:Math.round(every/EASE), ph:ph || 0, arm:0}));
     TK = (L.tanks || []).map(([x,w,a,b,sp,every]) => ({x, y:FLOOR-24, w, h:24, a, b, sp, every, dir:-1, n:0, pause:0, face:-1, dx:0}));
     FO = (L.foes || []).map(([x,a,b,sp,kind,y]) => ({x, a, b, sp, kind:kind || "zwiebel", y:(y || FLOOR), dir:-1, dead:0, w:kind === "biene" ? 16 : 18, h:kind === "biene" ? 14 : 18, ph:x*.1}));
     TRS = []; (L.trees || []).forEach(([x,n,regrow,ahead]) => {
       const tr = {x, apples:[]};
       for (let k = 0; k < n; k++){ const ang = -Math.PI*.9 + (k + .5)/n*Math.PI*.8; tr.apples.push({hx:x + Math.cos(ang)*26, hy:118 + Math.sin(ang)*14 + 16, x:0, y:0, st:0, vy:0, regrow:regrow || 0, ahead:ahead || 90, wait:0}); }
       tr.apples.forEach(a => { a.x = a.hx; a.y = a.hy; }); TRS.push(tr); });
-    DR = (L.drops || []).map(([x,every,ph]) => ({x, every, ph:ph || 0}));
+    DR = (L.drops || []).map(([x,every,ph]) => ({x, every:Math.round(every/EASE), ph:ph || 0}));
     CPS = (L.cps || []).map(([x,y]) => ({x, y:y || FLOOR, on:cpt && cpt.x >= x}));
     D = L.door ? {x:L.door.x, y:L.door.y, hops:(L.door.hops || (L.door.run ? [[">", L.door.run, L.door.to, L.door.y]] : [])).map(h => h.slice()), moving:false, moved:0, tx:0, ty:0} : null;
     BS = L.boss ? makeBoss(L.boss) : null;
@@ -111,7 +111,8 @@ function runLevel(cv, L, ui){
     b.name = BOSS[o.kind].name; return b;
   }
   function say(b, t, n){ b.say = t; b.sayT = n || 70; }
-  function proj(o){ PR.push(Object.assign({vx:0, vy:0, g:0, rot:0, vr:0, w:10, h:10, life:400, gnd:"die", kind:"ball"}, o)); }
+  function proj(o){ const p = Object.assign({vx:0, vy:0, g:0, rot:0, vr:0, w:10, h:10, life:400, gnd:"die", kind:"ball"}, o);
+    p.vx *= EASE; p.vy *= EASE; p.g *= EASE*EASE; p.life = Math.round(p.life/EASE); PR.push(p); } /* alles 10 % langsamer, gleiche Flugbahn */
   function aimed(sx, sy, t, kind, extra, lead){
     const tx = P.x + 8 + P.vx*t*(lead ?? .8), ty = FLOOR - 10, g = .2;
     proj(Object.assign({x:sx, y:sy, vx:(tx - sx)/t, vy:(ty - sy - .5*g*t*t)/t, g, kind, vr:.3, w:12, h:8}, extra || {})); sfx("throw");
@@ -317,7 +318,7 @@ function runLevel(cv, L, ui){
         proj({x:mx, y:hi ? FLOOR - 38 : FLOOR - 12, vx:t.face*3.2, w:10, h:6, kind:"kugel", gnd:"none", life:240}); if (Math.abs(t.x - P.x) < 300) sfx("shoot"); } });
     MP.forEach(m => { if (m.gone){ if (--m.gone === 0) m.st = 0; return; }
       const a = Math.sin(fr*2*Math.PI/m.per + m.ph), nx = m.cx + m.ax*a, ny = m.cy + m.ay*a, dx = nx - m.x, dy = ny - m.y; m.x = nx; m.y = ny;
-      if (P.on === m){ P.x += dx; P.y += dy; if (m.crumble && ++m.st > 34){ m.gone = 80; P.on = null; P.ground = false; sfx("splat"); emit(m.x + m.w/2, m.y + 6, 12, ["#e8323c","#ff8a8a"], 2, .2, 25); } } });
+      if (P.on === m){ P.x += dx; P.y += dy; if (m.crumble && ++m.st > 38){ m.gone = 80; P.on = null; P.ground = false; sfx("splat"); emit(m.x + m.w/2, m.y + 6, 12, ["#e8323c","#ff8a8a"], 2, .2, 25); } } });
     TH.forEach(t => { if (t.arm) t.arm--; if ((fr + t.ph) % t.every === 0 && fr > 20 && t.x > cam + 4 && t.x < cam + VW - 4){ /* nur wenn der Werfer im Bild ist */ t.arm = 12; const tt = 40 + Math.floor(Math.random()*20), sx = t.x - 2, sy = t.y - 20;
         const tx = P.x + 8 + P.vx*tt*.85, ty = FLOOR - 10, g = .2; proj({x:sx, y:sy, vx:(tx - sx)/tt, vy:(ty - sy - .5*g*tt*tt)/tt, g, kind:"wurst", vr:.3, w:12, h:7}); sfx("throw"); } });
     DR.forEach(d => { if ((fr + d.ph) % d.every === 0 && d.x > cam - 20 && d.x < cam + VW + 20) proj({x:d.x - 9, y:-30, g:0, w:18, h:14, kind:L.dropKind || "topf", gnd:"die", warn:36}); });
@@ -360,8 +361,8 @@ function runLevel(cv, L, ui){
     if (P.y > 250 || P.y < -50) die(P.y > 250 ? "Abgestürzt!" : "Ins All!");
     if (L.chase && P.x < cam - 12) die("Zu langsam!");
     if (L.water && P.y + P.h > FLOOR + 8) die("Platsch!");
-    const pb = {x:P.x + 2, y:P.y + 2, w:P.w - 4, h:P.h - 3};
-    SW.forEach(w => { const nx = Math.max(P.x + 2, Math.min(w.x, P.x + P.w - 2)), ny = Math.max(P.y + 2, Math.min(w.y, P.y + P.h - 2)); if (Math.hypot(w.x - nx, w.y - ny) < w.r - 2) die(w.kind === "fish" ? "Fischfutter!" : "Zersägt!"); });
+    const pb = {x:P.x + 3, y:P.y + 3, w:P.w - 6, h:P.h - 4};
+    SW.forEach(w => { const nx = Math.max(P.x + 3, Math.min(w.x, P.x + P.w - 3)), ny = Math.max(P.y + 3, Math.min(w.y, P.y + P.h - 3)); if (Math.hypot(w.x - nx, w.y - ny) < w.r - 3) die(w.kind === "fish" ? "Fischfutter!" : "Zersägt!"); });
     FL.forEach(f => { if (flameState(f) === 2){ const b = flameBox(f); if (hit(pb, {x:b.x + 2, y:b.y + 3, w:b.w - 4, h:b.h - 3})) die("Gegrillt!"); } });
     (L.rspikes || []).forEach(([a,b]) => { if (hit(P, {x:a + 2, y:40, w:b - a - 4, h:9})) die(); });
     if (L.ceil && P.y < L.ceil) die("Kopfnuss!");
@@ -420,6 +421,7 @@ function runLevel(cv, L, ui){
     PR = PR.filter(p => p.life > 0 && p.x > cam - 80 && p.x < cam + VW + 80 && p.y < 300);
   }
   function hitProj(pb){
+    pb = {x:pb.x + 1, y:pb.y + 1, w:pb.w - 2, h:pb.h - 2};
     PR.forEach(p => { if (p.warn > 0) return; const box = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz" ? {x:p.x - 6, y:p.y - 3, w:12, h:6} : {x:p.x + 1, y:p.y + 1, w:p.w - 2, h:p.h - 2};
       if (hit(pb, box)) die({wurst:"Wurst-Treffer!", kugel:"Bumm!", shock:"Erdbeben!", tomate:"Ketchup!", loeffel:"Löffel-Bonk!", nudelholz:"Platt gerollt!", rolle:"Platt gerollt!", topf:"Topf auf den Kopf!", pfanne:"PFANNE!", brett:"Brett vorm Kopf!", feder:"Federleicht… tot.", funke:"Funkenflug!", banane:"Bananen-Bonk!", apfel:"Apfel-Bonk!"}[p.kind]); });
   }
@@ -436,10 +438,11 @@ function runLevel(cv, L, ui){
     if (C.ground) C.vx += (targ - C.vx)*(targ < C.vx ? .05 : .035);
     C.boost = false;
     if (keys.J && C.ground && !C.jheld){ C.vy = Math.min(C.vy, 0) - 5; C.ground = false; sfx("jump"); emit(C.x, C.y, 6, ["#e8d8b0","#fff"], 1.5, .05, 16); }
-    if (!C.ground && keys.J && C.nitro > 0 && C.air > 6){ C.vx = Math.min(7.2, C.vx + .16); C.vy -= .3; C.nitro = Math.max(0, C.nitro - 1.3); C.boost = true;
+    if (!C.ground && keys.J && C.nitro > 0 && C.air > 6 && (C.airNit || 0) < 52){ /* Nitro pro Sprung begrenzt: weiter springen ja, ans Ende fliegen nein */
+      C.vx = Math.min(6.4, C.vx + .13); C.vy -= .25; C.nitro = Math.max(0, C.nitro - 1.6); C.airNit = (C.airNit || 0) + 1.6; C.boost = true;
       if (!C.wasBoost) sfx("nitro"); emit(C.x - 18, C.y - 6, 2, ["#7ef9ff","#ffffff","#4fa8ff","#ffd23f"], 1.2, 0, 16, 3); PT.push({x:C.x - 20, y:C.y - 6, vx:-C.vx*.6 - 2, vy:(Math.random() - .5), g:0, life:12, max:12, c:"#ff9a3c", s:4}); }
     C.wasBoost = C.boost; C.jheld = keys.J;
-    if (C.ground) C.nitro = Math.min(100, C.nitro + .8);
+    if (C.ground){ C.nitro = Math.min(100, C.nitro + .8); C.airNit = 0; }
     if (C.ground){
       const nx = C.x + C.vx, gy = trackY(nx);
       if (gy === null){ C.ground = false; C.x = nx; C.air = 0; }
@@ -482,8 +485,8 @@ function runLevel(cv, L, ui){
     BI.forEach(b => { if (b.dead) return;
       if (!b.act && b.x < cam + VW + 30){ b.act = true; if (Math.random() < .5) sfx("bird"); }
       if (!b.act) return;
-      if (b.kind === "w"){ b.x -= b.sp; b.y = b.y0 + Math.sin(fr*.05 + b.ph)*24; }
-      else if (b.kind === "s"){ b.x -= b.sp*1.8; }
+      if (b.kind === "w"){ b.x -= b.sp*EASE; b.y = b.y0 + Math.sin(fr*.05 + b.ph)*24; }
+      else if (b.kind === "s"){ b.x -= b.sp*1.8*EASE; }
       else if (b.kind === "d"){ if (b.st === 0){ b.x -= b.sp; b.y = b.y0 + Math.sin(fr*.08 + b.ph)*6; if (b.x - P.x < 150){ b.st = 1; b.t = 22; sfx("caw"); } }
         else if (b.st === 1){ b.x -= b.sp*.3; if (--b.t <= 0){ b.st = 2; const ddx = P.x + 17 - b.x, ddy = P.y + 12 - b.y, d = Math.hypot(ddx, ddy) || 1; b.vx = ddx/d*4.2; b.vy = ddy/d*4.2; } }
         else { b.x += b.vx; b.y += b.vy; } }
