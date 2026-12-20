@@ -97,7 +97,7 @@ function showResult(L, deaths, aura, prev, before){
   $("rAgain").onclick = () => { AU.sfx("click"); play(L.n); };
   $("rMap").onclick = () => { AU.sfx("click"); $("result").hidden = true; toMap(); };
   if (deaths === 0){ AU.sfx("star"); confetti(2500); }
-  AU.ohYeah(.4);
+  AU.clear(.3);
   setTimeout(() => ($("rNext").hidden ? $("rAgain") : $("rNext")).focus(), 50);
 }
 function countUp(el, a, b){
@@ -108,7 +108,7 @@ function countUp(el, a, b){
 function ending(L, deaths, aura, prev, before){
   $("game").hidden = true; document.body.style.overflow = "";
   $("ending").hidden = false; $("eTotal").textContent = total();
-  confetti(6000); AU.sfx("win"); AU.ohYeah(.8);
+  confetti(6000); AU.sfx("win"); AU.clear(.6);
   endScene();
   $("eOk").onclick = () => { $("ending").hidden = true; endScene.stop && endScene.stop(); showResult(L, deaths, aura, prev, before); };
 }
