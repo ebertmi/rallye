@@ -66,7 +66,7 @@ const LEVELS = [
   { name:"Kopfüber", w:800,
     floor:[[0,115]], roof:[[30,345],[365,500],[520,800]], gpad:[96,112], rspikes:[[175,200],[262,287],[420,445],[600,625],[690,710]],
     door:{x:760,y:68}, tip:"Auf das Feld mit dem Pfeil, dann lauft ihr an der Decke! Springen geht dort nach unten." },
-  { name:"Tomaten-König", boss:{kind:"tomate", hp:4}, floor:[[0,400]], door:{x:372,y:200},
+  { name:"Tomaten-König", boss:{kind:"tomate", hp:3}, floor:[[0,400]], door:{x:372,y:200},
     hello:"MINI-BOSS!", tip:"Springt auf die Krone! Über die kleinen Tomaten springen." },
 
   /* ---------- Welt 5: Wüste ---------- */
