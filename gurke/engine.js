@@ -130,12 +130,12 @@ function runLevel(cv, L, ui){
         if (b.ground){ const want = P.x < 200 ? 330 : 60; b.dir = Math.sign(want - b.x) || 1; b.x += b.dir*(.4 + fast*.15);
           /* Nur werfen, wenn die Gurke weit genug weg ist – wer auf ihn zuspringt, wird nie beworfen */
           const far = Math.abs(P.x + 8 - (b.x + 15)) > 110;
-          if (--b.cool <= 0 && far){ b.cool = 130 - fast*12; b.n++; b.arm = 14; lob(b.x + 15, b.y + 4, "wurst");
+          if (--b.cool <= 0 && far && fr - (b.lastT || -999) >= 120){ b.lastT = fr; b.cool = 130 - fast*12; b.n++; b.arm = 14; lob(b.x + 15, b.y + 4, "wurst");
             if (b.n % 4 === 0){ b.vy = -6; b.ground = false; } } }
         else { b.vy += .4; b.y += b.vy; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(2, 6); sfx("land"); } }
       },
       weak: () => true,
-      hitBy(b){ b.cool = 70; say(b, ["Aua, mein Senf!","Na warte!","Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!"); },
+      hitBy(b){ b.cool = Math.max(b.cool, 90); say(b, ["Aua, mein Senf!","Na warte!","Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!"); },
       draw: drawWurst
     },
     panzer: { name:"PANZER-PAULE",
