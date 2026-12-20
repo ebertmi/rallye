@@ -636,8 +636,8 @@ function revealHTML(){
   return `<div class="block hint rv" id="rv"><h3>③ Hinweis verschwommen! 🔍</h3>
     <p>Der Hinweis zur nächsten Station ist ein Foto, aber jemand hat dran rumgedreht. Stellt die Regler so ein, dass das Bild wieder ganz klar ist!</p>
     <div class="rvimg"><img id="rvi" src="img/gericht.jpg" alt="Verzerrtes Foto"></div><p class="credit">${GERICHT_CREDIT}</p>
-    ${RV.map(r=>`<label for="rv_${r.k}"><span>${r.label}</span></label><input type="range" id="rv_${r.k}" min="${r.min}" max="${r.max}" step="${r.step}" value="${v[r.k]}">`).join("")}
-    <div class="rvbar"><i id="rvbar"></i></div><p id="rvmsg" style="text-align:center;font-weight:800;margin:0">Bild zu 0 % klar</p></div>`;
+    <div class="rvbar"><i id="rvbar"></i></div><p id="rvmsg" style="text-align:center;font-weight:800;margin:0">Bild zu 0 % klar</p>
+    ${RV.map(r=>`<label for="rv_${r.k}"><span>${r.label}</span></label><input type="range" id="rv_${r.k}" min="${r.min}" max="${r.max}" step="${r.step}" value="${v[r.k]}">`).join("")}</div>`;
 }
 function wireReveal(){
   const v = rvStart(), img = $("rvi");
@@ -1053,8 +1053,8 @@ if (/[?&#]gta=\d/.test(location.search + location.hash)) {
   pv.onclick = () => celebrateGTA(() => {}); document.body.appendChild(pv); }
 (function(){ let th = null; try { th = localStorage.getItem("rallye-theme"); } catch(e) {}
   const m = /[?&#]theme=(\w+)/.exec(location.search + location.hash);
-  if (m) { th = m[1] === "vice" ? "vice" : null; try { th ? localStorage.setItem("rallye-theme", th) : localStorage.removeItem("rallye-theme"); } catch(e) {} }
-  if (th === "vice") document.body.classList.add("vice"); })();
+  if (m) { th = m[1] === "classic" ? "classic" : "vice"; try { localStorage.setItem("rallye-theme", th); } catch(e) {} }
+  if (th !== "classic") document.body.classList.add("vice"); })();
 $("leaderToggle").onclick = () => { $("leader").hidden = !$("leader").hidden; };
 const leaderUnlock = async () => { if (await matches("pin", $("lpin").value)) { $("lpinBox").hidden = true; $("lmsg").textContent = ""; $("lbtns").hidden = false; } else { $("lmsg").className = "msg bad"; $("lmsg").textContent = "Falsche PIN."; } $("lpin").value = ""; };
 $("lpinGo").onclick = leaderUnlock;
