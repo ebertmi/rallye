@@ -139,19 +139,21 @@ function runLevel(cv, L, ui){
       draw: drawWurst
     },
     panzer: { name:"PANZER-PAULE",
-      init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:80, n:0, pause:0, face:-1, recoil:0}),
+      init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:90, n:0, pause:0, face:-1, recoil:0, lastT:-999}),
       upd(b){ const fast = b.max - b.hp; if (b.recoil) b.recoil--;
+        /* Zweiter Boss: fährt gemächlich, schießt selten und langsam, nie aus nächster Nähe */
         b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
-        if (b.pause > 0) b.pause--; else { b.x += b.dir*(.9 + fast*.45); b.dx = b.dir*(.9 + fast*.45);
-          if (b.x < 30){ b.x = 30; b.dir = 1; b.pause = 20; } if (b.x > 336 - b.w + 40){ b.x = 336 - b.w + 40; b.dir = -1; b.pause = 20; }
-          if (Math.random() < .006) { b.dir *= -1; b.pause = 25; } }
-        if (b.pause > 0) b.dx = 0;
-        if (--b.cool <= 0){ b.n++; const hi = b.n % 3 === 0; b.cool = 62 - fast*12; b.recoil = 8;
+        const sp = .55 + fast*.2;
+        if (b.pause > 0){ b.pause--; b.dx = 0; } else { b.x += b.dir*sp; b.dx = b.dir*sp;
+          if (b.x < 30){ b.x = 30; b.dir = 1; b.pause = 50; } if (b.x > 312){ b.x = 312; b.dir = -1; b.pause = 50; }
+          if (Math.random() < .004){ b.dir *= -1; b.pause = 50; } }
+        const gap = Math.abs(P.x + 8 - (b.x + b.w/2));
+        if (--b.cool <= 0 && gap > 110 && fr - b.lastT >= 120){ b.n++; b.lastT = fr; const hi = b.n % 4 === 0; b.cool = 125 - fast*12; b.recoil = 8;
           const mx = b.face < 0 ? b.x - 12 : b.x + b.w + 2;
-          proj({x:mx, y:hi ? FLOOR - 40 : FLOOR - 12, vx:b.face*(3 + fast*.4), w:12, h:6, kind:"kugel", gnd:"none"}); sfx("shoot"); emit(mx, hi ? FLOOR-37 : FLOOR-9, 6, ["#ffd23f","#ff9a3c","#888"], 1.5, 0, 14); }
+          proj({x:mx, y:hi ? FLOOR - 40 : FLOOR - 12, vx:b.face*(2.2 + fast*.2), w:12, h:6, kind:"kugel", gnd:"none"}); sfx("shoot"); emit(mx, hi ? FLOOR-37 : FLOOR-9, 6, ["#ffd23f","#ff9a3c","#888"], 1.5, 0, 14); }
       },
       weak: () => true,
-      hitBy(b){ b.dir = P.x < b.x ? 1 : -1; b.pause = 0; b.cool = 40; say(b, ["Klonk!","Meine Luke!","GRRR!"][b.max - b.hp - 1] || "Klonk!"); },
+      hitBy(b){ b.dir = P.x < b.x ? 1 : -1; b.pause = 30; b.cool = Math.max(b.cool, 90); say(b, ["Klonk!","Meine Luke!","GRRR!"][b.max - b.hp - 1] || "Klonk!"); },
       draw: drawPanzer
     },
     lebkuchen: { name:"LEBKUCHEN-LORD",
