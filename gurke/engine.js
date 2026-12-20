@@ -200,9 +200,9 @@ function runLevel(cv, L, ui){
         if (b.st === "circle"){ const tx = 200 + Math.cos(b.a)*140 - b.w/2, ty = 45 + Math.sin(b.a*2)*20; b.x += (tx - b.x)*.05; b.y += (ty - b.y)*.05;
           if (b.t % 95 === 0 && b.t < 170){ sfx("caw"); const dx = P.x + 17 - (b.x + b.w/2), dy = P.y + 12 - (b.y + b.h/2), a = Math.atan2(dy, dx);
             proj({x:b.x + b.w/2, y:b.y + b.h/2, vx:Math.cos(a)*1.6, vy:Math.sin(a)*1.6, w:10, h:5, kind:"feder", gnd:"none", life:260, rot:a}); }
-          if (b.t <= 0){ b.st = "warn"; b.t = 55; sfx("caw"); } }
-        else if (b.st === "warn"){ if (b.t <= 0){ b.st = "swoop"; const dx = P.x + 17 - (b.x + b.w/2), dy = Math.max(P.y + 12, 150) - (b.y + b.h/2), d = Math.hypot(dx, dy) || 1; b.vx = dx/d*3.2; b.vy = dy/d*3.2; } }
-        else if (b.st === "swoop"){ b.x += b.vx; b.y += b.vy; if (b.y > 172 || b.x < -10 || b.x > VW - b.w + 10){ b.y = Math.min(172, b.y); b.x = Math.max(0, Math.min(VW - b.w, b.x)); b.st = "tired"; b.t = 220 - fast*20; shake(3, 8); } }
+          if (b.t <= 0){ b.st = "warn"; b.t = 55; sfx("caw"); const px = P.x + 8; b.tx = px < VW/2 ? Math.min(VW - b.w - 6, px + 150) : Math.max(6, px - 150 - b.w); } }
+        else if (b.st === "warn"){ if (b.t <= 0){ b.st = "swoop"; const px = P.x + 8; if (Math.abs(b.tx + b.w/2 - px) < 110) b.tx = px < VW/2 ? VW - b.w - 6 : 6; /* landet nie bei der Gurke */ const dx = b.tx - b.x, dy = 172 - b.y, d = Math.hypot(dx, dy) || 1; b.vx = dx/d*2.8; b.vy = dy/d*2.8; } }
+        else if (b.st === "swoop"){ b.x += b.vx; b.y += b.vy; if (b.y >= 172 || b.x < -10 || b.x > VW - b.w + 10){ b.y = Math.min(172, b.y); b.x = Math.max(0, Math.min(VW - b.w, b.x)); b.st = "tired"; b.t = 220 - fast*20; shake(3, 8); } }
         else if (b.st === "tired"){ b.y += (176 - b.y)*.2; if (b.t <= 0){ b.st = "up"; b.t = 60; } }
         else if (b.st === "up"){ b.y -= 2; if (b.y < 50 || b.t <= 0){ b.st = "circle"; b.t = 200; } } },
       weak: b => b.st === "tired", soft: 1,
@@ -791,6 +791,7 @@ function runLevel(cv, L, ui){
     cx.restore(); }
   function drawKraehe(b){ if (blink(b)) return; cx.save(); deadFx(b); const x = b.x, y = b.y, flap = Math.sin(fr*(b.st === "tired" ? .1 : .35)) > 0;
     if (b.st === "tired"){ cx.fillStyle = "#6b3e1f"; cx.fillRect(x + 18, y + 26, 12, 40); cx.fillStyle = "#ff4f2a"; cx.fillRect(x + 16, y + 26, 16, 4); }
+    if ((b.st === "warn" || b.st === "swoop") && b.tx !== undefined){ cx.fillStyle = fr % 8 < 4 ? "rgba(255,79,42,.8)" : "rgba(255,230,0,.8)"; cx.beginPath(); cx.ellipse(b.tx + b.w/2, FLOOR - 2, 22, 4, 0, 0, 7); cx.fill(); }
     const warn = b.st === "warn" && fr % 4 < 2;
     cx.fillStyle = warn ? "#ff4f2a" : "#2a1a40"; cx.beginPath(); cx.ellipse(x + 24, y + 16, 22, 12, 0, 0, 7); cx.fill();
     cx.beginPath(); cx.moveTo(x + 12, y + 12); cx.lineTo(x + 26, flap ? y - 18 : y + 34); cx.lineTo(x + 36, y + 12); cx.fill();
