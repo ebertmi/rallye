@@ -16,6 +16,7 @@ const fmt = n => (n > 0 ? "+" : "") + n;
 function show(id){ ["title","map"].forEach(s => $(s).hidden = s !== id); $("mute").hidden = false; window.scrollTo(0, 0); }
 function toTitle(){ show("title"); $("tTotal").textContent = Object.keys(S.best).length ? `✨ ${total()} Aura · ${Object.keys(S.best).filter(k => k !== "33").length}/32 Level` : ""; AU.music("happy"); hero.start(); }
 function toMap(){ hero.stop(); show("map"); renderMap(); AU.music("happy", -2); }
+const songFor = L => [L.boss && L.boss.kind === "koch" ? "chef" : L.boss ? "boss" : L.mode === "fly" ? "fly" : L.mode === "car" ? "cool" : L.world % 2 ? "cool" : "happy", [0, 2, -3, 5, -2, 3, -5, 1, 0][L.world] || 0];
 function renderMap(){
   $("mTotal").textContent = total();
   const next = (() => { for (let n = 1; n <= 32; n++) if (!done(n)) return n; return 0; })();
@@ -30,6 +31,7 @@ function renderMap(){
   h += `<section class="card world"><h3>🔥 Bonus-Level<small>${unlocked(33) ? "frei" : "nach Welt 2"}</small></h3><div class="tiles" style="grid-template-columns:1fr">${tile(BONUS)}</div></section>`;
   $("worlds").innerHTML = h;
   $("worlds").querySelectorAll(".tile:not([disabled])").forEach(b => b.onclick = () => { AU.sfx("click"); play(Number(b.dataset.n)); });
+  if (next) setTimeout(() => AU.prepare(...songFor(levelByN(next))), 600); /* Musik fürs nächste Level schon vorbereiten */
   const nx = $("worlds").querySelector(".tile.next"); if (nx) setTimeout(() => nx.scrollIntoView({block:"center", behavior:"smooth"}), 80);
 }
 
@@ -52,7 +54,7 @@ function play(n){
   $("gName").textContent = `${L.id} ${L.name}`; setHud(0);
   keys.L = keys.R = keys.J = false;
   if (G) G.stop();
-  AU.music(L.boss && L.boss.kind === "koch" ? "chef" : L.boss ? "boss" : L.mode === "fly" ? "fly" : L.mode === "car" ? "cool" : L.world % 2 ? "cool" : "happy", [0, 2, -3, 5, -2, 3, -5, 1, 0][L.world] || 0);
+  AU.music(...songFor(L));
   G = runLevel($("cv"), L, {
     keys, sfx: AU.sfx,
     tip: t => { $("gtip").textContent = t; },
@@ -94,6 +96,7 @@ function showResult(L, deaths, aura, prev, before){
   const nextN = L.bonus ? 0 : L.n < 32 ? L.n + 1 : 0;
   $("rNext").hidden = !nextN; $("rNext").textContent = nextN ? `Weiter zu ${levelByN(nextN).id} ▶` : "";
   $("rNext").onclick = () => { AU.sfx("click"); play(nextN); };
+  if (nextN) setTimeout(() => AU.prepare(...songFor(levelByN(nextN))), 1200); /* Musik fürs nächste Level vorbereiten, während die Aura gezählt wird */
   $("rAgain").onclick = () => { AU.sfx("click"); play(L.n); };
   $("rMap").onclick = () => { AU.sfx("click"); $("result").hidden = true; toMap(); };
   if (deaths === 0){ AU.sfx("star"); confetti(2500); }

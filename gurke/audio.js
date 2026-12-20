@@ -116,11 +116,13 @@ const AU = (() => {
   };
   /* Musik: der Tracker (tracker.js) rendert jedes Stück einmal, danach läuft es als Schleife */
   let mus = null; const cache = {};
+  function prepare(name, shift){ const a = ctx(); if (!a || !TRACKER.SONGS[name]) return null; const id = name + "|" + (shift || 0);
+    if (!cache[id]){ const r = TRACKER.render(name, shift); const b = a.createBuffer(2, r.L.length, r.sr); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); b.loopAt = r.loop; cache[id] = b; }
+    return id; }
   function music(name, shift){
     stopMusic(); const a = ctx(); if (!a || !TRACKER.SONGS[name]) return;
-    const id = name + "|" + (shift || 0);
-    if (!cache[id]){ const r = TRACKER.render(name, shift); const b = a.createBuffer(2, r.L.length, r.sr); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); cache[id] = b; }
-    const s = a.createBufferSource(), g = a.createGain(); s.buffer = cache[id]; s.loop = true; g.gain.value = .5;
+    const id = prepare(name, shift); if (!id) return;
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = cache[id]; s.loop = true; s.loopStart = cache[id].loopAt || 0; s.loopEnd = cache[id].duration; g.gain.value = .5;
     s.connect(g); g.connect(musBus); s.start(a.currentTime + .05); mus = {s, g};
   }
   function stopMusic(){ if (mus){ const m = mus; mus = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, .03); m.s.stop(ac.currentTime + .2); } catch(e) {} } }
@@ -130,6 +132,6 @@ const AU = (() => {
   function setMuted(m){ muted = m; localStorage.setItem("gurke-mute", m ? "1" : "0"); if (master) master.gain.value = m ? 0 : .9; }
   return {
     sfx: n => { try { SFX[n] && SFX[n](); } catch(e) {} },
-    clear, engine, engineOff, music, stopMusic, setMuted, get muted(){ return muted; }, ctx
+    clear, engine, engineOff, music, prepare, stopMusic, setMuted, get muted(){ return muted; }, ctx
   };
 })();
