@@ -24,10 +24,12 @@ const TRACKER = (() => {
 
   /* groove: Frames pro Zeile (abwechselnd, wie FamiTracker-Grooves) */
   const SONGS = {
-    happy: { groove:[6,6], key:60, sc:"maj", prog:[0,4,5,3, 0,4,3,4],
-      mel:["4.4.5.4.2...0.2.","1...4.1.-.1.2.3.","2...0.2.5...4.2.","3.....2.3.5.7...",
-           "7...6.7.9...7.6.","6...4.6.8.....6.","5...3.5.7.5.3.2.","1...4...6.....-."],
-      bass:"xox-xoxfxox-xoqf", drum:"K.h.S.hhK.hKS.hh" },
+    /* „happy“ = Chiphop-Groove (Stilvorbild: Chicago chiphop): Shuffle, Kick + Snare auf 2/4, Bass greift zwischen die Kicks,
+       kurze Akkord-Stabs auf den Off-Beats, hüpfende Staccato-Melodie, weiche Fläche. Eigene Melodie. */
+    happy: { groove:[7,5], key:55, sc:"min", prog:[0,5,2,6, 0,5,3,4], bgate:3, stab:"..x...x...x...x.", pad:1,
+      mel:["9--7--4-7-9-----","9--7--5-7-4-2---","6--4--2-4-6-9---","8--6--a-8-6-4-6-",
+           "b--9--7-9-b-e---","c--b--9-7-9-c---","a-c-a-9-7-9-a---","b---9---8---7-8-"],
+      bass:"-xoxoxox-xoxoxox", drum:"K.h.S.h.K.hKS.h." },
     cool:  { groove:[7,6], key:57, sc:"min", prog:[0,5,2,6, 0,3,5,6],
       mel:["4.....7.6.4.2.4.","5.....4.2...0...","2.4.6.9.....7.6.","6.....8.6...4...",
            "4.7.b...9.7.9.7.","a.....9.7...5...","7.9.7.5.4...5.4.","6...........-..."],
@@ -66,7 +68,7 @@ const TRACKER = (() => {
     const bass = {n:0, on:0, t:0, duty:16, ph:0, tph:0, k:0, gap:99};
     const lead = {n:0, cur:0, on:0, t:0, ph:0, slideFrom:null};
     const echo = {n:0, on:0, t:0, ph:0};
-    const arp = {ph:0}, pump = {t:99, ph:0, sph:0}, rise = {ph:0};
+    const arp = {ph:0, st:99}, pump = {t:99, ph:0, sph:0}, rise = {ph:0};
     const kick = {t:99, ph:0}, snare = {t:99, ph:0}, hat = {t:99, open:0};
     let lfsr = 1, nzAcc = 0, nzOut = 1, gf = 0, si = 0, hp = 0, hpPrev = 0, lpL = 0, lpR = 0;
     const leadEv = [];
@@ -92,10 +94,11 @@ const TRACKER = (() => {
       if (bc === "-") bass.on = 0;
       else if (bc !== "."){ bass.n = key - 24 + root + 12 + (BOFF[bc] || 0); bass.on = 1; bass.t = 0; bass.duty = DUTY[bass.k++ % 4]; }
       /* kurze Note, wenn danach "-" oder ein neuer Ton kommt: Lücke vor dem nächsten Ton (Note-Off wie im Tracker) */
-      const nx = S.bass[(r16 + 1) & 15]; bass.gap = nx === "-" ? 3 : nx === "." ? 99 : rowFr(row) - 1;
+      const nx = S.bass[(r16 + 1) & 15]; bass.gap = nx === "-" ? 3 : nx === "." ? 99 : rowFr(row) - 1; if (S.bgate) bass.gap = Math.min(bass.gap, S.bgate);
 
       /* Pump-Akkord auf Achteln, Arpeggio läuft immer */
-      if (r16 % 2 === 0 && sec !== "B2") pump.t = 0;
+      if (S.pad ? r16 === 0 : r16 % 2 === 0 && sec !== "B2") pump.t = 0;
+      if (S.stab && S.stab[r16] === "x" && sec !== "intro") arp.st = 0;
       const introFade = sec === "intro" ? Math.min(1, (row + 1)/32) : 1;
 
       /* Drums */
@@ -113,9 +116,9 @@ const TRACKER = (() => {
         const bClick = bOn && bass.t === 0;                                   /* SID: 1 Frame Rauschen am Anfang */
         /* Arpeggio 0xy: ein Ton pro Frame */
         const arpN = key + 12 + root + ch[gf % 3] + (sec === "B2" ? 12 : 0);
-        const arpV = q4((sec === "intro" ? 0 : sec === "A" ? .42 : .34)*(gf % 3 === 0 ? 1 : .85));
+        const arpV = S.stab ? (arp.st < 11 ? q4(.62 - arp.st*.04) : 0) : q4((sec === "intro" ? 0 : sec === "A" ? .42 : .34)*(gf % 3 === 0 ? 1 : .85));
         /* Pump: laut anschlagen, dann leise */
-        const pV = q4((pump.t < 3 ? .5 : .16)*introFade);
+        const pV = q4((S.pad ? Math.max(.1, .3 - pump.t*.0025) : pump.t < 3 ? .5 : .16)*introFade);
         const pN = key + root + ch[1] + 12, sN = key + root + ch[2] + 12;
         /* Lead: Portamento, Vibrato, Ausklingen, PWM */
         let lF = 0, lV = 0, lDuty = 13 + 4*Math.sin(gf*.035);
@@ -162,7 +165,7 @@ const TRACKER = (() => {
           l -= dc; r -= dc; lpL += (l - lpL)*.72; lpR += (r - lpR)*.72;
           L[si] = lpL; R[si] = lpR;
         }
-        bass.t++; lead.t++; echo.t++; pump.t++; kick.t++; snare.t++; hat.t++;
+        arp.st++; bass.t++; lead.t++; echo.t++; pump.t++; kick.t++; snare.t++; hat.t++;
       }
     }
     let pk = 0; for (let i = 0; i < N; i++) pk = Math.max(pk, Math.abs(L[i]), Math.abs(R[i]));
