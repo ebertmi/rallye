@@ -318,7 +318,7 @@ function runLevel(cv, L, ui){
     MP.forEach(m => { if (m.gone){ if (--m.gone === 0) m.st = 0; return; }
       const a = Math.sin(fr*2*Math.PI/m.per + m.ph), nx = m.cx + m.ax*a, ny = m.cy + m.ay*a, dx = nx - m.x, dy = ny - m.y; m.x = nx; m.y = ny;
       if (P.on === m){ P.x += dx; P.y += dy; if (m.crumble && ++m.st > 34){ m.gone = 80; P.on = null; P.ground = false; sfx("splat"); emit(m.x + m.w/2, m.y + 6, 12, ["#e8323c","#ff8a8a"], 2, .2, 25); } } });
-    TH.forEach(t => { if (t.arm) t.arm--; if ((fr + t.ph) % t.every === 0 && fr > 20 && Math.abs(t.x - P.x) < 330){ t.arm = 12; const tt = 40 + Math.floor(Math.random()*20), sx = t.x - 2, sy = t.y - 20;
+    TH.forEach(t => { if (t.arm) t.arm--; if ((fr + t.ph) % t.every === 0 && fr > 20 && t.x > cam + 4 && t.x < cam + VW - 4){ /* nur wenn der Werfer im Bild ist */ t.arm = 12; const tt = 40 + Math.floor(Math.random()*20), sx = t.x - 2, sy = t.y - 20;
         const tx = P.x + 8 + P.vx*tt*.85, ty = FLOOR - 10, g = .2; proj({x:sx, y:sy, vx:(tx - sx)/tt, vy:(ty - sy - .5*g*tt*tt)/tt, g, kind:"wurst", vr:.3, w:12, h:7}); sfx("throw"); } });
     DR.forEach(d => { if ((fr + d.ph) % d.every === 0 && d.x > cam - 20 && d.x < cam + VW + 20) proj({x:d.x - 9, y:-30, g:0, w:18, h:14, kind:L.dropKind || "topf", gnd:"die", warn:36}); });
     FO.forEach(o => { if (o.dead){ o.dead++; return; } o.x += o.dir*o.sp; if (o.x < o.a){ o.x = o.a; o.dir = 1; } if (o.x + o.w > o.b){ o.x = o.b - o.w; o.dir = -1; }
