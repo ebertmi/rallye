@@ -466,13 +466,13 @@ function runLevel(cv, L, ui){
     fr++;
     if (!BS) cam = Math.min(W - VW, cam + (L.scroll || 1.2));
     const dx = (keys.R ? 1 : 0) - (keys.L ? 1 : 0);
-    P.vx += (dx*2.2 - P.vx)*.25; P.x += P.vx + (BS || cam >= W - VW ? 0 : (L.scroll || 1.2));
-    if (keys.J) P.vy = Math.max(-2.8, P.vy - .32); else P.vy = Math.min(2.4, P.vy + .15);
+    P.vx += (dx*2.2 - P.vx)*.25; P.x += P.vx + (BS ? 0 : (L.scroll || 1.2)); /* am Ende treibt der Teppich von selbst zur Flagge */
+    if (keys.J) P.vy = Math.max(-2.8, P.vy - .32); else P.vy = Math.min(L.sink || 2.4, P.vy + (L.sink ? .1 : .15));
     P.y += P.vy; if (P.y < 6){ P.y = 6; P.vy = 0; }
     P.tilt += ((P.vy*.06 + P.vx*.03) - P.tilt)*.2;
     P.x = Math.max(cam + 2, Math.min(cam + VW - 36, P.x));
     if (fr % 3 === 0) PT.push({x:P.x + 2, y:P.y + 24, vx:-1, vy:(Math.random() - .5)*.4, g:0, life:18, max:18, c:["#ffd23f","#ff4f9a","#7ef9ff"][fr % 3], s:2});
-    const pb = {x:P.x + 6, y:P.y + 2, w:22, h:22};
+    const pb = {x:P.x + 9, y:P.y + 5, w:17, h:17}; /* großzügige Trefferbox */
     if (P.y + 24 > (L.sea || 216)) die("Platsch!");
     BI.forEach(b => { if (b.dead) return;
       if (!b.act && b.x < cam + VW + 30){ b.act = true; if (Math.random() < .5) sfx("bird"); }
@@ -483,7 +483,7 @@ function runLevel(cv, L, ui){
         else if (b.st === 1){ b.x -= b.sp*.3; if (--b.t <= 0){ b.st = 2; const ddx = P.x + 17 - b.x, ddy = P.y + 12 - b.y, d = Math.hypot(ddx, ddy) || 1; b.vx = ddx/d*4.2; b.vy = ddy/d*4.2; } }
         else { b.x += b.vx; b.y += b.vy; } }
       else if (b.kind === "h"){ b.x -= b.sp*.5; b.y += (P.y + 6 - b.y)*.02; }
-      if (hit(pb, {x:b.x - 8, y:b.y - 5, w:16, h:10})) die("Vogel-Attacke!");
+      if (hit(pb, {x:b.x - 6, y:b.y - 4, w:12, h:8})) die("Vogel-Attacke!");
       if (b.x < cam - 50 || b.y > 280 || b.y < -60) b.dead = true; });
     TW.forEach(t => { const box = t.hang ? {x:t.x, y:0, w:t.w, h:t.top} : {x:t.x, y:t.top, w:t.w, h:VH - t.top}; if (hit(pb, shrink(box, 1))) die("Bonk!"); });
     DR.forEach(d => { if ((fr + d.ph) % d.every === 0 && d.x > cam - 20 && d.x < cam + VW + 60) proj({x:d.x - 9, y:-30, g:0, w:18, h:14, kind:L.dropKind || "topf", gnd:"none", warn:30, life:300}); });
@@ -855,6 +855,6 @@ function runLevel(cv, L, ui){
   }
   load(); raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); }, get deaths(){ return deaths; },
-    debug:{ get P(){ return P; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
