@@ -1,0 +1,151 @@
+/* Rette die Gurke – alle Level. 8 Welten x 4 Level, das 4. Level jeder Welt ist ein Mini-Boss, 8-4 ist der Endboss.
+   Formate siehe engine.js: floor [von,bis,Auslöser,Höhe], spikes [von,bis,Auslöser], saws [x,y,r,ax,ay,Periode,Phase,Art] … */
+"use strict";
+const WORLDS = [
+  {name:"Gemüsegarten", icon:"🥕"}, {name:"Obstwiese", icon:"🍎"}, {name:"Neon-Straße", icon:"🏎️"}, {name:"Hafen", icon:"⚓"},
+  {name:"Wüste", icon:"🌵"}, {name:"Wolkenland", icon:"☁️"}, {name:"Fabrik", icon:"⚙️"}, {name:"Großküche", icon:"👨‍🍳"}
+];
+const LEVELS = [
+  /* ---------- Welt 1: Gemüsegarten ---------- */
+  { name:"Los geht's!", w:1000, hello:"Laufen mit ◀ ▶, springen mit ⤒",
+    floor:[[0,280],[330,560],[600,1000]], plats:[[420,150,50]], foes:[[400,340,550,.6],[700,620,900,.7]],
+    door:{x:960,y:200}, tip:"Springt den Zwiebeln auf den Kopf!" },
+  { name:"Ganz einfach…", w:900,
+    floor:[[0,140],[140,190,100],[190,260],[260,300,232],[300,480],[480,530,450],[530,900]], spikes:[[620,650,590]], foes:[[760,700,860,.8]],
+    door:{x:860,y:200}, tip:"Der Boden ist nicht euer Freund." },
+  { name:"Vorsicht, spitz!", w:900,
+    floor:[[0,900]], spikes:[[150,190,118],[240,258],[400,440],[520,540,495]], crush:[[310,350,290],[600,640,580],[640,680,720,1]],
+    door:{x:860,y:200,run:810,to:560}, tip:"Was man sieht, ist nicht alles. Und manchmal hilft Warten!" },
+  { name:"Wurst-Willi XL", boss:{kind:"wurst", hp:3}, floor:[[0,400]], door:{x:372,y:200},
+    hello:"MINI-BOSS!", tip:"Springt Willi auf die Mütze und weicht den Würsten aus." },
+
+  /* ---------- Welt 2: Obstwiese ---------- */
+  { name:"Apfelbäume", w:1100,
+    floor:[[0,440],[490,1100]], trees:[[170,3],[330,3],[620,4],[780,3],[930,3]], foes:[[1010,970,1070,.7]],
+    door:{x:1060,y:200}, tip:"Bleibt stehen, wenn ein Apfel wackelt!" },
+  { name:"Wackeltreppe", w:800,
+    floor:[[0,110],[130,180,-1,175],[210,260,0,140],[290,340,-1,105],[370,420,-1,140],[450,800],[580,640,0,150]], spikes:[[540,575]],
+    door:{x:760,y:200,hops:[["near",60,600,150],["near",40,760,200]]}, tip:"Nicht stehen bleiben, die Stufen wackeln! Und die Tür hat Angst." },
+  { name:"Verkehrte Welt", w:900, flip:true,
+    floor:[[0,130],[130,175,100],[175,450],[500,700],[740,900]], spikes:[[260,280],[600,620]], foes:[[380,300,440,.6]],
+    door:{x:860,y:200}, tip:"Links ist rechts und rechts ist links!" },
+  { name:"Panzer-Paule", boss:{kind:"panzer", hp:3}, floor:[[0,400]], door:{x:372,y:200},
+    hello:"MINI-BOSS!", tip:"Springt auf die Luke! Tiefe Kugeln: drüberspringen. Hohe Kugeln: stehen bleiben." },
+
+  /* ---------- Welt 3: Neon-Straße ---------- */
+  { name:"Turbo-Gurke", mode:"car", w:2400, finish:2320, hello:"▶ Gas  ◀ Bremse  ⤒ Springen – in der Luft halten = NITRO!",
+    track:[[[0,200],[320,200],[380,172],[392,172]], [[460,200],[760,200],[820,165],[830,165]], [[930,200],[1150,200],[1210,160],[1220,160]],
+           [[1330,190],[1600,190],[1660,150],[1700,190],[1800,200],[2400,200]]],
+    obst:[[1010],[1080],[1900,"fass"],[2050,"fass"],[2160]], spikes:[[1450,1480]], cps:[[1160]],
+    tip:"Vor den Lücken Gas geben (▶) und an der Schanze springen!" },
+  { name:"Kreissägen", w:1000,
+    floor:[[0,540],[580,1000]], cps:[[500]],
+    saws:[[130,188,12,45,0,150,0],[225,130,13,0,58,110,0],[315,206,14,0,24,80,1.6],[440,150,14,0,50,120,0],[660,188,12,60,0,130,1],[770,120,13,0,70,90,2],[890,188,12,30,0,70,0]],
+    door:{x:960,y:200}, tip:"Die Sägen haben einen Rhythmus. Wartet, bis der Weg frei ist!" },
+  { name:"Mondsprung", w:900, g:.25, ceil:62,
+    floor:[[0,100],[185,400],[480,560],[640,900]], spikes:[[265,290,245],[720,745]],
+    door:{x:860,y:200}, tip:"Auf dem Mond springt man weit. Nur kurz tippen, sonst knallt ihr an die Decke!" },
+  { name:"Lebkuchen-Lord", boss:{kind:"lebkuchen", hp:4}, floor:[[0,400]], door:{x:372,y:200},
+    hello:"MINI-BOSS!", tip:"Springt ihm auf den Kopf! Über die Schockwellen springen, wenn er landet." },
+
+  /* ---------- Welt 4: Hafen ---------- */
+  { name:"Surfen", w:1000, water:true, spawn:12,
+    floor:[[0,60],[930,1000]], boards:[[60,50,880,1.5]],
+    saws:[[185,212,9,0,46,100,0,"fish"],[265,212,9,0,46,100,3.1,"fish"],[350,212,9,0,46,96,1.5,"fish"],[430,212,9,0,46,100,4.2,"fish"],[520,212,9,0,46,90,.8,"fish"],
+          [600,212,9,0,46,100,2.6,"fish"],[690,212,9,0,46,84,5,"fish"],[770,212,9,0,46,100,1.9,"fish"],[850,212,9,0,46,80,3.8,"fish"]],
+    door:{x:965,y:200}, tip:"Aufs Brett, und über die Fische springen!" },
+  { name:"Fliegender Teppich", mode:"fly", w:2200, scroll:1.1, hello:"⤒ halten = steigen, loslassen = sinken",
+    birds:[[520,80,"w",1.3],[660,150,"w",1.3],[800,60,"w",1.4],[950,120,"w",1.5],[1060,170,"w",1.4],[1200,70,"s",1.5],[1300,140,"w",1.5],[1420,90,"w",1.5],
+           [1520,170,"s",1.5],[1650,60,"w",1.6],[1760,120,"d",1.3],[1900,90,"w",1.7],[2000,160,"w",1.5]],
+    towers:[[700,30,150],[1120,30,135],[1170,30,80,1],[1600,30,140],[1820,30,70,1]], cps:[[1000]],
+    tip:"Halte ⤒ zum Steigen, loslassen zum Sinken. Nicht ins Wasser!" },
+  { name:"Kopfüber", w:800,
+    floor:[[0,115]], roof:[[30,345],[365,500],[520,800]], gpad:[96,112], rspikes:[[175,200],[262,287],[420,445],[600,625],[690,710]],
+    door:{x:760,y:68}, tip:"Auf das Feld mit dem Pfeil, dann lauft ihr an der Decke! Springen geht dort nach unten." },
+  { name:"Tomaten-König", boss:{kind:"tomate", hp:4}, floor:[[0,400]], door:{x:372,y:200},
+    hello:"MINI-BOSS!", tip:"Springt auf die Krone! Über die kleinen Tomaten springen." },
+
+  /* ---------- Welt 5: Wüste ---------- */
+  { name:"Schanzen-Rallye", mode:"car", w:3200, finish:3120, hello:"Große Lücken? NITRO! (⤒ in der Luft halten)",
+    track:[[[0,200],[300,200],[370,160],[380,160]], [[520,200],[700,200],[760,170],[800,200],[900,200],[980,140],[990,140]],
+           [[1180,190],[1400,190],[1460,150],[1470,150]], [[1560,120],[1700,120],[1760,200],[2000,200],[2080,140],[2090,140]],
+           [[2400,200],[2700,200],[2760,170],[2770,170]], [[2880,200],[3200,200]]],
+    spikes:[[1850,1900]], obst:[[600],[2950,"fass"],[3040,"fass"]], cps:[[1200],[2420]],
+    tip:"An den Schanzen springen und in der Luft ⤒ gedrückt halten. Die hohe Kante braucht einen frühen Sprung!" },
+  { name:"Apfel-Sturm", w:1300,
+    floor:[[0,300],[360,620],[700,1000],[1060,1300]], plats:[[640,170,36,20,0,100,0]],
+    trees:[[180,3,140],[480,4,120],[840,4,100],[1160,3,100]], foes:[[400,370,460,.7],[900,860,990,.8,"igel"],[1220,1190,1290,.8]],
+    cps:[[700]], door:{x:1260,y:200}, tip:"Äpfel wachsen nach! Immer nach oben schauen. Igel kann man nicht plattmachen." },
+  { name:"Tomaten-Hüpfen", spawn:14,
+    floor:[[0,50],[345,400]], spikes:[[50,345]],
+    mps:[[66,168,24,0,18,90,0],[122,150,24,0,26,70,1],[180,165,24,22,0,84,0],[236,138,24,0,30,62,2],[292,160,24,20,14,56,.5]],
+    door:{x:374,y:200}, tip:"Tomaten zerplatzen, wenn ihr zu lange draufsteht. Immer weiterhüpfen!" },
+  { name:"Säge-Bot 3000", boss:{kind:"saege", hp:3}, floor:[[0,400]], door:{x:190,y:200},
+    hello:"MINI-BOSS!", tip:"Über den Säge-Bot springen! Kracht er gegen die Wand, ist er benommen – dann drauf!" },
+
+  /* ---------- Welt 6: Wolkenland ---------- */
+  { name:"Vogelschwarm", mode:"fly", w:2600, scroll:1.3, seaColor:"#cfe4ff", hello:"Achtung, rote Vögel stürzen sich auf euch!",
+    birds:[[480,70,"w",1.5],[560,160,"w",1.5],[700,110,"d",1.4],[820,60,"w",1.6],[880,170,"s",1.6],[1000,100,"d",1.4],[1080,40,"w",1.6],[1150,150,"w",1.7],
+           [1300,90,"d",1.5],[1380,170,"s",1.7],[1460,60,"w",1.7],[1560,130,"d",1.5],[1650,40,"s",1.8],[1720,160,"w",1.7],[1850,100,"d",1.6],[1950,60,"w",1.8],
+           [2050,150,"d",1.6],[2150,90,"s",1.9],[2250,170,"w",1.8],[2350,70,"d",1.6]],
+    towers:[[650,30,160],[900,30,70,1],[1200,30,140],[1240,30,60,1],[1700,30,150],[2000,30,80,1],[2300,30,145]], cps:[[1300]],
+    tip:"Die dunklen Vögel blinken, bevor sie angreifen. Dann schnell nach oben oder unten!" },
+  { name:"Troll-Parcours", w:1000,
+    floor:[[0,100],[100,150,80],[150,560],[600,1000]], spikes:[[280,305,250],[800,820,780]],
+    crush:[[200,240,168],[460,500,440],[700,740,760,1]], door:{x:960,y:200,run:900,to:640},
+    tip:"Alles, was ihr gelernt habt. Und noch ein bisschen mehr." },
+  { name:"Wurst-Regen", w:1100,
+    floor:[[0,400],[450,800],[850,1100]], plats:[[300,140,60],[620,140,60],[950,140,60]],
+    throwers:[[322,140,60,0],[642,140,55,20],[972,140,50,40]], foes:[[520,470,600,.8,"igel"],[900,860,940,.7]],
+    cps:[[460]], door:{x:1060,y:200}, tip:"Willi zielt dahin, wo ihr gleich seid. Tempo wechseln und springen!" },
+  { name:"Riesen-Krähe", mode:"fly", scroll:0, boss:{kind:"kraehe", hp:3}, seaColor:"#cfe4ff", door:{x:356,y:110},
+    hello:"MINI-BOSS!", tip:"Wenn die Krähe nach dem Sturzflug müde auf dem Pfahl sitzt: von oben drauffallen lassen!" },
+
+  /* ---------- Welt 7: Fabrik ---------- */
+  { name:"Nitro-Wahnsinn", mode:"car", w:3600, finish:3520,
+    track:[[[0,200],[260,200],[320,165],[330,165]], [[480,200],[800,200],[870,150],[880,150]], [[1120,200],[1300,200],[1360,170],[1420,200],[1480,170],[1540,200],[1700,200],[1760,150],[1770,150]],
+           [[2050,130],[2300,130],[2360,200],[2600,200],[2680,140],[2690,140]], [[3000,200],[3600,200]]],
+    flames:[[620,"up",60,90,.4,0],[3150,"up",60,80,.45,20]], spikes:[[1240,1270]], saws:[[2200,96,14,0,26,80,0]],
+    obst:[[2450,"fass"],[3300],[3400,"fass"]], cps:[[1130],[2070],[3010]],
+    tip:"Lange Sprünge: an der Schanze springen und Nitro halten. Bei den Flammen auf das Glühen achten." },
+  { name:"Sägewerk", w:1200,
+    floor:[[0,300],[300,360,280],[360,600],[650,900],[900,950,-1],[950,1200]], cps:[[660]],
+    saws:[[200,188,12,40,0,100,0],[480,150,14,0,50,110,1],[560,188,12,30,0,60,0],[780,130,13,0,66,95,0],[1080,188,12,50,0,120,2]],
+    crush:[[420,460,400],[1000,1040,985]], door:{x:1160,y:200}, tip:"Sägen, fallende Böden und Stampfer – Geduld!" },
+  { name:"Kopfüber-Chaos", w:1000,
+    floor:[[0,115],[300,560],[780,1000]], roof:[[30,330],[480,820]], gpads:[[96,112],[500,516]], rpads:[[300,316],[780,796]],
+    rspikes:[[175,200],[600,625],[690,710]], spikes:[[400,420]], door:{x:960,y:200},
+    tip:"Pfeile drehen die Schwerkraft um – in beide Richtungen!" },
+  { name:"Mixer-Max", boss:{kind:"mixer", hp:4}, floor:[[0,400]], door:{x:190,y:200},
+    hello:"MINI-BOSS!", tip:"Spring auf den Deckel! Wenn er schlürft, gegen den Sog laufen und dem Obst ausweichen." },
+
+  /* ---------- Welt 8: Großküche ---------- */
+  { name:"Küchen-Teppich", mode:"fly", w:2800, scroll:1.4, seaColor:"#9a2a1a", dropKind:"topf",
+    birds:[[480,90,"w",1.6],[600,150,"d",1.5],[760,60,"h",1.5],[900,170,"s",1.8],[1000,110,"d",1.5],[1150,60,"w",1.7],[1300,140,"h",1.6],[1450,80,"d",1.6],
+           [1560,170,"s",1.9],[1700,100,"d",1.6],[1820,50,"w",1.8],[1950,150,"h",1.7],[2100,90,"d",1.7],[2250,160,"s",2],[2400,70,"d",1.7],[2500,130,"w",1.8]],
+    towers:[[800,34,150],[1250,34,75,1],[1600,34,145],[2000,34,80,1],[2350,34,150]], drops:[[950,90,0],[1400,80,20],[1800,70,0],[2200,60,30]], cps:[[1350]],
+    tip:"Auf die roten Schatten achten – da fallen gleich Töpfe!" },
+  { name:"Alles auf einmal", w:1500,
+    floor:[[0,320],[380,700],[760,1100],[1160,1500]], plats:[[970,140,60]], mps:[[1130,175,24,0,10,80,0]],
+    trees:[[200,3,120]], saws:[[520,188,12,50,0,110,0]], flames:[[620,"up",70,96,.45,0],[880,"up",70,96,.45,40]],
+    foes:[[460,400,500,.8,"igel"],[820,770,860,.9],[1300,1200,1420,1,"biene"]], throwers:[[992,140,55,0]], spikes:[[1440,1460]],
+    cps:[[770]], door:{x:1475,y:200}, tip:"Ein Hindernis nach dem anderen. Lieber kurz warten als zu früh springen." },
+  { name:"Die Flucht", w:2000, chase:1.15, hello:"Lauf! Der Chefkoch ist hinter dir her!", dropKind:"topf",
+    floor:[[0,400],[450,700],[760,1000],[1000,1050,980],[1050,1300],[1360,1700],[1750,2000]],
+    spikes:[[550,570],[1150,1170],[1500,1520]], saws:[[880,188,12,40,0,90,0]], trees:[[1600,2]], drops:[[1220,70,0],[1450,60,30]],
+    door:{x:1960,y:200}, tip:"Nicht trödeln! Der linke Rand ist gefährlich." },
+  { name:"Chefkoch Krawall", boss:{kind:"koch", hp:6}, floor:[[0,400]], plats:[[30,145,60],[160,145,60]], door:{x:190,y:200},
+    hello:"ENDBOSS!", tip:"Ausweichen, bis er sich hinsetzt (▼ JETZT!), dann auf die Mütze springen. Die Plattformen helfen!" }
+];
+const BONUS = { name:"Flammenwerfer", w:900, theme:8, bonus:1,
+  floor:[[0,900]], door:{x:870,y:200},
+  flames:[[100,"up",70,96,.45,0],[165,"up",70,96,.45,32],[230,"up",70,96,.45,64],[338,"left",46,80,.5,10],[450,"up",80,80,.5,0],[500,"up",80,80,.5,20],
+          [550,"up",80,80,.5,40],[600,"up",80,80,.5,60],[720,"left",60,70,.5,0],[830,"left",46,60,.5,30]],
+  tip:"Achtet auf das Glühen: Kurz bevor es brennt, wird die Düse rot!" };
+LEVELS.forEach((L, i) => { L.n = i + 1; L.world = Math.floor(i/4); L.stage = i % 4 + 1; L.id = `${L.world + 1}-${L.stage}`; L.theme = L.theme ?? L.world; L.isBoss = !!L.boss; L.seed = i*13 + 5; });
+BONUS.n = 33; BONUS.id = "★"; BONUS.world = 8; BONUS.seed = 99;
+/* Aura: jedes Level gibt mehr. Ohne Tod gibt es den Boost (1,5 bis 4), mit jedem Tod wird abgezogen, höchstens bis -10. */
+function auraBase(L){ return L.bonus ? 250 : L.n*10; }
+function auraBoost(L){ return L.bonus ? 3 : Math.min(4, Math.round((1.5 + (L.n - 1)*2.5/31)*2)/2); }
+function auraPenalty(L){ return Math.ceil(auraBase(L)/4); }
+function auraFor(L, deaths){ return deaths === 0 ? Math.round(auraBase(L)*auraBoost(L)) : Math.max(-10, auraBase(L) - deaths*auraPenalty(L)); }
