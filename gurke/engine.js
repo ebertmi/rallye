@@ -285,7 +285,7 @@ function runLevel(cv, L, ui){
       .concat(CR.filter(c => c.on || c.done).map(c => ({x:c.x, y:c.y, w:c.w, h:c.h})))
       .concat(BD.map(b => ({x:b.x, y:b.y, w:b.w, h:b.h, b})))
       .concat(TK.map(t => ({x:t.x, y:t.y + 4, w:t.w, h:t.h - 4, b:t, tank:1})))
-      .concat(MP.filter(m => !m.gone).map(m => ({x:m.x, y:m.y, w:m.w, h:m.h, b:m})));
+      .concat(MP.filter(m => !m.gone).map(m => ({x:m.x, y:m.y, w:m.w, h:m.h, b:m, mp:1})));
   }
   const flameState = f => { const t = (fr + f.ph) % f.per, onT = f.per*f.on; return t < onT ? 2 : (t > f.per - 22 ? 1 : 0); };
   const flameBox = f => f.dir === "up" ? {x:f.x, y:f.y - f.len, w:16, h:f.len} : f.dir === "down" ? {x:f.x, y:f.y, w:16, h:f.len} : {x:f.x - f.len, y:f.y - 22, w:f.len, h:12};
@@ -345,9 +345,13 @@ function runLevel(cv, L, ui){
     const S2 = solids(), wasGround = P.ground, vyBefore = P.vy;
     P.x += P.vx; P.x = Math.max(L.chase ? cam - 30 : 0, Math.min(W - P.w, P.x));
     if (BS) P.x = Math.max(0, Math.min(VW - P.w, P.x));
-    S2.forEach(s => { if (hit(P, s)){ if (P.x + P.w/2 < s.x + s.w/2) P.x = s.x - P.w; else P.x = s.x + s.w; } });
+    S2.forEach(s => { if (!s.mp && hit(P, s)){ if (P.x + P.w/2 < s.x + s.w/2) P.x = s.x - P.w; else P.x = s.x + s.w; } });
     P.y += P.vy; P.ground = false; P.on = null;
-    S2.forEach(s => { if (hit(P, s)){ if (P.vy*gs > 0 || (gs > 0 ? P.vy > 0 : P.vy < 0)){ if (gs > 0){ P.y = s.y - P.h; } else { P.y = s.y + s.h; } P.vy = 0; P.ground = true; P.carry = 0; P.on = s.b || null; if (s.f && s.f.t === -1 && !s.f.st){ s.f.st = 1; sfx("shake"); } }
+    S2.forEach(s => { if (s.mp){ /* Tomaten-Plattformen: nur von oben betretbar, schieben nie zur Seite */
+        if (!hit(P, s)) return;
+        const ok = gs > 0 ? (P.vy >= 0 && P.y + P.h - P.vy <= s.y + 8) : (P.vy <= 0 && P.y - P.vy >= s.y + s.h - 8);
+        if (!ok) return; }
+      if (hit(P, s)){ if (P.vy*gs > 0 || (gs > 0 ? P.vy > 0 : P.vy < 0)){ if (gs > 0){ P.y = s.y - P.h; } else { P.y = s.y + s.h; } P.vy = 0; P.ground = true; P.carry = 0; P.on = s.b || null; if (s.f && s.f.t === -1 && !s.f.st){ s.f.st = 1; sfx("shake"); } }
       else { if (gs > 0) P.y = s.y + s.h; else P.y = s.y - P.h; P.vy = 0; } } });
     if (P.ground && !wasGround && Math.abs(vyBefore) > 3){ P.sq = 6; sfx("land"); emit(P.x + 8, gs > 0 ? P.y + 24 : P.y, 5, ["#ffffff","#e8e8ff"], 1, .05, 12, 2); }
     if (P.ground && Math.abs(P.vx) > 1 && fr % 8 === 0) emit(P.x + 8 - P.face*6, gs > 0 ? P.y + 23 : P.y + 1, 1, ["rgba(255,255,255,.6)"], .5, -.02, 14, 2);
