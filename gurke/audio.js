@@ -114,45 +114,19 @@ const AU = (() => {
       mel:[74,-1,77,74,-1,81,-1,79, 77,-1,-1,74,-1,70,-1,74, 76,-1,79,76,-1,84,-1,81, 79,-1,-1,-1,76,-1,73,-1,
            86,-1,84,81,-1,84,-1,86, 82,-1,-1,81,-1,77,-1,74, 79,-1,82,-1,86,-1,82,79, 81,-1,-1,-1,85,-1,88,-1]}
   };
-  let mus = null, echo = null;
+  /* Musik: der Tracker (tracker.js) rendert jedes Stück einmal, danach läuft es als Schleife */
+  let mus = null; const cache = {};
   function music(name, shift){
-    stopMusic(); const a = ctx(); if (!a || !SONGS[name]) return;
-    const S = SONGS[name], sh = shift || 0, dt = 60/S.bpm/4; let step = 0, next = a.currentTime + .1;
-    if (!echo){ const d = a.createDelay(1), fb = a.createGain(), wet = a.createGain(), lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000;
-      fb.gain.value = .4; wet.gain.value = .45; musBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master); echo = d; }
-    echo.delayTime.setValueAtTime(dt*3, a.currentTime); /* punktierte Achtel */
-    const drive = S.groove === "drive", bp = BASS[S.groove];
-    const play = () => {
-      if (!ac) return;
-      while (next < ac.currentTime + .25){
-        const at = next - ac.currentTime, bars = S.prog.length, barN = Math.floor(step/16), bar = barN % bars, [root, kind] = S.prog[bar], tones = CH[kind], s16 = step % 16;
-        const fill = bar % 4 === 3 && s16 >= 12;
-        /* Arpeggio-Kanal: läuft durchgehend im 50-Hz-Takt durch den Akkord */
-        const tick = .02, n = Math.round(dt/tick);
-        for (let i = 0; i < n; i++) tone(N(root + 12 + tones[(step*n + i) % 3] + sh), tick*.95, {at:at + i*tick, vol:.1, type:"pulse12", att:.001, bus:musBus});
-        /* Bass: synkopiert mit Oktavsprüngen */
-        if (bp[s16]) tone(N(root - 12 + (s16 % 4 === 2 || s16 % 8 === 7 ? 12 : 0) + sh), dt*.85, {at, vol:.34, type:"pulse25", att:.002, bus:musBus});
-        /* Lead: zwei leicht verstimmte Pulse = schwebender PWM-Klang, Vorschlagnote vor langen Tönen */
-        if (step % 2 === 0){ const mi = (step/2) % S.mel.length, m = S.mel[mi];
-          if (m > 0){ let len = 1; while (S.mel[(mi + len) % S.mel.length] === -1 && len < 8) len++;
-            let t0 = at, L = dt*2*len*.96;
-            if (len >= 3){ tone(N(m + 2 + sh), dt*.5, {at, vol:.16, type:"pulse25", bus:musBus}); t0 += dt*.5; L -= dt*.5; }
-            const o = {at:t0, vol:.14, type:"pulse25", vib:len > 1, slide:len < 3, bus:musBus};
-            tone(N(m + sh), L, {...o, det:-7}); tone(N(m + sh), L, {...o, det:7, type:"pulse12"}); tone(N(m - 12 + sh), L, {...o, vol:.05}); } }
-        /* Chip-Drums */
-        const kick = drive ? s16 % 4 === 0 : (s16 === 0 || s16 === 6 || s16 === 10);
-        if (kick && !fill){ tone(240, .09, {at, to:45, vol:.6, type:"pulse50", bus:musBus}); tone(120, .12, {at, to:40, vol:.5, type:"triangle", bus:musBus}); }
-        if (s16 === 4 || s16 === 12 || (fill && s16 % 1 === 0)){ drum(at, 1400, .13, fill ? .2 + (s16 - 12)*.05 : .38); tone(330, .06, {at, to:110, vol:.22, type:"pulse25", bus:musBus}); }
-        if (drive || s16 % 2 === 0) drum(at, 9000, .02, s16 % 4 === 2 ? .13 : .07);
-        if (bar === 0 && s16 === 0 && barN > 0) drum(at, 3000, .6, .22);
-        next += dt; step++;
-      }
-    };
-    play(); mus = setInterval(play, 50);
+    stopMusic(); const a = ctx(); if (!a || !TRACKER.SONGS[name]) return;
+    const id = name + "|" + (shift || 0);
+    if (!cache[id]){ const r = TRACKER.render(name, shift); const b = a.createBuffer(2, r.L.length, r.sr); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); cache[id] = b; }
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = cache[id]; s.loop = true; g.gain.value = 1.7;
+    s.connect(g); g.connect(musBus); s.start(a.currentTime + .05); mus = {s, g};
   }
-  function drum(at, f, len, vol){ const t = ac.currentTime + at, s = ac.createBufferSource(), fl = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noiseBuf; fl.type = "highpass"; fl.frequency.value = f;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + len); s.connect(fl); fl.connect(g); g.connect(musBus); s.start(t, Math.random()*.5); s.stop(t + len + .02); }
-  function stopMusic(){ if (mus){ clearInterval(mus); mus = null; } }
+  function stopMusic(){ if (mus){ const m = mus; mus = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, .03); m.s.stop(ac.currentTime + .2); } catch(e) {} } }
+  /* Handy gesperrt oder Tab im Hintergrund: Ton anhalten, beim Zurückkommen weiter */
+  document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
+  window.addEventListener("pagehide", () => { if (ac) ac.suspend(); });
   function setMuted(m){ muted = m; localStorage.setItem("gurke-mute", m ? "1" : "0"); if (master) master.gain.value = m ? 0 : .9; }
   return {
     sfx: n => { try { SFX[n] && SFX[n](); } catch(e) {} },
