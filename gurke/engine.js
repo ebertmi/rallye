@@ -168,15 +168,16 @@ function runLevel(cv, L, ui){
       draw: drawLebkuchen
     },
     tomate: { name:"TOMATEN-KÖNIG",
-      init: o => ({x:300, y:FLOOR-40, w:44, h:40, wait:50, sq:0}),
+      init: o => ({x:300, y:FLOOR-40, w:44, h:40, wait:70, sq:0}),
       upd(b){ const fast = b.max - b.hp; if (b.sq) b.sq--;
-        if (b.ground){ if (--b.wait <= 0){ const t = 52, tx = Math.max(10, Math.min(VW - 54, P.x - 14 + (Math.random() - .5)*40)); b.vx = (tx - b.x)/t; b.vy = -.5*.35*t; b.ground = false; sfx("spring"); } }
-        else { b.vy += .35; b.y += b.vy; b.x += b.vx; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.ground = true; b.vy = 0; b.sq = 14; b.wait = 46 - fast*8; shake(4, 10); sfx("splat");
-          [-1, 1].forEach(d => proj({x:b.x + b.w/2 - 6 + d*14, y:FLOOR - 12, vx:d*(1.8 + fast*.3), w:12, h:12, kind:"tomate", gnd:"none", life:260, vr:d*.2}));
-          if (fast >= 2) for (let k = 0; k < 2; k++) proj({x:40 + Math.random()*320, y:-20 - k*60, vy:0, g:.18, w:12, h:12, kind:"tomate", gnd:"die"}); } }
+        /* Gemütlicher: lange Pausen, landet nie direkt auf der Gurke, nur eine kleine Tomate pro Seite, langsam */
+        if (b.ground){ if (--b.wait <= 0){ const t = 56, side = b.x + 22 > P.x + 8 ? 1 : -1, tx = Math.max(10, Math.min(VW - 54, P.x + 8 - 22 + side*75));
+          b.vx = (tx - b.x)/t; b.vy = -.5*.35*t; b.ground = false; sfx("spring"); } }
+        else { b.vy += .35; b.y += b.vy; b.x += b.vx; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.ground = true; b.vy = 0; b.sq = 14; b.wait = 95 - fast*10; shake(3, 8); sfx("splat");
+          [-1, 1].forEach(d => proj({x:b.x + b.w/2 - 6 + d*16, y:FLOOR - 12, vx:d*1.3, w:12, h:12, kind:"tomate", gnd:"none", life:150, vr:d*.15})); } }
         b.x = Math.max(0, Math.min(VW - b.w, b.x)); },
       weak: () => true,
-      hitBy(b){ say(b, ["Matsch!","Meine Krone!","Ketchup!","Nein!"][b.max - b.hp - 1] || "Matsch!"); b.wait = 30; },
+      hitBy(b){ say(b, ["Matsch!","Meine Krone!","Ketchup!","Nein!"][b.max - b.hp - 1] || "Matsch!"); b.wait = 80; },
       draw: drawTomate
     },
     saege: { name:"SÄGE-BOT 3000",
