@@ -27,7 +27,7 @@ const AU = (() => {
     const osc = a.createOscillator(), g = a.createGain(); const ty = o.type || "pulse25";
     if (ty.startsWith("pulse")) osc.setPeriodicWave(pulse(ty === "pulse12" ? .125 : ty === "pulse50" ? .5 : .25)); else osc.type = ty;
     if (o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 6; lg.gain.value = f*.012; l.connect(lg); lg.connect(osc.frequency); l.start(t + .08); l.stop(t + len + .05); }
-    osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + len);
+    if (o.slide){ osc.frequency.setValueAtTime(f*.94, t); osc.frequency.exponentialRampToValueAtTime(f, t + .04); } else osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + len);
     const v = o.vol || .3; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + len);
     osc.connect(g); g.connect(o.bus || sfxBus); osc.start(t); osc.stop(t + len + .05);
   }
@@ -90,45 +90,55 @@ const AU = (() => {
   }
   function engineOff(){ if (eng && ac){ eng.g.gain.setTargetAtTime(0, ac.currentTime, .05); const e = eng; eng = null; setTimeout(() => { try { e.o.stop(); e.o2.stop(); } catch(x) {} }, 400); } }
 
-  /* Musik im 8-Bit-Keygen-Stil: rasende Akkord-Arpeggios, Pulswellen-Lead mit Vibrato, hüpfender Bass, Echo.
-     prog: ein Akkord pro Takt [Grundton, Art]; mel: Achtel (0 = Pause, -1 = halten), alles selbst komponiert. */
+  /* Musik im 8-Bit-Keygen-Stil, mehr Action: schnelles Tempo, pumpender Sechzehntel-Bass, Kick auf jeder Viertel,
+     Hi-Hats in Sechzehnteln, rasende Arpeggios, dicker Pulswellen-Lead mit Vibrato und Echo, Snare-Fills.
+     prog: ein Akkord pro Takt; mel: Achtel (0 = Pause, -1 = halten). Alles eigene Kompositionen. */
   const N = s => 440 * Math.pow(2, (s - 69)/12);
-  const CH = {M:[0,4,7], m:[0,3,7], s:[0,5,7], m7:[0,3,7,10], M7:[0,4,7,11]};
+  const CH = {M:[0,4,7,12], m:[0,3,7,12], s:[0,5,7,12]};
   const SONGS = {
-    happy: {bpm:140, prog:[[60,"M"],[57,"m"],[53,"M"],[55,"M"]],
-      mel:[72,-1,76,79,-1,76,74,72, 69,-1,72,76,-1,74,72,69, 65,69,72,-1,77,-1,76,74, 74,-1,71,-1,67,71,74,79]},
-    cool:  {bpm:132, prog:[[57,"m"],[53,"M"],[48,"M"],[55,"M"]],
-      mel:[76,-1,-1,72,74,-1,76,79, 77,-1,76,74,72,-1,69,-1, 72,-1,74,76,-1,79,-1,76, 74,-1,71,-1,74,76,74,71]},
-    fly:   {bpm:124, prog:[[62,"M"],[59,"m"],[55,"M"],[57,"s"]],
-      mel:[78,-1,81,-1,83,81,78,-1, 76,-1,78,74,-1,71,-1,74, 71,74,79,-1,78,-1,76,74, 76,-1,-1,-1,69,73,76,81]},
-    boss:  {bpm:156, prog:[[52,"m"],[52,"m"],[48,"M"],[50,"M"],[52,"m"],[52,"m"],[53,"M"],[47,"M"]],
-      mel:[76,0,76,79,0,76,74,0, 76,0,83,-1,81,79,78,0, 76,0,76,79,0,81,83,0, 84,-1,83,-1,81,-1,78,-1,
-           76,0,76,79,0,76,74,0, 76,0,83,-1,84,86,88,0, 89,-1,88,86,84,-1,83,81, 83,-1,-1,-1,80,-1,83,-1]},
-    chef:  {bpm:168, prog:[[50,"m"],[46,"M"],[48,"M"],[45,"M"]],
-      mel:[74,77,81,0,79,77,76,74, 77,-1,74,-1,70,74,77,82, 79,-1,76,72,0,76,79,84, 81,-1,79,-1,76,-1,73,-1]}
+    happy: {bpm:150, prog:[[60,"M"],[55,"M"],[57,"m"],[53,"M"],[60,"M"],[55,"M"],[53,"M"],[55,"M"]],
+      mel:[72,-1,79,-1,76,77,79,-1, 79,-1,74,-1,71,74,79,83, 81,-1,76,-1,72,76,81,84, 81,-1,77,-1,72,-1,77,79,
+           84,-1,83,81,79,-1,76,79, 83,-1,79,-1,74,-1,79,83, 81,-1,79,77,76,-1,77,81, 79,-1,-1,-1,74,77,79,83]},
+    cool:  {bpm:158, prog:[[57,"m"],[53,"M"],[48,"M"],[55,"M"],[57,"m"],[53,"M"],[55,"M"],[52,"M"]],
+      mel:[69,72,76,-1,74,72,74,76, 77,-1,76,74,72,-1,74,72, 72,76,79,-1,81,79,76,79, 79,-1,-1,74,71,-1,74,79,
+           81,-1,79,76,81,-1,84,-1, 81,79,77,-1,76,77,79,81, 79,-1,83,-1,86,-1,83,79, 80,-1,-1,-1,83,80,76,80]},
+    fly:   {bpm:146, prog:[[50,"m"],[46,"M"],[48,"M"],[45,"M"],[50,"m"],[46,"M"],[43,"m"],[45,"M"]],
+      mel:[74,-1,77,-1,81,-1,79,77, 77,-1,74,-1,70,74,77,82, 79,-1,76,-1,72,76,79,84, 81,-1,-1,-1,76,-1,73,76,
+           86,-1,84,81,77,-1,81,84, 82,-1,81,77,74,-1,77,82, 79,-1,82,-1,79,77,74,79, 81,-1,-1,-1,73,-1,76,-1]},
+    boss:  {bpm:172, prog:[[52,"m"],[52,"m"],[48,"M"],[50,"M"],[52,"m"],[52,"m"],[48,"M"],[47,"M"]],
+      mel:[76,0,76,79,0,76,83,0, 81,0,79,78,76,-1,74,76, 72,0,76,79,84,-1,83,79, 78,-1,74,-1,78,81,86,-1,
+           88,0,88,86,0,83,86,0, 88,-1,91,-1,88,86,83,-1, 84,-1,83,81,79,-1,76,79, 78,-1,-1,-1,75,-1,78,83]},
+    chef:  {bpm:180, prog:[[50,"m"],[46,"M"],[43,"m"],[45,"M"],[50,"m"],[46,"M"],[48,"M"],[45,"M"]],
+      mel:[74,77,81,-1,81,79,77,79, 82,-1,81,79,77,-1,74,77, 79,-1,82,-1,86,-1,82,79, 81,-1,85,-1,88,-1,85,81,
+           86,-1,84,82,81,-1,77,81, 82,-1,86,-1,89,-1,86,82, 84,-1,82,81,79,-1,84,82, 81,-1,-1,-1,85,-1,88,-1]}
   };
   let mus = null, echo = null;
   function music(name, shift){
     stopMusic(); const a = ctx(); if (!a || !SONGS[name]) return;
-    if (!echo){ const d = a.createDelay(1), fb = a.createGain(), wet = a.createGain(); d.delayTime.value = .19; fb.gain.value = .32; wet.gain.value = .35;
-      musBus.connect(d); d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(master); echo = d; }
+    if (!echo){ const d = a.createDelay(1), fb = a.createGain(), wet = a.createGain(), lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3500;
+      d.delayTime.value = .21; fb.gain.value = .38; wet.gain.value = .4; musBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master); echo = d; }
     const S = SONGS[name], sh = shift || 0, dt = 60/S.bpm/4; let step = 0, next = a.currentTime + .1;
     const play = () => {
       if (!ac) return;
       while (next < ac.currentTime + .25){
-        const at = next - ac.currentTime, bars = S.prog.length, bar = Math.floor(step/16) % bars, [root, kind] = S.prog[bar], tones = CH[kind], s16 = step % 16;
-        /* Arpeggio: jede Sechzehntel springt im 50-Hz-Takt durch die Akkordtöne */
-        for (let i = 0; i < 3; i++) tone(N(root + 12 + tones[(i + s16) % tones.length] + sh), .02, {at:at + i*dt/3, vol:.22, type:"pulse25", att:.002, bus:musBus});
-        /* Bass: Grundton und Oktave im Wechsel */
-        if (s16 % 2 === 0) tone(N(root - 12 + (s16 % 4 ? 12 : 0) + sh), dt*1.7, {at, vol:.55, type:"triangle", bus:musBus});
-        /* Lead in Achteln */
+        const at = next - ac.currentTime, bars = S.prog.length, barN = Math.floor(step/16), bar = barN % bars, [root, kind] = S.prog[bar], tones = CH[kind], s16 = step % 16;
+        const fill = bar % 4 === 3 && s16 >= 12;
+        /* Arpeggio: vier Akkordtöne pro Sechzehntel, zwei Oktaven hoch */
+        for (let i = 0; i < 4; i++) tone(N(root + 24 + tones[(i + s16) % 4] + sh), .016, {at:at + i*dt/4, vol:.12, type:"pulse25", att:.002, bus:musBus});
+        /* Pumpender Bass in Sechzehnteln: Grundton, Grundton, Oktave, Grundton */
+        tone(N(root - 12 + [0,0,12,0][s16 % 4] + sh), dt*.8, {at, vol:.32, type:"pulse25", att:.003, bus:musBus});
+        if (s16 % 4 === 0) tone(N(root - 24 + sh), dt*3.5, {at, vol:.45, type:"triangle", bus:musBus});
+        /* Lead: dünne Pulswelle plus Oktave tiefer, Vibrato bei langen Tönen, kleiner Slide */
         if (step % 2 === 0){ const mi = (step/2) % S.mel.length, m = S.mel[mi];
           if (m > 0){ let len = 1; while (S.mel[(mi + len) % S.mel.length] === -1 && len < 8) len++;
-            tone(N(m + sh), dt*2*len*.95, {at, vol:.26, type:"pulse12", vib:len > 1, bus:musBus}); } }
-        /* Schlagzeug: Kick auf 1 und 3, Snare auf 2 und 4, Hi-Hat dazwischen */
-        if (s16 % 8 === 0) tone(150, .12, {at, to:40, vol:.7, type:"sine", bus:musBus});
-        if (s16 % 8 === 4) drum(at, 1800, .12, .35);
-        if (s16 % 2 === 1) drum(at, 8000, .03, .12);
+            const L = dt*2*len*.95, o = {at, vol:.2, type:"pulse12", vib:len > 1, slide:1, bus:musBus};
+            tone(N(m + sh), L, o); tone(N(m - 12 + sh), L, {...o, vol:.09, type:"pulse25"}); } }
+        /* Schlagzeug */
+        if (s16 % 4 === 0 && !fill) tone(160, .14, {at, to:38, vol:.85, type:"sine", bus:musBus});
+        if (s16 === 14 && bar % 2 === 1) tone(160, .12, {at, to:38, vol:.7, type:"sine", bus:musBus});
+        if (s16 % 8 === 4 || (fill && s16 % 1 === 0)){ drum(at, 1500, .14, fill ? .22 + (s16 - 12)*.05 : .4); tone(220, .08, {at, to:120, vol:.25, type:"triangle", bus:musBus}); }
+        drum(at, 9000, s16 % 4 === 2 ? .09 : .025, s16 % 2 ? .1 : .14);
+        if (bar === 0 && s16 === 0 && barN > 0) drum(at, 3000, .6, .25); /* Crash am Anfang jeder Runde */
         next += dt; step++;
       }
     };
