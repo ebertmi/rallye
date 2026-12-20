@@ -120,7 +120,7 @@ const AU = (() => {
     stopMusic(); const a = ctx(); if (!a || !TRACKER.SONGS[name]) return;
     const id = name + "|" + (shift || 0);
     if (!cache[id]){ const r = TRACKER.render(name, shift); const b = a.createBuffer(2, r.L.length, r.sr); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); cache[id] = b; }
-    const s = a.createBufferSource(), g = a.createGain(); s.buffer = cache[id]; s.loop = true; g.gain.value = 1.7;
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = cache[id]; s.loop = true; g.gain.value = 1.0;
     s.connect(g); g.connect(musBus); s.start(a.currentTime + .05); mus = {s, g};
   }
   function stopMusic(){ if (mus){ const m = mus; mus = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, .03); m.s.stop(ac.currentTime + .2); } catch(e) {} } }
