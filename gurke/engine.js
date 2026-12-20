@@ -112,22 +112,22 @@ function runLevel(cv, L, ui){
   }
   function say(b, t, n){ b.say = t; b.sayT = n || 70; }
   function proj(o){ PR.push(Object.assign({vx:0, vy:0, g:0, rot:0, vr:0, w:10, h:10, life:400, gnd:"die", kind:"ball"}, o)); }
-  function aimed(sx, sy, t, kind, extra){
-    const tx = P.x + 8 + P.vx*t*.8, ty = FLOOR - 10, g = .2;
+  function aimed(sx, sy, t, kind, extra, lead){
+    const tx = P.x + 8 + P.vx*t*(lead ?? .8), ty = FLOOR - 10, g = .2;
     proj(Object.assign({x:sx, y:sy, vx:(tx - sx)/t, vy:(ty - sy - .5*g*t*t)/t, g, kind, vr:.3, w:12, h:8}, extra || {})); sfx("throw");
   }
   const BOSS = {
     wurst: { name:"WURST-WILLI XL",
       init: o => ({x:300, y:FLOOR-46, w:30, h:46, cool:60, n:0, arm:0}),
       upd(b){ const fast = b.max - b.hp; if (b.arm) b.arm--;
-        if (b.ground){ const want = P.x < 200 ? 330 : 60; b.dir = Math.sign(want - b.x) || 1; b.x += b.dir*(.5 + fast*.25);
-          if (--b.cool <= 0){ b.cool = 70 - fast*16; b.n++; b.arm = 14; aimed(b.x + 15, b.y + 6, 40 + Math.random()*16, "wurst");
-            if (fast >= 1 && b.n % 2 === 0) setTimeout(() => !stopped && BS === b && b.hp > 0 && aimed(b.x + 15, b.y + 6, 30, "wurst"), 250);
-            if (b.n % 3 === 0){ b.vy = -7; b.ground = false; } } }
+        /* Erster Boss: gemütlich. Wirft langsam, zielt nicht voraus, springt selten */
+        if (b.ground){ const want = P.x < 200 ? 330 : 60; b.dir = Math.sign(want - b.x) || 1; b.x += b.dir*(.4 + fast*.15);
+          if (--b.cool <= 0){ b.cool = 105 - fast*12; b.n++; b.arm = 14; aimed(b.x + 15, b.y + 6, 58 + Math.random()*14, "wurst", null, 0);
+            if (b.n % 4 === 0){ b.vy = -6; b.ground = false; } } }
         else { b.vy += .4; b.y += b.vy; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(2, 6); sfx("land"); } }
       },
       weak: () => true,
-      hitBy(b){ b.cool = 30; say(b, ["Aua, mein Senf!","Na warte!","Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!"); },
+      hitBy(b){ b.cool = 70; say(b, ["Aua, mein Senf!","Na warte!","Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!"); },
       draw: drawWurst
     },
     panzer: { name:"PANZER-PAULE",
