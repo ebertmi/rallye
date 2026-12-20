@@ -26,7 +26,8 @@ const AU = (() => {
     const a = ctx(); if (!a) return; const t = a.currentTime + (o.at || 0);
     const osc = a.createOscillator(), g = a.createGain(); const ty = o.type || "pulse25";
     if (ty.startsWith("pulse")) osc.setPeriodicWave(pulse(ty === "pulse12" ? .125 : ty === "pulse50" ? .5 : .25)); else osc.type = ty;
-    if (o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 6; lg.gain.value = f*.012; l.connect(lg); lg.connect(osc.frequency); l.start(t + .08); l.stop(t + len + .05); }
+    if (o.det) osc.detune.value = o.det;
+    if (o.vib){ const l = a.createOscillator(), lg = a.createGain(); l.frequency.value = 5.5; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(0, t + .14); lg.gain.linearRampToValueAtTime(f*.018, t + .32); l.connect(lg); lg.connect(osc.frequency); l.start(t); l.stop(t + len + .05); }
     if (o.slide){ osc.frequency.setValueAtTime(f*.94, t); osc.frequency.exponentialRampToValueAtTime(f, t + .04); } else osc.frequency.setValueAtTime(f, t); if (o.to) osc.frequency.exponentialRampToValueAtTime(Math.max(20, o.to), t + len);
     const v = o.vol || .3; g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + (o.att || .005)); g.gain.exponentialRampToValueAtTime(.0001, t + len);
     osc.connect(g); g.connect(o.bus || sfxBus); osc.start(t); osc.stop(t + len + .05);
@@ -90,55 +91,60 @@ const AU = (() => {
   }
   function engineOff(){ if (eng && ac){ eng.g.gain.setTargetAtTime(0, ac.currentTime, .05); const e = eng; eng = null; setTimeout(() => { try { e.o.stop(); e.o2.stop(); } catch(x) {} }, 400); } }
 
-  /* Musik im 8-Bit-Keygen-Stil, mehr Action: schnelles Tempo, pumpender Sechzehntel-Bass, Kick auf jeder Viertel,
-     Hi-Hats in Sechzehnteln, rasende Arpeggios, dicker Pulswellen-Lead mit Vibrato und Echo, Snare-Fills.
-     prog: ein Akkord pro Takt; mel: Achtel (0 = Pause, -1 = halten). Alles eigene Kompositionen. */
+  /* Musik im Stil alter Keygen- und Cracktro-Tracker: Chip-Arpeggios im 50-Hz-Takt, schwebender Doppel-Puls-Lead
+     (wie Pulsbreiten-Modulation) mit verzögertem Vibrato und Vorschlagnoten, synkopierter Oktav-Bass, Chip-Drums,
+     punktiertes Echo. prog: ein Akkord pro Takt; mel: Achtel (0 = Pause, -1 = halten). Alles eigene Kompositionen. */
   const N = s => 440 * Math.pow(2, (s - 69)/12);
   const CH = {M:[0,4,7,12], m:[0,3,7,12], s:[0,5,7,12]};
+  const BASS = { brk:[1,0,1,1,0,1,1,0,1,0,1,1,0,1,1,1], drive:[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1] };
   const SONGS = {
-    happy: {bpm:150, prog:[[60,"M"],[55,"M"],[57,"m"],[53,"M"],[60,"M"],[55,"M"],[53,"M"],[55,"M"]],
-      mel:[72,-1,79,-1,76,77,79,-1, 79,-1,74,-1,71,74,79,83, 81,-1,76,-1,72,76,81,84, 81,-1,77,-1,72,-1,77,79,
-           84,-1,83,81,79,-1,76,79, 83,-1,79,-1,74,-1,79,83, 81,-1,79,77,76,-1,77,81, 79,-1,-1,-1,74,77,79,83]},
-    cool:  {bpm:158, prog:[[57,"m"],[53,"M"],[48,"M"],[55,"M"],[57,"m"],[53,"M"],[55,"M"],[52,"M"]],
-      mel:[69,72,76,-1,74,72,74,76, 77,-1,76,74,72,-1,74,72, 72,76,79,-1,81,79,76,79, 79,-1,-1,74,71,-1,74,79,
-           81,-1,79,76,81,-1,84,-1, 81,79,77,-1,76,77,79,81, 79,-1,83,-1,86,-1,83,79, 80,-1,-1,-1,83,80,76,80]},
-    fly:   {bpm:146, prog:[[50,"m"],[46,"M"],[48,"M"],[45,"M"],[50,"m"],[46,"M"],[43,"m"],[45,"M"]],
-      mel:[74,-1,77,-1,81,-1,79,77, 77,-1,74,-1,70,74,77,82, 79,-1,76,-1,72,76,79,84, 81,-1,-1,-1,76,-1,73,76,
-           86,-1,84,81,77,-1,81,84, 82,-1,81,77,74,-1,77,82, 79,-1,82,-1,79,77,74,79, 81,-1,-1,-1,73,-1,76,-1]},
-    boss:  {bpm:172, prog:[[52,"m"],[52,"m"],[48,"M"],[50,"M"],[52,"m"],[52,"m"],[48,"M"],[47,"M"]],
-      mel:[76,0,76,79,0,76,83,0, 81,0,79,78,76,-1,74,76, 72,0,76,79,84,-1,83,79, 78,-1,74,-1,78,81,86,-1,
-           88,0,88,86,0,83,86,0, 88,-1,91,-1,88,86,83,-1, 84,-1,83,81,79,-1,76,79, 78,-1,-1,-1,75,-1,78,83]},
-    chef:  {bpm:180, prog:[[50,"m"],[46,"M"],[43,"m"],[45,"M"],[50,"m"],[46,"M"],[48,"M"],[45,"M"]],
-      mel:[74,77,81,-1,81,79,77,79, 82,-1,81,79,77,-1,74,77, 79,-1,82,-1,86,-1,82,79, 81,-1,85,-1,88,-1,85,81,
-           86,-1,84,82,81,-1,77,81, 82,-1,86,-1,89,-1,86,82, 84,-1,82,81,79,-1,84,82, 81,-1,-1,-1,85,-1,88,-1]}
+    happy: {bpm:140, groove:"brk", prog:[[60,"M"],[57,"m"],[53,"M"],[55,"M"],[60,"M"],[52,"m"],[53,"M"],[55,"M"]],
+      mel:[72,-1,-1,76,-1,79,-1,76, 81,-1,-1,79,-1,76,-1,72, 77,-1,-1,76,-1,72,-1,69, 74,-1,-1,-1,79,-1,83,-1,
+           84,-1,-1,83,-1,79,-1,76, 79,-1,-1,76,-1,71,-1,76, 77,-1,81,-1,84,-1,81,77, 79,-1,-1,-1,74,76,77,79]},
+    cool:  {bpm:138, groove:"brk", prog:[[57,"m"],[53,"M"],[48,"M"],[55,"M"],[57,"m"],[53,"M"],[50,"m"],[52,"M"]],
+      mel:[76,-1,-1,72,-1,74,76,-1, 77,-1,76,-1,72,-1,69,72, 79,-1,-1,76,-1,72,74,76, 74,-1,-1,-1,71,-1,67,71,
+           76,-1,-1,72,-1,74,76,81, 81,-1,79,-1,77,-1,76,77, 77,-1,-1,74,-1,77,81,-1, 80,-1,-1,-1,-1,-1,0,0]},
+    fly:   {bpm:128, groove:"brk", prog:[[50,"m"],[46,"M"],[53,"M"],[48,"M"],[50,"m"],[46,"M"],[43,"m"],[45,"M"]],
+      mel:[81,-1,-1,77,-1,74,-1,77, 77,-1,-1,74,-1,70,-1,74, 72,-1,-1,77,-1,81,-1,84, 79,-1,-1,-1,76,-1,72,-1,
+           81,-1,-1,84,-1,86,-1,84, 82,-1,-1,81,-1,77,-1,74, 74,-1,77,-1,79,-1,82,-1, 81,-1,-1,-1,-1,-1,0,0]},
+    boss:  {bpm:150, groove:"drive", prog:[[52,"m"],[48,"M"],[50,"M"],[47,"M"],[52,"m"],[48,"M"],[50,"M"],[47,"M"]],
+      mel:[76,-1,79,76,-1,83,-1,81, 79,-1,-1,76,-1,72,-1,76, 78,-1,81,78,-1,86,-1,84, 83,-1,-1,-1,78,-1,75,-1,
+           88,-1,86,83,-1,86,-1,88, 84,-1,-1,83,-1,79,-1,76, 78,-1,81,-1,86,-1,81,78, 75,-1,-1,-1,78,-1,83,-1]},
+    chef:  {bpm:160, groove:"drive", prog:[[50,"m"],[46,"M"],[48,"M"],[45,"M"],[50,"m"],[46,"M"],[43,"m"],[45,"M"]],
+      mel:[74,-1,77,74,-1,81,-1,79, 77,-1,-1,74,-1,70,-1,74, 76,-1,79,76,-1,84,-1,81, 79,-1,-1,-1,76,-1,73,-1,
+           86,-1,84,81,-1,84,-1,86, 82,-1,-1,81,-1,77,-1,74, 79,-1,82,-1,86,-1,82,79, 81,-1,-1,-1,85,-1,88,-1]}
   };
   let mus = null, echo = null;
   function music(name, shift){
     stopMusic(); const a = ctx(); if (!a || !SONGS[name]) return;
-    if (!echo){ const d = a.createDelay(1), fb = a.createGain(), wet = a.createGain(), lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3500;
-      d.delayTime.value = .21; fb.gain.value = .38; wet.gain.value = .4; musBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master); echo = d; }
     const S = SONGS[name], sh = shift || 0, dt = 60/S.bpm/4; let step = 0, next = a.currentTime + .1;
+    if (!echo){ const d = a.createDelay(1), fb = a.createGain(), wet = a.createGain(), lp = a.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3000;
+      fb.gain.value = .4; wet.gain.value = .45; musBus.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master); echo = d; }
+    echo.delayTime.setValueAtTime(dt*3, a.currentTime); /* punktierte Achtel */
+    const drive = S.groove === "drive", bp = BASS[S.groove];
     const play = () => {
       if (!ac) return;
       while (next < ac.currentTime + .25){
         const at = next - ac.currentTime, bars = S.prog.length, barN = Math.floor(step/16), bar = barN % bars, [root, kind] = S.prog[bar], tones = CH[kind], s16 = step % 16;
         const fill = bar % 4 === 3 && s16 >= 12;
-        /* Arpeggio: vier Akkordtöne pro Sechzehntel, zwei Oktaven hoch */
-        for (let i = 0; i < 4; i++) tone(N(root + 24 + tones[(i + s16) % 4] + sh), .016, {at:at + i*dt/4, vol:.12, type:"pulse25", att:.002, bus:musBus});
-        /* Pumpender Bass in Sechzehnteln: Grundton, Grundton, Oktave, Grundton */
-        tone(N(root - 12 + [0,0,12,0][s16 % 4] + sh), dt*.8, {at, vol:.32, type:"pulse25", att:.003, bus:musBus});
-        if (s16 % 4 === 0) tone(N(root - 24 + sh), dt*3.5, {at, vol:.45, type:"triangle", bus:musBus});
-        /* Lead: dünne Pulswelle plus Oktave tiefer, Vibrato bei langen Tönen, kleiner Slide */
+        /* Arpeggio-Kanal: läuft durchgehend im 50-Hz-Takt durch den Akkord */
+        const tick = .02, n = Math.round(dt/tick);
+        for (let i = 0; i < n; i++) tone(N(root + 12 + tones[(step*n + i) % 3] + sh), tick*.95, {at:at + i*tick, vol:.1, type:"pulse12", att:.001, bus:musBus});
+        /* Bass: synkopiert mit Oktavsprüngen */
+        if (bp[s16]) tone(N(root - 12 + (s16 % 4 === 2 || s16 % 8 === 7 ? 12 : 0) + sh), dt*.85, {at, vol:.34, type:"pulse25", att:.002, bus:musBus});
+        /* Lead: zwei leicht verstimmte Pulse = schwebender PWM-Klang, Vorschlagnote vor langen Tönen */
         if (step % 2 === 0){ const mi = (step/2) % S.mel.length, m = S.mel[mi];
           if (m > 0){ let len = 1; while (S.mel[(mi + len) % S.mel.length] === -1 && len < 8) len++;
-            const L = dt*2*len*.95, o = {at, vol:.2, type:"pulse12", vib:len > 1, slide:1, bus:musBus};
-            tone(N(m + sh), L, o); tone(N(m - 12 + sh), L, {...o, vol:.09, type:"pulse25"}); } }
-        /* Schlagzeug */
-        if (s16 % 4 === 0 && !fill) tone(160, .14, {at, to:38, vol:.85, type:"sine", bus:musBus});
-        if (s16 === 14 && bar % 2 === 1) tone(160, .12, {at, to:38, vol:.7, type:"sine", bus:musBus});
-        if (s16 % 8 === 4 || (fill && s16 % 1 === 0)){ drum(at, 1500, .14, fill ? .22 + (s16 - 12)*.05 : .4); tone(220, .08, {at, to:120, vol:.25, type:"triangle", bus:musBus}); }
-        drum(at, 9000, s16 % 4 === 2 ? .09 : .025, s16 % 2 ? .1 : .14);
-        if (bar === 0 && s16 === 0 && barN > 0) drum(at, 3000, .6, .25); /* Crash am Anfang jeder Runde */
+            let t0 = at, L = dt*2*len*.96;
+            if (len >= 3){ tone(N(m + 2 + sh), dt*.5, {at, vol:.16, type:"pulse25", bus:musBus}); t0 += dt*.5; L -= dt*.5; }
+            const o = {at:t0, vol:.14, type:"pulse25", vib:len > 1, slide:len < 3, bus:musBus};
+            tone(N(m + sh), L, {...o, det:-7}); tone(N(m + sh), L, {...o, det:7, type:"pulse12"}); tone(N(m - 12 + sh), L, {...o, vol:.05}); } }
+        /* Chip-Drums */
+        const kick = drive ? s16 % 4 === 0 : (s16 === 0 || s16 === 6 || s16 === 10);
+        if (kick && !fill){ tone(240, .09, {at, to:45, vol:.6, type:"pulse50", bus:musBus}); tone(120, .12, {at, to:40, vol:.5, type:"triangle", bus:musBus}); }
+        if (s16 === 4 || s16 === 12 || (fill && s16 % 1 === 0)){ drum(at, 1400, .13, fill ? .2 + (s16 - 12)*.05 : .38); tone(330, .06, {at, to:110, vol:.22, type:"pulse25", bus:musBus}); }
+        if (drive || s16 % 2 === 0) drum(at, 9000, .02, s16 % 4 === 2 ? .13 : .07);
+        if (bar === 0 && s16 === 0 && barN > 0) drum(at, 3000, .6, .22);
         next += dt; step++;
       }
     };
