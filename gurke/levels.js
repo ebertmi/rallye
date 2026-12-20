@@ -137,7 +137,7 @@ const LEVELS = [
     floor:[[0,400],[450,700],[760,1000],[1000,1050,980],[1050,1300],[1360,1700],[1750,2000]],
     spikes:[[550,570],[1150,1170],[1500,1520]], saws:[[880,188,12,40,0,90,0]], trees:[[1600,2]], drops:[[1220,70,0],[1450,60,30]],
     door:{x:1960,y:200}, tip:"Nicht trödeln! Der linke Rand ist gefährlich." },
-  { name:"Chefkoch Krawall", boss:{kind:"koch", hp:6}, floor:[[0,400]], plats:[[30,145,60],[160,145,60]], door:{x:190,y:200},
+  { name:"Chefkoch Krawall", boss:{kind:"koch", hp:4}, floor:[[0,400]], plats:[[30,145,60],[160,145,60]], door:{x:190,y:200},
     hello:"ENDBOSS!", tip:"Ausweichen, bis er sich hinsetzt (▼ JETZT!), dann auf die Mütze springen. Die Plattformen helfen!" }
 ];
 const BONUS = { name:"Flammenwerfer", w:900, theme:8, bonus:1,
