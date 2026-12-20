@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b0e40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Rette die Gurke – Cucumber Hunt</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 24'%3E%3Crect x='3' y='3' width='10' height='17' fill='%233fae4f'/%3E%3Crect x='4' y='1' width='8' height='2' fill='%232e8b3d'/%3E%3Crect x='2' y='2' width='12' height='2' fill='%23ff4f9a'/%3E%3Crect x='7' y='6' width='3' height='3' fill='%23fff'/%3E%3Crect x='11' y='6' width='3' height='3' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap">
@@ -83,6 +86,24 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 @media (min-width:900px) and (hover:hover){.dpad{display:none}}
 .keys{color:var(--muted);font-size:.8rem;display:none}
 @media (min-width:900px) and (hover:hover){.keys{display:block}}
+
+
+/* Handy quer: Spielbild füllt den ganzen Bildschirm, Knöpfe liegen halbdurchsichtig im Bild */
+@media (orientation:landscape) and (max-height:560px){
+  #game{padding:0;gap:0;justify-content:center}
+  #cv{width:auto;height:100dvh;max-height:100dvh;max-width:100vw;border:0;border-radius:0;box-shadow:none}
+  .gtop{position:absolute;top:max(4px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;max-width:none;z-index:2;pointer-events:none;text-shadow:0 1px 3px #000}
+  .gtop button{pointer-events:auto;background:rgba(13,5,32,.45);width:34px;height:34px}
+  .gtop b{font-size:.95rem}
+  #gtip{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:56vw;font-size:.78rem;z-index:2;pointer-events:none;text-shadow:0 1px 3px #000}
+  .dpad{position:absolute;inset:0;max-width:none;pointer-events:none;z-index:3}
+  .dpad button{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:min(17vh,86px);height:min(17vh,86px);flex:none;border-radius:50%;
+    background:rgba(42,22,80,.42);border:2px solid rgba(255,255,255,.35);font-size:1.8rem;pointer-events:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .dpad button[data-k=L]{left:max(14px,env(safe-area-inset-left))}
+  .dpad button[data-k=R]{left:calc(max(14px,env(safe-area-inset-left)) + min(17vh,86px) + 14px)}
+  .dpad .dj{right:max(18px,env(safe-area-inset-right));width:min(22vh,104px);height:min(22vh,104px);background:rgba(255,79,154,.5);border-color:rgba(255,210,63,.7)}
+  .keys{display:none!important}
+}
 
 /* Ergebnis */
 .overlay{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:rgba(13,5,32,.82);padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
@@ -166,9 +187,9 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="audio.js?v=11"></script>
-<script src="engine.js?v=11"></script>
-<script src="levels.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="audio.js?v=12"></script>
+<script src="engine.js?v=12"></script>
+<script src="levels.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>
