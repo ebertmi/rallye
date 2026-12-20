@@ -194,18 +194,19 @@ function runLevel(cv, L, ui){
       draw: drawSaege
     },
     kraehe: { name:"RIESEN-KRÄHE",
-      init: o => ({x:280, y:50, w:48, h:30, st:"circle", t:150, a:0, tx:0, ty:0}),
-      upd(b){ const fast = b.max - b.hp; b.t--; b.a += .03 + fast*.008;
-        if (b.st === "circle"){ const tx = 200 + Math.cos(b.a)*140 - b.w/2, ty = 50 + Math.sin(b.a*2)*28; b.x += (tx - b.x)*.06; b.y += (ty - b.y)*.06;
-          if (b.t % (55 - fast*10) === 0){ sfx("caw"); for (let k = -1; k <= 1; k++){ const dx = P.x + 17 - (b.x + b.w/2), dy = P.y + 12 - (b.y + b.h/2), d = Math.hypot(dx, dy) || 1, a = Math.atan2(dy, dx) + k*.28;
-            proj({x:b.x + b.w/2, y:b.y + b.h/2, vx:Math.cos(a)*2.6, vy:Math.sin(a)*2.6, w:10, h:5, kind:"feder", gnd:"none", life:200, rot:a}); } }
-          if (b.t <= 0){ b.st = "warn"; b.t = 28; sfx("caw"); } }
-        else if (b.st === "warn"){ if (b.t <= 0){ b.st = "swoop"; const dx = P.x + 17 - (b.x + b.w/2), dy = P.y + 12 - (b.y + b.h/2), d = Math.hypot(dx, dy) || 1; b.vx = dx/d*(4.5 + fast*.5); b.vy = dy/d*(4.5 + fast*.5); } }
-        else if (b.st === "swoop"){ b.x += b.vx; b.y += b.vy; if (b.y < -10){ b.y = -10; b.st = "circle"; b.t = 90; } else if (b.y > 172 || b.x < -10 || b.x > VW - b.w + 10){ b.y = Math.min(172, b.y); b.x = Math.max(0, Math.min(VW - b.w, b.x)); b.st = "tired"; b.t = 85 - fast*10; shake(3, 8); } }
-        else if (b.st === "tired"){ b.y += (176 - b.y)*.2; if (b.t <= 0){ b.st = "circle"; b.t = 150 - fast*20; } }
-        else if (b.st === "up"){ b.y -= 3; if (b.y < 50 || b.t <= 0){ b.st = "circle"; b.t = 140; } } },
+      init: o => ({x:280, y:50, w:48, h:30, st:"circle", t:200, a:0, tx:0, ty:0}),
+      upd(b){ const fast = b.max - b.hp; b.t--; b.a += .022;
+        /* Deutlich entschärft: einzelne langsame Federn, lange Warnung, langsamer Sturzflug, der immer unten endet, lange Pause */
+        if (b.st === "circle"){ const tx = 200 + Math.cos(b.a)*140 - b.w/2, ty = 45 + Math.sin(b.a*2)*20; b.x += (tx - b.x)*.05; b.y += (ty - b.y)*.05;
+          if (b.t % 95 === 0 && b.t < 170){ sfx("caw"); const dx = P.x + 17 - (b.x + b.w/2), dy = P.y + 12 - (b.y + b.h/2), a = Math.atan2(dy, dx);
+            proj({x:b.x + b.w/2, y:b.y + b.h/2, vx:Math.cos(a)*1.6, vy:Math.sin(a)*1.6, w:10, h:5, kind:"feder", gnd:"none", life:260, rot:a}); }
+          if (b.t <= 0){ b.st = "warn"; b.t = 55; sfx("caw"); } }
+        else if (b.st === "warn"){ if (b.t <= 0){ b.st = "swoop"; const dx = P.x + 17 - (b.x + b.w/2), dy = Math.max(P.y + 12, 150) - (b.y + b.h/2), d = Math.hypot(dx, dy) || 1; b.vx = dx/d*3.2; b.vy = dy/d*3.2; } }
+        else if (b.st === "swoop"){ b.x += b.vx; b.y += b.vy; if (b.y > 172 || b.x < -10 || b.x > VW - b.w + 10){ b.y = Math.min(172, b.y); b.x = Math.max(0, Math.min(VW - b.w, b.x)); b.st = "tired"; b.t = 220 - fast*20; shake(3, 8); } }
+        else if (b.st === "tired"){ b.y += (176 - b.y)*.2; if (b.t <= 0){ b.st = "up"; b.t = 60; } }
+        else if (b.st === "up"){ b.y -= 2; if (b.y < 50 || b.t <= 0){ b.st = "circle"; b.t = 200; } } },
       weak: b => b.st === "tired", soft: 1,
-      hitBy(b){ b.st = "up"; b.t = 40; say(b, ["KRAAH!","Meine Federn!","Ich geb auf…"][b.max - b.hp - 1] || "Kraah!"); },
+      hitBy(b){ b.st = "up"; b.t = 60; say(b, ["KRAAH!","Meine Federn!","Ich geb auf…"][b.max - b.hp - 1] || "Kraah!"); },
       draw: drawKraehe
     },
     mixer: { name:"MIXER-MAX",
@@ -793,7 +794,7 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(x - 2, y + 6); cx.lineTo(x - 14, y + 10); cx.lineTo(x - 2, y + 12); cx.fill();
     cx.fillStyle = "#fff"; cx.fillRect(x + 2, y + 4, 5, 5); cx.fillStyle = "#ff4f2a"; cx.fillRect(x + 3, y + 5, 3, 3); cx.fillStyle = "#1a0b2e"; cx.fillRect(x, y + 1, 8, 2);
     cx.fillStyle = "#2a1a40"; cx.beginPath(); cx.moveTo(x + 44, y + 12); cx.lineTo(x + 56, y + 6); cx.lineTo(x + 54, y + 20); cx.fill();
-    if (b.st === "tired"){ cx.fillStyle = "#7ef9ff"; cx.font = "10px sans-serif"; cx.fillText("z", x + 20, y - 4 - (fr % 30)/4); cx.fillText("Z", x + 30, y - 10 - (fr % 30)/4); }
+    if (b.st === "tired"){ cx.fillStyle = "#ffd23f"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText("▼ JETZT DRAUF! ▼", x + 24, y - 22 + Math.sin(fr*.2)*2); cx.textAlign = "left"; cx.fillStyle = "#7ef9ff"; cx.font = "10px sans-serif"; cx.fillText("z", x + 20, y - 4 - (fr % 30)/4); cx.fillText("Z", x + 30, y - 10 - (fr % 30)/4); }
     cx.restore(); }
   function drawMixer(b){ if (blink(b)) return; cx.save(); deadFx(b); const x = b.x, y = b.y;
     cx.fillStyle = "rgba(126,249,255,.35)"; cx.fillRect(x + 6, y + 8, 34, 34); cx.strokeStyle = "#cfd6e6"; cx.lineWidth = 2; cx.strokeRect(x + 6, y + 8, 34, 34);
