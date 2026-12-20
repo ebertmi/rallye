@@ -24,7 +24,7 @@ function runLevel(cv, L, ui){
   const W = L.w || VW, MODE = L.mode || "run";
   const SPD = 2.4, JV = -8.2;
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
-  let cam = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
+  let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
   let PT = [], FX = [];
   let rng = 1;
@@ -68,7 +68,7 @@ function runLevel(cv, L, ui){
     TW = (L.towers || []).map(([x,w,top,hang]) => ({x, w, top, hang:!!hang}));
     if (MODE === "fly"){ P = {x:(cpt ? cpt.x : (L.spawn || 40)), y:(cpt ? cpt.y : 100), w:34, h:26, vx:0, vy:0, face:1, tilt:0}; }
     cam = clampCam(MODE === "fly" ? (cpt ? cpt.x - 60 : 0) : focusX() - 170);
-    if (L.chase) cam = Math.max(0, P.x - 60);
+    if (L.chase){ cam = Math.max(0, P.x - 60); camV = L.chase; }
     ui.tip(deaths >= 3 && L.tip ? "Tipp: " + L.tip : (L.hello || "Rette die Gurke!"));
   }
   const clampCam = c => Math.max(0, Math.min(W - VW, c));
@@ -381,7 +381,8 @@ function runLevel(cv, L, ui){
       if (hit(P, {x:D.x, y:D.y - 28, w:20, h:28})) finish();
     }
     /* Kamera */
-    if (L.chase){ cam = Math.min(W - VW, cam + L.chase); if (P.x + 8 - cam > 260) cam = clampCam(P.x + 8 - 260); }
+    if (L.chase){ /* gleichmäßige Kamerafahrt: Tempo ändert sich weich, statt zwischen Autoscroll und Nachziehen zu springen */
+      const want = L.chase + Math.max(0, P.x + 8 - cam - 200)*.04; camV += (want - camV)*.08; cam = Math.min(W - VW, cam + camV); }
     else cam += (clampCam(P.x + 8 - 170) - cam)*.15;
   }
   function stepBossCommon(){
@@ -513,7 +514,7 @@ function runLevel(cv, L, ui){
   function drawBG(){
     const g = cx.createLinearGradient(0, 0, 0, VH); g.addColorStop(0, T.sky[0]); g.addColorStop(1, T.sky[1]); cx.fillStyle = g; cx.fillRect(0, 0, VW, VH);
     if (T.deco !== "clouds" && T.deco !== "kitchen"){ STARS.forEach(s => { cx.fillStyle = `rgba(255,255,255,${.25 + .35*Math.abs(Math.sin(fr*.02 + s.s*9))})`; cx.fillRect(s.x, s.y, 1.5, 1.5); }); }
-    const far = -cam*.2, near = -cam*.45;
+    const cs = Math.round(cam*dpr)/dpr, far = -cs*.2, near = -cs*.45;
     cx.save();
     if (T.deco === "dunes"){ cx.fillStyle = "#ffd23f"; cx.globalAlpha = .9; cx.beginPath(); cx.arc(300, 120, 34, 0, 7); cx.fill(); cx.globalAlpha = 1; cx.fillStyle = T.sky[1]; for (let k = 0; k < 4; k++) cx.fillRect(260, 112 + k*9, 80, 3); }
     if (T.deco === "city" || T.deco === "sea"){ cx.fillStyle = "#ff4fa3"; cx.globalAlpha = .35; cx.beginPath(); cx.arc(200, 170, 70, Math.PI, 0); cx.fill(); cx.globalAlpha = 1; }
@@ -737,7 +738,7 @@ function runLevel(cv, L, ui){
     let sx = 0, sy = 0; if (shakeT > 0){ sx = (Math.random() - .5)*shakeA*2; sy = (Math.random() - .5)*shakeA*2; }
     cx.translate(sx, sy);
     drawBG();
-    cx.save(); cx.translate(-Math.round(cam), 0);
+    cx.save(); cx.translate(-Math.round(cam*dpr)/dpr, 0); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
     if (MODE === "car") drawTrack(); else drawGround();
     drawThings(); drawSpikes(); drawDoor();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
