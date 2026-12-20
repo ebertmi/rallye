@@ -248,24 +248,24 @@ function runLevel(cv, L, ui){
     if (b.st === "tired"){ b.sweat++; if (b.t <= 0){ b.st = "next"; b.n = 0; b.h = 74; b.y = FLOOR - 74; say(b, "Pause vorbei!", 50); } return; }
     if (b.st === "next"){
       const POOL = ph === 1 ? ["loeffel","nudel","toepfe"] : ph === 2 ? ["loeffel","pfanne","bretter","toepfe","nudel"] : ["loeffel","pfanne","bretter","toepfe","sprung","nudel"];
-      if (b.n >= (ph === 1 ? 3 : 4)){ b.st = "tired"; b.t = [0, 130, 105, 85][ph]; b.sweat = 0; b.h = 50; b.y = FLOOR - 50; say(b, "Puh… Pause!", 60); return; }
+      if (b.n >= (ph === 1 ? 3 : 4)){ b.st = "tired"; b.t = [0, 160, 135, 115][ph]; b.sweat = 0; b.h = 50; b.y = FLOOR - 50; say(b, "Puh… Pause!", 60); return; }
       let a; do { a = POOL[Math.floor(Math.random()*POOL.length)]; } while (a === b.last && POOL.length > 1);
       b.last = a; b.st = a; b.t = 0; b.n++; b.k = 0; return;
     }
     const tt = -b.t; /* Zeit im Angriff */
-    if (b.st === "loeffel"){ const cnt = 2 + ph, gap = 22 - ph*3;
+    if (b.st === "loeffel"){ const cnt = 1 + ph, gap = 28 - ph*3;
       if (tt === 1) say(b, "Kochlöffel!", 40);
-      if (tt > 10 && (tt - 10) % gap === 0 && b.k < cnt){ b.k++; b.arm = 10; const h = hand(); aimed(h.x, h.y, 34 + Math.random()*14, ["loeffel","loeffel","nudelholz"][b.k % 3]); }
+      if (tt > 10 && (tt - 10) % gap === 0 && b.k < cnt){ b.k++; b.arm = 10; const h = hand(); aimed(h.x, h.y, 54 + Math.random()*10, ["loeffel","loeffel","nudelholz"][b.k % 3]); }
       if (tt > 10 + cnt*gap + 30) b.st = "next"; }
     else if (b.st === "nudel"){ if (tt === 1) say(b, "Nudelholz!", 40);
       const cnt = ph === 1 ? 1 : 2;
       if ((tt === 20 || (cnt === 2 && tt === 70))){ b.arm = 10; const h = hand(); proj({x:h.x, y:FLOOR - 12, vx:b.face*(2.4 + ph*.4), w:22, h:10, kind:"rolle", gnd:"none", life:300, vr:b.face*.3, bob:ph >= 2}); sfx("throw"); }
       if (tt > 120) b.st = "next"; }
     else if (b.st === "toepfe"){ if (tt === 1) say(b, "Topf-Regen!", 40);
-      const cnt = 3 + ph*2;
-      if (tt > 10 && tt % (16 - ph*2) === 0 && b.k < cnt){ b.k++; b.arm = 6; const x = Math.max(10, Math.min(380, P.x + 8 + (Math.random() - .5)*120));
+      const cnt = 2 + ph*2;
+      if (tt > 10 && tt % (20 - ph*2) === 0 && b.k < cnt){ b.k++; b.arm = 6; const x = Math.max(10, Math.min(380, P.x + 8 + (Math.random() - .5)*120));
         proj({x:x - 9, y:-30, vy:0, g:0, w:18, h:14, kind:["topf","pfanne","topf"][b.k % 3], gnd:"die", warn:40, life:400}); }
-      if (tt > 10 + cnt*(16 - ph*2) + 70) b.st = "next"; }
+      if (tt > 10 + cnt*(20 - ph*2) + 70) b.st = "next"; }
     else if (b.st === "pfanne"){ if (tt === 1) say(b, "Pfannen-Bumerang!", 40);
       if (tt === 24 || (ph === 3 && tt === 64)){ b.arm = 10; const h = hand(), hi = tt === 24 ? (Math.random() < .5) : !b.lastHi; b.lastHi = hi;
         proj({x:h.x, y:hi ? FLOOR - 44 : FLOOR - 14, vx:b.face*4.2, ax:-b.face*.07, w:20, h:10, kind:"pfanne", gnd:"none", life:240, vr:.4, boom:1}); sfx("throw"); }
@@ -413,6 +413,11 @@ function runLevel(cv, L, ui){
       p.vy += p.g || (p.warn === 0 ? .35 : 0); p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life--;
       if (p.bob) p.y = FLOOR - 12 - Math.abs(Math.sin(fr*.12))*26;
       if (p.boom && Math.sign(p.vx) !== Math.sign(p.vx - p.ax) && !p.back){ p.back = 1; p.y = p.y < FLOOR - 30 ? FLOOR - 14 : FLOOR - 44; }
+      /* Plattformen schützen: fallende Geschosse zerschellen oben auf Plattformen statt durchzufallen */
+      if (p.gnd !== "none" && p.vy > 0 && MODE !== "fly"){ const ctr = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz", px = ctr ? p.x : p.x + p.w/2, bot = ctr ? p.y + 3 : p.y + p.h;
+        for (const m of MP){ if (m.gone || px < m.x - 2 || px > m.x + m.w + 2) continue;
+          if (bot >= m.y && bot - p.vy <= m.y + 2){ p.life = 0; if (p.kind === "topf" || p.kind === "pfanne") sfx("clang"); emit(px, m.y - 2, 6, ["#ffffff","#cfd6e6","#ffd23f"], 1.5, .15, 14); break; } }
+        if (p.life <= 0) return; }
       if (p.gnd !== "none" && p.y + p.h/2 >= ground){
         if (p.gnd === "bounce" && Math.abs(p.vy) > 1.5){ p.y = ground - p.h/2; p.vy = -p.vy*.6; }
         else { p.life = 0; if (p.kind === "topf" || p.kind === "pfanne"){ sfx("clang"); shake(2, 6); emit(p.x + p.w/2, ground - 4, 8, ["#cfd6e6","#ffffff","#ffd23f"], 2, .15, 18); }
