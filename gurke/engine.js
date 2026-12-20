@@ -236,7 +236,7 @@ function runLevel(cv, L, ui){
   };
   /* Endboss: Angriffsfolgen je Phase, danach erschöpft („Puh!“) und verwundbar */
   function bossKoch(b){
-    const ph = b.hp > 4 ? 1 : b.hp > 2 ? 2 : 3; b.phase = ph; if (b.arm) b.arm--;
+    const ph = b.hp > b.max*2/3 ? 1 : b.hp > b.max/3 ? 2 : 3; b.phase = ph; if (b.arm) b.arm--;
     b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
     const hand = () => ({x:b.x + (b.face < 0 ? 0 : b.w), y:b.y + 26});
     if (!b.ground){ b.vy += .4; b.y += b.vy; b.x += b.vx; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(6, 12); sfx("land");
