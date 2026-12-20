@@ -116,13 +116,21 @@ function runLevel(cv, L, ui){
     const tx = P.x + 8 + P.vx*t*(lead ?? .8), ty = FLOOR - 10, g = .2;
     proj(Object.assign({x:sx, y:sy, vx:(tx - sx)/t, vy:(ty - sy - .5*g*t*t)/t, g, kind, vr:.3, w:12, h:8}, extra || {})); sfx("throw");
   }
+  /* Hoher, langsamer Bogenwurf auf die aktuelle Position (nie flach) */
+  function lob(sx, sy, kind){
+    const g = .18, vy = -5.2, ty = FLOOR - 10, t = (-vy + Math.sqrt(vy*vy + 2*g*(ty - sy)))/g;
+    const vx = Math.max(-2.2, Math.min(2.2, (P.x + 8 - sx)/t));
+    proj({x:sx, y:sy, vx, vy, g, kind, vr:.25, w:12, h:7}); sfx("throw");
+  }
   const BOSS = {
     wurst: { name:"WURST-WILLI XL",
       init: o => ({x:300, y:FLOOR-46, w:30, h:46, cool:60, n:0, arm:0}),
       upd(b){ const fast = b.max - b.hp; if (b.arm) b.arm--;
         /* Erster Boss: gemütlich. Wirft langsam, zielt nicht voraus, springt selten */
         if (b.ground){ const want = P.x < 200 ? 330 : 60; b.dir = Math.sign(want - b.x) || 1; b.x += b.dir*(.4 + fast*.15);
-          if (--b.cool <= 0){ b.cool = 105 - fast*12; b.n++; b.arm = 14; aimed(b.x + 15, b.y + 6, 58 + Math.random()*14, "wurst", null, 0);
+          /* Nur werfen, wenn die Gurke weit genug weg ist – wer auf ihn zuspringt, wird nie beworfen */
+          const far = Math.abs(P.x + 8 - (b.x + 15)) > 110;
+          if (--b.cool <= 0 && far){ b.cool = 130 - fast*12; b.n++; b.arm = 14; lob(b.x + 15, b.y + 4, "wurst");
             if (b.n % 4 === 0){ b.vy = -6; b.ground = false; } } }
         else { b.vy += .4; b.y += b.vy; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(2, 6); sfx("land"); } }
       },
