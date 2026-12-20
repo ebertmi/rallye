@@ -686,7 +686,9 @@ const DV_BONUS = [
     tip:"Tomaten zerplatzen, wenn ihr zu lange draufsteht. Immer weiterhüpfen!" },
   { name:"Bonus 12: Flammenwerfer", spawn:20, door:{x:372,y:200}, floor:[[0,400]], spikes:[], crush:[],
     flames:[[100,"up",70,96,.45,0],[165,"up",70,96,.45,32],[230,"up",70,96,.45,64],[338,"left",46,80,.5,10]],
-    tip:"Achtet auf das Glühen: Kurz bevor es brennt, wird die Düse rot!" }
+    tip:"Achtet auf das Glühen: Kurz bevor es brennt, wird die Düse rot!" },
+  { name:"Bonus 13: ENDBOSS Lebkuchen-Lord", spawn:20, door:{x:372,y:200}, floor:[[0,400]], spikes:[], crush:[], boss:{x:250,hp:3},
+    tip:"Springt ihm dreimal auf den Kopf! Über die Schockwellen springen, wenn er landet." }
 ];
 function devilGame(onWin, who, LV){
   LV = LV || DV_LEVELS;
@@ -708,7 +710,7 @@ function devilGame(onWin, who, LV){
   const km = {ArrowLeft:"L",ArrowRight:"R",ArrowUp:"J"," ":"J"};
   const kd = e => { if (km[e.key]) { keys[km[e.key]] = true; e.preventDefault(); } }, ku = e => { if (km[e.key]) keys[km[e.key]] = false; };
   addEventListener("keydown", kd); addEventListener("keyup", ku);
-  let lv = 0, deaths = 0, P, F, SP, CR, D, SW = [], BD = [], TK = null, BL = [], MP = [], WU = [], TH = null, FL = [], gs = 1, fr = 0, dead = 0, fin = 0, raf = 0, last = 0, acc = 0;
+  let lv = 0, deaths = 0, P, F, SP, CR, D, SW = [], BD = [], TK = null, BL = [], MP = [], WU = [], TH = null, FL = [], BS = null, SWV = [], gs = 1, fr = 0, dead = 0, fin = 0, raf = 0, last = 0, acc = 0;
   const FLOOR = 200, JV = -8.2, SPD = 2.4; let G = .5, L;
   function load(){
     L = LV[lv]; G = L.g || .5;
@@ -723,6 +725,7 @@ function devilGame(onWin, who, LV){
     TK = L.tank ? {x:L.tank.x, y:FLOOR-24, w:L.tank.w, h:24, every:L.tank.every, n:0} : null;
     MP = (L.mps||[]).map(([x,y,w,ax,ay,per,ph]) => ({cx:x, cy:y, x, y, w, h:14, ax, ay, per, ph, st:0, gone:0, mp:1}));
     FL = (L.flames||[]).map(([x,dir,len,per,on,ph]) => ({x, dir, len, per, on, ph}));
+    BS = L.boss ? {x:L.boss.x, y:FLOOR-56, w:56, h:56, hp:L.boss.hp, vy:0, inv:0, dir:-1, ground:true, jt:0, boom:0} : null; SWV = [];
     TH = L.thrower ? {...L.thrower, arm:0} : null; WU = [];
     P.on = null;
     D = {x:L.door.x, y:L.door.y, hops:(L.door.hops||(L.door.run ? [[">",L.door.run,L.door.to,L.door.y]] : [])).slice(), moving:false, moved:0, tx:0, ty:0};
@@ -746,7 +749,7 @@ function devilGame(onWin, who, LV){
     if (L.gpad && gs > 0 && P.ground && P.x + P.w > L.gpad[0] + 4 && P.x < L.gpad[1]){ gs = -1; P.ground = false; P.vy = -2; }
     if (keys.J && P.ground){ P.vy = JV*gs; P.ground = false; P.carry = P.on && P.on.go && P.on.x < P.on.x2 ? P.on.sp : 0; P.on = null; }
     if (!P.ground && P.carry) P.x += P.carry;
-    if (!keys.J && P.vy*gs < -3) P.vy = -3*gs; /* kurz tippen = kleiner Sprung */
+    if (P.bnc) P.bnc--; else if (!keys.J && P.vy*gs < -3) P.vy = -3*gs; /* kurz tippen = kleiner Sprung */
     P.vy = Math.max(-10, Math.min(P.vy + G*gs, 10));
     SW.forEach(w => { const a = Math.sin(fr*2*Math.PI/w.per + w.ph); w.x = w.cx + w.ax*a; w.y = w.cy + w.ay*a; });
     BD.forEach(b => { if (!b.go && P.on === b) b.go = true; if (b.go && b.x < b.x2){ const nx = Math.min(b.x2, b.x + b.sp), dx = nx - b.x; b.x = nx; if (P.on === b) P.x += dx; } });
@@ -777,12 +780,25 @@ function devilGame(onWin, who, LV){
     if (L.water && P.y + P.h > FLOOR + 8) die();
     SW.forEach(w => { const nx = Math.max(P.x+2, Math.min(w.x, P.x+P.w-2)), ny = Math.max(P.y+2, Math.min(w.y, P.y+P.h-2)); if (Math.hypot(w.x-nx, w.y-ny) < w.r - 2) die(); });
     BL.forEach(b => { if (hit({x:P.x+2, y:P.y+2, w:P.w-4, h:P.h-3}, b)) die(); });
+    if (BS && BS.hp > 0){ const b = BS, spd = .7 + (3 - b.hp)*.45; if (b.inv) b.inv--; if (b.kb){ b.x += b.kb; b.kb *= .9; if (Math.abs(b.kb) < .3) b.kb = 0; }
+      if (b.ground){ b.dir = P.x + 8 < b.x + b.w/2 ? -1 : 1; b.x += b.dir*spd; if (++b.jt > 110 - (3-b.hp)*20){ b.jt = 0; b.vy = -7.5; b.ground = false; } }
+      else { b.vy += .35; b.y += b.vy; b.x += b.dir*spd*1.5; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; b.boom = 12;
+        SWV.push({x:b.x - 4, d:-1}, {x:b.x + b.w - 8, d:1}); } }
+      b.x = Math.max(0, Math.min(400 - b.w, b.x)); if (b.boom) b.boom--;
+      const feet = P.y + P.h;
+      if (hit(P, b)){ if (P.vy > 2 && feet - b.y < 14 && !b.inv){ b.hp--; b.inv = 50; P.vy = -8; P.bnc = 14; P.y = b.y - P.h; b.kb = (b.x + b.w/2 > P.x + 8 ? 1 : -1)*4; b.jt = -30; if (b.hp <= 0) b.dead = 40; }
+        else if (b.inv && feet - b.y < 14){ P.y = b.y - P.h; if (P.vy > 0) P.vy = 0; P.ground = true; }
+        else if (feet - b.y < 14){ P.y = b.y - P.h; P.vy = -6; P.bnc = 10; P.ground = false; P.carry = P.x + 8 < b.x + b.w/2 ? -3.2 : 3.2; }
+        else die(); } }
+    if (BS && BS.dead) BS.dead--;
+    SWV.forEach(w => w.x += w.d*3); SWV = SWV.filter(w => w.x > -20 && w.x < 420);
+    SWV.forEach(w => { if (hit({x:P.x+2, y:P.y, w:P.w-4, h:P.h}, {x:w.x, y:FLOOR-12, w:12, h:12})) die(); });
     FL.forEach(f => { if (flameState(f) === 2){ const b = flameBox(f); if (hit({x:P.x+2, y:P.y+2, w:P.w-4, h:P.h-2}, {x:b.x+2, y:b.y+3, w:b.w-4, h:b.h-3})) die(); } });
     WU.forEach(w => { if (hit({x:P.x+3, y:P.y+3, w:P.w-6, h:P.h-4}, {x:w.x-6, y:w.y-3, w:12, h:6})) die(); });
     (L.rspikes||[]).forEach(([a,b]) => { if (hit(P, {x:a+2, y:40, w:b-a-4, h:9})) die(); });
     if (L.ceil && P.y < L.ceil) die();
     SP.forEach(s => { if (s.h > 3 && hit(P, {x:s.x+2, y:FLOOR-s.h, w:s.w-4, h:s.h})) die(); });
-    if (!D.moving && !(D.hops.length && D.hops[0][0] === "near")) if (hit(P, {x:D.x, y:D.y-28, w:20, h:28})){
+    if (!(BS && BS.hp > 0) && !D.moving && !(D.hops.length && D.hops[0][0] === "near")) if (hit(P, {x:D.x, y:D.y-28, w:20, h:28})){
       if (lv < LV.length-1){ lv++; load(); } else { fin = 1; win(); }
     }
   }
@@ -821,7 +837,17 @@ function devilGame(onWin, who, LV){
     if (L.ceil){ cx.fillStyle = "#e8e8ff"; for (let x = 0; x < 400; x += 10){ cx.beginPath(); cx.moveTo(x, L.ceil-14); cx.lineTo(x+5, L.ceil-2); cx.lineTo(x+10, L.ceil-14); cx.fill(); } cx.fillStyle = "#3a2a5a"; cx.fillRect(0, 0, 400, L.ceil-14); }
     SP.forEach(s => { if (s.h <= 0) return; cx.fillStyle = "#e8e8ff"; for (let x = s.x; x < s.x+s.w-1; x += 8){ cx.beginPath(); cx.moveTo(x, FLOOR); cx.lineTo(x+4, FLOOR-s.h); cx.lineTo(x+8, FLOOR); cx.fill(); } });
     CR.forEach(c => { cx.fillStyle = "#7ef9ff"; cx.fillRect(c.x, c.y, c.w, c.h); cx.fillStyle = "#1a0b2e"; cx.fillRect(c.x+8, c.y+8, 6, 4); cx.fillRect(c.x+c.w-14, c.y+8, 6, 4); cx.fillRect(c.x+10, c.y+17, c.w-20, 3); });
-    cx.fillStyle = "#ffd23f"; cx.fillRect(D.x, D.y-28, 20, 28); cx.fillStyle = "#1a0b2e"; cx.fillRect(D.x+3, D.y-25, 14, 25); cx.fillStyle = "#ffd23f"; cx.fillRect(D.x+13, D.y-13, 2, 2);
+    if (BS){ const b = BS;
+      SWV.forEach(w => { cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(w.x, FLOOR); cx.lineTo(w.x + 6, FLOOR - 12); cx.lineTo(w.x + 12, FLOOR); cx.fill(); });
+      if (b.hp > 0 || b.dead){ if (!(b.inv && fr % 6 < 3)){ cx.save(); if (b.hp <= 0){ cx.globalAlpha = b.dead/40; cx.translate(b.x + b.w/2, b.y + b.h); cx.scale(1 + (40-b.dead)/30, b.dead/40); cx.translate(-b.x - b.w/2, -b.y - b.h); }
+        const x = b.x, y = b.y; cx.fillStyle = "#b5651d"; cx.beginPath(); cx.arc(x+28, y+14, 13, 0, 7); cx.fill(); cx.fillRect(x+12, y+24, 32, 22); cx.fillRect(x+2, y+26, 12, 9); cx.fillRect(x+42, y+26, 12, 9); cx.fillRect(x+12, y+44, 12, 12); cx.fillRect(x+32, y+44, 12, 12);
+        cx.fillStyle = "#ffffff"; cx.fillRect(x+21, y+9, 5, 5); cx.fillRect(x+31, y+9, 5, 5); cx.fillRect(x+4, y+29, 8, 2); cx.fillRect(x+44, y+29, 8, 2); cx.fillRect(x+12, y+50, 12, 2); cx.fillRect(x+32, y+50, 12, 2);
+        cx.fillStyle = "#1a0b2e"; cx.fillRect(x+23 + b.dir, y+11, 2, 3); cx.fillRect(x+33 + b.dir, y+11, 2, 3); cx.fillRect(x+20, y+6, 7, 2); cx.fillRect(x+30, y+6, 7, 2); cx.fillRect(x+23, y+19, 11, 2);
+        cx.fillStyle = "#ff4f9a"; [30,37,44].forEach(yy => { cx.beginPath(); cx.arc(x+28, y+yy, 2.5, 0, 7); cx.fill(); });
+        cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(x+16, y+2); cx.lineTo(x+18, y-10); cx.lineTo(x+23, y-3); cx.lineTo(x+28, y-12); cx.lineTo(x+33, y-3); cx.lineTo(x+38, y-10); cx.lineTo(x+40, y+2); cx.fill(); cx.restore(); }
+        if (b.hp > 0){ cx.fillStyle = "#3a2a5a"; cx.fillRect(130, 14, 140, 10); cx.fillStyle = "#ff4f2a"; cx.fillRect(132, 16, 136*b.hp/3, 6); cx.fillStyle = "#fff"; cx.font = "bold 11px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("LEBKUCHEN-LORD", 200, 38); } }
+      if (b.hp <= 0 && !b.dead){ cx.fillStyle = "#ffd23f"; cx.font = "bold 20px Lilita One, sans-serif"; cx.textAlign = "center"; cx.fillText("BESIEGT! Ab zur Tür!", 200, 80); } }
+    if (!(BS && BS.hp > 0)){ cx.fillStyle = "#ffd23f"; cx.fillRect(D.x, D.y-28, 20, 28); cx.fillStyle = "#1a0b2e"; cx.fillRect(D.x+3, D.y-25, 14, 25); cx.fillStyle = "#ffd23f"; cx.fillRect(D.x+13, D.y-13, 2, 2); }
     if (!dead){ cx.save(); if (gs < 0){ cx.translate(0, 2*P.y + P.h); cx.scale(1, -1); } (who === "gurke" ? gurke : nikolaus)(P.x, P.y, P.face); cx.restore(); }
     else { cx.fillStyle = "#ff4f9a"; cx.font = "bold 28px Lilita One, sans-serif"; cx.textAlign = "center"; cx.fillText(["HAHA!","Upsi!","Nochmal!","Fies, oder?","Gaaanz knapp!"][deaths%5], 200, 110); }
   }
@@ -862,7 +888,7 @@ function devilGame(onWin, who, LV){
   ov.querySelector("#dgiveBtn").onclick = () => { ov.querySelector("#dskip").hidden = false; };
   ov.querySelector("#dpinGo").onclick = async () => { if (await matches("pin", ov.querySelector("#dpin").value)) { close(); onWin(); } };
   load(); raf = requestAnimationFrame(loop);
-  window.__dv = { get P(){return P}, get lv(){return lv}, get deaths(){return deaths}, get SW(){return SW}, get BL(){return BL}, get fr(){return fr}, get MP(){return MP}, get WU(){return WU}, keys, step };
+  window.__dv = { get P(){return P}, get lv(){return lv}, get deaths(){return deaths}, get SW(){return SW}, get BL(){return BL}, get fr(){return fr}, get MP(){return MP}, get WU(){return WU}, get BS(){return BS}, get SWV(){return SWV}, keys, step };
 }
 /* Gimmick: An einer zufälligen Station springt einmal pro Rallye ein Krabbel-Monster ins Bild.
    Dreimal tippen schüttelt es ab (+67 Aura). Selbst gezeichnet. */
@@ -1116,7 +1142,7 @@ function winHTML(){
     <p>Prinz Albert wurde 1819 auf Schloss Rosenau bei Coburg geboren und heiratete Queen Victoria von England. Er ist Coburgs berühmtester Sohn. Und ihr steht gerade auf seinem Platz!</p>
     <p class="big">Gute Käse!</p><p>Mauritius ist euch unendlich dankbar. Jetzt darf Paul die Belohnung verteilen.</p>
     <p>Eure Gesamt-Aura:</p><p class="total">✨ ${S.aura.toLocaleString("de-DE")} ✨</p>
-    <div class="block hint"><h3>😈 Noch nicht genug?</h3><p>${S.bonusDone ? "Ihr habt alle 12 Bonus-Level geschafft! Respekt. Nochmal?" : "Zwölf neue Fies-Level warten, mit Sägen, Surfbrett, Panzer, Wurst-Willi, Tomaten-Hüpfen und Flammenwerfer. Wer alle schafft, bekommt +500 Aura!"}</p>
+    <div class="block hint"><h3>😈 Noch nicht genug?</h3><p>${S.bonusDone ? "Ihr habt alle 13 Bonus-Level und den Endboss geschafft! Respekt. Nochmal?" : "Dreizehn Fies-Level warten, mit Sägen, Surfbrett, Panzer, Wurst-Willi, Tomaten-Hüpfen, Flammenwerfer und am Ende einem Endboss. Wer alle schafft, bekommt +500 Aura!"}</p>
       <button class="arrive" id="bonusN">🎅 Bonus-Level als Nikolaus</button><button class="arrive" id="bonusG">🥒 Bonus-Level als Gurke</button></div></div>`;
 }
 function esc(s){ return String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
