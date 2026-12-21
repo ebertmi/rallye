@@ -68,8 +68,8 @@ function runLevel(cv, L, ui){
     inv = 0; bt = 0; btN = L.boss ? 3 : 4; btCd = 0; megaT = 0; if (L.mega) MEGA = {x:L.mega[0], y:FLOOR - 30, got:false};
     F = (L.floor || []).map(([a,b,t,y]) => ({x:a, w:b-a, y:y || FLOOR, h:(y && y < FLOOR) ? 10 : 60, t:t || 0, fall:false, vy:0, st:0}));
     (L.roof || []).forEach(([a,b]) => F.push({x:a, w:b-a, y:-20, h:(L.roofY || 40) + 20, t:0, fall:false, vy:0, st:0, roof:1}));
-    SP = (L.spikes || []).map(([a,b,t,y]) => ({x:a, w:b-a, t:t || 0, h:t ? 0 : 10, y:y || FLOOR}));
-    CR = (L.crush || []).map(([a,b,t,back]) => ({x:a, w:b-a, h:25, y:-40, t, back:!!back, on:false, vy:0, done:false}));
+    SP = (L.spikes || []).map(([a,b,t,y,back]) => ({x:a, w:b-a, t:t || 0, h:t ? 0 : 10, y:y || FLOOR, back:back || 0})); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
+    CR = (L.crush || []).map(([a,b,t,back]) => ({x:a, w:b-a, h:25, y:-40, t, back:back || 0, on:false, vy:0, done:false}));
     SW = (L.saws || []).map(([x,y,r,ax,ay,per,ph,kind]) => ({cx:x, cy:y, r, ax, ay, per:per/EASE, ph, kind, x, y}));
     BD = (L.boards || []).map(([x,w,x2,sp]) => ({x, w, x2, sp, go:false, y:FLOOR, h:6}));
     MP = (L.mps || []).map(([x,y,w,ax,ay,per,ph]) => ({cx:x, cy:y, x, y, w, h:14, ax, ay, per, ph, st:0, gone:0, crumble:1}))
@@ -426,8 +426,8 @@ function runLevel(cv, L, ui){
 
     const front = P.x + P.w;
     F.forEach(f => { if (f.t > 0 && !f.fall && front > f.t){ f.fall = true; sfx("shake"); } if (f.t === -1 && f.st && ++f.st > 22) f.fall = true; if (f.fall){ f.vy += .6; f.y += f.vy; } });
-    SP.forEach(s => { if (s.t && front > s.t && s.h < 10){ if (s.h === 0) sfx("pop"); s.h = Math.min(10, s.h + 2.5); } });
-    CR.forEach(c => { if (!c.on && !c.done && (c.back ? D && D.moved && P.x < c.t : front > c.t)) c.on = true;
+    SP.forEach(s => { if (s.t && s.h < 10 && (s.back ? D && D.moved >= s.back && P.x < s.t : front > s.t)){ if (s.h === 0) sfx("pop"); s.h = Math.min(10, s.h + 2.5); } });
+    CR.forEach(c => { if (!c.on && !c.done && (c.back ? D && D.moved >= c.back && P.x < c.t : front > c.t)) c.on = true;
       if (c.on){ c.vy += 1.1; c.y += c.vy; if (c.y >= FLOOR - c.h){ c.y = FLOOR - c.h; c.on = false; c.done = true; shake(3, 8); sfx("land"); emit(c.x + c.w/2, FLOOR, 8, ["#7ef9ff","#fff"], 2, .1, 16); } if (hit(P, c)) die(); } });
     if (D && !D.moving && D.hops.length){ const h = D.hops[0];
       if (h[0] === ">" ? P.x > h[1] : Math.abs(P.x + P.w/2 - D.x - 10) < h[1] && Math.abs(P.y + P.h - D.y) < 30){ D.moving = true; D.moved++; D.tx = h[2]; D.ty = h[3]; D.hops.shift(); sfx("laugh"); } }
@@ -1156,6 +1156,6 @@ function runLevel(cv, L, ui){
   raf = requestAnimationFrame(loop);
   const api = { stop(){ removeEventListener("resize", onResize); stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get TY(){ return TY; }, get tyT(){ return tyT; }, trackY: x => trackY(x), get SW(){ return SW; }, get NB(){ return NB; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get D(){ return D; }, get SP(){ return SP; }, get CR(){ return CR; }, get TY(){ return TY; }, get tyT(){ return tyT; }, trackY: x => trackY(x), get SW(){ return SW; }, get NB(){ return NB; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
