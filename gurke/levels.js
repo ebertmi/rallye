@@ -7,11 +7,13 @@ const WORLDS = [
 ];
 const LEVELS = [
   /* ---------- Welt 1: Gemüsegarten ---------- */
-  { name:"Los geht's!", w:1600, hello:"Laufen mit ◀ ▶, springen mit ⤒",
-    floor:[[0,420],[470,960],[1010,1600]], plats:[[880,150,50]], foes:[[640,560,760,.6],[1120,1050,1200,.7]],
-    signs:[[70,"◀ ▶ laufen"],[250,"⤒ springen"],[375,"Lücke? Drüber!"],[530,"Zwiebel? Draufspringen!"],[820,"Lang drücken = hoch"],[1235,"Vorsicht, Decke!"],[1390,"Apfel? Kurz warten!"],[1500,"Ab zur Tür ▶"]],
-    crush:[[1305,1345,1255]], trees:[[1450,2]],
-    door:{x:1560,y:200}, tip:"Springt den Zwiebeln auf den Kopf! Und Äpfel fallen gern." },
+  { name:"Los geht's!", w:2500, hello:"Laufen mit ◀ ▶, springen mit ⤒",
+    floor:[[0,420],[470,960],[1010,1700],[1745,2180],[2180,2230,-1],[2230,2500]], plats:[[880,150,50],[1880,160,44],[1960,130,44]],
+    foes:[[640,560,760,.6],[1120,1050,1200,.7],[2080,2010,2170,.6,"knoblauch"]],
+    signs:[[70,"◀ ▶ laufen"],[250,"⤒ springen"],[375,"Lücke? Drüber!"],[530,"Zwiebel? Draufspringen!"],[820,"Lang drücken = hoch"],[1235,"Vorsicht, Decke!"],[1390,"Apfel? Kurz warten!"],
+           [1620,"Größere Lücke: Anlauf!"],[1800,"Treppe rauf!"],[2000,"Knoblauch? Auch platt!"],[2140,"Lila Boden? Schnell!"],[2400,"Ab zur Tür ▶"]],
+    crush:[[1305,1345,1255]], trees:[[1450,2]], cps:[[1250]],
+    door:{x:2460,y:200}, tip:"Springt den Zwiebeln auf den Kopf! Und Äpfel fallen gern." },
   { name:"Ganz einfach…", w:900,
     floor:[[0,140],[140,190,100],[190,260],[260,300,232],[300,480],[480,530,450],[530,900]], spikes:[[620,650,590]], foes:[[760,700,860,.8]], crush:[[380,415,360]], trees:[[820,2]],
     door:{x:860,y:200}, tip:"Der Boden ist nicht euer Freund. Und der Himmel auch nicht." },
@@ -57,11 +59,11 @@ const LEVELS = [
 
   /* ---------- Welt 4: Hafen ---------- */
   { name:"Surfen", w:1000, water:true, spawn:12,
-    floor:[[0,60],[930,1000]], boards:[[60,50,880,1.5]],
-    saws:[[185,212,9,0,46,100,0,"fish"],[265,212,9,0,46,100,3.1,"fish"],[350,212,9,0,46,96,1.5,"fish"],[430,212,9,0,46,100,4.2,"fish"],[520,212,9,0,46,90,.8,"fish"],
-          [600,212,9,0,46,100,2.6,"fish"],[690,212,9,0,46,84,5,"fish"],[770,212,9,0,46,100,1.9,"fish"],[850,212,9,0,46,80,3.8,"fish"]],
-    drops:[[420,150,0],[720,150,60]], dropKind:"apfel",
-    door:{x:965,y:200}, tip:"Aufs Brett, und über die Fische springen! Und ab und zu nach oben schauen." },
+    floor:[[0,60],[470,540],[930,1000]], boards:[[60,50,420,1.5],[540,50,880,1.5]], cps:[[490]],
+    saws:[[185,212,9,0,46,100,0,"fish"],[265,212,9,0,46,100,3.1,"fish"],[350,212,9,0,46,96,1.5,"fish"],[395,212,9,0,46,100,4.2,"fish"],
+          [635,212,9,0,46,100,2.6,"fish"],[690,212,9,0,46,84,5,"fish"],[770,212,9,0,46,100,1.9,"fish"],[850,212,9,0,46,80,3.8,"fish"]],
+    drops:[[360,150,0],[720,150,60]], dropKind:"apfel",
+    door:{x:965,y:200}, tip:"Aufs Brett, und über die Fische springen! In der Mitte wartet eine Insel mit dem zweiten Brett." },
   { name:"Fliegender Teppich", mode:"fly", w:2200, scroll:.95, sink:1.5, hello:"⤒ halten = steigen, loslassen = langsam sinken",
     birds:[[560,80,"w",1.1],[760,150,"w",1.1],[980,70,"w",1.2],[1180,160,"w",1.2],[1350,90,"w",1.2],[1520,140,"w",1.2],[1700,70,"w",1.3],[1900,130,"w",1.3]],
     towers:[[700,30,165],[1200,30,155],[1600,30,160],[1850,30,60,1]], cps:[[1000],[1550]],
