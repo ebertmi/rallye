@@ -27,7 +27,7 @@ function runLevel(cv, L, ui){
   const PW = ui.powers || {};
   let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0, MEGA = null, megaT = 0, megaAt = 8 + Math.floor(Math.random()*5); /* nach 8–12 Toden taucht die MEGA-GURKE als Hilfe auf */ /* MEGA-GURKE: 3x so groß für 15 s */
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
-  let NB = [], camY = 0, PK = (L.pickles || []).map(([x,y]) => ({x, y, got:false})), pickles = 0, TRA = (L.tramps || []).map(([x,y]) => ({x, y, sq:0}));
+  let TY = [], tyT = 0, NB = [], camY = 0, PK = (L.pickles || []).map(([x,y]) => ({x, y, got:false})), pickles = 0, TRA = (L.tramps || []).map(([x,y]) => ({x, y, sq:0}));
   let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
   let PT = [], FX = [], SPL = [], SCR = [], KO = null, CF = [], RING = [];
@@ -57,7 +57,7 @@ function runLevel(cv, L, ui){
 
   /* ---------- Laden / Neustart ---------- */
   function load(){
-    fr = 0; G = L.g || .5; gs = 1; wind = 0; slow = 0; PR = []; flash = 0; KO = null; CF = []; RING = [];
+    fr = 0; G = L.g || .5; gs = 1; wind = 0; slow = 0; PR = []; TY = []; tyT = L.tires ? 120 : 0; flash = 0; KO = null; CF = []; RING = [];
     const sx = cpt ? cpt.x : (L.spawn || 20), sy = cpt ? cpt.y : (L.spawnY || FLOOR);
     P = {x:sx, y:sy - 24, w:16, h:24, vx:0, vy:0, ground:true, face:1, coy:0, on:null, carry:0, bnc:0, sq:0, run:0, dj:1};
     inv = 0; bt = 0; btN = L.boss ? 3 : 4; btCd = 0; megaT = 0; if (L.mega) MEGA = {x:L.mega[0], y:FLOOR - 30, got:false};
@@ -457,7 +457,7 @@ function runLevel(cv, L, ui){
     FO.forEach(o => { if (o.dead) return; const ob = {x:o.x, y:(o.kind === "biene" ? o.yy : o.y - o.h), w:o.w, h:o.h};
       if (hit(pb, ob)){ if (megaT > 0 || (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12)){ o.dead = 1; if (!megaT){ P.vy = -6.5; P.bnc = 10; } sfx("squish"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
         else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : o.kind === "tomatino" ? "Tomaten-Rempler!" : "Zwiebel-Tränen!"); } });
-    hitProj(pb);
+    hitProj(pb); stepTires(pb);
     /* Boss */
     if (BS){ stepBossCommon(); }
     /* Essiggürkchen einsammeln */
@@ -558,6 +558,37 @@ function runLevel(cv, L, ui){
     });
     PR = PR.filter(p => p.life > 0 && p.x > cam - 80 && p.x < cam + VW + 80 && p.y < 300);
   }
+  /* Alte Autoreifen fliegen von der Seite herein (L.tires = Abstand in Frames). Vorher blinkt ein Warnzeichen am Rand. */
+  function stepTires(pb){
+    if (!L.tires) return;
+    if (--tyT <= 0 && !fin){ tyT = L.tires + Math.floor(Math.random()*L.tires*.6);
+      if (MODE === "car"){ const x = cam + VW + 30, ty = trackY(x), ok = [0,60,120,180].every(d => trackY(x - d) != null);
+        if (ty != null && ok && C.x > 300 && C.x < L.finish - 400) TY.push({x, y:ty - 8, vx:-1.7, vy:0, warn:50, rot:0, side:1}); else tyT = 15; }
+      else { const side = Math.random() < .5 ? -1 : 1, x = side > 0 ? cam + VW + 20 : cam - 20, y = Math.max(camY + 30, Math.min(camY + VH - 40, P.y - 20));
+        TY.push({x, y, vx:-side*2.1, vy:-2.2, warn:50, rot:0, side}); } }
+    TY.forEach(t => {
+      if (t.warn > 0){ t.warn--; if (MODE === "car"){ t.x = cam + VW + 30; const ty = trackY(t.x); if (ty == null){ t.dead = 1; return; } t.y = ty - 8; } else t.x = t.side > 0 ? cam + VW + 20 : cam - 20;
+        if (t.warn === 0) sfx("throw"); return; }
+      t.x += t.vx; t.rot += t.vx*.12;
+      if (MODE === "car"){ t.vy += .3; t.y += t.vy; const ty = trackY(t.x); if (ty != null && t.y + 8 >= ty && t.y + 8 - t.vy <= ty + 4){ t.y = ty - 8; t.vy = -2.6; } if (t.y > 300) t.dead = 1; }
+      else { t.vy += .1; t.y += t.vy; if (!L.tower && t.y + 8 >= FLOOR){ t.y = FLOOR - 8; t.vy = -3.2; } if (t.y > camY + VH + 40) t.dead = 1; }
+      if (t.x < cam - 60 || t.x > cam + VW + 60) t.dead = 1;
+      const box = {x:t.x - 6, y:t.y - 6, w:12, h:12};
+      if (!t.dead && hit(pb, box)){
+        if (MODE !== "car" && (megaT > 0 || (P.vy > 1 && P.y + P.h - box.y < 12))){ t.dead = 1; if (!megaT){ P.vy = -6.5; P.bnc = 10; } sfx("boing"); emit(t.x, t.y, 10, ["#222","#555","#888"], 2, .15, 18); }
+        else die("Reifen-Treffer!"); } });
+    TY = TY.filter(t => !t.dead);
+  }
+  function drawTires(){
+    TY.forEach(t => {
+      if (t.warn > 0){ const ex = t.side > 0 ? cam + VW - 10 : cam + 10; cx.fillStyle = `rgba(255,79,42,${.35 + .45*(fr % 8 < 4)})`; cx.beginPath(); cx.arc(ex, t.y, 8, 0, 7); cx.fill();
+        cx.fillStyle = "#ffd23f"; cx.font = "bold 12px sans-serif"; cx.textAlign = "center"; cx.fillText("!", ex, t.y + 4); cx.textAlign = "left"; return; }
+      cx.save(); cx.translate(t.x, t.y); cx.rotate(t.rot);
+      cx.fillStyle = "#1b1b1f"; cx.beginPath(); cx.arc(0, 0, 8, 0, 7); cx.fill();
+      cx.strokeStyle = "#3a3a44"; cx.lineWidth = 1; for (let i = 0; i < 8; i++){ const a = i*Math.PI/4; cx.beginPath(); cx.moveTo(Math.cos(a)*6, Math.sin(a)*6); cx.lineTo(Math.cos(a)*8, Math.sin(a)*8); cx.stroke(); }
+      cx.fillStyle = "#8a8f99"; cx.beginPath(); cx.arc(0, 0, 3.5, 0, 7); cx.fill(); cx.fillStyle = "#1b1b1f"; cx.fillRect(-1, -1, 2, 2);
+      cx.restore(); });
+  }
   function hitProj(pb){
     pb = {x:pb.x + 1, y:pb.y + 1, w:pb.w - 2, h:pb.h - 2};
     PR.forEach(p => { if (p.warn > 0) return; const box = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz" ? {x:p.x - 6, y:p.y - 3, w:12, h:6} : {x:p.x + 1, y:p.y + 1, w:p.w - 2, h:p.h - 2};
@@ -600,6 +631,7 @@ function runLevel(cv, L, ui){
     AU.engine(C.vx, C.boost);
     const cb = {x:C.x - 15, y:C.y - 17, w:30, h:14};
     SP.forEach(s => { const y = trackY(s.x + s.w/2) ?? FLOOR; if (hit(cb, {x:s.x + 2, y:y - 10, w:s.w - 4, h:10})) die("Platter Reifen!"); });
+    stepTires(cb);
     OB.forEach(o => { const y = trackY(o.x + 7) ?? FLOOR; if (hit(cb, {x:o.x + 2, y:y - 14, w:10, h:14})) die(o.kind === "fass" ? "Fass-Crash!" : "Kegel-Crash!"); });
     FL.forEach(f => { if (flameState(f) === 2){ const y = trackY(f.x + 8) ?? FLOOR, b = {x:f.x, y:y - f.len, w:16, h:f.len}; if (hit(cb, shrink(b, 2))) die("Gegrillt!"); } });
     SW.forEach(w => { const a = Math.sin(fr*2*Math.PI/w.per + w.ph); w.x = w.cx + w.ax*a; w.y = w.cy + w.ay*a; const nx = Math.max(cb.x, Math.min(w.x, cb.x + cb.w)), ny = Math.max(cb.y, Math.min(w.y, cb.y + cb.h)); if (Math.hypot(w.x - nx, w.y - ny) < w.r - 2) die("Zersägt!"); });
@@ -966,7 +998,7 @@ function runLevel(cv, L, ui){
     drawSigns(); drawThings(); drawSpikes(); drawDoor(); drawPickles(); drawTramps();
     if (KO && KO.t < 200) drawKORays();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
-    drawSplats(); drawMega(); drawJar(); drawProj(); if (!(inv > 0 && fr % 6 < 3)) drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX(); drawKOFx();
+    drawSplats(); drawMega(); drawJar(); drawProj(); drawTires(); if (!(inv > 0 && fr % 6 < 3)) drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX(); drawKOFx();
     cx.restore();
     drawHUD();
     if (flash > 0){ cx.fillStyle = `rgba(255,255,255,${flash*.08})`; cx.fillRect(0, 0, VW, VH); }
@@ -1108,6 +1140,6 @@ function runLevel(cv, L, ui){
   raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ trackY: x => trackY(x), get SW(){ return SW; }, get NB(){ return NB; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get TY(){ return TY; }, get tyT(){ return tyT; }, trackY: x => trackY(x), get SW(){ return SW; }, get NB(){ return NB; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
