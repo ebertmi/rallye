@@ -187,15 +187,15 @@ function runLevel(cv, L, ui){
     panzer: { name:"DÖNER-PANZER",
       init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:90, n:0, pause:0, face:-1, recoil:0, lastT:-999, side:0, lap:420, edge:0, ceilT:0, toll:0, tollCd:300}),
       upd(b){ const fast = b.max - b.hp; if (b.recoil) b.recoil--;
-        const sp = .55 + fast*.2;
+        const sp = .65 + fast*.22;
         /* Tollwut: ab und zu springt er 3 Sekunden lang wild zwischen Boden und Decke hin und her (vorher zittert er kurz) */
         if (b.toll){ b.toll--; b.dx = 0; const ry = L.roofY || 40, fy = FLOOR - 30;
           if (b.toll > 180){ b.x = Math.max(0, Math.min(VW - 64, b.x + (b.toll % 4 < 2 ? 1.5 : -1.5))); if (b.toll === 219){ say(b, "TOLLWUT!!", 70); sfx("flip"); shake(2, 30); } return; }
-          const t = 180 - b.toll, up = Math.floor(t/30) % 2 === 0, ty = up ? ry : fy;
-          if (t % 30 === 0){ b.thud = 0; sfx("boing"); }
-          b.y += (ty - b.y)*.3; b.side = b.y < (ry + fy)/2 ? 2 : 0; b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
+          const t = 180 - b.toll, up = Math.floor(t/18) % 2 === 0, ty = up ? ry : fy;
+          if (t % 18 === 0){ b.thud = 0; sfx("boing"); }
+          b.y += (ty - b.y)*.5; b.side = b.y < (ry + fy)/2 ? 2 : 0; b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
           if (!b.thud && Math.abs(ty - b.y) < 3){ b.thud = 1; shake(4, 8); sfx("land"); emit(b.x + 32, up ? ry + 2 : FLOOR - 2, 10, ["#ffd23f","#ffffff","#6b7f3a"], 2, .1, 16); }
-          if (b.toll === 0){ b.y = fy; b.side = 0; b.pause = 60; b.cool = Math.max(b.cool, 90); b.tollCd = 480 + Math.floor(Math.random()*300); b.lap = Math.max(b.lap, 200); }
+          if (b.toll === 0){ b.y = fy; b.side = 0; b.pause = 60; b.cool = Math.max(b.cool, 90); b.tollCd = 360 + Math.floor(Math.random()*240); b.lap = Math.max(b.lap, 200); }
           return; }
         /* Rundfahrt: Boden → Wand hoch → Decke → Wand runter (side 0 Boden, 1 rechte Wand, 2 Decke, 3 linke Wand) */
         if (b.side === 1 || b.side === 3){ b.dx = 0;
@@ -219,7 +219,7 @@ function runLevel(cv, L, ui){
           if (b.x < 30){ b.x = 30; b.dir = 1; b.pause = 50; } if (b.x > 312){ b.x = 312; b.dir = -1; b.pause = 50; }
           if (Math.random() < .004){ b.dir *= -1; b.pause = 50; } }
         const gap = Math.abs(P.x + 8 - (b.x + b.w/2));
-        if (--b.cool <= 0 && gap > 110 && fr - b.lastT >= 120){ b.n++; b.lastT = fr; const hi = b.n % 4 === 0; b.cool = 125 - fast*12; b.recoil = 8;
+        if (--b.cool <= 0 && gap > 110 && fr - b.lastT >= 120){ b.n++; b.lastT = fr; const hi = b.n % 4 === 0; b.cool = 110 - fast*12; b.recoil = 8;
           const mx = b.face < 0 ? b.x - 12 : b.x + b.w + 2;
           proj({x:mx, y:hi ? FLOOR - 40 : FLOOR - 12, vx:b.face*(2.2 + fast*.2), w:16, h:7, kind:"doener", gnd:"none"}); sfx("shoot"); emit(mx, hi ? FLOOR-37 : FLOOR-9, 6, ["#ffd23f","#ff9a3c","#888"], 1.5, 0, 14); }
       },
