@@ -146,12 +146,12 @@ const LEVELS = [
     trees:[[200,3,120]], saws:[[520,188,12,50,0,110,0]], flames:[[620,"up",70,96,.45,0],[880,"up",70,96,.45,40]],
     foes:[[460,400,500,.8,"igel"],[820,770,860,.9],[1300,1200,1420,1,"biene"]], throwers:[[992,140,55,0]], spikes:[[1440,1460],[1190,1210,1176]],
     cps:[[770]], door:{x:1475,y:200}, tip:"Ein Hindernis nach dem anderen. Lieber kurz warten als zu früh springen." },
-  { name:"Die Flucht", w:2000, chase:1.15, hello:"Lauf! Der Chefkoch ist hinter dir her!", dropKind:"topf",
+  { name:"Die Flucht", w:2000, chase:1.15, chaser:"evelyn", hello:"Lauf! Passenger Princess Evelyn will dich knuddeln!", dropKind:"becher",
     floor:[[0,400],[450,700],[760,1000],[1000,1050,980],[1050,1300],[1360,1420],[1420,1460,1400],[1460,1700],[1750,2000]],
     spikes:[[550,570],[1150,1170],[1500,1520]], saws:[[880,188,12,40,0,90,0]], foes:[[650,590,690,.7],[1250,1180,1290,.8,"knoblauch"],[1650,1560,1690,.8]], trees:[[1600,2]], drops:[[1220,70,0],[1450,60,30]],
     door:{x:1960,y:200}, tip:"Nicht trödeln! Der linke Rand ist gefährlich." },
-  { name:"Chefkoch Krawall", boss:{kind:"koch", hp:4}, floor:[[0,400]], plats:[[30,145,60],[160,145,60]], door:{x:190,y:200},
-    hello:"ENDBOSS!", tip:"Ausweichen, bis er sich hinsetzt (▼ JETZT!), dann auf die Mütze springen. Die Plattformen helfen!" }
+  { name:"Passenger Princess", boss:{kind:"prinzessin", hp:4}, floor:[[0,400]], plats:[[30,145,60],[160,145,60]], door:{x:190,y:200},
+    hello:"ENDBOSS!", tip:"Ausweichen, bis sie Nagelpause macht (▼ JETZT!), dann aufs Krönchen springen. Die Plattformen helfen!" }
 ];
 const BONUS = { name:"Flammenwerfer", w:900, theme:8, bonus:1,
   floor:[[0,900]], door:{x:870,y:200},

@@ -51,7 +51,7 @@ function runLevel(cv, L, ui){
       s.dr.forEach(([dx, sp, r]) => { cx.beginPath(); cx.arc(s.x + dx*s.r, s.y + s.r*.6 + (1 - t)*s.max*sp*.5, r, 0, 7); cx.fill(); }); }); cx.globalAlpha = 1; }
   const SPLC = {tomatino:["#e8323c","#ff8a8a","#3fae4f","#ffffff"], zwiebel:["#f2e6ff","#c77dff","#ffffff","#9b5de5"], knoblauch:["#fff8e7","#e8dcc0","#ffffff","#c9b98f"], biene:["#ffd23f","#1a0b2e"],
     wurst:["#c0392b","#f4a261","#ffd23f"], panzer:["#3a3a3a","#6b7f3a","#ffd23f","#ff4f2a"], lebkuchen:["#b5651d","#8a4a14","#ffffff","#ff4f9a"], tomate:["#e8323c","#ff8a8a","#2e8b3d","#ffd23f"],
-    saege:["#cfd6e6","#6b6f80","#ff9f1c","#1a0b2e"], kraehe:["#2a1a40","#1a0b2e","#ffd23f"], mixer:["#ff4f9a","#7ef9ff","#ffd23f","#3fae4f"], koch:["#e8323c","#ffffff","#ffd23f","#8a5a3a"]};
+    saege:["#cfd6e6","#6b6f80","#ff9f1c","#1a0b2e"], kraehe:["#2a1a40","#1a0b2e","#ffd23f"], mixer:["#ff4f9a","#7ef9ff","#ffd23f","#3fae4f"], koch:["#e8323c","#ffffff","#ffd23f","#8a5a3a"], prinzessin:["#ff4f9a","#6b3e1f","#ffd23f","#ffffff","#b46cff"]};
   let rng = 1;
   const rnd = () => (rng = (rng*16807) % 2147483647) / 2147483647;
 
@@ -308,6 +308,14 @@ function runLevel(cv, L, ui){
       weak: b => b.st === "tired", bouncy: b => b.st !== "tired", soft: 1,
       hitBy(b){ b.st = "angry"; b.t = 50; b.q = []; b.h = 74; b.y = FLOOR - 74; sfx("roar"); say(b, ["Mein Hut!!","Du kleine Essiggurke!","Na warte!","Jetzt wird's scharf!","NEEEIN!"][b.max - b.hp - 1] || "Aua!", 80); shake(6, 16); },
       draw: drawKoch
+    },
+    /* Endboss: Passenger Princess Evelyn – eigene Figur mit braunen Haaren und Krönchen, voller Sonderwünsche */
+    prinzessin: { name:"PASSENGER PRINCESS EVELYN",
+      init: o => ({x:310, y:FLOOR-74, w:48, h:74, st:"intro", t:90, q:[], n:0, face:-1, arm:0, sweat:0, pr:1}),
+      upd(b){ bossKoch(b); if (b.st !== "intro" && b.st !== "tired" && !b.sayT && Math.random() < .004){ say(b, ["Knuddel mich! Hihihi!","Hihihi!","Knuddel mich!","Hihi, fang mich doch!"][Math.floor(Math.random()*4)], 70); sfx("laugh"); } },
+      weak: b => b.st === "tired", bouncy: b => b.st !== "tired", soft: 1,
+      hitBy(b){ b.st = "angry"; b.t = 50; b.q = []; b.h = 74; b.y = FLOOR - 74; sfx("laugh"); say(b, ["Meine Frisur!!","Mein Nagellack!","Hihi, nochmal!","Nicht mein Make-up!","NEEEIN!"][b.max - b.hp - 1] || "Hihi!", 80); shake(6, 16); },
+      draw: drawPrinz
     }
   };
   /* Endboss: Angriffsfolgen je Phase, danach erschöpft („Puh!“) und verwundbar */
@@ -316,42 +324,42 @@ function runLevel(cv, L, ui){
     b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
     const hand = () => ({x:b.x + (b.face < 0 ? 0 : b.w), y:b.y + 26});
     if (!b.ground){ b.vy += .4; b.y += b.vy; b.x += b.vx; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(6, 12); sfx("land");
-      if (b.shock){ b.shock = 0; [-1, 1].forEach(d => proj({x:b.x + b.w/2 - 6 + d*20, y:FLOOR - 12, vx:d*(3 + ph*.4), w:12, h:12, kind:"shock", gnd:"none", life:200})); } } }
+      if (b.shock){ b.shock = 0; [-1, 1].forEach(d => proj({x:b.x + b.w/2 - 6 + d*20, y:FLOOR - 12, vx:d*(3 + ph*.4), w:12, h:12, kind:b.pr ? "herz" : "shock", gnd:"none", life:200})); } } }
     b.x = Math.max(0, Math.min(VW - b.w, b.x));
     b.t--;
-    if (b.st === "intro"){ if (b.t === 80) say(b, "Wer klaut meine Gurke?!", 90); if (b.t <= 0){ b.st = "next"; } return; }
+    if (b.st === "intro"){ if (b.t === 80) say(b, b.pr ? "Knuddel mich! Hihihi!" : "Wer klaut meine Gurke?!", 90); if (b.pr) sfx("laugh"); if (b.t <= 0){ b.st = "next"; } return; }
     if (b.st === "angry"){ if (b.t === 40){ b.vy = -9; b.vx = (b.x > 200 ? -1 : 1)*((Math.abs(b.x - 200) + 120)/45); b.ground = false; } if (b.t <= 0 && b.ground){ b.st = "next"; b.n = 0; } return; }
-    if (b.st === "tired"){ b.sweat++; if (b.t <= 0){ b.st = "next"; b.n = 0; b.h = 74; b.y = FLOOR - 74; say(b, "Pause vorbei!", 50); } return; }
+    if (b.st === "tired"){ b.sweat++; if (b.t <= 0){ b.st = "next"; b.n = 0; b.h = 74; b.y = FLOOR - 74; say(b, b.pr ? "Weiterfahren, aber flott!" : "Pause vorbei!", 50); } return; }
     if (b.st === "next"){
       const POOL = ph === 1 ? ["loeffel","nudel","toepfe"] : ph === 2 ? ["loeffel","pfanne","bretter","toepfe","nudel"] : ["loeffel","pfanne","bretter","toepfe","sprung","nudel"];
-      if (b.n >= (ph === 1 ? 3 : 4)){ b.st = "tired"; b.t = [0, 160, 135, 115][ph]; b.sweat = 0; b.h = 50; b.y = FLOOR - 50; say(b, "Puh… Pause!", 60); return; }
+      if (b.n >= (ph === 1 ? 3 : 4)){ b.st = "tired"; b.t = [0, 160, 135, 115][ph]; b.sweat = 0; b.h = 50; b.y = FLOOR - 50; say(b, b.pr ? "Puh… Nagelpause!" : "Puh… Pause!", 60); return; }
       let a; do { a = POOL[Math.floor(Math.random()*POOL.length)]; } while (a === b.last && POOL.length > 1);
       b.last = a; b.st = a; b.t = 0; b.n++; b.k = 0; return;
     }
     const tt = -b.t; /* Zeit im Angriff */
     if (b.st === "loeffel"){ const cnt = 1 + ph, gap = 28 - ph*3;
-      if (tt === 1) say(b, "Kochlöffel!", 40);
-      if (tt > 10 && (tt - 10) % gap === 0 && b.k < cnt){ b.k++; b.arm = 10; const h = hand(); aimed(h.x, h.y, 54 + Math.random()*10, ["loeffel","loeffel","nudelholz"][b.k % 3]); }
+      if (tt === 1) say(b, b.pr ? "Stanley-Becher!" : "Kochlöffel!", 40);
+      if (tt > 10 && (tt - 10) % gap === 0 && b.k < cnt){ b.k++; b.arm = 10; const h = hand(); if (b.pr) aimed(h.x, h.y, 54 + Math.random()*10, "becher", {w:10, h:14, vr:.25}); else aimed(h.x, h.y, 54 + Math.random()*10, ["loeffel","loeffel","nudelholz"][b.k % 3]); }
       if (tt > 10 + cnt*gap + 30) b.st = "next"; }
-    else if (b.st === "nudel"){ if (tt === 1) say(b, "Nudelholz!", 40);
+    else if (b.st === "nudel"){ if (tt === 1) say(b, b.pr ? "Handtaschen-Lasso!" : "Nudelholz!", 40);
       const cnt = ph === 1 ? 1 : 2;
-      if ((tt === 20 || (cnt === 2 && tt === 70))){ b.arm = 10; const h = hand(); proj({x:h.x, y:FLOOR - 12, vx:b.face*(2.4 + ph*.4), w:22, h:10, kind:"rolle", gnd:"none", life:300, vr:b.face*.3, bob:ph >= 2}); sfx("throw"); }
+      if ((tt === 20 || (cnt === 2 && tt === 70))){ b.arm = 10; const h = hand(); proj({x:h.x, y:FLOOR - 12, vx:b.face*(2.4 + ph*.4), w:22, h:10, kind:b.pr ? "lasso" : "rolle", gnd:"none", life:300, vr:b.face*.3, bob:ph >= 2}); sfx("throw"); }
       if (tt > 120) b.st = "next"; }
-    else if (b.st === "toepfe"){ if (tt === 1) say(b, "Topf-Regen!", 40);
+    else if (b.st === "toepfe"){ if (tt === 1) say(b, b.pr ? "Kosmetik-Regen!" : "Topf-Regen!", 40);
       const cnt = 2 + ph*2;
       if (tt > 10 && tt % (20 - ph*2) === 0 && b.k < cnt){ b.k++; b.arm = 6; const x = Math.max(10, Math.min(380, P.x + 8 + (Math.random() - .5)*120));
-        proj({x:x - 9, y:-30, vy:0, g:0, w:18, h:14, kind:["topf","pfanne","topf"][b.k % 3], gnd:"die", warn:40, life:400}); }
+        proj({x:x - 9, y:-30, vy:0, g:0, w:18, h:14, kind:b.pr ? ["lippenstift","puder","parfum"][b.k % 3] : ["topf","pfanne","topf"][b.k % 3], gnd:"die", warn:40, life:400}); }
       if (tt > 10 + cnt*(20 - ph*2) + 70) b.st = "next"; }
-    else if (b.st === "pfanne"){ if (tt === 1) say(b, "Pfannen-Bumerang!", 40);
+    else if (b.st === "pfanne"){ if (tt === 1) say(b, b.pr ? "Handtaschen-Bumerang!" : "Pfannen-Bumerang!", 40);
       if (tt === 24 || (ph === 3 && tt === 64)){ b.arm = 10; const h = hand(), hi = tt === 24 ? (Math.random() < .5) : !b.lastHi; b.lastHi = hi;
-        proj({x:h.x, y:hi ? FLOOR - 44 : FLOOR - 14, vx:b.face*4.2, ax:-b.face*.07, w:20, h:10, kind:"pfanne", gnd:"none", life:240, vr:.4, boom:1}); sfx("throw"); }
+        proj({x:h.x, y:hi ? FLOOR - 44 : FLOOR - 14, vx:b.face*4.2, ax:-b.face*.07, w:20, h:10, kind:b.pr ? "tasche" : "pfanne", gnd:"none", life:240, vr:.4, boom:1}); sfx("throw"); }
       if (tt > 150) b.st = "next"; }
-    else if (b.st === "bretter"){ if (tt === 1) say(b, "Schneidebretter!", 40);
+    else if (b.st === "bretter"){ if (tt === 1) say(b, b.pr ? ["Sonderwunsch: Sitzheizung an!","Sonderwunsch: Musik lauter!","Sonderwunsch: Erst zum Drive-in!","Sonderwunsch: Fenster zu!"][Math.floor(Math.random()*4)] : "Schneidebretter!", 60);
       const cnt = 2 + ph;
       if (tt > 16 && (tt - 16) % 34 === 0 && b.k < cnt){ b.k++; b.arm = 10; const hi = b.k % 2 === 0; const h = hand();
-        proj({x:h.x, y:hi ? 128 : FLOOR - 14, vx:b.face*3.4, w:26, h:7, kind:"brett", gnd:"none", life:240}); sfx("throw"); }
+        proj({x:h.x, y:hi ? 128 : FLOOR - 14, vx:b.face*3.4, w:b.pr ? 10 : 26, h:b.pr ? 14 : 7, kind:b.pr ? "becher" : "brett", gnd:"none", life:240, vr:b.pr ? .25 : 0}); sfx("throw"); }
       if (tt > 16 + cnt*34 + 40) b.st = "next"; }
-    else if (b.st === "sprung"){ if (tt === 1){ say(b, "BAUCHPLATSCHER!", 50); }
+    else if (b.st === "sprung"){ if (tt === 1){ say(b, b.pr ? "KNUDDEL MICH! Hihihi!" : "BAUCHPLATSCHER!", 60); if (b.pr) sfx("laugh"); }
       if (tt === 20){ b.vy = -9.5; b.vx = (P.x + 8 - b.x - b.w/2)/48; b.ground = false; b.shock = 1; }
       if (tt > 30 && b.ground) b.st = "next"; }
   }
@@ -462,7 +470,7 @@ function runLevel(cv, L, ui){
     /* Panzer überrollt */
     TK.forEach(t => { if (t.dx && P.y + P.h > t.y + 6 && P.y < t.y + t.h){ const side = t.dx > 0 ? (P.x >= t.x + t.w - 1 && P.x <= t.x + t.w + 2) : (P.x + P.w <= t.x + 1 && P.x + P.w >= t.x - 2); if (side) die("Überrollt!"); } });
     if (P.y > 250 || (P.y < -50 && !L.tower)) die(P.y > 250 ? "Abgestürzt!" : "Ins All!");
-    if (L.chase && P.x < cam - 12) die("Zu langsam!");
+    if (L.chase && P.x < cam - 12) die(L.chaser === "evelyn" ? "Weggeknuddelt!" : "Zu langsam!");
     if (L.water && P.y + P.h > FLOOR + 8) die("Platsch!");
     const pb = {x:P.x + 3, y:P.y + 3, w:P.w - 6, h:P.h - 4};
     SW.forEach(w => { const nx = Math.max(P.x + 3, Math.min(w.x, P.x + P.w - 3)), ny = Math.max(P.y + 3, Math.min(w.y, P.y + P.h - 3)); if (Math.hypot(w.x - nx, w.y - ny) < w.r - 3) die(w.kind === "fish" ? "Fischfutter!" : "Zersägt!"); });
@@ -541,7 +549,7 @@ function runLevel(cv, L, ui){
         if (above && B.weak(b) && !b.inv){ P.vy = MODE === "fly" ? -4 : -8; P.bnc = 14; if (b.side === 2){ P.y = b.y + b.h; P.vy = 3; P.bnc = 0; } else if (MODE !== "fly") P.y = b.y - P.h;
           emit(P.x + 8, b.y, 20, ["#ffd23f","#ffffff","#ff4f9a"], 3, .15, 30); bossDown(b); }
         else if (above && (b.inv || (B.bouncy && B.bouncy(b)) || (!B.weak(b) && !(B.spiky && B.spiky(b)) && MODE !== "fly"))){ P.vy = MODE === "fly" ? -3 : -6; P.bnc = 10; P.ground = false; P.carry = P.x + 8 < b.x + b.w/2 ? -3 : 3; sfx("stomp"); }
-        else if (!b.inv && !(B.weak(b) && B.soft)) die(b.kind === "koch" ? "Ab in den Salat!" : b.kind === "saege" ? "Zersägt!" : undefined);
+        else if (!b.inv && !(B.weak(b) && B.soft)) die(b.kind === "koch" ? "Ab in den Salat!" : b.kind === "prinzessin" ? "Totgeknuddelt!" : b.kind === "saege" ? "Zersägt!" : undefined);
       }
     } else if (b.dead){ b.dead--;
       if (KO){ const t = ++KO.t;
@@ -609,7 +617,7 @@ function runLevel(cv, L, ui){
   function hitProj(pb){
     pb = {x:pb.x + 1, y:pb.y + 1, w:pb.w - 2, h:pb.h - 2};
     PR.forEach(p => { if (p.warn > 0) return; const box = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz" ? {x:p.x - 6, y:p.y - 3, w:12, h:6} : {x:p.x + 1, y:p.y + 1, w:p.w - 2, h:p.h - 2};
-      if (hit(pb, box)) die({wurst:"Wurst-Treffer!", kugel:"Bumm!", doener:"Döner-Treffer!", shock:"Erdbeben!", tomate:"Ketchup!", loeffel:"Löffel-Bonk!", nudelholz:"Platt gerollt!", rolle:"Platt gerollt!", topf:"Topf auf den Kopf!", pfanne:"PFANNE!", brett:"Brett vorm Kopf!", feder:"Federleicht… tot.", funke:"Funkenflug!", banane:"Bananen-Bonk!", apfel:"Apfel-Bonk!"}[p.kind]); });
+      if (hit(pb, box)) die({wurst:"Wurst-Treffer!", kugel:"Bumm!", doener:"Döner-Treffer!", shock:"Erdbeben!", tomate:"Ketchup!", loeffel:"Löffel-Bonk!", nudelholz:"Platt gerollt!", rolle:"Platt gerollt!", topf:"Topf auf den Kopf!", pfanne:"PFANNE!", brett:"Brett vorm Kopf!", becher:"Becher-Bonk!", lasso:"Eingefangen!", lippenstift:"Lippenstift-Treffer!", puder:"Puder-Wolke!", parfum:"Parfüm-Attacke!", tasche:"Handtaschen-Hieb!", herz:"Totgeknuddelt!", feder:"Federleicht… tot.", funke:"Funkenflug!", banane:"Bananen-Bonk!", apfel:"Apfel-Bonk!"}[p.kind]); });
   }
 
   /* ---------- Spielschritt: Auto ---------- */
@@ -862,6 +870,14 @@ function runLevel(cv, L, ui){
         case "pfanne": cx.translate(p.w/2, p.h/2); cx.rotate(p.rot); cx.fillStyle = "#3a3a4a"; cx.beginPath(); cx.ellipse(0, 0, 8, 6, 0, 0, 7); cx.fill(); cx.fillStyle = "#6b6f80"; cx.beginPath(); cx.ellipse(0, 0, 6, 4, 0, 0, 7); cx.fill(); cx.fillStyle = "#1a0b2e"; cx.fillRect(7, -1.5, 10, 3); break;
         case "brett": cx.fillStyle = "#c8894a"; cx.fillRect(0, 0, p.w, p.h); cx.fillStyle = "#a0683a"; cx.fillRect(2, 2, p.w - 8, 1); cx.fillStyle = "#1a0b2e"; cx.beginPath(); cx.arc(p.vx < 0 ? 4 : p.w - 4, p.h/2, 1.5, 0, 7); cx.fill(); cx.fillStyle = "rgba(255,255,255,.3)"; cx.fillRect(p.vx < 0 ? p.w + 2 : -10, 2, 8, 2); break;
         case "feder": cx.rotate(p.rot); cx.fillStyle = "#3a2a5a"; cx.beginPath(); cx.ellipse(0, 0, 7, 2.5, 0, 0, 7); cx.fill(); cx.fillStyle = "#e8e8ff"; cx.fillRect(-7, -.5, 14, 1); break;
+        case "becher": cx.translate(p.w/2, p.h/2); cx.rotate(p.rot); cx.fillStyle = "#b69cff"; cx.beginPath(); cx.moveTo(-5, -6); cx.lineTo(5, -6); cx.lineTo(4, 7); cx.lineTo(-4, 7); cx.fill(); cx.fillStyle = "#e8e8f0"; cx.fillRect(-5, -8, 10, 3); cx.fillStyle = "#ff4f9a"; cx.fillRect(1, -12, 2, 5); cx.strokeStyle = "#b69cff"; cx.lineWidth = 2; cx.beginPath(); cx.arc(6, 0, 3, -1.4, 1.4); cx.stroke(); break;
+        case "lasso": { cx.translate(p.w/2, p.h/2); cx.fillStyle = "#ff4f9a"; cx.fillRect(-8, -4, 16, 10); cx.fillStyle = "#ffd23f"; cx.fillRect(-2, -1, 4, 3); cx.strokeStyle = "#c0397b"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(0, -4, 5, Math.PI, 0); cx.stroke();
+          cx.strokeStyle = "#ffd23f"; cx.beginPath(); const sw = Math.sin(p.rot*2)*6; cx.moveTo(p.vx < 0 ? 8 : -8, 0); cx.quadraticCurveTo(p.vx < 0 ? 16 : -16, -10 + sw, p.vx < 0 ? 24 : -24, 2); cx.stroke(); break; }
+        case "lippenstift": cx.fillStyle = "#ffd23f"; cx.fillRect(5, 4, 8, 10); cx.fillStyle = "#e8323c"; cx.beginPath(); cx.moveTo(6, 4); cx.lineTo(12, 4); cx.lineTo(12, 0); cx.lineTo(7, -2); cx.fill(); break;
+        case "puder": cx.fillStyle = "#ff9ac8"; cx.beginPath(); cx.ellipse(9, 8, 9, 5, 0, 0, 7); cx.fill(); cx.fillStyle = "#ffd23f"; cx.fillRect(1, 7, 16, 2); cx.fillStyle = "rgba(255,230,240,.6)"; cx.beginPath(); cx.arc(9 + Math.sin(fr*.3)*3, 0, 4, 0, 7); cx.fill(); break;
+        case "parfum": cx.fillStyle = "rgba(191,239,255,.85)"; cx.fillRect(3, 4, 12, 10); cx.fillStyle = "#b46cff"; cx.fillRect(6, 0, 6, 4); cx.fillStyle = "#ff4f9a"; cx.fillRect(5, 8, 8, 4); break;
+        case "tasche": cx.translate(p.w/2, p.h/2); cx.rotate(p.rot); cx.fillStyle = "#c0397b"; cx.fillRect(-8, -3, 16, 10); cx.strokeStyle = "#ffd23f"; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(0, -3, 5, Math.PI, 0); cx.stroke(); cx.fillStyle = "#ffd23f"; cx.fillRect(-2, 0, 4, 3); break;
+        case "herz": cx.fillStyle = "#ff4f9a"; cx.beginPath(); cx.moveTo(6, 12); cx.bezierCurveTo(-4, 4, 0, -2, 6, 3); cx.bezierCurveTo(12, -2, 16, 4, 6, 12); cx.fill(); cx.fillStyle = "rgba(255,79,154,.4)"; cx.fillRect(p.vx < 0 ? 12 : -8, 6, 8, 3); break;
         case "funke": cx.fillStyle = fr % 4 < 2 ? "#ffd23f" : "#ffffff"; cx.beginPath(); cx.arc(4, 4, 4, 0, 7); cx.fill(); break;
         default: cx.fillStyle = "#fff"; cx.fillRect(0, 0, p.w, p.h);
       }
@@ -1020,7 +1036,7 @@ function runLevel(cv, L, ui){
     cx.restore();
     drawHUD();
     if (flash > 0){ cx.fillStyle = `rgba(255,255,255,${flash*.08})`; cx.fillRect(0, 0, VW, VH); }
-    if (L.chase){ const g = cx.createLinearGradient(0, 0, 40, 0); g.addColorStop(0, "rgba(255,79,42,.7)"); g.addColorStop(1, "rgba(255,79,42,0)"); cx.fillStyle = g; cx.fillRect(0, 0, 40, VH); drawKochFace(6, 90 + Math.sin(fr*.05)*30); }
+    if (L.chase){ const g = cx.createLinearGradient(0, 0, 40, 0); g.addColorStop(0, "rgba(255,79,42,.7)"); g.addColorStop(1, "rgba(255,79,42,0)"); cx.fillStyle = g; cx.fillRect(0, 0, 40, VH); (L.chaser === "evelyn" ? drawPrinzFace : drawKochFace)(6, 90 + Math.sin(fr*.05)*30); }
     drawIris();
     cx.restore();
   }
@@ -1128,6 +1144,46 @@ function runLevel(cv, L, ui){
     cx.restore();
     if (tired){ cx.fillStyle = "#ffd23f"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText("▼ JETZT! ▼", x + b.w/2, b.y - 18 + Math.sin(fr*.2)*2); }
     cx.restore(); }
+  /* Passenger Princess Evelyn: lange braune Haare, Krönchen, Sonnenbrille im Haar, rosa Kleid – eigene Figur */
+  function drawPrinz(b){ if (blink(b)) return; cx.save(); deadFx(b);
+    const x = b.x, f = b.face, tired = b.st === "tired", angry = b.st === "angry" || b.phase === 3, y = FLOOR - 74 + (b.y - (FLOOR - b.h));
+    cx.save(); if (f > 0){ cx.translate(2*x + b.w, 0); cx.scale(-1, 1); }
+    if (tired){ cx.translate(0, FLOOR); cx.scale(1, 50/74); cx.translate(0, -FLOOR); }
+    const bob = tired ? Math.sin(fr*.1)*1.5 : Math.sin(fr*.08)*1;
+    const HAIR = "#6b3e1f", SKIN = "#f1c7a0";
+    /* Haare hinten (lang) */
+    cx.fillStyle = HAIR; cx.beginPath(); cx.ellipse(x + 24, y + 30 + bob, 16, 22, 0, 0, 7); cx.fill(); cx.fillRect(x + 9, y + 26 + bob, 30, 22);
+    /* Beine + Schuhe */
+    cx.fillStyle = SKIN; cx.fillRect(x + 16, y + 62, 5, 9); cx.fillRect(x + 27, y + 62, 5, 9); cx.fillStyle = "#ff4f9a"; cx.fillRect(x + 13, y + 69, 10, 5); cx.fillRect(x + 26, y + 69, 10, 5);
+    /* Kleid */
+    cx.fillStyle = "#ff4f9a"; cx.beginPath(); cx.moveTo(x + 15, y + 36 + bob); cx.lineTo(x + 33, y + 36 + bob); cx.lineTo(x + 44, y + 64); cx.lineTo(x + 4, y + 64); cx.fill();
+    cx.fillStyle = "#ff9ac8"; cx.fillRect(x + 6, y + 60, 36, 4); cx.fillStyle = "#ffd23f"; [12, 24, 36].forEach(xx => cx.fillRect(x + xx - 1, y + 52, 2, 2));
+    cx.fillStyle = "#ffd23f"; cx.fillRect(x + 15, y + 42 + bob, 18, 2);
+    /* Arme */
+    const arm = b.arm > 0; cx.fillStyle = SKIN; cx.fillRect(arm ? x - 6 : x + 8, arm ? y + 26 : y + 38 + bob, 6, arm ? 12 : 14); cx.fillRect(x + 34, y + 38 + bob, 6, 14);
+    cx.fillStyle = "#c0397b"; cx.fillRect(x + 36, y + 50 + bob, 9, 8); cx.strokeStyle = "#ffd23f"; cx.lineWidth = 1; cx.beginPath(); cx.arc(x + 40.5, y + 50 + bob, 3, Math.PI, 0); cx.stroke(); /* Handtasche */
+    /* Kopf */
+    cx.fillStyle = SKIN; cx.beginPath(); cx.arc(x + 24, y + 22 + bob, 11, 0, 7); cx.fill();
+    /* Pony + Seitenhaare */
+    cx.fillStyle = HAIR; cx.beginPath(); cx.arc(x + 24, y + 17 + bob, 12, Math.PI, 0); cx.fill(); cx.fillRect(x + 11, y + 15 + bob, 5, 20); cx.fillRect(x + 32, y + 15 + bob, 5, 20);
+    /* Sonnenbrille im Haar */
+    cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 15, y + 8 + bob, 7, 4); cx.fillRect(x + 26, y + 8 + bob, 7, 4); cx.fillRect(x + 22, y + 9 + bob, 4, 1);
+    /* Krönchen */
+    cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(x + 16, y + 6 + bob); cx.lineTo(x + 18, y - 2 + bob); cx.lineTo(x + 21, y + 3 + bob); cx.lineTo(x + 24, y - 4 + bob); cx.lineTo(x + 27, y + 3 + bob); cx.lineTo(x + 30, y - 2 + bob); cx.lineTo(x + 32, y + 6 + bob); cx.fill();
+    cx.fillStyle = "#ff4f9a"; cx.fillRect(x + 23, y - 1 + bob, 2, 2);
+    /* Gesicht */
+    cx.fillStyle = "#fff"; cx.fillRect(x + 17, y + 19 + bob, 5, 4); cx.fillRect(x + 26, y + 19 + bob, 5, 4); cx.fillStyle = "#4a2a10"; cx.fillRect(x + 18, y + 20 + bob, 3, 3); cx.fillRect(x + 27, y + 20 + bob, 3, 3);
+    cx.fillStyle = "#1a0b2e"; if (angry){ cx.fillRect(x + 16, y + 16 + bob, 6, 1.5); cx.fillRect(x + 26, y + 17 + bob, 6, 1.5); } else { cx.fillRect(x + 16, y + 18 + bob, 1, 2); cx.fillRect(x + 31, y + 18 + bob, 1, 2); } /* Wimpern */
+    cx.fillStyle = "rgba(255,79,154,.45)"; cx.fillRect(x + 15, y + 25 + bob, 4, 2); cx.fillRect(x + 29, y + 25 + bob, 4, 2);
+    cx.fillStyle = "#e8323c"; if (tired){ cx.beginPath(); cx.ellipse(x + 24, y + 29 + bob, 2.5, 2, 0, 0, 7); cx.fill(); } else { cx.beginPath(); cx.arc(x + 24, y + 27 + bob, 3.5, 0, Math.PI); cx.fill(); }
+    if (tired){ cx.fillStyle = "#7ef9ff"; const s = (b.sweat % 30); cx.beginPath(); cx.arc(x + 36, y + 14 + s*.6 + bob, 2, 0, 7); cx.fill(); }
+    cx.restore();
+    if (tired){ cx.fillStyle = "#ffd23f"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText("▼ JETZT! ▼", x + b.w/2, b.y - 18 + Math.sin(fr*.2)*2); }
+    cx.restore(); }
+  function drawPrinzFace(x, y){ cx.fillStyle = "#6b3e1f"; cx.beginPath(); cx.ellipse(x + 10, y + 12, 13, 15, 0, 0, 7); cx.fill(); cx.fillStyle = "#f1c7a0"; cx.beginPath(); cx.arc(x + 10, y + 11, 8, 0, 7); cx.fill();
+    cx.fillStyle = "#6b3e1f"; cx.beginPath(); cx.arc(x + 10, y + 7, 9, Math.PI, 0); cx.fill(); cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(x + 4, y - 1); cx.lineTo(x + 6, y - 6); cx.lineTo(x + 10, y - 2); cx.lineTo(x + 14, y - 6); cx.lineTo(x + 16, y - 1); cx.fill();
+    cx.fillStyle = "#4a2a10"; cx.fillRect(x + 6, y + 9, 2, 2); cx.fillRect(x + 12, y + 9, 2, 2); cx.fillStyle = "#e8323c"; cx.beginPath(); cx.arc(x + 10, y + 14, 2.5, 0, Math.PI); cx.fill();
+    if (fr % 160 < 50){ cx.fillStyle = "#fff"; cx.font = "bold 8px Nunito, sans-serif"; cx.fillText("Knuddel mich! Hihi!", x + 24, y + 4); } }
   function drawKochFace(x, y){ cx.fillStyle = "#8a5a3a"; cx.beginPath(); cx.arc(x + 10, y + 10, 10, 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(x + 6, y - 4, 6, 0, 7); cx.arc(x + 14, y - 6, 7, 0, 7); cx.fill(); cx.fillStyle = "#fff"; cx.fillRect(x + 11, y + 6, 4, 4); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 13, y + 7, 2, 2); cx.fillRect(x + 10, y + 4, 6, 1); cx.fillStyle = "#2a1a1a"; cx.fillRect(x + 8, y + 13, 10, 3); }
 
   /* ---------- Schleife ---------- */
