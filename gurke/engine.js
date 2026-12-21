@@ -90,8 +90,12 @@ function runLevel(cv, L, ui){
     if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0};
       /* Nitro lädt sich nicht mehr auf: Flaschen kurz vor jeder Lücke und ab und zu dazwischen */
       NB = []; const segs = TRK || [], end = L.finish || W;
-      for (let i = 0; i < segs.length - 1; i++){ const e = segs[i][segs[i].length - 1][0], nx = segs[i + 1][0][0]; if (nx - e > 40){ const x = e - 140; if (trackY(x) != null) NB.push({x, got:false}); } }
-      for (let x = 350; x < end - 100; x += 40){ if (trackY(x) == null) continue; if (NB.some(b => Math.abs(b.x - x) < 420)) continue; NB.push({x, got:false}); }
+      const okNB = x => { const y = trackY(x); if (y == null) return false;
+        for (let d = -50; d <= 50; d += 10){ const yy = trackY(x + d); if (yy == null || Math.abs(yy - y) > 6) return false; } /* nicht an Rampen und Kanten */
+        return !OB.some(o => Math.abs(o.x - x) < 60) && !(L.spikes || []).some(([a,b]) => x > a - 60 && x < b + 60) && !(L.flames || []).some(f => Math.abs(f[0] - x) < 70); };
+      for (let i = 0; i < segs.length - 1; i++){ const e = segs[i][segs[i].length - 1][0], nx = segs[i + 1][0][0]; if (nx - e > 40){
+        for (const d of [140, 180, 110, 220, 260, 300, 90]){ if (okNB(e - d)){ NB.push({x:e - d, got:false}); break; } } } }
+      for (let x = 350; x < end - 100; x += 20){ if (!okNB(x)) continue; if (NB.some(b => Math.abs(b.x - x) < 420)) continue; NB.push({x, got:false}); }
       NB.forEach(b => b.y = trackY(b.x) - 24); }
     /* Teppich */
     BI = (L.birds || []).map(([x,y,kind,sp]) => ({x, y, y0:y, kind:kind || "w", sp:sp || 1.6, act:false, st:0, vx:0, vy:0, dead:false, ph:x*.07}));
