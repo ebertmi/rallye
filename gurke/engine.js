@@ -185,9 +185,18 @@ function runLevel(cv, L, ui){
       draw: drawWurst
     },
     panzer: { name:"DÖNER-PANZER",
-      init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:90, n:0, pause:0, face:-1, recoil:0, lastT:-999, side:0, lap:420, edge:0, ceilT:0}),
+      init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:90, n:0, pause:0, face:-1, recoil:0, lastT:-999, side:0, lap:420, edge:0, ceilT:0, toll:0, tollCd:300}),
       upd(b){ const fast = b.max - b.hp; if (b.recoil) b.recoil--;
         const sp = .55 + fast*.2;
+        /* Tollwut: ab und zu springt er 3 Sekunden lang wild zwischen Boden und Decke hin und her (vorher zittert er kurz) */
+        if (b.toll){ b.toll--; b.dx = 0; const ry = L.roofY || 40, fy = FLOOR - 30;
+          if (b.toll > 180){ b.x = Math.max(0, Math.min(VW - 64, b.x + (b.toll % 4 < 2 ? 1.5 : -1.5))); if (b.toll === 219){ say(b, "TOLLWUT!!", 70); sfx("flip"); shake(2, 30); } return; }
+          const t = 180 - b.toll, up = Math.floor(t/30) % 2 === 0, ty = up ? ry : fy;
+          if (t % 30 === 0){ b.thud = 0; sfx("boing"); }
+          b.y += (ty - b.y)*.3; b.side = b.y < (ry + fy)/2 ? 2 : 0; b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
+          if (!b.thud && Math.abs(ty - b.y) < 3){ b.thud = 1; shake(4, 8); sfx("land"); emit(b.x + 32, up ? ry + 2 : FLOOR - 2, 10, ["#ffd23f","#ffffff","#6b7f3a"], 2, .1, 16); }
+          if (b.toll === 0){ b.y = fy; b.side = 0; b.pause = 60; b.cool = Math.max(b.cool, 90); b.tollCd = 480 + Math.floor(Math.random()*300); b.lap = Math.max(b.lap, 200); }
+          return; }
         /* Rundfahrt: Boden → Wand hoch → Decke → Wand runter (side 0 Boden, 1 rechte Wand, 2 Decke, 3 linke Wand) */
         if (b.side === 1 || b.side === 3){ b.dx = 0;
           if (b.down){ b.y += sp*1.6; if (b.y >= FLOOR - 64){ const r = b.side === 1; b.side = 0; b.down = false; b.w = 64; b.h = 30; b.y = FLOOR - 30; b.x = r ? VW - 64 : 0; b.dir = r ? -1 : 1; b.pause = 40; b.lap = 420; shake(3, 8); sfx("land"); } }
@@ -202,6 +211,7 @@ function runLevel(cv, L, ui){
         if (b.edge){ b.dx = b.edge*sp*1.5; b.x += b.dx; b.face = b.edge;
           if (b.x <= 0 || b.x >= VW - 64){ const r = b.edge > 0; b.edge = 0; b.side = r ? 1 : 3; b.w = 30; b.h = 64; b.x = r ? VW - 30 : 0; b.y = FLOOR - 64; sfx("flip"); }
           return; }
+        if (!b.pause && --b.tollCd <= 0){ b.toll = 220; return; }
         if (--b.lap <= 0 && !b.pause){ b.edge = P.x + 8 < VW/2 ? 1 : -1; say(b, "Ab an die Wand!"); return; }
         /* Zweiter Boss: fährt gemächlich, schießt selten und langsam, nie aus nächster Nähe */
         b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
@@ -213,7 +223,7 @@ function runLevel(cv, L, ui){
           const mx = b.face < 0 ? b.x - 12 : b.x + b.w + 2;
           proj({x:mx, y:hi ? FLOOR - 40 : FLOOR - 12, vx:b.face*(2.2 + fast*.2), w:16, h:7, kind:"doener", gnd:"none"}); sfx("shoot"); emit(mx, hi ? FLOOR-37 : FLOOR-9, 6, ["#ffd23f","#ff9a3c","#888"], 1.5, 0, 14); }
       },
-      weak: b => b.side === 0 || b.side === 2,
+      weak: b => !b.toll && (b.side === 0 || b.side === 2),
       hitBy(b){ if (b.side === 0) b.lap = Math.max(b.lap, 240); b.dir = P.x < b.x ? 1 : -1; b.pause = 30; b.cool = Math.max(b.cool, 90); say(b, ["Klonk!","Meine Luke!","GRRR!"][b.max - b.hp - 1] || "Klonk!"); },
       draw: drawPanzer
     },
