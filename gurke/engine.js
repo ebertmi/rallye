@@ -9,7 +9,7 @@ const THEMES = [
   {name:"Neon-Straße",  sky:["#1b0e40","#6a2a7a"], ground:"#ff4fa3", edge:"#7ef9ff", deco:"city",  far:"#2a1760", near:"#3a1a70"},
   {name:"Hafen",        sky:["#0a1a3a","#2a5a8a"], ground:"#ffb547", edge:"#fff3b0", deco:"sea",   far:"#16325a", near:"#1d4470"},
   {name:"Wüste",        sky:["#3a0f2e","#ff7a4f"], ground:"#e0a050", edge:"#fff3b0", deco:"dunes", far:"#a8456a", near:"#c86a5a"},
-  {name:"Wolkenland",   sky:["#3a5ad0","#a8d8ff"], ground:"#f4f8ff", edge:"#7ef9ff", deco:"clouds",far:"#7fa8ef", near:"#cfe4ff"},
+  {name:"Wolkenland",   sky:["#3a5ad0","#a8d8ff"], ground:"#3b4a9a", edge:"#ffffff", deco:"clouds",far:"#7fa8ef", near:"#cfe4ff"},
   {name:"Fabrik",       sky:["#101018","#3a3a50"], ground:"#8a8aa0", edge:"#ff9a3c", deco:"factory",far:"#22222e", near:"#2e2e3e"},
   {name:"Großküche",    sky:["#2a0a0a","#6a1a1a"], ground:"#e8e8f0", edge:"#ff4f2a", deco:"kitchen",far:"#3a1212", near:"#4a1818"},
   {name:"Bonus",        sky:["#200008","#6a1000"], ground:"#ff4f2a", edge:"#ffd23f", deco:"fire",  far:"#3a0a0a", near:"#5a1010"}
