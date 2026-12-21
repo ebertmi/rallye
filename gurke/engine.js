@@ -355,14 +355,14 @@ function runLevel(cv, L, ui){
       if (fr - (P.pupsT ?? -9999) > 600 && Math.random() < .07){ P.pupsT = fr; sfx("pups"); /* ab und zu ein kleiner Pups beim Springen */
         for (let k = 0; k < 14; k++) PT.push({x:P.x + 8 - P.face*7 + (Math.random() - .5)*6, y:(gs > 0 ? P.y + 21 : P.y + 3) + (Math.random() - .5)*4, vx:-P.face*(.2 + Math.random()*.6) + (Math.random() - .5)*.4, vy:(Math.random() - .5)*.4 + .2*gs, g:-.01*gs, life:50 + Math.random()*30, max:80, c:["#b8e07a","#9acd5a","#d8f0a0","#c8e890"][k % 4], s:3 + Math.random()*3});
         float(Math.max(cam + 75, Math.min(cam + VW - 75, P.x + 8)), P.y - 16, "Upsi! Gurkenduft für euch", "#c8f08a"); } }
-    else if (PW.dj && keys.J && !P.jl && !P.ground && P.dj){ P.dj = 0; P.vy = JV*.88*gs; P.sq = -6; P.bnc = 0; sfx("jump"); P.jl = 1; P.spin = 16;
+    else if (PW.dj && keys.J && !P.jl && !P.ground && P.dj){ P.dj = 0; P.vy = gs*Math.max(-15, Math.min(JV*.88, P.vy*gs + JV*.45)); /* schnell nach oben (z. B. vom Trampolin): Doppelsprung legt noch etwas drauf statt zu bremsen */ P.sq = -6; P.bnc = P.vy*gs < -10 ? 12 : 0; sfx("jump"); P.jl = 1; P.spin = 16;
       emit(P.x + 8, gs > 0 ? P.y + 24 : P.y, 10, ["#ffffff","#7ef9ff","#ffd23f"], 2, .05, 18); }
     if (P.ground) P.dj = 1;
     if (!keys.J) P.jl = 0;
     if (keys.J && P.ground) P.jl = 0;
     if (!P.ground && P.carry) P.x += P.carry;
     if (P.bnc) P.bnc--; else if (!keys.J && P.vy*gs < -3) P.vy = -3*gs;
-    P.vy = Math.max(-10, Math.min(P.vy + G*gs, 10));
+    P.vy = Math.max(-16, Math.min(P.vy + G*gs, 10)); /* nach oben bis 16 (Trampolin + Doppelsprung), nach unten höchstens 10 */
     P.glide = PW.glide && keys.J && !P.ground && P.vy*gs > 1.1 && !P.bnc; if (P.glide){ P.vy = 1.1*gs; if (fr % 4 === 0) PT.push({x:P.x + 8 - P.face*6, y:P.y + (gs > 0 ? 4 : 20), vx:-P.face*.4, vy:-.3*gs, g:0, life:16, max:16, c:"rgba(255,255,255,.7)", s:2}); }
     if (inv > 0) inv--; if (P.spin > 0) P.spin--;
     if (MEGA && !MEGA.got && hit(P, {x:MEGA.x - 10, y:MEGA.y - 12, w:20, h:24})){ MEGA.got = true; megaT = 900; P.y -= 48; P.w = 48; P.h = 72; P.vy = -4; P.ground = false;
