@@ -2,7 +2,7 @@
    Drei Spielarten: "run" (Jump'n'Run, scrollt), "car" (Auto mit Schanzen und Nitro), "fly" (fliegender Teppich).
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
 "use strict";
-const VW = 400, VH = 240, FLOOR = 200, EASE = .9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
+let VW = 400; const VH = 240, FLOOR = 200, EASE = .9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
 const THEMES = [
   {name:"Gemüsegarten", sky:["#1a0b2e","#3b1a5e"], ground:"#ff4f9a", edge:"#ffd23f", deco:"hills", far:"#2b1450", near:"#3a1d66"},
   {name:"Obstwiese",    sky:["#0f1f3a","#2b4a6e"], ground:"#4fae5a", edge:"#ffd23f", deco:"trees", far:"#1d3a52", near:"#24503f"},
@@ -19,9 +19,14 @@ const DEATH_WORDS = ["Autsch!","Upsi!","Nochmal!","Fies, oder?","Gaaanz knapp!",
 function runLevel(cv, L, ui){
   const cx = cv.getContext("2d");
   const dpr = Math.min(2, window.devicePixelRatio || 1); /* Pixel-Art braucht nicht mehr, spart auf Handys viel Füllarbeit */
-  cv.width = VW*dpr; cv.height = VH*dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  /* Spielbild füllt die Fläche: bei breitem Bildschirm sieht man mehr von der Welt (Boss-Arenen bleiben 400 breit) */
+  const ARENA = (L.w || 400) <= 400;
+  function fitView(){ const r = cv.getBoundingClientRect(), asp = r.width > 50 && r.height > 50 ? r.width/r.height : 400/240;
+    const nv = ARENA ? 400 : Math.max(400, Math.min(680, Math.round(VH*asp)));
+    VW = nv; cv.width = Math.round(VW*dpr); cv.height = VH*dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.imageSmoothingEnabled = false; }
+  VW = 400; fitView(); const onResize = () => { if (!stopped) fitView(); }; addEventListener("resize", onResize); setTimeout(onResize, 60);
   const keys = ui.keys, sfx = ui.sfx, CAPE = ui.cape || 0, T = THEMES[L.theme] || THEMES[0];
-  const W = L.w || VW, MODE = L.mode || "run";
+  const W = L.w || 400, MODE = L.mode || "run";
   const SPD = 2.4, JV = -8.2;
   /* Superkräfte: Doppelsprung (ab 1-4), Gleiter (mit Cape), Zeitlupe (Teppich), Einmachglas (Extra-Leben) */
   const PW = ui.powers || {};
@@ -503,8 +508,8 @@ function runLevel(cv, L, ui){
   function drawBazHint(){ if (!P || !P.baz || dead || (BS && BS.hp <= 0)) return;
     const t = TOUCH ? "💥 tippen oder aufs Bild tippen = FEUER" : "FEUER: Taste F, ↓ oder Klick ins Bild" + "  (" + P.baz + "×)";
     cx.font = "bold 10px Nunito, sans-serif"; const w = cx.measureText(t).width + 14; cx.globalAlpha = .75 + Math.sin(fr*.2)*.25;
-    cx.fillStyle = "rgba(26,11,46,.85)"; cx.fillRect(200 - w/2, 214, w, 16); cx.strokeStyle = "#7ef9ff"; cx.lineWidth = 1; cx.strokeRect(200 - w/2 + .5, 214.5, w - 1, 15);
-    cx.fillStyle = "#7ef9ff"; cx.textAlign = "center"; cx.fillText(t, 200, 226); cx.textAlign = "left"; cx.globalAlpha = 1; }
+    cx.fillStyle = "rgba(26,11,46,.85)"; cx.fillRect(VW/2 - w/2, 214, w, 16); cx.strokeStyle = "#7ef9ff"; cx.lineWidth = 1; cx.strokeRect(VW/2 - w/2 + .5, 214.5, w - 1, 15);
+    cx.fillStyle = "#7ef9ff"; cx.textAlign = "center"; cx.fillText(t, VW/2, 226); cx.textAlign = "left"; cx.globalAlpha = 1; }
   function drawBazooka(){
     const tube = (x, y, f) => { cx.fillStyle = "#3f6b2a"; cx.fillRect(x, y, 22*f, 7); cx.fillStyle = "#ffd23f"; cx.fillRect(x + (f > 0 ? 18 : -22), y - 1, 4, 9); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (f > 0 ? 6 : -10), y + 7, 4, 4); };
     if (BZ){ const y = BZ.y + Math.sin(BZ.t*.1)*3; cx.save(); cx.globalAlpha = .35 + .25*Math.sin(BZ.t*.2); cx.fillStyle = "#7ef9ff"; cx.beginPath(); cx.ellipse(BZ.x + 12, y + 4, 20, 12, 0, 0, 7); cx.fill(); cx.restore(); tube(BZ.x, y, 1); }
@@ -926,7 +931,7 @@ function runLevel(cv, L, ui){
   }
   let progMax = 0;
   function progBar(p){ /* Ladebalken oben rechts mit Prozentzahl */
-    progMax = fin ? 1 : Math.max(p, dead ? progMax : p); const v = progMax, x = 330, y = 9, w = 62, h = 6;
+    progMax = fin ? 1 : Math.max(p, dead ? progMax : p); const v = progMax, x = Math.round(VW/2 - 17), y = 9, /* oben mittig: rechts liegen am Handy die Knöpfe */ w = 62, h = 6;
     cx.fillStyle = "rgba(26,11,46,.75)"; cx.fillRect(x - 31, y - 4, w + 35, h + 8);
     cx.fillStyle = "#3a2a5a"; cx.fillRect(x, y, w, h);
     const fw = Math.round((w - 2)*v); cx.fillStyle = "#7ef9ff"; cx.fillRect(x + 1, y + 1, fw, h - 2); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 1 + Math.max(0, fw - 3), y + 1, Math.min(3, fw), h - 2);
@@ -943,8 +948,9 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "#ffd23f"; cx.fillRect(x + 1, y, 10, 3); cx.fillStyle = "#c79a1a"; cx.fillRect(x + 1, y + 2, 10, 1);
     cx.fillStyle = "rgba(191,239,255,.85)"; cx.fillRect(x, y + 3, 12, 13); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 5, 4, 9); cx.fillStyle = "#7fd66b"; cx.fillRect(x + 5, y + 6, 1, 6);
     cx.fillStyle = "rgba(255,255,255,.9)"; cx.fillRect(x + 1, y + 4, 1, 9); }
+  let HX = 0;
   function drawPowHUD(){ let x = 6; const y = 24;
-    if (megaT > 0){ const w = 120; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(140, 30, w + 4, 14); cx.fillStyle = "#3fae4f"; cx.fillRect(142, 32, w*megaT/300, 10); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("MEGA-GURKE " + Math.ceil(megaT/60) + " s", 202, 40); cx.textAlign = "left"; }
+    if (megaT > 0){ const w = 120; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(HX + 140, 30, w + 4, 14); cx.fillStyle = "#3fae4f"; cx.fillRect(HX + 142, 32, w*megaT/300, 10); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("MEGA-GURKE " + Math.ceil(megaT/60) + " s", HX + 202, 40); cx.textAlign = "left"; }
     if (jarSt === 1){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 16, 18); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 2, y, 8, 2); cx.fillStyle = "rgba(191,239,255,.9)"; cx.fillRect(x + 1, y + 2, 10, 11); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 4, 4, 7); x += 18; }
     if (MODE === "fly" && !BS || MODE === "fly" && BS){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 34, 18); cx.font = "bold 10px Nunito, sans-serif"; cx.fillStyle = btN ? "#7ef9ff" : "#6a5a8a"; cx.textAlign = "left"; cx.fillText("⏳×" + btN, x, y + 11); }
     if (bt > 0){ cx.fillStyle = `rgba(126,249,255,${.10 + .05*Math.sin(fr*.3)})`; cx.fillRect(0, 0, VW, VH); cx.strokeStyle = "rgba(126,249,255,.6)"; cx.lineWidth = 3; cx.strokeRect(1.5, 1.5, VW - 3, VH - 3); } }
@@ -965,19 +971,19 @@ function runLevel(cv, L, ui){
     if (t > 22){ const s2 = Math.min(1, (t - 22)/10); cx.save(); cx.globalAlpha = al; cx.translate(VW/2, 132); cx.scale(s2, s2); cx.font = "bold 16px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.textBaseline = "middle";
       cx.lineWidth = 5; cx.strokeStyle = "#1a0b2e"; const txt = KO.name + " BESIEGT!"; cx.strokeText(txt, 0, 0); cx.fillStyle = fr % 10 < 5 ? "#ffd23f" : "#ffffff"; cx.fillText(txt, 0, 0); cx.restore(); }
     cx.textBaseline = "alphabetic"; cx.globalAlpha = 1; }
-  function drawHUD(){
+  function drawHUD(){ HX = (VW - 400)/2;
     drawKOText();
     drawScreenSplats(); drawPowHUD();
     drawBazHint();
-    if (BS && BS.hp > 0){ const b = BS; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(110, 6, 180, 22); cx.fillStyle = "#3a2a5a"; cx.fillRect(116, 18, 168, 6); cx.fillStyle = b.inv && fr % 6 < 3 ? "#ffffff" : "#ff4f2a"; cx.fillRect(116, 18, 168*b.hp/b.max, 6);
-      cx.fillStyle = "#fff"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(b.name, 200, 16);
+    if (BS && BS.hp > 0){ const b = BS; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(HX + 110, 6, 180, 22); cx.fillStyle = "#3a2a5a"; cx.fillRect(HX + 116, 18, 168, 6); cx.fillStyle = b.inv && fr % 6 < 3 ? "#ffffff" : "#ff4f2a"; cx.fillRect(HX + 116, 18, 168*b.hp/b.max, 6);
+      cx.fillStyle = "#fff"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(b.name, HX + 200, 16);
       if (b.sayT){ const bx = Math.max(60, Math.min(340, b.x + b.w/2)), by = Math.max(46, b.y - 14); cx.font = "bold 10px Nunito, sans-serif"; const w = cx.measureText(b.say).width + 12; cx.fillStyle = "#ffffff"; cx.fillRect(bx - w/2, by - 14, w, 16); cx.beginPath(); cx.moveTo(bx - 4, by + 2); cx.lineTo(bx, by + 7); cx.lineTo(bx + 4, by + 2); cx.fill(); cx.fillStyle = "#1a0b2e"; cx.fillText(b.say, bx, by - 3); } }
-    if (BS && BS.hp <= 0 && !BS.dead && !fin){ cx.fillStyle = "#ffd23f"; cx.font = "20px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.lineWidth = 4; cx.strokeStyle = "#1a0b2e"; const t = MODE === "fly" ? "BESIEGT! Flieg zur Tür!" : "BESIEGT! Ab zur Tür!"; cx.strokeText(t, 200, 70); cx.fillText(t, 200, 70); }
+    if (BS && BS.hp <= 0 && !BS.dead && !fin){ cx.fillStyle = "#ffd23f"; cx.font = "20px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.lineWidth = 4; cx.strokeStyle = "#1a0b2e"; const t = MODE === "fly" ? "BESIEGT! Flieg zur Tür!" : "BESIEGT! Ab zur Tür!"; cx.strokeText(t, VW/2, 70); cx.fillText(t, VW/2, 70); }
     if (MODE === "car"){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(8, 8, 74, 14); cx.fillStyle = "#3a2a5a"; cx.fillRect(28, 12, 50, 6); cx.fillStyle = C.nitro > 25 ? "#7ef9ff" : "#ff4f2a"; cx.fillRect(28, 12, 50*C.nitro/100, 6); cx.fillStyle = "#fff"; cx.font = "bold 8px Nunito, sans-serif"; cx.textAlign = "left"; cx.fillText("N₂O", 11, 19);
       progBar(Math.min(1, C.x/L.finish)); }
     if ((MODE === "fly" && !BS) || (MODE === "run" && W > VW && !BS)){ progBar(MODE === "fly" ? Math.min(1, cam/(W - VW)) : Math.min(1, P.x/(W - 40))); }
     if (L.tower && !BS) progBar(Math.max(0, Math.min(1, (FLOOR - P.y - 24)/(FLOOR - L.tower - 130))));
-    if (banner > 0 && !dead){ cx.globalAlpha = Math.min(1, banner/10); cx.fillStyle = "rgba(26,11,46,.75)"; cx.fillRect(0, 92, VW, 44); cx.fillStyle = "#ffd23f"; cx.font = "22px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(L.id + "  " + L.name, 200, 120); cx.globalAlpha = 1; }
+    if (banner > 0 && !dead){ cx.globalAlpha = Math.min(1, banner/10); cx.fillStyle = "rgba(26,11,46,.75)"; cx.fillRect(0, 92, VW, 44); cx.fillStyle = "#ffd23f"; cx.font = "22px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(L.id + "  " + L.name, VW/2, 120); cx.globalAlpha = 1; }
   }
   function drawIris(){
     let r = null;
@@ -986,7 +992,7 @@ function runLevel(cv, L, ui){
     if (r === null) return;
     const px = MODE === "car" ? C.x - cam : MODE === "fly" ? P.x + 17 - cam : P.x + 8 - cam, py = MODE === "car" ? C.y - 10 : P.y + 12;
     const ox = dead < 66 ? P.dx - cam : px, oy = dead < 66 ? P.dy : py;
-    cx.fillStyle = "#0d0520"; cx.beginPath(); cx.rect(0, 0, VW, VH); cx.arc(Math.max(20, Math.min(380, ox)), Math.max(20, Math.min(220, oy)), Math.max(.1, r), 0, Math.PI*2, true); cx.fill("evenodd");
+    cx.fillStyle = "#0d0520"; cx.beginPath(); cx.rect(0, 0, VW, VH); cx.arc(Math.max(20, Math.min(VW - 20, ox)), Math.max(20, Math.min(220, oy)), Math.max(.1, r), 0, Math.PI*2, true); cx.fill("evenodd");
   }
   function draw(){
     cx.save();
@@ -1138,7 +1144,7 @@ function runLevel(cv, L, ui){
     for (let d = 0; d < 400 && !JAR; d += 10) for (const x of [W*.35 + d, W*.35 - d]){
       const f = F.find(f => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12); if (f && !bad(x) && x > 80){ JAR = {x, y:FLOOR - 26}; break; } } }
   raf = requestAnimationFrame(loop);
-  const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
+  const api = { stop(){ removeEventListener("resize", onResize); stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
     debug:{ get TY(){ return TY; }, get tyT(){ return tyT; }, trackY: x => trackY(x), get SW(){ return SW; }, get NB(){ return NB; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
