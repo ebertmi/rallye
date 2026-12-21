@@ -176,7 +176,7 @@ const CAPES = [
   {name:"Stahl-Cape", icon:"⚙️", base:"#9aa3b5"},
   {name:"Feder-Cape", icon:"🪶", base:"#2a1a44"},
   {name:"Smoothie-Cape", icon:"🥤", base:"#ff4f9a"},
-  {name:"Meisterkoch-Cape", icon:"👑", base:"#ffd23f"}
+  {name:"Kronen-Cape", icon:"👑", base:"#ffd23f"}
 ];
 /* Zeichnet das Cape hinter einer 16x24-Gurke bei (x, y), Blick f (1 rechts, -1 links). t = Zeit in Frames, v = Tempo (0..1+) für das Flattern. */
 function drawCape(cx, x, y, f, id, t, v){

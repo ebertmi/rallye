@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.66"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.67"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -186,16 +186,6 @@ function pixGurke(cx, x, y, f, happy, noCape){
   r("#ffffff",7,6,3,3); r("#ffffff",11,6,3,3); r("#1a0b2e",9,7,1,2); r("#1a0b2e",13,7,1,2); r("#1a0b2e",9,11,4,1); if (happy){ r("#1a0b2e",8,10,1,1); r("#1a0b2e",13,10,1,1); }
   r("#ff4f9a",2,2,12,2); r("#ff4f9a",1,3,2,3); r("#1f6b2c",5,21,2,3); r("#1f6b2c",10,21,2,3);
 }
-function pixKoch(cx, x, y, t){
-  cx.fillStyle = "#2a2a3a"; cx.fillRect(x + 12, y + 62, 9, 10); cx.fillRect(x + 28, y + 62, 9, 10);
-  cx.fillStyle = "#fff"; cx.beginPath(); cx.ellipse(x + 24, y + 48, 22, 18, 0, 0, 7); cx.fill(); cx.fillRect(x + 6, y + 32, 36, 16);
-  cx.fillStyle = "#e8e8f0"; cx.fillRect(x + 12, y + 50, 24, 14); cx.fillStyle = "#ff4f2a"; cx.fillRect(x + 12, y + 50, 24, 2);
-  cx.fillStyle = "#8a5a3a"; cx.beginPath(); cx.arc(x + 24, y + 22, 12, 0, 7); cx.fill(); cx.fillRect(x + 44, y + 26 + Math.sin(t*.3)*6, 7, 7);
-  cx.fillStyle = "#ff4f2a"; cx.beginPath(); cx.moveTo(x + 14, y + 32); cx.lineTo(x + 24, y + 36); cx.lineTo(x + 34, y + 32); cx.lineTo(x + 24, y + 40); cx.fill();
-  cx.fillStyle = "#fff"; cx.fillRect(x + 17, y + 17, 6, 5); cx.fillRect(x + 27, y + 17, 6, 5); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 20, y + 18, 3, 3); cx.fillRect(x + 30, y + 18, 3, 3); cx.fillRect(x + 16, y + 13, 8, 2); cx.fillRect(x + 27, y + 15, 8, 2);
-  cx.fillStyle = "#2a1a1a"; cx.beginPath(); cx.moveTo(x + 13, y + 27); cx.quadraticCurveTo(x + 18, y + 23, x + 23, y + 26); cx.quadraticCurveTo(x + 28, y + 23, x + 33, y + 27); cx.quadraticCurveTo(x + 23, y + 30, x + 13, y + 27); cx.fill();
-  cx.fillStyle = "#fff"; cx.fillRect(x + 12, y + 6, 24, 6); cx.beginPath(); cx.arc(x + 16, y + 2, 7, 0, 7); cx.arc(x + 24, y - 2, 8, 0, 7); cx.arc(x + 32, y + 2, 7, 0, 7); cx.fill();
-}
 function pixPrinz(cx, x, y, t){ /* Passenger Princess Evelyn (eigene Figur) */
   const H = "#6b3e1f", S = "#f1c7a0";
   cx.fillStyle = H; cx.beginPath(); cx.ellipse(x + 24, y + 30, 16, 22, 0, 0, 7); cx.fill();
@@ -218,10 +208,11 @@ const hero = (() => {
     const gx = 250 + Math.sin(t*.03)*20, jump = Math.abs(Math.sin(t*.12))*10;
     cx.save(); cx.translate(gx, 96 - jump); cx.scale(1.4, 1.4); pixGurke(cx, 0, 0, 1, false); cx.restore();
     cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito"; if (t % 120 < 60) cx.fillText("Hilfe!", gx + 2, 84 - jump);
-    const kx = 70 + Math.sin(t*.03 + 1)*14; cx.save(); cx.translate(kx, 48); pixKoch(cx, 0, 0, t); cx.restore();
-    if (t % 70 === 0) spoons.push({x:kx + 50, y:70, vx:3 + Math.random()*1.5, vy:-3, r:0, k:t % 140 === 0 ? 1 : 0});
+    const kx = 70 + Math.sin(t*.03 + 1)*14; cx.save(); cx.translate(kx, 46); pixPrinz(cx, 0, 0, t); cx.restore();
+    if (t % 240 < 90){ cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito"; cx.fillText(t % 480 < 240 ? "Knuddel mich! Hihi!" : "Sitzheizung an!", kx - 4, 40); }
+    if (t % 70 === 0) spoons.push({x:kx + 44, y:76, vx:3 + Math.random()*1.5, vy:-3, r:0, k:t % 140 === 0 ? 1 : 0});
     spoons.forEach(s => { s.vy += .12; s.x += s.vx; s.y += s.vy; s.r += .3; cx.save(); cx.translate(s.x, s.y); cx.rotate(s.r);
-      if (s.k){ cx.fillStyle = "#3a3a4a"; cx.beginPath(); cx.ellipse(0, 0, 7, 5, 0, 0, 7); cx.fill(); cx.fillRect(6, -1.5, 9, 3); } else { cx.fillStyle = "#c8894a"; cx.fillRect(-8, -1.5, 11, 3); cx.beginPath(); cx.ellipse(5, 0, 4, 3, 0, 0, 7); cx.fill(); } cx.restore(); });
+      if (s.k){ cx.fillStyle = "#e8323c"; cx.fillRect(-2, -6, 4, 9); cx.fillStyle = "#ffd23f"; cx.fillRect(-2, 3, 4, 4); } else { cx.fillStyle = "#5dc8b0"; cx.fillRect(-4, -6, 8, 12); cx.fillStyle = "#e8e8f0"; cx.fillRect(-5, -8, 10, 3); cx.fillRect(4, -3, 3, 6); } cx.restore(); });
     for (let i = spoons.length - 1; i >= 0; i--) if (spoons[i].y > 160) spoons.splice(i, 1);
     raf = requestAnimationFrame(frame);
   }
