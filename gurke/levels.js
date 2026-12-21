@@ -107,7 +107,7 @@ const LEVELS = [
   { name:"Troll-Parcours", w:1000,
     floor:[[0,100],[100,150,80],[150,560],[600,1000]], spikes:[[280,305,250],[800,820,780],[505,525,555,0,2],[225,245,275,0,3]],
     crush:[[200,240,168],[460,500,440],[700,740,760,1],[400,435,450,2],[160,195,215,3]], trees:[[880,2]], foes:[[380,312,450,.8,"knoblauch"]],
-    door:{x:960,y:200,hops:[[">",900,640,200],["near",60,300,200],["near",60,40,200]]}, /* Tür hüpft Stück für Stück zurück zum Anfang, jedes Mal kommen neue Fallen dazu */
+    door:{x:960,y:200,hops:[[">",900,640,200],["near",60,300,200],["near",60,40,200]], cp:[1,2]}, /* Tür hüpft Stück für Stück zurück zum Anfang, jedes Mal kommen neue Fallen dazu */
     tip:"Alles, was ihr gelernt habt. Und noch ein bisschen mehr." },
   { name:"Wurst-Regen", w:1100,
     floor:[[0,240],[240,280,222],[280,400],[450,800],[850,900,-1],[900,1100]], plats:[[300,140,60],[620,140,60],[950,140,60]], crush:[[180,220,160]], spikes:[[720,742,705]],

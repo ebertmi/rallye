@@ -85,6 +85,7 @@ function runLevel(cv, L, ui){
     DR = (L.drops || []).map(([x,every,ph]) => ({x, every:Math.round(every/EASE*(MODE === "fly" ? 1.25 : 1)), ph:ph || 0}));
     CPS = (L.cps || []).map(([x,y]) => ({x, y:y || FLOOR, on:cpt && cpt.x >= x}));
     D = L.door ? {x:L.door.x, y:L.door.y, hops:(L.door.hops || (L.door.run ? [[">", L.door.run, L.door.to, L.door.y]] : [])).map(h => h.slice()), moving:false, moved:0, tx:0, ty:0} : null;
+    if (D && cpt && cpt.dm) for (let k = 0; k < cpt.dm && D.hops.length; k++){ const h = D.hops.shift(); D.x = h[2]; D.y = h[3]; D.moved++; }
     BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(MODE === "fly" ? btN : L.tower ? 1 : 0, MODE === "fly" ? "⏳" : L.tower ? "⤓" : undefined);
     if (MODE === "run" && !L.roof && !L.water && deaths >= megaAt && !(MEGA && L.mega)){ /* Hilfe nach vielen Toden: kurz vor der Gurke auf sicherem Boden */
       MEGA = null; for (const d of [60, 90, 40, 120, 30, 150]){ const x = P.x + 8 + d; const f = F.find(f => !f.t && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
@@ -430,7 +431,8 @@ function runLevel(cv, L, ui){
     CR.forEach(c => { if (!c.on && !c.done && (c.back ? D && D.moved >= c.back && P.x < c.t : front > c.t)) c.on = true;
       if (c.on){ c.vy += 1.1; c.y += c.vy; if (c.y >= FLOOR - c.h){ c.y = FLOOR - c.h; c.on = false; c.done = true; shake(3, 8); sfx("land"); emit(c.x + c.w/2, FLOOR, 8, ["#7ef9ff","#fff"], 2, .1, 16); } if (hit(P, c)) die(); } });
     if (D && !D.moving && D.hops.length){ const h = D.hops[0];
-      if (h[0] === ">" ? P.x > h[1] : Math.abs(P.x + P.w/2 - D.x - 10) < h[1] && Math.abs(P.y + P.h - D.y) < 30){ D.moving = true; D.moved++; D.tx = h[2]; D.ty = h[3]; D.hops.shift(); sfx("laugh"); } }
+      if (h[0] === ">" ? P.x > h[1] : Math.abs(P.x + P.w/2 - D.x - 10) < h[1] && Math.abs(P.y + P.h - D.y) < 30){ D.moving = true; D.moved++; D.tx = h[2]; D.ty = h[3]; D.hops.shift(); sfx("laugh");
+        if ((L.door.cp || []).includes(D.moved)){ cpt = {x:Math.round(P.x), y:FLOOR, dm:D.moved}; setTimeout(() => sfx("ding"), 400); float(P.x + 8, P.y - 14, "Checkpoint!", "#7ef9ff"); } } } /* Checkpoint auf dem Rückweg: Tür bleibt nach dem Tod, wo sie war */
     if (D && D.moving){ const dx = D.tx - D.x, dy = D.ty - D.y, dd = Math.hypot(dx, dy);
       if (dd <= 7){ D.x = D.tx; D.y = D.ty; D.moving = false; } else { D.x += dx/dd*7; D.y += dy/dd*7; } }
 
