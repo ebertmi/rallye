@@ -750,14 +750,24 @@ function runLevel(cv, L, ui){
   function drawFX(){
     FX.forEach(f => { cx.globalAlpha = Math.min(1, f.life/20); cx.font = `${f.big ? 18 : 12}px "Lilita One", sans-serif`; cx.textAlign = "center"; cx.lineWidth = 3; cx.strokeStyle = "#1a0b2e"; cx.strokeText(f.t, f.x, f.y); cx.fillStyle = f.c; cx.fillText(f.t, f.x, f.y); }); cx.globalAlpha = 1;
   }
+  let progMax = 0;
+  function progBar(p){ /* Ladebalken oben rechts mit Prozentzahl */
+    progMax = fin ? 1 : Math.max(p, dead ? progMax : p); const v = progMax, x = 330, y = 9, w = 62, h = 6;
+    cx.fillStyle = "rgba(26,11,46,.75)"; cx.fillRect(x - 31, y - 4, w + 35, h + 8);
+    cx.fillStyle = "#3a2a5a"; cx.fillRect(x, y, w, h);
+    const fw = Math.round((w - 2)*v); cx.fillStyle = "#7ef9ff"; cx.fillRect(x + 1, y + 1, fw, h - 2); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 1 + Math.max(0, fw - 3), y + 1, Math.min(3, fw), h - 2);
+    cx.fillStyle = "rgba(255,255,255,.35)"; cx.fillRect(x + 1, y + 1, fw, 1);
+    cx.fillStyle = "rgba(26,11,46,.55)"; for (let k = 1; k < 10; k++) cx.fillRect(x + Math.round(k*w/10), y + 1, 1, h - 2);
+    (L.cps || []).forEach(c => { const cpx = x + Math.round(w*Math.min(1, c[0]/(MODE === "car" ? L.finish : W))); cx.fillStyle = "#3fae4f"; cx.fillRect(cpx, y - 2, 1, h + 4); });
+    cx.font = "10px 'Lilita One', sans-serif"; cx.textAlign = "right"; cx.fillStyle = "#ffd23f"; cx.fillText(Math.floor(v*100) + "%", x - 3, y + 7); cx.textAlign = "left"; }
   function drawHUD(){
     if (BS && BS.hp > 0){ const b = BS; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(110, 6, 180, 22); cx.fillStyle = "#3a2a5a"; cx.fillRect(116, 18, 168, 6); cx.fillStyle = b.inv && fr % 6 < 3 ? "#ffffff" : "#ff4f2a"; cx.fillRect(116, 18, 168*b.hp/b.max, 6);
       cx.fillStyle = "#fff"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(b.name, 200, 16);
       if (b.sayT){ const bx = Math.max(60, Math.min(340, b.x + b.w/2)), by = Math.max(46, b.y - 14); cx.font = "bold 10px Nunito, sans-serif"; const w = cx.measureText(b.say).width + 12; cx.fillStyle = "#ffffff"; cx.fillRect(bx - w/2, by - 14, w, 16); cx.beginPath(); cx.moveTo(bx - 4, by + 2); cx.lineTo(bx, by + 7); cx.lineTo(bx + 4, by + 2); cx.fill(); cx.fillStyle = "#1a0b2e"; cx.fillText(b.say, bx, by - 3); } }
     if (BS && BS.hp <= 0 && !BS.dead && !fin){ cx.fillStyle = "#ffd23f"; cx.font = "20px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.lineWidth = 4; cx.strokeStyle = "#1a0b2e"; const t = MODE === "fly" ? "BESIEGT! Flieg zur Tür!" : "BESIEGT! Ab zur Tür!"; cx.strokeText(t, 200, 70); cx.fillText(t, 200, 70); }
     if (MODE === "car"){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(8, 8, 74, 14); cx.fillStyle = "#3a2a5a"; cx.fillRect(28, 12, 50, 6); cx.fillStyle = C.nitro > 25 ? "#7ef9ff" : "#ff4f2a"; cx.fillRect(28, 12, 50*C.nitro/100, 6); cx.fillStyle = "#fff"; cx.font = "bold 8px Nunito, sans-serif"; cx.textAlign = "left"; cx.fillText("N₂O", 11, 19);
-      const prog = Math.min(1, C.x/L.finish); cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(300, 8, 92, 8); cx.fillStyle = "#ffd23f"; cx.fillRect(302, 10, 88*prog, 4); }
-    if ((MODE === "fly" && !BS) || (MODE === "run" && W > VW && !BS)){ const prog = MODE === "fly" ? Math.min(1, cam/(W - VW)) : Math.min(1, P.x/(W - 40)); cx.fillStyle = "rgba(26,11,46,.6)"; cx.fillRect(300, 8, 92, 8); cx.fillStyle = "#ffd23f"; cx.fillRect(302, 10, 88*prog, 4); cx.fillStyle = "#3fae4f"; cx.fillRect(300 + 88*prog, 6, 4, 12); }
+      progBar(Math.min(1, C.x/L.finish)); }
+    if ((MODE === "fly" && !BS) || (MODE === "run" && W > VW && !BS)){ progBar(MODE === "fly" ? Math.min(1, cam/(W - VW)) : Math.min(1, P.x/(W - 40))); }
     if (banner > 0 && !dead){ cx.globalAlpha = Math.min(1, banner/10); cx.fillStyle = "rgba(26,11,46,.75)"; cx.fillRect(0, 92, VW, 44); cx.fillStyle = "#ffd23f"; cx.font = "22px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(L.id + "  " + L.name, 200, 120); cx.globalAlpha = 1; }
   }
   function drawIris(){
