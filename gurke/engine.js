@@ -78,7 +78,7 @@ function runLevel(cv, L, ui){
     DR = (L.drops || []).map(([x,every,ph]) => ({x, every:Math.round(every/EASE), ph:ph || 0}));
     CPS = (L.cps || []).map(([x,y]) => ({x, y:y || FLOOR, on:cpt && cpt.x >= x}));
     D = L.door ? {x:L.door.x, y:L.door.y, hops:(L.door.hops || (L.door.run ? [[">", L.door.run, L.door.to, L.door.y]] : [])).map(h => h.slice()), moving:false, moved:0, tx:0, ty:0} : null;
-    BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(0);
+    BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(MODE === "fly" ? 3 : 0, MODE === "fly" ? "⏳" : undefined);
     /* Auto */
     TRK = L.track || null; OB = (L.obst || []).map(([x,kind]) => ({x, kind:kind || "kegel"}));
     if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0}; }
@@ -558,9 +558,11 @@ function runLevel(cv, L, ui){
     const pb = {x:P.x + 9, y:P.y + 5, w:17, h:17}; /* großzügige Trefferbox */
     if (P.y + 24 > (L.sea || 216)) die("Platsch!");
     if (bt > 0) bt--; if (btCd > 0) btCd--;
+    if (keys.F && !P.fk && !P.baz && !bt && btN > 0){ btN--; bt = 90; btCd = 60; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); if (ui.arm) ui.arm(btN, "⏳"); } /* von Hand: F, ↓ oder ⏳-Knopf */
+    P.fk = keys.F;
     const tf = bt > 0 ? .35 : 1;
     if (!bt && !btCd && btN > 0 && BI.some(b => b.act && !b.dead && (b.kind === "d" && b.st === 2 || b.kind === "s") && b.x > P.x - 10 && Math.hypot(b.x - P.x - 17, b.y - P.y - 12) < 95)){
-      btN--; bt = 80; btCd = 150; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); }
+      btN--; bt = 80; btCd = 150; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); if (ui.arm) ui.arm(btN, "⏳"); }
     BI.forEach(b => { if (b.dead) return; const ox = b.x, oy = b.y;
       if (!b.act && b.x < cam + VW + 30){ b.act = true; if (Math.random() < .5) sfx("bird"); }
       if (!b.act) return;

@@ -180,8 +180,8 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
   <div class="gtop"><button id="gBack" aria-label="Zur Übersicht">✕</button><b id="gName"></b><span class="st" id="gDeaths">💀 0</span><span class="st" id="gAura">✨ 0</span><button id="gPause" aria-label="Pause" style="font-weight:900;letter-spacing:-1px">II</button><button id="gMute" aria-label="Ton an oder aus">🔊</button></div>
   <canvas id="cv" width="400" height="240" aria-label="Spielfeld"></canvas>
   <p id="gtip"></p>
-  <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="F" class="df" aria-label="Bazooka feuern" hidden>💥<i id="bzN"></i></button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
-  <p class="keys">← → laufen · ↑ oder Leertaste springen · P Pause · Esc zur Übersicht</p>
+  <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="F" class="df" aria-label="Bazooka feuern" hidden><span id="bzIc">💥</span><i id="bzN"></i></button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
+  <p class="keys" id="gKeys">← → laufen · ↑ oder Leertaste springen · P Pause · Esc zur Übersicht</p>
 </div>
 
 <!-- Ergebnis -->
@@ -212,10 +212,10 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=35"></script>
-<script src="audio.js?v=35"></script>
-<script src="engine.js?v=35"></script>
-<script src="levels.js?v=35"></script>
-<script src="app.js?v=35"></script>
+<script src="tracker.js?v=36"></script>
+<script src="audio.js?v=36"></script>
+<script src="engine.js?v=36"></script>
+<script src="levels.js?v=36"></script>
+<script src="app.js?v=36"></script>
 </body>
 </html>
