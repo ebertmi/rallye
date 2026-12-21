@@ -438,7 +438,7 @@ function runLevel(cv, L, ui){
     const front = P.x + P.w;
     F.forEach(f => { if (f.t > 0 && !f.fall && front > f.t){ f.fall = true; sfx("shake"); } if (f.t === -1 && f.st && ++f.st > 22) f.fall = true; if (f.fall){ f.vy += .6; f.y += f.vy; } });
     SP.forEach(s => { if (s.t && s.h < 10 && (s.back ? D && D.moved >= s.back && P.x < s.t : front > s.t)){ if (s.h === 0) sfx("pop"); s.h = Math.min(10, s.h + 2.5); } });
-    CR.forEach(c => { if (!c.on && !c.done && (c.after ? c.after.done && --c.wait <= 0 : c.back ? D && D.moved >= c.back && P.x < c.t : front > c.t)) c.on = true;
+    CR.forEach(c => { if (!c.on && !c.done && (c.after ? c.after.done && --c.wait <= 0 : c.back < 0 ? D && D.moved >= -c.back && P.x > c.t : c.back ? D && D.moved >= c.back && P.x < c.t : front > c.t)) c.on = true;
       if (c.on){ c.vy += 1.1; c.y += c.vy; if (c.y >= c.gy){ c.y = c.gy; c.on = false; c.done = true; shake(3, 8); sfx("land"); emit(c.x + c.w/2, c.gy + c.h, 8, ["#7ef9ff","#fff"], 2, .1, 16); } if (hit(P, c)) die(); } });
     if (D && !D.moving && D.hops.length){ const h = D.hops[0];
       if (h[0] === ">" ? P.x > h[1] : Math.abs(P.x + P.w/2 - D.x - 10) < h[1] && Math.abs(P.y + P.h - D.y) < 30){ D.moving = true; D.moved++; D.tx = h[2]; D.ty = h[3]; D.hops.shift(); sfx("laugh");
