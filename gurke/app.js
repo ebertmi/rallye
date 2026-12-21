@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.65"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.66"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -27,7 +27,7 @@ const fmt = n => (n > 0 ? "+" : "") + n;
 function show(id){ ["title","map"].forEach(s => $(s).hidden = s !== id); $("mute").hidden = false; window.scrollTo(0, 0); }
 function toTitle(){ show("title"); $("tTotal").textContent = Object.keys(S.best).length ? `✨ ${total()} Aura · ${Object.keys(S.best).filter(k => k !== "33").length}/32 Level` : ""; AU.music("happy"); hero.start(); }
 function toMap(){ hero.stop(); show("map"); renderMap(); AU.music("happy", -2); }
-const songFor = L => [L.boss && L.boss.kind === "koch" ? "chef" : L.boss ? "boss" : L.mode === "fly" ? "fly" : L.mode === "car" ? "cool" : L.world % 2 ? "cool" : "happy", [0, 2, -3, 5, -2, 3, -5, 1, 0][L.world] || 0];
+const songFor = L => [L.boss && (L.boss.kind === "koch" || L.boss.kind === "prinzessin") ? "chef" : L.boss ? "boss" : L.mode === "fly" ? "fly" : L.mode === "car" ? "cool" : L.world % 2 ? "cool" : "happy", [0, 2, -3, 5, -2, 3, -5, 1, 0][L.world] || 0];
 function renderCapes(){
   const w0 = wornCape();
   let h = `<section class="card world capes"><h3>🦸 Capes<small>${capeCount()}/8</small></h3><div class="cgrid">`;
@@ -131,7 +131,7 @@ function win(L, deaths, pk = 0){
   const better = !prev || aura > prev.aura;
   if (better) S.best[L.n] = {aura, deaths: prev ? Math.min(prev.deaths, deaths) : deaths}; else S.best[L.n].deaths = Math.min(prev.deaths, deaths);
   save();
-  if (L.boss && L.boss.kind === "koch") return ending(L, deaths, aura, prev, before, newCape);
+  if (L.boss && (L.boss.kind === "koch" || L.boss.kind === "prinzessin")) return ending(L, deaths, aura, prev, before, newCape);
   showResult(L, deaths, aura, prev, before, newCape, pk);
 }
 let capeStop = null;
@@ -196,6 +196,16 @@ function pixKoch(cx, x, y, t){
   cx.fillStyle = "#2a1a1a"; cx.beginPath(); cx.moveTo(x + 13, y + 27); cx.quadraticCurveTo(x + 18, y + 23, x + 23, y + 26); cx.quadraticCurveTo(x + 28, y + 23, x + 33, y + 27); cx.quadraticCurveTo(x + 23, y + 30, x + 13, y + 27); cx.fill();
   cx.fillStyle = "#fff"; cx.fillRect(x + 12, y + 6, 24, 6); cx.beginPath(); cx.arc(x + 16, y + 2, 7, 0, 7); cx.arc(x + 24, y - 2, 8, 0, 7); cx.arc(x + 32, y + 2, 7, 0, 7); cx.fill();
 }
+function pixPrinz(cx, x, y, t){ /* Passenger Princess Evelyn (eigene Figur) */
+  const H = "#6b3e1f", S = "#f1c7a0";
+  cx.fillStyle = H; cx.beginPath(); cx.ellipse(x + 24, y + 30, 16, 22, 0, 0, 7); cx.fill();
+  cx.fillStyle = S; cx.fillRect(x + 16, y + 62, 5, 9); cx.fillRect(x + 27, y + 62, 5, 9); cx.fillStyle = "#ff4f9a"; cx.fillRect(x + 13, y + 69, 10, 5); cx.fillRect(x + 26, y + 69, 10, 5);
+  cx.beginPath(); cx.moveTo(x + 15, y + 36); cx.lineTo(x + 33, y + 36); cx.lineTo(x + 44, y + 64); cx.lineTo(x + 4, y + 64); cx.fill();
+  cx.fillStyle = S; cx.beginPath(); cx.arc(x + 24, y + 22, 11, 0, 7); cx.fill(); cx.fillRect(x + 36, y + 30 + Math.sin(t*.3)*4, 6, 10);
+  cx.fillStyle = H; cx.beginPath(); cx.arc(x + 24, y + 17, 12, Math.PI, 0); cx.fill(); cx.fillRect(x + 11, y + 15, 5, 20); cx.fillRect(x + 32, y + 15, 5, 20);
+  cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(x + 16, y + 6); cx.lineTo(x + 18, y - 2); cx.lineTo(x + 21, y + 3); cx.lineTo(x + 24, y - 4); cx.lineTo(x + 27, y + 3); cx.lineTo(x + 30, y - 2); cx.lineTo(x + 32, y + 6); cx.fill();
+  cx.fillStyle = "#4a2a10"; cx.fillRect(x + 18, y + 20, 3, 3); cx.fillRect(x + 27, y + 20, 3, 3); cx.fillStyle = "#e8323c"; cx.beginPath(); cx.arc(x + 24, y + 27, 3.5, 0, Math.PI); cx.fill();
+}
 const hero = (() => {
   const cv = $("heroCv"), cx = cv.getContext("2d"), d = Math.min(3, devicePixelRatio || 1); cv.width = 400*d; cv.height = 150*d; cx.scale(d, d);
   let raf = 0, t = 0; const spoons = [];
@@ -224,7 +234,7 @@ function endScene(){
     for (let k = 0; k < 6; k++){ const a = (t*.02 + k)*1.3, x = 60 + k*60, y = 40 + Math.sin(a)*10; cx.fillStyle = ["#ffd23f","#ff4f9a","#7ef9ff","#5dffb0","#ff9a3c","#b69cff"][k]; for (let j = 0; j < 8; j++){ const r = (t*1.5 + k*20) % 40; cx.fillRect(x + Math.cos(j*.8)*r, y + Math.sin(j*.8)*r, 3, 3); } }
     cx.fillStyle = "#4fae5a"; cx.fillRect(0, 120, 400, 30); cx.fillStyle = "#ffd23f"; cx.fillRect(0, 120, 400, 4);
     const j = Math.abs(Math.sin(t*.15))*18; cx.save(); cx.translate(184, 86 - j); cx.scale(1.5, 1.5); pixGurke(cx, 0, 0, 1, true); cx.restore();
-    cx.save(); cx.translate(330, 96); cx.scale(.6, .6); cx.globalAlpha = .9; pixKoch(cx, 0, 0, 0); cx.restore(); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito"; cx.fillText("Menno…", 324, 88);
+    cx.save(); cx.translate(330, 96); cx.scale(.6, .6); cx.globalAlpha = .9; pixPrinz(cx, 0, 0, 0); cx.restore(); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito"; cx.fillText("Menno… knuddeln?", 300, 88);
     cx.fillStyle = "#ffd23f"; cx.font = "16px 'Lilita One'"; cx.textAlign = "center"; cx.fillText("CUCUMBER SAVED!", 200, 24); cx.textAlign = "left";
     raf = requestAnimationFrame(f); };
   f(); endScene.stop = () => cancelAnimationFrame(raf);
