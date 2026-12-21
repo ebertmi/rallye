@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.35"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.36"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -61,7 +61,9 @@ function renderMap(){
 /* ---------- Spiel ---------- */
 const keys = {L:false, R:false, J:false, F:false};
 document.querySelectorAll(".dpad button").forEach(b => {
-  const k = b.dataset.k, on = e => { e.preventDefault(); if (G && G.paused) return; keys[k] = true; b.classList.add("on"); }, off = e => { e.preventDefault(); keys[k] = false; b.classList.remove("on"); };
+  let t0 = 0, tm = 0; /* kurzes Antippen trotzdem mindestens ~3 Bilder lang halten, sonst verpasst das Spiel es */
+  const k = b.dataset.k, on = e => { e.preventDefault(); if (G && G.paused) return; clearTimeout(tm); t0 = performance.now(); keys[k] = true; b.classList.add("on"); },
+    off = e => { e.preventDefault(); b.classList.remove("on"); const wait = Math.max(0, 50 - (performance.now() - t0)); clearTimeout(tm); if (wait) tm = setTimeout(() => { keys[k] = false; }, wait); else keys[k] = false; };
   b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
   b.addEventListener("contextmenu", e => e.preventDefault());
 });
@@ -73,7 +75,7 @@ function setPause(v){ if (!G) return; G.setPaused(v); keys.L = keys.R = keys.J =
   document.querySelectorAll(".dpad button").forEach(b => b.classList.remove("on")); }
 function togglePause(){ if (G) setPause(!G.paused); }
 $("gPause").addEventListener("click", e => { e.preventDefault(); AU.sfx("click"); togglePause(); });
-$("cv").addEventListener("pointerdown", () => { if (G && G.paused) return setPause(false); if (G && G.debug.P && G.debug.P.baz){ keys.F = true; setTimeout(() => { keys.F = false; }, 120); } }); /* Bazooka: aufs Spielbild tippen/klicken = Feuer */
+$("cv").addEventListener("pointerdown", () => { if (G && G.paused) return setPause(false); if (G && G.debug.P && (G.debug.P.baz || (cur && cur.mode === "fly"))){ keys.F = true; setTimeout(() => { keys.F = false; }, 120); } }); /* Bazooka: aufs Spielbild tippen/klicken = Feuer */
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !$("game").hidden) setPause(true); });
 /* iPhone: kein Zoomen/Verschieben durch langes Drücken, Doppeltippen oder Pinch im Spiel */
 ["gesturestart","gesturechange","dblclick"].forEach(ev => document.addEventListener(ev, e => { if (!$("game").hidden) e.preventDefault(); }, {passive:false}));
@@ -87,12 +89,16 @@ function play(n){
   const L = levelByN(n); cur = L; hero.stop();
   $("gPause").textContent = "II"; $("result").hidden = true; $("game").hidden = false; $("mute").hidden = true; document.body.classList.add("playing");
   $("gName").textContent = `${L.id} ${L.name}`; setHud(0);
+  const pw = {dj: done(4), glide: wornCape() > 0};
+  $("gKeys").textContent = L.mode === "fly" ? "↑ oder Leertaste steigen · ← → vor/zurück · F oder ↓ Zeitlupe (3× pro Leben) · P Pause · Esc zur Übersicht"
+    : L.mode === "car" ? "→ Gas · ← Bremse · ↑ springen, in der Luft halten = Nitro · P Pause · Esc zur Übersicht"
+    : "← → laufen · ↑ oder Leertaste springen" + (pw.dj ? " · in der Luft nochmal ↑ = Salto" : "") + (pw.glide ? " · ↑ halten beim Fallen = Gleiten" : "") + (L.boss ? " · F = Bazooka" : "") + " · P Pause · Esc zur Übersicht";
   keys.L = keys.R = keys.J = keys.F = false;
   if (G) G.stop();
   AU.music(...songFor(L));
   G = runLevel($("cv"), L, {
     keys, sfx: AU.sfx, cape: wornCape(), powers: {dj: done(4), glide: wornCape() > 0, jar: true},
-    arm: n => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzN").textContent = n ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
+    arm: (n, icon) => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzIc").textContent = icon || "💥"; b.setAttribute("aria-label", icon ? "Zeitlupe" : "Bazooka feuern"); $("bzN").textContent = n ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
     tip: t => { $("gtip").textContent = t; },
     died: d => { setHud(d); const el = $("gDeaths"); el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 160); },
     won: d => win(L, d)
