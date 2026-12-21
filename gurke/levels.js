@@ -84,7 +84,7 @@ const LEVELS = [
   { name:"Apfel-Sturm", w:1300,
     floor:[[0,300],[360,620],[700,1000],[1060,1110],[1110,1150,1090],[1150,1300]], plats:[[640,170,36,20,0,100,0]], crush:[[560,600,540]], spikes:[[760,782,745]],
     trees:[[180,3,140],[480,4,120],[840,4,100],[1160,3,100]], foes:[[400,370,460,.7],[900,860,990,.8,"igel"],[1220,1190,1290,.8]],
-    cps:[[700]], door:{x:1260,y:200}, tip:"Äpfel wachsen nach! Immer nach oben schauen. Igel kann man nicht plattmachen." },
+    cps:[[700]], mega:[725], door:{x:1260,y:200}, tip:"Hol dir die MEGA-GURKE! Äpfel wachsen nach! Immer nach oben schauen. Igel kann man nicht plattmachen." },
   { name:"Tomaten-Hüpfen", spawn:14,
     floor:[[0,50],[345,400]], spikes:[[50,345]],
     mps:[[66,168,24,0,18,90,0],[122,150,24,0,26,70,1],[180,165,24,22,0,84,0],[236,138,24,0,30,62,2],[292,160,24,20,14,56,.5]],

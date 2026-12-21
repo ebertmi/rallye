@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.36"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.38"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -90,7 +90,7 @@ function play(n){
   $("gPause").textContent = "II"; $("result").hidden = true; $("game").hidden = false; $("mute").hidden = true; document.body.classList.add("playing");
   $("gName").textContent = `${L.id} ${L.name}`; setHud(0);
   const pw = {dj: done(4), glide: wornCape() > 0};
-  $("gKeys").textContent = L.mode === "fly" ? "↑ oder Leertaste steigen · ← → vor/zurück · F oder ↓ Zeitlupe (3× pro Leben) · P Pause · Esc zur Übersicht"
+  $("gKeys").textContent = L.mode === "fly" ? "↑ oder Leertaste steigen · ← → vor/zurück · F oder ↓ Zeitlupe (" + (L.boss ? 3 : 4) + "× pro Leben) · P Pause · Esc zur Übersicht"
     : L.mode === "car" ? "→ Gas · ← Bremse · ↑ springen, in der Luft halten = Nitro · P Pause · Esc zur Übersicht"
     : "← → laufen · ↑ oder Leertaste springen" + (pw.dj ? " · in der Luft nochmal ↑ = Salto" : "") + (pw.glide ? " · ↑ halten beim Fallen = Gleiten" : "") + (L.boss ? " · F = Bazooka" : "") + " · P Pause · Esc zur Übersicht";
   keys.L = keys.R = keys.J = keys.F = false;
