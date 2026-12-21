@@ -38,19 +38,31 @@ function renderMap(){
 /* ---------- Spiel ---------- */
 const keys = {L:false, R:false, J:false};
 document.querySelectorAll(".dpad button").forEach(b => {
-  const k = b.dataset.k, on = e => { e.preventDefault(); keys[k] = true; b.classList.add("on"); }, off = e => { e.preventDefault(); keys[k] = false; b.classList.remove("on"); };
+  const k = b.dataset.k, on = e => { e.preventDefault(); if (G && G.paused) return; keys[k] = true; b.classList.add("on"); }, off = e => { e.preventDefault(); keys[k] = false; b.classList.remove("on"); };
   b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
   b.addEventListener("contextmenu", e => e.preventDefault());
 });
 const KM = {ArrowLeft:"L", ArrowRight:"R", ArrowUp:"J", " ":"J", a:"L", d:"R", w:"J"};
-addEventListener("keydown", e => { if (!$("game").hidden && KM[e.key]){ keys[KM[e.key]] = true; e.preventDefault(); } if (e.key === "Escape" && !$("game").hidden) quit(); });
+addEventListener("keydown", e => { if (!$("game").hidden && KM[e.key] && !(G && G.paused)){ keys[KM[e.key]] = true; e.preventDefault(); } if (e.key === "Escape" && !$("game").hidden) quit();
+  if ((e.key === "p" || e.key === "P") && !$("game").hidden) togglePause(); });
+/* Pause: Knopf ⏸, Taste P, Tippen aufs Bild; automatisch, wenn das Handy gesperrt oder die App gewechselt wird */
+function setPause(v){ if (!G) return; G.setPaused(v); keys.L = keys.R = keys.J = false; $("gPause").textContent = v ? "▶" : "II"; $("gPause").setAttribute("aria-label", v ? "Weiterspielen" : "Pause"); const ac = AU.ctx(); if (ac) v ? ac.suspend() : ac.resume();
+  document.querySelectorAll(".dpad button").forEach(b => b.classList.remove("on")); }
+function togglePause(){ if (G) setPause(!G.paused); }
+$("gPause").addEventListener("click", e => { e.preventDefault(); AU.sfx("click"); togglePause(); });
+$("cv").addEventListener("pointerdown", () => { if (G && G.paused) setPause(false); });
+document.addEventListener("visibilitychange", () => { if (document.hidden && G && !$("game").hidden) setPause(true); });
+/* iPhone: kein Zoomen/Verschieben durch langes Drücken, Doppeltippen oder Pinch im Spiel */
+["gesturestart","gesturechange","dblclick"].forEach(ev => document.addEventListener(ev, e => { if (!$("game").hidden) e.preventDefault(); }, {passive:false}));
+document.addEventListener("touchmove", e => { if (!$("game").hidden) e.preventDefault(); }, {passive:false});
+let lastTouch = 0; document.addEventListener("touchend", e => { const now = Date.now(); if (!$("game").hidden && now - lastTouch < 350) e.preventDefault(); lastTouch = now; }, {passive:false});
 addEventListener("keyup", e => { if (KM[e.key]) keys[KM[e.key]] = false; });
 addEventListener("blur", () => { keys.L = keys.R = keys.J = false; });
 
 let G = null, cur = null;
 function play(n){
   const L = levelByN(n); cur = L; hero.stop();
-  $("result").hidden = true; $("game").hidden = false; $("mute").hidden = true; document.body.style.overflow = "hidden";
+  $("gPause").textContent = "II"; $("result").hidden = true; $("game").hidden = false; $("mute").hidden = true; document.body.classList.add("playing");
   $("gName").textContent = `${L.id} ${L.name}`; setHud(0);
   keys.L = keys.R = keys.J = false;
   if (G) G.stop();
@@ -67,7 +79,7 @@ function setHud(d){
   $("gDeaths").textContent = "💀 " + d;
   const a = auraFor(cur, d), el = $("gAura"); el.textContent = "✨ " + fmt(a); el.classList.toggle("neg", a < 0);
 }
-function quit(){ if (G){ G.stop(); G = null; } $("game").hidden = true; document.body.style.overflow = ""; toMap(); }
+function quit(){ if (G){ G.stop(); G = null; } $("game").hidden = true; document.body.classList.remove("playing"); toMap(); }
 function win(L, deaths){
   if (G){ G.stop(); G = null; }
   AU.stopMusic();
@@ -79,7 +91,7 @@ function win(L, deaths){
   showResult(L, deaths, aura, prev, before);
 }
 function showResult(L, deaths, aura, prev, before){
-  $("game").hidden = true; document.body.style.overflow = "";
+  $("game").hidden = true; document.body.classList.remove("playing");
   const base = auraBase(L), boost = auraBoost(L), pen = auraPenalty(L);
   $("rLv").textContent = `Level ${L.id} · ${L.name}`;
   $("rHead").textContent = deaths === 0 ? "Perfekt!" : aura < 0 ? "Puh, geschafft!" : "Geschafft!";
@@ -109,7 +121,7 @@ function countUp(el, a, b){
   requestAnimationFrame(f);
 }
 function ending(L, deaths, aura, prev, before){
-  $("game").hidden = true; document.body.style.overflow = "";
+  $("game").hidden = true; document.body.classList.remove("playing");
   $("ending").hidden = false; $("eTotal").textContent = total();
   confetti(6000); AU.sfx("win"); AU.clear(.6);
   endScene();

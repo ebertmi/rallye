@@ -653,6 +653,11 @@ function runLevel(cv, L, ui){
       }
       cx.restore(); });
   }
+  /* Hinweisschilder (Anleitung): [x, "Text"] – Holzschild auf einem Pfosten */
+  function drawSigns(){ (L.signs || []).forEach(([x, t]) => { if (x < cam - 120 || x > cam + VW + 40) return;
+    cx.save(); cx.font = "bold 8px Nunito, sans-serif"; const w = Math.max(40, cx.measureText(t).width + 10), y = FLOOR - 46;
+    cx.fillStyle = "#6b3e1f"; cx.fillRect(x - 2, y + 14, 4, 32); cx.fillStyle = "#c98a4b"; cx.fillRect(x - w/2, y, w, 16); cx.fillStyle = "#8a5a2b"; cx.fillRect(x - w/2, y + 14, w, 2);
+    cx.fillStyle = "#2a1650"; cx.textAlign = "center"; cx.fillText(t, x, y + 11); cx.restore(); }); }
   function drawDoor(){
     if (!D || MODE === "car") return;
     if (BS && (BS.hp > 0 || BS.dead)) return;
@@ -745,7 +750,7 @@ function runLevel(cv, L, ui){
     drawBG();
     cx.save(); cx.translate(-Math.round(cam*dpr)/dpr, 0); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
     if (MODE === "car") drawTrack(); else drawGround();
-    drawThings(); drawSpikes(); drawDoor();
+    drawSigns(); drawThings(); drawSpikes(); drawDoor();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
     drawProj(); drawPlayer(); drawParticles(); drawFX();
     cx.restore();
@@ -861,15 +866,20 @@ function runLevel(cv, L, ui){
     if (fin){ stepFin(); fr++; return; }
     if (MODE === "car") stepCar(); else if (MODE === "fly") stepFly(); else stepRun();
   }
+  let paused = false;
   function loop(t){
     if (stopped) return;
     raf = requestAnimationFrame(loop);
     if (!last) last = t; acc += Math.min(100, t - last); last = t;
+    if (paused){ acc = 0; draw(); drawPause(); return; }
     while (acc >= 1000/60){ step(); acc -= 1000/60; }
     draw();
   }
+  function drawPause(){ cx.save(); cx.fillStyle = "rgba(13,5,32,.86)"; cx.fillRect(0, 0, VW, VH); cx.fillStyle = "#ffd23f"; cx.textAlign = "center";
+    cx.font = "bold 28px Nunito, sans-serif"; cx.fillText("PAUSE", VW/2, VH/2 - 6); cx.fillStyle = "#fff"; cx.font = "bold 11px Nunito, sans-serif"; cx.fillText("Tippen oder ▶ drücken zum Weiterspielen", VW/2, VH/2 + 18); cx.restore(); }
   load(); raf = requestAnimationFrame(loop);
-  const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); }, get deaths(){ return deaths; },
+  const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
+    get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
     debug:{ get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }

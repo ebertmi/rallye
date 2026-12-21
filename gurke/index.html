@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#1b0e40">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -80,7 +80,10 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 #cv{width:100%;max-width:640px;aspect-ratio:400/240;border-radius:12px;border:3px solid var(--pink);box-shadow:0 0 22px rgba(255,79,163,.45);image-rendering:pixelated;max-height:62dvh;object-fit:contain}
 #gtip{margin:0;min-height:1.4em;text-align:center;color:var(--cyan);font-weight:700;font-size:.92rem;max-width:640px}
 .dpad{width:100%;max-width:640px;display:flex;gap:12px}
-.dpad button{flex:1;height:84px;border-radius:18px;border:3px solid #fff4;background:#2a1650;color:#fff;font-size:2.2rem;touch-action:none;padding:0}
+.dpad button{flex:1;height:84px;border-radius:18px;border:3px solid #fff4;background:#2a1650;color:#fff;font-size:2.2rem;touch-action:none;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#game,#game *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#game{touch-action:none;overscroll-behavior:none}
+body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none;touch-action:none}
 .dpad .dj{flex:1.3;background:#ff4f9a;border-color:#ffd23f}
 .dpad button.on{transform:scale(.95);filter:brightness(1.3)}
 @media (min-width:900px) and (hover:hover){.dpad{display:none}}
@@ -153,11 +156,11 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 
 <!-- Spiel -->
 <div id="game" hidden>
-  <div class="gtop"><button id="gBack" aria-label="Zur Übersicht">✕</button><b id="gName"></b><span class="st" id="gDeaths">💀 0</span><span class="st" id="gAura">✨ 0</span><button id="gMute" aria-label="Ton an oder aus">🔊</button></div>
+  <div class="gtop"><button id="gBack" aria-label="Zur Übersicht">✕</button><b id="gName"></b><span class="st" id="gDeaths">💀 0</span><span class="st" id="gAura">✨ 0</span><button id="gPause" aria-label="Pause" style="font-weight:900;letter-spacing:-1px">II</button><button id="gMute" aria-label="Ton an oder aus">🔊</button></div>
   <canvas id="cv" width="400" height="240" aria-label="Spielfeld"></canvas>
   <p id="gtip"></p>
   <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
-  <p class="keys">← → laufen · ↑ oder Leertaste springen · Esc zur Übersicht</p>
+  <p class="keys">← → laufen · ↑ oder Leertaste springen · P Pause · Esc zur Übersicht</p>
 </div>
 
 <!-- Ergebnis -->
@@ -187,10 +190,10 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=21"></script>
-<script src="audio.js?v=21"></script>
-<script src="engine.js?v=21"></script>
-<script src="levels.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="tracker.js?v=22"></script>
+<script src="audio.js?v=22"></script>
+<script src="engine.js?v=22"></script>
+<script src="levels.js?v=22"></script>
+<script src="app.js?v=22"></script>
 </body>
 </html>
