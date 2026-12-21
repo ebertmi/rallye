@@ -93,7 +93,7 @@ const LEVELS = [
     hello:"MINI-BOSS!", tip:"Über den Säge-Bot springen! Kracht er gegen die Wand, ist er benommen – dann drauf!" },
 
   /* ---------- Welt 6: Wolkenland ---------- */
-  { name:"Vogelschwarm", mode:"fly", w:2600, scroll:1.3, seaColor:"#cfe4ff", hello:"Achtung, rote Vögel stürzen sich auf euch!",
+  { name:"Vogelschwarm", mode:"fly", w:2600, scroll:1.3, seaColor:"#4a5cb0", hello:"Achtung, rote Vögel stürzen sich auf euch!",
     birds:[[480,70,"w",1.5],[560,160,"w",1.5],[700,110,"d",1.4],[820,60,"w",1.6],[880,170,"s",1.6],[1000,100,"d",1.4],[1080,40,"w",1.6],[1150,150,"w",1.7],
            [1300,90,"d",1.5],[1380,170,"s",1.7],[1460,60,"w",1.7],[1560,130,"d",1.5],[1650,40,"s",1.8],[1720,160,"w",1.7],[1850,100,"d",1.6],[1950,60,"w",1.8],
            [2050,150,"d",1.6],[2150,90,"s",1.9],[2250,170,"w",1.8],[2350,70,"d",1.6]],
@@ -107,7 +107,7 @@ const LEVELS = [
     floor:[[0,240],[240,280,222],[280,400],[450,800],[850,900,-1],[900,1100]], plats:[[300,140,60],[620,140,60],[950,140,60]], crush:[[180,220,160]], spikes:[[720,742,705]],
     throwers:[[322,140,60,0],[642,140,55,20],[972,140,50,40]], foes:[[520,470,600,.8,"igel"],[900,860,940,.7]],
     cps:[[460]], door:{x:1060,y:200}, tip:"Willi zielt dahin, wo ihr gleich seid. Tempo wechseln und springen!" },
-  { name:"Riesen-Krähe", mode:"fly", scroll:0, boss:{kind:"kraehe", hp:3}, seaColor:"#cfe4ff", door:{x:356,y:110},
+  { name:"Riesen-Krähe", mode:"fly", scroll:0, boss:{kind:"kraehe", hp:3}, seaColor:"#4a5cb0", door:{x:356,y:110},
     hello:"MINI-BOSS!", tip:"Wenn die Krähe nach dem Sturzflug müde auf dem Pfahl sitzt: von oben drauffallen lassen!" },
 
   /* ---------- Welt 7: Fabrik ---------- */
