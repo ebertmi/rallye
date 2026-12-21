@@ -78,6 +78,11 @@ const AU = (() => {
     roar(){ tone(110, .6, {to:70, vol:.3, type:"pulse12"}); noise(.5, {f:600, vol:.2}); },
     click(){ tone(700, .04, {vol:.1}); },
     win(){ [523,659,784,1047,784,1047,1319].forEach((f,k) => tone(f, k === 6 ? .6 : .14, {at:k*.11, vol:.18, type:k%2 ? "pulse25" : "pulse12"})); },
+    jar(){ /* Einmachglas: Glas-Klirren plus aufsteigendes Power-up-Arpeggio */
+      tone(2637, .25, {vol:.1, type:"triangle"}); tone(3520, .2, {at:.02, vol:.07, type:"triangle"}); noise(.08, {ft:"highpass", f:5000, vol:.08});
+      [523,659,784,1047,1319,1568,2093].forEach((f,k) => tone(f, k === 6 ? .45 : .1, {at:.08 + k*.055, vol:.16, type:k%2 ? "pulse25" : "pulse50"}));
+      tone(1047, .5, {at:.46, vol:.1, type:"triangle", vib:1}); },
+    powerup(){ [392,523,659,784,1047].forEach((f,k) => tone(f, k === 4 ? .35 : .09, {at:k*.06, vol:.16, type:"pulse25"})); tone(1568, .3, {at:.3, vol:.08, type:"triangle"}); },
     star(){ [1047,1319,1568,2093].forEach((f,k) => tone(f, .12, {at:k*.05, vol:.12})); }
   };
   /* Level geschafft: 8-Bit-Fanfare – schnelles Arpeggio nach oben, dann Akkord mit Chip-Arpeggio und Vibrato */
