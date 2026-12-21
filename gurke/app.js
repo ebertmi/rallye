@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.28"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.29"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -65,7 +65,7 @@ document.querySelectorAll(".dpad button").forEach(b => {
   b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointercancel", off); b.addEventListener("pointerleave", off);
   b.addEventListener("contextmenu", e => e.preventDefault());
 });
-const KM = {ArrowLeft:"L", ArrowRight:"R", ArrowUp:"J", " ":"J", a:"L", d:"R", w:"J", f:"F", F:"F", x:"F", Enter:"F"};
+const KM = {ArrowLeft:"L", ArrowRight:"R", ArrowUp:"J", " ":"J", a:"L", d:"R", w:"J", f:"F", F:"F", x:"F", X:"F", Enter:"F", ArrowDown:"F", s:"F", Shift:"F"};
 addEventListener("keydown", e => { if (!$("game").hidden && KM[e.key] && !(G && G.paused)){ keys[KM[e.key]] = true; e.preventDefault(); } if (e.key === "Escape" && !$("game").hidden) quit();
   if ((e.key === "p" || e.key === "P") && !$("game").hidden) togglePause(); });
 /* Pause: Knopf ⏸, Taste P, Tippen aufs Bild; automatisch, wenn das Handy gesperrt oder die App gewechselt wird */
@@ -73,7 +73,7 @@ function setPause(v){ if (!G) return; G.setPaused(v); keys.L = keys.R = keys.J =
   document.querySelectorAll(".dpad button").forEach(b => b.classList.remove("on")); }
 function togglePause(){ if (G) setPause(!G.paused); }
 $("gPause").addEventListener("click", e => { e.preventDefault(); AU.sfx("click"); togglePause(); });
-$("cv").addEventListener("pointerdown", () => { if (G && G.paused) setPause(false); });
+$("cv").addEventListener("pointerdown", () => { if (G && G.paused) return setPause(false); if (G && G.debug.P && G.debug.P.baz){ keys.F = true; setTimeout(() => { keys.F = false; }, 120); } }); /* Bazooka: aufs Spielbild tippen/klicken = Feuer */
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !$("game").hidden) setPause(true); });
 /* iPhone: kein Zoomen/Verschieben durch langes Drücken, Doppeltippen oder Pinch im Spiel */
 ["gesturestart","gesturechange","dblclick"].forEach(ev => document.addEventListener(ev, e => { if (!$("game").hidden) e.preventDefault(); }, {passive:false}));
