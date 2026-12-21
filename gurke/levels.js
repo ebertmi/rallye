@@ -38,7 +38,7 @@ const LEVELS = [
     hello:"MINI-BOSS!", tip:"Springt auf die Luke! Über die Rollo-Döner springen. Fährt er an Wand und Decke: gegen die Wand drücken und hinterherklettern – oder von den Plattformen aus von unten gegen die Luke springen." },
 
   /* ---------- Welt 3: Neon-Straße ---------- */
-  { name:"Turbo-Gurke", mode:"car", w:5000, finish:4900, hello:"▶ Gas  ◀ Bremse  ⤒ Springen – in der Luft halten = NITRO!",
+  { name:"Turbo-Gurke", mode:"car", w:5000, finish:4900, hello:"▶ Gas  ◀ Bremse  ⤒ Springen – in der Luft halten = NITRO! Nitro-Flaschen einsammeln!",
     track:[[[0,200],[320,200],[380,172],[392,172]], [[460,200],[760,200],[820,165],[830,165]], [[930,200],[1150,200],[1210,160],[1220,160]],
            [[1330,190],[1600,190],[1660,150],[1700,190],[1800,200],[2300,200],[2370,165],[2380,165]],
            [[2520,200],[2800,200],[2860,175],[2920,200],[2980,175],[3040,200],[3200,200],[3280,150],[3290,150]],
