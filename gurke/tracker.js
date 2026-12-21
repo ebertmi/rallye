@@ -174,3 +174,9 @@ const TRACKER = (() => {
   }
   return { render, SONGS };
 })();
+
+/* Im Web Worker: Stücke im Hintergrund rendern, damit das Spiel beim Levelstart nicht hängt */
+if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope){
+  self.onmessage = e => { const {id, name, shift} = e.data; const r = TRACKER.render(name, shift);
+    self.postMessage({id, L:r.L, R:r.R, sr:r.sr, loop:r.loop}, [r.L.buffer, r.R.buffer]); };
+}

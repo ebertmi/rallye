@@ -115,23 +115,32 @@ const AU = (() => {
            86,-1,84,81,-1,84,-1,86, 82,-1,-1,81,-1,77,-1,74, 79,-1,82,-1,86,-1,82,79, 81,-1,-1,-1,85,-1,88,-1]}
   };
   /* Musik: der Tracker (tracker.js) rendert jedes Stück einmal, danach läuft es als Schleife */
-  let mus = null; const cache = {};
-  function prepare(name, shift){ const a = ctx(); if (!a || !TRACKER.SONGS[name]) return null; const id = name + "|" + (shift || 0);
-    if (!cache[id]){ const r = TRACKER.render(name, shift); const b = a.createBuffer(2, r.L.length, r.sr); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); b.loopAt = r.loop; cache[id] = b; }
+  let mus = null, want = null; const cache = {}, raw = {}, pending = {};
+  /* Rendern im Web Worker (kein Ruckeln beim Levelstart). Falls kein Worker geht (z. B. Datei lokal geöffnet): direkt rendern. */
+  let W = null; try { W = new Worker(document.querySelector('script[src^="tracker.js"]').getAttribute("src")); W.onmessage = e => { const d = e.data; delete pending[d.id]; raw[d.id] = d; if (want === d.id) play(d.id); }; W.onerror = () => { W = null; }; } catch(e) { W = null; }
+  function buf(id){ if (cache[id]) return cache[id]; const r = raw[id], a = ctx(); if (!r || !a) return null; const b = a.createBuffer(2, r.L.length, r.sr); b.getChannelData(0).set(r.L); b.getChannelData(1).set(r.R); b.loopAt = r.loop; delete raw[id]; return cache[id] = b; }
+  function prepare(name, shift){ if (!TRACKER.SONGS[name]) return null; const id = name + "|" + (shift || 0);
+    if (cache[id] || raw[id] || pending[id]) return id;
+    if (W){ pending[id] = 1; W.postMessage({id, name, shift}); }
+    else { const r = TRACKER.render(name, shift); raw[id] = {L:r.L, R:r.R, sr:r.sr, loop:r.loop}; }
     return id; }
   function music(name, shift){
-    stopMusic(); const a = ctx(); if (!a || !TRACKER.SONGS[name]) return;
-    const id = prepare(name, shift); if (!id) return;
-    const s = a.createBufferSource(), g = a.createGain(); s.buffer = cache[id]; s.loop = true; s.loopStart = cache[id].loopAt || 0; s.loopEnd = cache[id].duration; g.gain.value = .5;
+    stopMusic(); if (!ctx() || !TRACKER.SONGS[name]) return;
+    const id = prepare(name, shift); if (!id) return; want = id;
+    if (cache[id] || raw[id]) play(id); /* sonst startet sie, sobald der Worker fertig ist */
+  }
+  function play(id){
+    const a = ctx(), b = buf(id); if (!a || !b || mus) return;
+    const s = a.createBufferSource(), g = a.createGain(); s.buffer = b; s.loop = true; s.loopStart = b.loopAt || 0; s.loopEnd = b.duration; g.gain.value = .5;
     s.connect(g); g.connect(musBus); s.start(a.currentTime + .05); mus = {s, g};
   }
-  function stopMusic(){ if (mus){ const m = mus; mus = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, .03); m.s.stop(ac.currentTime + .2); } catch(e) {} } }
+  function stopMusic(){ want = null; if (mus){ const m = mus; mus = null; try { m.g.gain.setTargetAtTime(0, ac.currentTime, .03); m.s.stop(ac.currentTime + .2); } catch(e) {} } }
   /* Handy gesperrt oder Tab im Hintergrund: Ton anhalten, beim Zurückkommen weiter */
   document.addEventListener("visibilitychange", () => { if (!ac) return; if (document.hidden) ac.suspend(); else ac.resume(); });
   window.addEventListener("pagehide", () => { if (ac) ac.suspend(); });
   function setMuted(m){ muted = m; localStorage.setItem("gurke-mute", m ? "1" : "0"); if (master) master.gain.value = m ? 0 : .9; }
   return {
     sfx: n => { try { SFX[n] && SFX[n](); } catch(e) {} },
-    clear, engine, engineOff, music, prepare, stopMusic, setMuted, get muted(){ return muted; }, ctx
+    clear, engine, engineOff, music, prepare, stopMusic, setMuted, get muted(){ return muted; }, get playing(){ return !!mus; }, ctx
   };
 })();
