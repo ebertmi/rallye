@@ -44,6 +44,13 @@ const AU = (() => {
     land(){ noise(.07, {f:500, vol:.12}); },
     stomp(){ tone(520, .08, {vol:.22}); tone(260, .16, {at:.05, to:620, vol:.2, type:"triangle"}); },
     die(){ tone(660, .5, {to:90, vol:.25, type:"pulse12"}); noise(.25, {f:900, fto:120, vol:.25}); tone(196, .3, {at:.45, vol:.18, type:"triangle", to:150}); },
+    squish(){ /* nasser Splash: dumpfer Plumps, schmatzendes Rauschen, kleine Saft-Blubber */
+      tone(140, .12, {to:45, vol:.32, type:"sine"});
+      noise(.28, {ft:"bandpass", f:1800, fto:250, q:2.5, vol:.42});
+      noise(.12, {ft:"highpass", f:3500, vol:.16, at:.01});
+      for (let k = 0; k < 5; k++) tone(500 + Math.random()*700, .05, {at:.04 + k*.035 + Math.random()*.02, to:200 + Math.random()*150, vol:.12, type:"triangle"}); },
+    bigsquish(){ tone(90, .3, {to:30, vol:.4, type:"sine"}); noise(.6, {ft:"bandpass", f:1400, fto:120, q:2, vol:.5});
+      for (let k = 0; k < 10; k++) tone(400 + Math.random()*900, .06, {at:.05 + k*.04 + Math.random()*.03, to:150 + Math.random()*200, vol:.12, type:"triangle"}); },
     splat(){ noise(.18, {f:2200, fto:200, vol:.3}); tone(150, .15, {to:60, vol:.2, type:"triangle"}); },
     ding(){ tone(988, .12, {vol:.18}); tone(1319, .35, {at:.09, vol:.18}); },
     door(){ [523,659,784,1047].forEach((f,k) => tone(f, .18, {at:k*.07, vol:.16, type:"pulse50"})); },
