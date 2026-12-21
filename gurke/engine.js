@@ -23,6 +23,9 @@ function runLevel(cv, L, ui){
   const keys = ui.keys, sfx = ui.sfx, CAPE = ui.cape || 0, T = THEMES[L.theme] || THEMES[0];
   const W = L.w || VW, MODE = L.mode || "run";
   const SPD = 2.4, JV = -8.2;
+  /* Superkräfte: Doppelsprung (ab 1-4), Gleiter (mit Cape), Zeitlupe (Teppich), Einmachglas (Extra-Leben) */
+  const PW = ui.powers || {};
+  let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0;
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
   let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
@@ -39,7 +42,8 @@ function runLevel(cv, L, ui){
   function load(){
     fr = 0; G = L.g || .5; gs = 1; wind = 0; slow = 0; PR = []; flash = 0;
     const sx = cpt ? cpt.x : (L.spawn || 20), sy = cpt ? cpt.y : (L.spawnY || FLOOR);
-    P = {x:sx, y:sy - 24, w:16, h:24, vx:0, vy:0, ground:true, face:1, coy:0, on:null, carry:0, bnc:0, sq:0, run:0};
+    P = {x:sx, y:sy - 24, w:16, h:24, vx:0, vy:0, ground:true, face:1, coy:0, on:null, carry:0, bnc:0, sq:0, run:0, dj:1};
+    inv = 0; bt = 0; btN = 3; btCd = 0;
     F = (L.floor || []).map(([a,b,t,y]) => ({x:a, w:b-a, y:y || FLOOR, h:(y && y < FLOOR) ? 10 : 60, t:t || 0, fall:false, vy:0, st:0}));
     (L.roof || []).forEach(([a,b]) => F.push({x:a, w:b-a, y:-20, h:60, t:0, fall:false, vy:0, st:0, roof:1}));
     SP = (L.spikes || []).map(([a,b,t,y]) => ({x:a, w:b-a, t:t || 0, h:t ? 0 : 10, y:y || FLOOR}));
@@ -86,7 +90,11 @@ function runLevel(cv, L, ui){
 
   /* ---------- Tod: weich mit Hüpfer, Drehung, Funken und Kreisblende ---------- */
   function die(why){
-    if (dead || fin || window.__god) return;
+    if (dead || fin || window.__god || inv > 0) return;
+    if (jarSt === 1 && MODE === "run"){ /* das Einmachglas rettet: Glas zerspringt, Gurke hüpft hoch */
+      jarSt = 2; inv = 100; P.y = Math.min(P.y, 236); P.vy = -11.5*gs; P.ground = false; P.on = null; P.bnc = 14; P.dj = 1;
+      emit(P.x + 8, P.y + 12, 26, ["#bfefff","#ffffff","#7ef9ff","#ffd23f"], 3.2, .18, 40); shake(3, 8); flash = 3; sfx("star"); sfx("stomp");
+      float(P.x + 8, P.y - 12, "GLAS GERETTET!", "#7ef9ff", true); if (ui.jar) ui.jar(0); return; }
     dead = 1; deaths++;
     const px = MODE === "car" ? C.x : P.x + (MODE === "fly" ? 17 : 8), py = MODE === "car" ? C.y - 10 : P.y + 12;
     P.dx = px; P.dy = py; P.dvx = (MODE === "car" ? -1.5 : -P.face*1.3); P.dvy = -6.5; P.rot = 0;
@@ -301,11 +309,17 @@ function runLevel(cv, L, ui){
     (L.rpads || []).forEach(([a,b]) => { if (gs < 0 && P.ground && P.x + P.w > a + 4 && P.x < b){ gs = 1; P.ground = false; P.vy = 2; sfx("flip"); emit(P.x + 8, P.y, 10, ["#7ef9ff","#fff"], 2, 0, 20); } });
     (L.gpads || []).forEach(([a,b]) => { if (gs > 0 && P.ground && P.x + P.w > a + 4 && P.x < b){ gs = -1; P.ground = false; P.vy = -2; sfx("flip"); emit(P.x + 8, P.y + 24, 10, ["#7ef9ff","#fff"], 2, 0, 20); } });
     if (keys.J && (P.ground || P.coy > 0) && !P.jl){ P.vy = JV*gs; P.ground = false; P.coy = 0; P.carry = P.on && P.on.go && P.on.x < P.on.x2 ? P.on.sp : (P.on && TK.includes(P.on) ? P.on.dx : 0); P.on = null; P.sq = -6; sfx("jump"); P.jl = 1; }
+    else if (PW.dj && keys.J && !P.jl && !P.ground && P.dj){ P.dj = 0; P.vy = JV*.88*gs; P.sq = -6; P.bnc = 0; sfx("jump"); P.jl = 1; P.spin = 16;
+      emit(P.x + 8, gs > 0 ? P.y + 24 : P.y, 10, ["#ffffff","#7ef9ff","#ffd23f"], 2, .05, 18); }
+    if (P.ground) P.dj = 1;
     if (!keys.J) P.jl = 0;
     if (keys.J && P.ground) P.jl = 0;
     if (!P.ground && P.carry) P.x += P.carry;
     if (P.bnc) P.bnc--; else if (!keys.J && P.vy*gs < -3) P.vy = -3*gs;
     P.vy = Math.max(-10, Math.min(P.vy + G*gs, 10));
+    P.glide = PW.glide && keys.J && !P.ground && P.vy*gs > 1.1 && !P.bnc; if (P.glide){ P.vy = 1.1*gs; if (fr % 4 === 0) PT.push({x:P.x + 8 - P.face*6, y:P.y + (gs > 0 ? 4 : 20), vx:-P.face*.4, vy:-.3*gs, g:0, life:16, max:16, c:"rgba(255,255,255,.7)", s:2}); }
+    if (inv > 0) inv--; if (P.spin > 0) P.spin--;
+    if (JAR && jarSt === 0 && hit(P, {x:JAR.x - 7, y:JAR.y - 9, w:14, h:18})){ jarSt = 1; sfx("clear"); float(JAR.x, JAR.y - 14, "EINMACHGLAS!", "#7ef9ff", true); emit(JAR.x, JAR.y, 12, ["#bfefff","#ffffff"], 2, .05, 24); if (ui.jar) ui.jar(1); }
     if (P.sq < 0) P.sq++; else if (P.sq > 0) P.sq--;
 
     /* bewegte Dinge */
@@ -518,7 +532,11 @@ function runLevel(cv, L, ui){
     if (fr % 3 === 0) PT.push({x:P.x + 2, y:P.y + 24, vx:-1, vy:(Math.random() - .5)*.4, g:0, life:18, max:18, c:["#ffd23f","#ff4f9a","#7ef9ff"][fr % 3], s:2});
     const pb = {x:P.x + 9, y:P.y + 5, w:17, h:17}; /* großzügige Trefferbox */
     if (P.y + 24 > (L.sea || 216)) die("Platsch!");
-    BI.forEach(b => { if (b.dead) return;
+    if (bt > 0) bt--; if (btCd > 0) btCd--;
+    const tf = bt > 0 ? .35 : 1;
+    if (!bt && !btCd && btN > 0 && BI.some(b => b.act && !b.dead && (b.kind === "d" && b.st === 2 || b.kind === "s") && b.x > P.x - 10 && Math.hypot(b.x - P.x - 17, b.y - P.y - 12) < 95)){
+      btN--; bt = 80; btCd = 150; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); }
+    BI.forEach(b => { if (b.dead) return; const ox = b.x, oy = b.y;
       if (!b.act && b.x < cam + VW + 30){ b.act = true; if (Math.random() < .5) sfx("bird"); }
       if (!b.act) return;
       if (b.kind === "w"){ b.x -= b.sp*EASE; b.y = b.y0 + Math.sin(fr*.05 + b.ph)*24; }
@@ -527,6 +545,7 @@ function runLevel(cv, L, ui){
         else if (b.st === 1){ b.x -= b.sp*.3; if (--b.t <= 0){ b.st = 2; const ddx = P.x + 17 - b.x, ddy = P.y + 12 - b.y, d = Math.hypot(ddx, ddy) || 1; b.vx = ddx/d*4.2; b.vy = ddy/d*4.2; } }
         else { b.x += b.vx; b.y += b.vy; } }
       else if (b.kind === "h"){ b.x -= b.sp*.5; b.y += (P.y + 6 - b.y)*.02; }
+      if (tf < 1 && b.act){ b.x = ox + (b.x - ox)*tf; b.y = oy + (b.y - oy)*tf; if (b.kind === "w") b.ph -= .05*(1 - tf); }
       if (hit(pb, {x:b.x - 6, y:b.y - 4, w:12, h:8})) die("Vogel-Attacke!");
       if (b.x < cam - 50 || b.y > 280 || b.y < -60) b.dead = true; });
     TW.forEach(t => { const box = t.hang ? {x:t.x, y:0, w:t.w, h:t.top} : {x:t.x, y:t.top, w:t.w, h:VH - t.top}; if (hit(pb, shrink(box, 1))) die("Bonk!"); });
@@ -724,7 +743,8 @@ function runLevel(cv, L, ui){
     cx.save();
     if (gs < 0){ cx.translate(0, 2*P.y + P.h); cx.scale(1, -1); }
     cx.translate(P.x + 8, P.y + 24); cx.scale(sx, sy); cx.translate(-P.x - 8, -P.y - 24);
-    gurke(P.x, P.y + (P.ground && Math.abs(P.vx) > .5 ? -Math.abs(Math.sin(P.run))*1.5 : 0), P.face, {run:P.ground && Math.abs(P.vx) > .5 ? P.run : 0, v: Math.abs(P.vx)/2.5 + (P.ground ? 0 : .5)});
+    if (P.spin > 0){ cx.translate(P.x + 8, P.y + 12); cx.rotate(P.face*(16 - P.spin)/16*Math.PI*2); cx.translate(-P.x - 8, -P.y - 12); }
+    gurke(P.x, P.y + (P.ground && Math.abs(P.vx) > .5 ? -Math.abs(Math.sin(P.run))*1.5 : 0), P.face, {run:P.ground && Math.abs(P.vx) > .5 ? P.run : 0, v: P.glide ? 1.6 : Math.abs(P.vx)/2.5 + (P.ground ? 0 : .5)});
     cx.restore();
   }
   function drawCar(){
@@ -766,7 +786,17 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "rgba(26,11,46,.55)"; for (let k = 1; k < 10; k++) cx.fillRect(x + Math.round(k*w/10), y + 1, 1, h - 2);
     (L.cps || []).forEach(c => { const cpx = x + Math.round(w*Math.min(1, c[0]/(MODE === "car" ? L.finish : W))); cx.fillStyle = "#3fae4f"; cx.fillRect(cpx, y - 2, 1, h + 4); });
     cx.font = "10px 'Lilita One', sans-serif"; cx.textAlign = "right"; cx.fillStyle = "#ffd23f"; cx.fillText(Math.floor(v*100) + "%", x - 3, y + 7); cx.textAlign = "left"; }
+  function drawJar(){ if (!JAR || jarSt !== 0) return; const x = JAR.x - 6, y = JAR.y - 8 + Math.round(Math.sin(fr*.08)*2);
+    cx.fillStyle = "rgba(126,249,255,.25)"; cx.beginPath(); cx.arc(x + 6, y + 8, 12 + Math.sin(fr*.1)*1.5, 0, 7); cx.fill();
+    cx.fillStyle = "#ffd23f"; cx.fillRect(x + 1, y, 10, 3); cx.fillStyle = "#c79a1a"; cx.fillRect(x + 1, y + 2, 10, 1);
+    cx.fillStyle = "rgba(191,239,255,.85)"; cx.fillRect(x, y + 3, 12, 13); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 5, 4, 9); cx.fillStyle = "#7fd66b"; cx.fillRect(x + 5, y + 6, 1, 6);
+    cx.fillStyle = "rgba(255,255,255,.9)"; cx.fillRect(x + 1, y + 4, 1, 9); }
+  function drawPowHUD(){ let x = 6; const y = 24;
+    if (jarSt === 1){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 16, 18); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 2, y, 8, 2); cx.fillStyle = "rgba(191,239,255,.9)"; cx.fillRect(x + 1, y + 2, 10, 11); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 4, 4, 7); x += 18; }
+    if (MODE === "fly" && !BS || MODE === "fly" && BS){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 34, 18); cx.font = "bold 10px Nunito, sans-serif"; cx.fillStyle = btN ? "#7ef9ff" : "#6a5a8a"; cx.textAlign = "left"; cx.fillText("⏳×" + btN, x, y + 11); }
+    if (bt > 0){ cx.fillStyle = `rgba(126,249,255,${.10 + .05*Math.sin(fr*.3)})`; cx.fillRect(0, 0, VW, VH); cx.strokeStyle = "rgba(126,249,255,.6)"; cx.lineWidth = 3; cx.strokeRect(1.5, 1.5, VW - 3, VH - 3); } }
   function drawHUD(){
+    drawPowHUD();
     drawBazHint();
     if (BS && BS.hp > 0){ const b = BS; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(110, 6, 180, 22); cx.fillStyle = "#3a2a5a"; cx.fillRect(116, 18, 168, 6); cx.fillStyle = b.inv && fr % 6 < 3 ? "#ffffff" : "#ff4f2a"; cx.fillRect(116, 18, 168*b.hp/b.max, 6);
       cx.fillStyle = "#fff"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(b.name, 200, 16);
@@ -795,7 +825,7 @@ function runLevel(cv, L, ui){
     if (MODE === "car") drawTrack(); else drawGround();
     drawSigns(); drawThings(); drawSpikes(); drawDoor();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
-    drawProj(); drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX();
+    drawJar(); drawProj(); if (!(inv > 0 && fr % 6 < 3)) drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX();
     cx.restore();
     drawHUD();
     if (flash > 0){ cx.fillStyle = `rgba(255,255,255,${flash*.08})`; cx.fillRect(0, 0, VW, VH); }
@@ -925,9 +955,14 @@ function runLevel(cv, L, ui){
   }
   function drawPause(){ cx.save(); cx.fillStyle = "rgba(13,5,32,.86)"; cx.fillRect(0, 0, VW, VH); cx.fillStyle = "#ffd23f"; cx.textAlign = "center";
     cx.font = "bold 28px Nunito, sans-serif"; cx.fillText("PAUSE", VW/2, VH/2 - 6); cx.fillStyle = "#fff"; cx.font = "bold 11px Nunito, sans-serif"; cx.fillText("Tippen oder ▶ drücken zum Weiterspielen", VW/2, VH/2 + 18); cx.restore(); }
-  load(); raf = requestAnimationFrame(loop);
+  load();
+  if (PW.jar && MODE === "run" && !L.boss && !L.bonus && !L.roof && !L.water && !L.flip && (L.n || 0) >= 5){ /* Einmachglas auf sicheren Boden um 35 % des Levels legen */
+    const bad = x => (L.spikes || []).some(([a,b]) => x > a - 24 && x < b + 24) || (L.crush || []).some(([a,b]) => x > a - 20 && x < b + 20) || (L.trees || []).some(([t]) => Math.abs(x - t) < 40);
+    for (let d = 0; d < 400 && !JAR; d += 10) for (const x of [W*.35 + d, W*.35 - d]){
+      const f = F.find(f => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12); if (f && !bad(x) && x > 80){ JAR = {x, y:FLOOR - 26}; break; } } }
+  raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get BZ(){ return BZ; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
