@@ -53,6 +53,14 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 .world h3{font-size:1.1rem;color:var(--yellow);display:flex;align-items:center;gap:8px}
 .world h3 small{font-family:var(--body);font-weight:800;color:var(--muted);font-size:.78rem;margin-left:auto}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cape{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;background:rgba(10,4,30,.7);border:2px solid var(--line);color:var(--ink);font-size:.7rem;font-weight:800}
+.cape canvas{width:48px;height:40px;image-rendering:pixelated}
+.cape.on{border-color:var(--yellow);box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+.cape.locked{opacity:.45}.cape.locked b{font-size:1.4rem;line-height:40px}
+@media (min-width:520px){.cgrid{grid-template-columns:repeat(9,1fr)}}
+.capenew{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px;border-radius:14px;border:2px solid var(--yellow);background:rgba(255,210,63,.12);animation:pop .5s}
+.capenew canvas{width:96px;height:64px;image-rendering:pixelated}.capenew b{color:var(--yellow);font-family:var(--display);font-size:1.15rem}.capenew small{color:var(--muted);font-size:.75rem}
 .tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 4px 8px;border-radius:14px;background:rgba(10,4,30,.7);border:2px solid var(--line);color:var(--ink);min-height:92px;text-align:center}
 .tile .no{font-family:var(--display);font-size:1.35rem;line-height:1}
 .tile .nm{font-size:.7rem;font-weight:800;line-height:1.15;color:var(--muted);min-height:2.3em;display:flex;align-items:center}
@@ -182,6 +190,7 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
     <p class="lv" id="rLv"></p>
     <h2 id="rHead">Geschafft!</h2>
     <div id="rBoost" class="boostflash" hidden></div>
+    <div id="rCape" class="capenew" hidden><canvas id="rCapeCv" width="96" height="64"></canvas><b id="rCapeT"></b><small>Schon angezogen. Wechseln kannst du es in der Levelübersicht.</small></div>
     <div class="rows" id="rRows"></div>
     <p class="rec" id="rRec"></p>
     <div class="total"><small>Deine Aura</small><span id="rTotal">0</span></div>
@@ -203,10 +212,10 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=25"></script>
-<script src="audio.js?v=25"></script>
-<script src="engine.js?v=25"></script>
-<script src="levels.js?v=25"></script>
-<script src="app.js?v=25"></script>
+<script src="tracker.js?v=26"></script>
+<script src="audio.js?v=26"></script>
+<script src="engine.js?v=26"></script>
+<script src="levels.js?v=26"></script>
+<script src="app.js?v=26"></script>
 </body>
 </html>

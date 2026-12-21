@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.25"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.26"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -11,6 +11,16 @@ const levelByN = n => n === 33 ? BONUS : LEVELS[n - 1];
 const done = n => !!S.best[n];
 const unlocked = n => ALL || n === 1 || (n === 33 ? done(8) : done(n - 1));
 const total = () => Object.values(S.best).reduce((a, b) => a + b.aura, 0);
+/* Capes: Welt w gibt Cape w, sobald Level w-4 geschafft ist. S.cape = getragenes Cape (0 = keins), sonst das neueste. */
+const ownsCape = w => w >= 1 && w <= 8 && done(w*4);
+const capeCount = () => [1,2,3,4,5,6,7,8].filter(ownsCape).length;
+const wornCape = () => { if (S.cape != null) return ownsCape(S.cape) ? S.cape : 0; for (let w = 8; w >= 1; w--) if (ownsCape(w)) return w; return 0; };
+function capeLoop(cv, id, scale){ /* kleine Vorschau: Gurke mit Cape im Wind */
+  const cx = cv.getContext("2d"); let t = 0, on = true;
+  const f = () => { if (!on || !cv.isConnected) return; t++; cx.clearRect(0, 0, cv.width, cv.height); cx.save(); cx.translate(cv.width/2 - 8*scale + 4*scale, cv.height - 26*scale); cx.scale(scale, scale);
+    if (id) drawCape(cx, 0, 0, 1, id, t, .8); pixGurke(cx, 0, 0, 1, true, true); cx.restore(); requestAnimationFrame(f); };
+  requestAnimationFrame(f); return () => { on = false; };
+}
 const fmt = n => (n > 0 ? "+" : "") + n;
 
 /* ---------- Bildschirme ---------- */
@@ -18,6 +28,16 @@ function show(id){ ["title","map"].forEach(s => $(s).hidden = s !== id); $("mute
 function toTitle(){ show("title"); $("tTotal").textContent = Object.keys(S.best).length ? `✨ ${total()} Aura · ${Object.keys(S.best).filter(k => k !== "33").length}/32 Level` : ""; AU.music("happy"); hero.start(); }
 function toMap(){ hero.stop(); show("map"); renderMap(); AU.music("happy", -2); }
 const songFor = L => [L.boss && L.boss.kind === "koch" ? "chef" : L.boss ? "boss" : L.mode === "fly" ? "fly" : L.mode === "car" ? "cool" : L.world % 2 ? "cool" : "happy", [0, 2, -3, 5, -2, 3, -5, 1, 0][L.world] || 0];
+function renderCapes(){
+  const w0 = wornCape();
+  let h = `<section class="card world capes"><h3>🦸 Capes<small>${capeCount()}/8</small></h3><div class="cgrid">`;
+  h += `<button class="cape ${w0 === 0 ? "on" : ""}" data-c="0" aria-label="Ohne Cape"><canvas width="48" height="40"></canvas><span>Ohne</span></button>`;
+  for (let w = 1; w <= 8; w++){ const own = ownsCape(w);
+    h += own ? `<button class="cape ${w0 === w ? "on" : ""}" data-c="${w}" aria-label="${CAPES[w].name}"><canvas width="48" height="40"></canvas><span>${CAPES[w].name.replace("-Cape", "")}</span></button>`
+             : `<button class="cape locked" disabled aria-label="Gesperrt bis Level ${w}-4"><b>🔒</b><span>nach ${w}-4</span></button>`; }
+  h += `</div></section>`;
+  return h;
+}
 function renderMap(){
   $("mTotal").textContent = total();
   const next = (() => { for (let n = 1; n <= 32; n++) if (!done(n)) return n; return 0; })();
@@ -26,11 +46,13 @@ function renderMap(){
     const sc = b ? `<span class="sc ${b.aura < 0 ? "neg" : ""}">✨ ${fmt(b.aura)}</span>` : lock ? `<span class="sc">🔒</span>` : `<span class="sc" style="color:var(--muted)">${L.mode === "car" ? "🏎️" : L.mode === "fly" ? "🧞" : "▶"}</span>`;
     const badge = b ? (b.deaths === 0 ? "👑" : "✓") : "";
     return `<button class="${cls}" data-n="${n}" ${lock ? "disabled" : ""} aria-label="Level ${L.id} ${L.name}${lock ? ", gesperrt" : ""}"><span class="no">${L.id}</span><span class="nm">${L.name}</span>${sc}${badge ? `<span class="badge">${badge}</span>` : ""}</button>`; };
-  let h = "";
+  let h = capeCount() ? renderCapes() : `<p class="legend">🦸 Besiege den Boss in 1-4 und hol dir dein erstes Cape!</p>`;
   WORLDS.forEach((w, i) => { const ls = LEVELS.slice(i*4, i*4 + 4), cnt = ls.filter(L => done(L.n)).length;
     h += `<section class="card world"><h3>${w.icon} Welt ${i + 1}: ${w.name}<small>${cnt}/4</small></h3><div class="tiles">${ls.map(tile).join("")}</div></section>`; });
   h += `<section class="card world"><h3>🔥 Bonus-Level<small>${unlocked(33) ? "frei" : "nach Welt 2"}</small></h3><div class="tiles" style="grid-template-columns:1fr">${tile(BONUS)}</div></section>`;
   $("worlds").innerHTML = h;
+  $("worlds").querySelectorAll(".cape:not([disabled])").forEach(b => { const id = Number(b.dataset.c); capeLoop(b.querySelector("canvas"), id, 1.4);
+    b.onclick = () => { AU.sfx("click"); S.cape = id; save(); $("worlds").querySelectorAll(".cape").forEach(x => x.classList.toggle("on", x === b)); }; });
   $("worlds").querySelectorAll(".tile:not([disabled])").forEach(b => b.onclick = () => { AU.sfx("click"); play(Number(b.dataset.n)); });
   if (next) setTimeout(() => AU.prepare(...songFor(levelByN(next))), 600); /* Musik fürs nächste Level schon vorbereiten */
   const nx = $("worlds").querySelector(".tile.next"); if (nx) setTimeout(() => nx.scrollIntoView({block:"center", behavior:"smooth"}), 80);
@@ -69,7 +91,7 @@ function play(n){
   if (G) G.stop();
   AU.music(...songFor(L));
   G = runLevel($("cv"), L, {
-    keys, sfx: AU.sfx,
+    keys, sfx: AU.sfx, cape: wornCape(),
     arm: n => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzN").textContent = n ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
     tip: t => { $("gtip").textContent = t; },
     died: d => { setHud(d); const el = $("gDeaths"); el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 160); },
@@ -86,13 +108,18 @@ function win(L, deaths){
   if (G){ G.stop(); G = null; }
   AU.stopMusic();
   const aura = auraFor(L, deaths), prev = S.best[L.n], before = total();
+  const newCape = L.isBoss && !L.bonus && !prev ? L.world + 1 : 0;
+  if (newCape) S.cape = newCape; /* neues Cape gleich anziehen */
   const better = !prev || aura > prev.aura;
   if (better) S.best[L.n] = {aura, deaths: prev ? Math.min(prev.deaths, deaths) : deaths}; else S.best[L.n].deaths = Math.min(prev.deaths, deaths);
   save();
-  if (L.boss && L.boss.kind === "koch") return ending(L, deaths, aura, prev, before);
-  showResult(L, deaths, aura, prev, before);
+  if (L.boss && L.boss.kind === "koch") return ending(L, deaths, aura, prev, before, newCape);
+  showResult(L, deaths, aura, prev, before, newCape);
 }
-function showResult(L, deaths, aura, prev, before){
+let capeStop = null;
+function showResult(L, deaths, aura, prev, before, newCape){
+  if (capeStop) capeStop(); $("rCape").hidden = !newCape;
+  if (newCape){ $("rCapeT").textContent = `${CAPES[newCape].icon} Neues Cape: ${CAPES[newCape].name}!`; capeStop = capeLoop($("rCapeCv"), newCape, 2); setTimeout(() => AU.sfx("star"), 700); }
   $("game").hidden = true; document.body.classList.remove("playing");
   const base = auraBase(L), boost = auraBoost(L), pen = auraPenalty(L);
   $("rLv").textContent = `Level ${L.id} · ${L.name}`;
@@ -122,16 +149,17 @@ function countUp(el, a, b){
   const f = t => { const k = Math.min(1, (t - t0)/dur), v = Math.round(a + (b - a)*(1 - Math.pow(1 - k, 3))); el.textContent = v; if (k < 1) requestAnimationFrame(f); else { el.textContent = b; if (b !== a) AU.sfx(b > a ? "ding" : "pop"); } };
   requestAnimationFrame(f);
 }
-function ending(L, deaths, aura, prev, before){
+function ending(L, deaths, aura, prev, before, newCape){
   $("game").hidden = true; document.body.classList.remove("playing");
   $("ending").hidden = false; $("eTotal").textContent = total();
   confetti(6000); AU.sfx("win"); AU.clear(.6);
   endScene();
-  $("eOk").onclick = () => { $("ending").hidden = true; endScene.stop && endScene.stop(); showResult(L, deaths, aura, prev, before); };
+  $("eOk").onclick = () => { $("ending").hidden = true; endScene.stop && endScene.stop(); showResult(L, deaths, aura, prev, before, newCape); };
 }
 
 /* ---------- Kleine Szenen (Titel und Ende) ---------- */
-function pixGurke(cx, x, y, f, happy){
+function pixGurke(cx, x, y, f, happy, noCape){
+  if (!noCape && wornCape()) drawCape(cx, x, y, f, wornCape(), performance.now()/16, 1);
   const r = (c,a,b,w,h) => { cx.fillStyle = c; cx.fillRect(f > 0 ? x + a : x + 16 - a - w, y + b, w, h); };
   r("#2e8b3d",5,0,6,1); r("#2e8b3d",4,1,8,2); r("#3fae4f",3,3,10,17); r("#2e8b3d",4,20,8,1); r("#7fd66b",5,4,2,14);
   r("#1f6b2c",11,6,1,1); r("#1f6b2c",4,11,1,1); r("#1f6b2c",11,14,1,1); r("#1f6b2c",6,17,1,1);
