@@ -1,5 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
+const VERSION = "1.25"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -199,3 +200,5 @@ $("mute").onclick = $("gMute").onclick = () => { AU.setMuted(!AU.muted); syncMut
 syncMute();
 toTitle();
 if (/[?&]level=(\d+)/.test(location.search)){ const n = Number(/[?&]level=(\d+)/.exec(location.search)[1]); if (n >= 1 && n <= 33 && unlocked(n)) play(n); }
+
+document.querySelectorAll(".vno").forEach(e => { e.textContent = VERSION; });
