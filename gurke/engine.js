@@ -20,7 +20,7 @@ function runLevel(cv, L, ui){
   const cx = cv.getContext("2d");
   const dpr = Math.min(3, window.devicePixelRatio || 1);
   cv.width = VW*dpr; cv.height = VH*dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const keys = ui.keys, sfx = ui.sfx, T = THEMES[L.theme] || THEMES[0];
+  const keys = ui.keys, sfx = ui.sfx, CAPE = ui.cape || 0, T = THEMES[L.theme] || THEMES[0];
   const W = L.w || VW, MODE = L.mode || "run";
   const SPD = 2.4, JV = -8.2;
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
@@ -694,6 +694,7 @@ function runLevel(cv, L, ui){
   /* Gurke, 16 x 24 */
   function gurke(x, y, f, o){
     o = o || {};
+    if (CAPE) drawCape(cx, x, y, f, CAPE, fr, o.v == null ? 1 : o.v);
     const r = (c,a,b,w,h) => { cx.fillStyle = c; cx.fillRect(f > 0 ? x + a : x + 16 - a - w, y + b, w, h); };
     r("#2e8b3d",5,0,6,1); r("#2e8b3d",4,1,8,2); r("#3fae4f",3,3,10,17); r("#2e8b3d",4,20,8,1);
     r("#7fd66b",5,4,2,14);
@@ -717,7 +718,7 @@ function runLevel(cv, L, ui){
     cx.save();
     if (gs < 0){ cx.translate(0, 2*P.y + P.h); cx.scale(1, -1); }
     cx.translate(P.x + 8, P.y + 24); cx.scale(sx, sy); cx.translate(-P.x - 8, -P.y - 24);
-    gurke(P.x, P.y + (P.ground && Math.abs(P.vx) > .5 ? -Math.abs(Math.sin(P.run))*1.5 : 0), P.face, {run:P.ground && Math.abs(P.vx) > .5 ? P.run : 0});
+    gurke(P.x, P.y + (P.ground && Math.abs(P.vx) > .5 ? -Math.abs(Math.sin(P.run))*1.5 : 0), P.face, {run:P.ground && Math.abs(P.vx) > .5 ? P.run : 0, v: Math.abs(P.vx)/2.5 + (P.ground ? 0 : .5)});
     cx.restore();
   }
   function drawCar(){
