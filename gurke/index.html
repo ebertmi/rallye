@@ -109,14 +109,20 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 .dpad button::after{content:"";position:absolute;inset:-22px -7px}
 .dpad button.on{transform:scale(.95);filter:brightness(1.3)}
 @media (min-width:900px) and (hover:hover){.dpad{display:none}}
+/* Quer (Handy und Computer): Spielbild füllt die ganze freie Fläche, das Spiel zeigt dafür mehr von der Welt */
+@media (orientation:landscape){
+  #game{padding:max(6px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));gap:6px}
+  #cv{flex:1 1 0;min-height:0;width:100%;max-width:none;max-height:none;aspect-ratio:auto;border:0;border-radius:6px;box-shadow:none}
+  .gtop,#gtip{max-width:none}
+}
 .keys{color:var(--muted);font-size:.8rem;display:none}
 @media (min-width:900px) and (hover:hover){.keys{display:block}}
 
 
 /* Handy quer: Spielbild füllt den ganzen Bildschirm, Knöpfe liegen halbdurchsichtig im Bild */
 @media (orientation:landscape) and (max-height:560px){
-  #game{padding:0;gap:0;justify-content:center}
-  #cv{width:auto;height:100dvh;max-height:100dvh;max-width:100vw;border:0;border-radius:0;box-shadow:none}
+  #game{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);gap:0;justify-content:center} /* Kerbe aussparen */
+  #cv{flex:none;width:100%;height:100dvh;max-height:100dvh;max-width:none;border:0;border-radius:0;box-shadow:none}
   .gtop{position:absolute;top:max(4px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;max-width:none;z-index:2;pointer-events:none;text-shadow:0 1px 3px #000}
   .gtop button{pointer-events:auto;background:rgba(13,5,32,.45);width:34px;height:34px}
   .gtop b{font-size:.95rem}
@@ -183,7 +189,7 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 
 <!-- Spiel -->
 <div id="game" hidden>
-  <div class="gtop"><button id="gBack" aria-label="Zur Übersicht">✕</button><b id="gName"></b><span class="st" id="gDeaths">💀 0</span><span class="st" id="gAura">✨ 0</span><button id="gPause" aria-label="Pause" style="font-weight:900;letter-spacing:-1px">II</button><button id="gMute" aria-label="Ton an oder aus">🔊</button></div>
+  <div class="gtop"><button id="gBack" aria-label="Zur Übersicht">✕</button><b id="gName"></b><span class="st" id="gDeaths">💀 0</span><span class="st" id="gAura">✨ 0</span><button id="gFull" aria-label="Vollbild" hidden>⛶</button><button id="gPause" aria-label="Pause" style="font-weight:900;letter-spacing:-1px">II</button><button id="gMute" aria-label="Ton an oder aus">🔊</button></div>
   <canvas id="cv" width="400" height="240" aria-label="Spielfeld"></canvas>
   <p id="gtip"></p>
   <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="F" class="df" aria-label="Bazooka feuern" hidden><span id="bzIc">💥</span><i id="bzN"></i></button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
@@ -218,10 +224,10 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=58"></script>
-<script src="audio.js?v=58"></script>
-<script src="engine.js?v=58"></script>
-<script src="levels.js?v=58"></script>
-<script src="app.js?v=58"></script>
+<script src="tracker.js?v=59"></script>
+<script src="audio.js?v=59"></script>
+<script src="engine.js?v=59"></script>
+<script src="levels.js?v=59"></script>
+<script src="app.js?v=59"></script>
 </body>
 </html>

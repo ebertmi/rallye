@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.58"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.59"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -75,6 +75,14 @@ function setPause(v){ if (!G) return; G.setPaused(v); keys.L = keys.R = keys.J =
   document.querySelectorAll(".dpad button").forEach(b => b.classList.remove("on")); }
 function togglePause(){ if (G) setPause(!G.paused); }
 $("gPause").addEventListener("click", e => { e.preventDefault(); AU.sfx("click"); togglePause(); });
+/* Vollbild (Computer, Android). Safari auf dem iPhone kann das für Webseiten nicht, dort bleibt der Knopf weg. */
+{ const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)){ const b = $("gFull"); b.hidden = false;
+    b.addEventListener("click", e => { e.preventDefault(); AU.sfx("click");
+      if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else { const r = req.call(de, {navigationUI:"hide"}); if (r && r.catch) r.catch(() => {}); try { screen.orientation && screen.orientation.lock && screen.orientation.lock("landscape").catch(() => {}); } catch (_) {} } });
+    const upd = () => { b.textContent = fsEl() ? "🗗" : "⛶"; b.setAttribute("aria-label", fsEl() ? "Vollbild beenden" : "Vollbild"); };
+    document.addEventListener("fullscreenchange", upd); document.addEventListener("webkitfullscreenchange", upd); } }
 $("cv").addEventListener("pointerdown", () => { if (G && G.paused) return setPause(false); if (G && G.debug.P && (G.debug.P.baz || (cur && cur.mode === "fly"))){ keys.F = true; setTimeout(() => { keys.F = false; }, 120); } }); /* Bazooka: aufs Spielbild tippen/klicken = Feuer */
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !$("game").hidden) setPause(true); });
 /* iPhone: kein Zoomen/Verschieben durch langes Drücken, Doppeltippen oder Pinch im Spiel */
