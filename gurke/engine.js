@@ -27,7 +27,7 @@ function runLevel(cv, L, ui){
   const PW = ui.powers || {};
   let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0, MEGA = null, megaT = 0, megaAt = 8 + Math.floor(Math.random()*5); /* nach 8–12 Toden taucht die MEGA-GURKE als Hilfe auf */ /* MEGA-GURKE: 3x so groß für 15 s */
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
-  let camY = 0, PK = (L.pickles || []).map(([x,y]) => ({x, y, got:false})), pickles = 0, TRA = (L.tramps || []).map(([x,y]) => ({x, y, sq:0}));
+  let NB = [], camY = 0, PK = (L.pickles || []).map(([x,y]) => ({x, y, got:false})), pickles = 0, TRA = (L.tramps || []).map(([x,y]) => ({x, y, sq:0}));
   let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
   let PT = [], FX = [], SPL = [], SCR = [], KO = null, CF = [], RING = [];
@@ -87,7 +87,12 @@ function runLevel(cv, L, ui){
       if (MEGA && deaths === megaAt) float(MEGA.x, MEGA.y - 26, "HILFE IST DA!", "#7fd66b", true); }
     /* Auto */
     TRK = L.track || null; OB = (L.obst || []).map(([x,kind]) => ({x, kind:kind || "kegel"}));
-    if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0}; }
+    if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0};
+      /* Nitro lädt sich nicht mehr auf: Flaschen kurz vor jeder Lücke und ab und zu dazwischen */
+      NB = []; const segs = TRK || [], end = L.finish || W;
+      for (let i = 0; i < segs.length - 1; i++){ const e = segs[i][segs[i].length - 1][0], nx = segs[i + 1][0][0]; if (nx - e > 40){ const x = e - 140; if (trackY(x) != null) NB.push({x, got:false}); } }
+      for (let x = 350; x < end - 100; x += 40){ if (trackY(x) == null) continue; if (NB.some(b => Math.abs(b.x - x) < 420)) continue; NB.push({x, got:false}); }
+      NB.forEach(b => b.y = trackY(b.x) - 24); }
     /* Teppich */
     BI = (L.birds || []).map(([x,y,kind,sp]) => ({x, y, y0:y, kind:kind || "w", sp:sp || 1.6, act:false, st:0, vx:0, vy:0, dead:false, ph:x*.07}));
     TW = (L.towers || []).map(([x,w,top,hang]) => ({x, w, top, hang:!!hang}));
@@ -571,7 +576,8 @@ function runLevel(cv, L, ui){
       C.vx = Math.min(6.4, C.vx + .13); C.vy -= .25; C.nitro = Math.max(0, C.nitro - 1.6); C.airNit = (C.airNit || 0) + 1.6; C.boost = true;
       if (!C.wasBoost) sfx("nitro"); emit(C.x - 18, C.y - 6, 2, ["#7ef9ff","#ffffff","#4fa8ff","#ffd23f"], 1.2, 0, 16, 3); PT.push({x:C.x - 20, y:C.y - 6, vx:-C.vx*.6 - 2, vy:(Math.random() - .5), g:0, life:12, max:12, c:"#ff9a3c", s:4}); }
     C.wasBoost = C.boost; C.jheld = keys.J;
-    if (C.ground){ C.nitro = Math.min(100, C.nitro + .8); C.airNit = 0; }
+    if (C.ground) C.airNit = 0;
+    NB.forEach(b => { if (!b.got && Math.abs(b.x - C.x) < 22 && Math.abs(b.y - (C.y - 12)) < 26){ b.got = true; C.nitro = Math.min(100, C.nitro + 55); sfx("clear"); emit(b.x, b.y, 14, ["#7ef9ff","#4fa8ff","#ffffff"], 2.5, .05, 24); float(b.x, b.y - 16, "NITRO!", "#7ef9ff", true); } });
     if (C.ground){
       const nx = C.x + C.vx, gy = trackY(nx);
       if (gy === null){ C.ground = false; C.x = nx; C.air = 0; }
@@ -688,6 +694,10 @@ function runLevel(cv, L, ui){
       cx.fillStyle = T.edge; if (f.roof) cx.fillRect(f.x, f.y + f.h - 4, f.w, 4); else cx.fillRect(f.x, f.y, f.w, 4);
       if (f.t === -1 && f.st){ cx.fillStyle = "rgba(255,255,255,.5)"; cx.fillRect(f.x + (fr % 4), f.y, f.w - 3, 2); } });
   }
+  function drawNitroBottles(){ NB.forEach(b => { if (b.got || b.x < cam - 20 || b.x > cam + VW + 20) return; const y = b.y + Math.sin(fr*.1 + b.x)*2;
+      cx.fillStyle = `rgba(126,249,255,${.18 + .1*Math.sin(fr*.2)})`; cx.beginPath(); cx.arc(b.x, y, 12, 0, 7); cx.fill();
+      cx.fillStyle = "#1a5fd0"; cx.fillRect(b.x - 5, y - 7, 10, 15); cx.fillStyle = "#4fa8ff"; cx.fillRect(b.x - 4, y - 6, 3, 13); cx.fillStyle = "#cfd6e0"; cx.fillRect(b.x - 2, y - 11, 4, 4); cx.fillStyle = "#ff4f2a"; cx.fillRect(b.x - 3, y - 12, 6, 2);
+      cx.fillStyle = "#ffffff"; cx.font = "bold 7px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("N", b.x + 1, y + 4); cx.textAlign = "left"; }); }
   function drawTrack(){
     TRK.forEach(s => { cx.fillStyle = T.ground; cx.beginPath(); cx.moveTo(s[0][0], 260); s.forEach(p => cx.lineTo(p[0], p[1])); cx.lineTo(s[s.length - 1][0], 260); cx.closePath(); cx.fill();
       cx.strokeStyle = T.edge; cx.lineWidth = 4; cx.beginPath(); s.forEach((p, i) => i ? cx.lineTo(p[0], p[1] + 2) : cx.moveTo(p[0], p[1] + 2)); cx.stroke();
@@ -948,7 +958,7 @@ function runLevel(cv, L, ui){
     cx.translate(sx, sy);
     drawBG();
     cx.save(); cx.translate(-Math.round(cam*dpr)/dpr, -Math.round(camY*dpr)/dpr); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
-    if (MODE === "car") drawTrack(); else drawGround();
+    if (MODE === "car"){ drawTrack(); drawNitroBottles(); } else drawGround();
     drawSigns(); drawThings(); drawSpikes(); drawDoor(); drawPickles(); drawTramps();
     if (KO && KO.t < 200) drawKORays();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
@@ -1094,6 +1104,6 @@ function runLevel(cv, L, ui){
   raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get SW(){ return SW; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ trackY: x => trackY(x), get SW(){ return SW; }, get NB(){ return NB; }, get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
