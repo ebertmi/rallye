@@ -44,6 +44,7 @@ const AU = (() => {
     land(){ noise(.07, {f:500, vol:.12}); },
     stomp(){ tone(520, .08, {vol:.22}); tone(260, .16, {at:.05, to:620, vol:.2, type:"triangle"}); },
     die(){ tone(660, .5, {to:90, vol:.25, type:"pulse12"}); noise(.25, {f:900, fto:120, vol:.25}); tone(196, .3, {at:.45, vol:.18, type:"triangle", to:150}); },
+    boing(){ tone(160, .28, {to:720, vol:.22, type:"triangle"}); tone(320, .2, {at:.03, to:900, vol:.1, type:"pulse25"}); },
     pups(){ /* kleiner Gurken-Pups: brummige Flatter-Töne mit dumpfem Rauschen */
       for (let k = 0; k < 9; k++) tone(70 + Math.random()*35 + (k < 3 ? 20 : 0), .06, {at:k*.045, to:55 + Math.random()*20, vol:.22, type:k % 2 ? "pulse12" : "sawtooth"});
       noise(.42, {ft:"lowpass", f:380, fto:120, vol:.22}); tone(110, .1, {at:.4, to:170, vol:.12, type:"triangle"}); },
