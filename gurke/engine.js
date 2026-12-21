@@ -394,7 +394,7 @@ function runLevel(cv, L, ui){
     if (b.hp === 1 && !BZ && !P.baz && !b.bzGiven){ b.bzGiven = 1; const left = b.x + b.w/2 > VW/2;
       BZ = {x:left ? 80 : VW - 104, y:MODE === "fly" ? 120 : FLOOR - 16, w:24, h:12, t:0}; sfx("pop"); float(BZ.x + 12, BZ.y - 14, "BAZOOKA!", "#7ef9ff", true); }
     if (BZ){ BZ.t++; const pb = MODE === "fly" ? {x:P.x + 4, y:P.y, w:26, h:26} : {x:P.x - 4, y:P.y - 4, w:P.w + 8, h:P.h + 8};
-      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("clear"); float(P.x + 8, P.y - 10, "Feuer mit 💥!", "#7ef9ff", true); if (ui.arm) ui.arm(3); } }
+      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("clear"); float(P.x + 8, P.y - 10, "BAZOOKA!", "#7ef9ff", true); if (ui.arm) ui.arm(3); } }
     if (P.baz && keys.F && !P.fl && !dead){ P.fl = 1; P.baz--; if (ui.arm) ui.arm(P.baz); const f = MODE === "fly" ? 1 : P.face;
       ROCK.push({x:P.x + (MODE === "fly" ? 30 : f > 0 ? 18 : -10), y:P.y + (MODE === "fly" ? 12 : 9), vx:f*2, f, t:0}); sfx("shoot"); shake(3, 6); P.vx -= f*1.5; }
     if (!keys.F) P.fl = 0;
@@ -404,6 +404,12 @@ function runLevel(cv, L, ui){
     if (P.baz === 0 && !BZ && !ROCK.length && b.hp === 1 && b.bzGiven === 1 && !dead){ b.bzGiven = 2; b.bzWait = 360; }
     if (b.bzGiven === 2 && --b.bzWait <= 0) b.bzGiven = 0;            /* alle Schüsse daneben: nach 6 s kommt eine neue */
   }
+  const TOUCH = matchMedia("(hover: none)").matches;
+  function drawBazHint(){ if (!P || !P.baz || dead || (BS && BS.hp <= 0)) return;
+    const t = TOUCH ? "💥 tippen oder aufs Bild tippen = FEUER" : "FEUER: Taste F, ↓ oder Klick ins Bild" + "  (" + P.baz + "×)";
+    cx.font = "bold 10px Nunito, sans-serif"; const w = cx.measureText(t).width + 14; cx.globalAlpha = .75 + Math.sin(fr*.2)*.25;
+    cx.fillStyle = "rgba(26,11,46,.85)"; cx.fillRect(200 - w/2, 214, w, 16); cx.strokeStyle = "#7ef9ff"; cx.lineWidth = 1; cx.strokeRect(200 - w/2 + .5, 214.5, w - 1, 15);
+    cx.fillStyle = "#7ef9ff"; cx.textAlign = "center"; cx.fillText(t, 200, 226); cx.textAlign = "left"; cx.globalAlpha = 1; }
   function drawBazooka(){
     const tube = (x, y, f) => { cx.fillStyle = "#3f6b2a"; cx.fillRect(x, y, 22*f, 7); cx.fillStyle = "#ffd23f"; cx.fillRect(x + (f > 0 ? 18 : -22), y - 1, 4, 9); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (f > 0 ? 6 : -10), y + 7, 4, 4); };
     if (BZ){ const y = BZ.y + Math.sin(BZ.t*.1)*3; cx.save(); cx.globalAlpha = .35 + .25*Math.sin(BZ.t*.2); cx.fillStyle = "#7ef9ff"; cx.beginPath(); cx.ellipse(BZ.x + 12, y + 4, 20, 12, 0, 0, 7); cx.fill(); cx.restore(); tube(BZ.x, y, 1); }
@@ -761,6 +767,7 @@ function runLevel(cv, L, ui){
     (L.cps || []).forEach(c => { const cpx = x + Math.round(w*Math.min(1, c[0]/(MODE === "car" ? L.finish : W))); cx.fillStyle = "#3fae4f"; cx.fillRect(cpx, y - 2, 1, h + 4); });
     cx.font = "10px 'Lilita One', sans-serif"; cx.textAlign = "right"; cx.fillStyle = "#ffd23f"; cx.fillText(Math.floor(v*100) + "%", x - 3, y + 7); cx.textAlign = "left"; }
   function drawHUD(){
+    drawBazHint();
     if (BS && BS.hp > 0){ const b = BS; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(110, 6, 180, 22); cx.fillStyle = "#3a2a5a"; cx.fillRect(116, 18, 168, 6); cx.fillStyle = b.inv && fr % 6 < 3 ? "#ffffff" : "#ff4f2a"; cx.fillRect(116, 18, 168*b.hp/b.max, 6);
       cx.fillStyle = "#fff"; cx.font = "11px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(b.name, 200, 16);
       if (b.sayT){ const bx = Math.max(60, Math.min(340, b.x + b.w/2)), by = Math.max(46, b.y - 14); cx.font = "bold 10px Nunito, sans-serif"; const w = cx.measureText(b.say).width + 12; cx.fillStyle = "#ffffff"; cx.fillRect(bx - w/2, by - 14, w, 16); cx.beginPath(); cx.moveTo(bx - 4, by + 2); cx.lineTo(bx, by + 7); cx.lineTo(bx + 4, by + 2); cx.fill(); cx.fillStyle = "#1a0b2e"; cx.fillText(b.say, bx, by - 3); } }
