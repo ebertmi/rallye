@@ -619,7 +619,9 @@ function runLevel(cv, L, ui){
           case "fire": cx.globalAlpha = .25 + .15*Math.sin(fr*.1 + i); cx.fillStyle = layer ? "#ff4f2a" : "#7a1a0a"; cx.beginPath(); cx.moveTo(x - 12, base); cx.quadraticCurveTo(x, base - 40 - d.s*50 - Math.sin(fr*.08 + i)*10, x + 12, base); cx.fill(); cx.globalAlpha = 1; break;
         } });
     }
-    if (T.deco === "kitchen"){ cx.fillStyle = "rgba(255,255,255,.05)"; for (let x = ((-cam*.45) % 20 + 20) % 20 - 20; x < VW; x += 20) for (let y = 0; y < FLOOR; y += 20) if (((x + y)/20 | 0) % 2) cx.fillRect(x, y, 20, 20); }
+    if (T.deco === "kitchen"){ /* Fliesen: Muster hängt an der Fliese (Spalte), nicht an der Bildschirmposition, sonst flackert es */
+      cx.fillStyle = "rgba(255,255,255,.05)"; const o = cs*.45, c0 = Math.floor(o/20), x0 = Math.round((c0*20 - o)*dpr)/dpr;
+      for (let c = 0; x0 + c*20 < VW; c++) for (let r = 0; r*20 < FLOOR; r++) if ((c0 + c + r) % 2) cx.fillRect(x0 + c*20, r*20, 20, 20); }
     cx.restore();
   }
   function drawGround(){
