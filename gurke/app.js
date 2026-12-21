@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.52"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.53"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -92,13 +92,13 @@ function play(n){
   const pw = {dj: done(4), glide: wornCape() > 0};
   $("gKeys").textContent = L.mode === "fly" ? "↑ oder Leertaste steigen · ← → vor/zurück · F oder ↓ Zeitlupe (" + (L.boss ? 3 : 4) + "× pro Leben) · P Pause · Esc zur Übersicht"
     : L.mode === "car" ? "→ Gas · ← Bremse · ↑ springen, in der Luft halten = Nitro · P Pause · Esc zur Übersicht"
-    : "← → laufen · ↑ oder Leertaste springen" + (pw.dj ? " · in der Luft nochmal ↑ = Salto" : "") + (pw.glide ? " · ↑ halten beim Fallen = Gleiten" : "") + (L.boss ? " · F = Bazooka" : "") + " · P Pause · Esc zur Übersicht";
+    : "← → laufen · ↑ oder Leertaste springen" + (pw.dj ? " · in der Luft nochmal ↑ = Salto" : "") + (pw.glide ? " · ↑ halten beim Fallen = Gleiten" : "") + (L.boss ? " · F = Bazooka" : "") + (L.tower ? " · ↓ = durch die Plattform fallen" : "") + " · P Pause · Esc zur Übersicht";
   keys.L = keys.R = keys.J = keys.F = false;
   if (G) G.stop();
   AU.music(...songFor(L));
   G = runLevel($("cv"), L, {
     keys, sfx: AU.sfx, cape: wornCape(), powers: {dj: done(4), glide: wornCape() > 0, jar: true},
-    arm: (n, icon) => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzIc").textContent = icon || "💥"; b.setAttribute("aria-label", icon ? "Zeitlupe" : "Bazooka feuern"); $("bzN").textContent = n ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
+    arm: (n, icon) => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzIc").textContent = icon || "💥"; b.setAttribute("aria-label", icon === "⤓" ? "Durch die Plattform fallen" : icon ? "Zeitlupe" : "Bazooka feuern"); $("bzN").textContent = n && icon !== "⤓" ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
     tip: t => { $("gtip").textContent = t; },
     died: d => { setHud(d); const el = $("gDeaths"); el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 160); },
     won: (d, pk) => win(L, d, pk || 0)
