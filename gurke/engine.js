@@ -374,7 +374,7 @@ function runLevel(cv, L, ui){
     P.vy = Math.max(-16, Math.min(P.vy + G*gs, 10)); /* nach oben bis 16 (Trampolin + Doppelsprung), nach unten höchstens 10 */
     P.glide = PW.glide && keys.J && !P.ground && P.vy*gs > 1.1 && !P.bnc; if (P.glide){ P.vy = 1.1*gs; if (fr % 4 === 0) PT.push({x:P.x + 8 - P.face*6, y:P.y + (gs > 0 ? 4 : 20), vx:-P.face*.4, vy:-.3*gs, g:0, life:16, max:16, c:"rgba(255,255,255,.7)", s:2}); }
     if (inv > 0) inv--; if (P.spin > 0) P.spin--;
-    if (MEGA && !MEGA.got && hit(P, {x:MEGA.x - 10, y:MEGA.y - 12, w:20, h:24})){ MEGA.got = true; megaT = 900; P.y -= 48; P.w = 48; P.h = 72; P.vy = -4; P.ground = false;
+    if (MEGA && !MEGA.got && hit(P, {x:MEGA.x - 10, y:MEGA.y - 12, w:20, h:24})){ MEGA.got = true; megaT = 300; P.y -= 48; P.w = 48; P.h = 72; P.vy = -4; P.ground = false;
       sfx("win"); shake(6, 20); flash = 8; emit(P.x + 24, P.y + 36, 40, ["#3fae4f","#7fd66b","#ffd23f","#ffffff"], 4, .1, 40); float(P.x + 24, P.y - 10, "MEGA-GURKE!", "#7fd66b", true); }
     if (megaT > 0 && --megaT === 0){ P.w = 16; P.h = 24; P.y += 48; sfx("flip"); emit(P.x + 8, P.y + 12, 20, ["#3fae4f","#ffffff"], 2.5, .05, 24); float(P.x + 8, P.y - 10, "Wieder klein!", "#fff"); }
     if (JAR && jarSt === 0 && hit(P, {x:JAR.x - 7, y:JAR.y - 9, w:14, h:18})){ jarSt = 1; sfx("clear"); float(JAR.x, JAR.y - 14, "EINMACHGLAS!", "#7ef9ff", true); emit(JAR.x, JAR.y, 12, ["#bfefff","#ffffff"], 2, .05, 24); if (ui.jar) ui.jar(1); }
@@ -944,7 +944,7 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "rgba(191,239,255,.85)"; cx.fillRect(x, y + 3, 12, 13); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 5, 4, 9); cx.fillStyle = "#7fd66b"; cx.fillRect(x + 5, y + 6, 1, 6);
     cx.fillStyle = "rgba(255,255,255,.9)"; cx.fillRect(x + 1, y + 4, 1, 9); }
   function drawPowHUD(){ let x = 6; const y = 24;
-    if (megaT > 0){ const w = 120; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(140, 30, w + 4, 14); cx.fillStyle = "#3fae4f"; cx.fillRect(142, 32, w*megaT/900, 10); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("MEGA-GURKE " + Math.ceil(megaT/60) + " s", 202, 40); cx.textAlign = "left"; }
+    if (megaT > 0){ const w = 120; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(140, 30, w + 4, 14); cx.fillStyle = "#3fae4f"; cx.fillRect(142, 32, w*megaT/300, 10); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("MEGA-GURKE " + Math.ceil(megaT/60) + " s", 202, 40); cx.textAlign = "left"; }
     if (jarSt === 1){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 16, 18); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 2, y, 8, 2); cx.fillStyle = "rgba(191,239,255,.9)"; cx.fillRect(x + 1, y + 2, 10, 11); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 4, 4, 7); x += 18; }
     if (MODE === "fly" && !BS || MODE === "fly" && BS){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 34, 18); cx.font = "bold 10px Nunito, sans-serif"; cx.fillStyle = btN ? "#7ef9ff" : "#6a5a8a"; cx.textAlign = "left"; cx.fillText("⏳×" + btN, x, y + 11); }
     if (bt > 0){ cx.fillStyle = `rgba(126,249,255,${.10 + .05*Math.sin(fr*.3)})`; cx.fillRect(0, 0, VW, VH); cx.strokeStyle = "rgba(126,249,255,.6)"; cx.lineWidth = 3; cx.strokeRect(1.5, 1.5, VW - 3, VH - 3); } }
