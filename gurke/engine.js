@@ -504,6 +504,7 @@ function runLevel(cv, L, ui){
   }
   /* Bazooka: erscheint, wenn der Boss nur noch ein Leben hat. Aufheben, dann mit 💥 (Taste F) feuern. */
   let BZ = null, ROCK = [];
+  const WIPE = () => BS && BS.kind === "prinzessin"; /* bei Evelyn: Abschminktücher statt Bazooka */
   function bossDown(b){ b.hp--; b.inv = 60; sfx("bosshit"); shake(8, 18); flash = 6;
     if (b.hp > 0) float(b.x + b.w/2, b.y - 10, "TREFFER!", "#ffd23f", true);
     if (b.hp <= 0){ b.dead = 220; /* völlig übertriebenes K.O.: Schockwellen, Feuerwerk, Konfetti, Riesen-Schrift */
@@ -512,29 +513,31 @@ function runLevel(cv, L, ui){
       RING.push({x:KO.x, y:KO.y, r:4, max:260, c:"#ffffff", w:6}); shake(14, 40); flash = 12; PR = []; wind = 0; sfx("boom"); sfx("bigsquish"); splat(b.x + b.w/2, b.y + b.h/2, SPLC[b.kind] || SPLC.tomate, true); P.baz = 0; ROCK = []; if (ui.arm) ui.arm(0); } else BOSS[b.kind].hitBy(b); }
   function stepBazooka(){ const b = BS; if (!b || b.hp <= 0) return;
     if (b.hp === 1 && !BZ && !P.baz && !b.bzGiven){ b.bzGiven = 1; const left = b.x + b.w/2 > VW/2;
-      BZ = {x:left ? 80 : VW - 104, y:MODE === "fly" ? 120 : FLOOR - 16, w:24, h:12, t:0}; sfx("pop"); float(BZ.x + 12, BZ.y - 14, "BAZOOKA!", "#7ef9ff", true); }
+      BZ = {x:left ? 80 : VW - 104, y:MODE === "fly" ? 120 : FLOOR - 16, w:24, h:12, t:0}; sfx("pop"); float(Math.max(BZ.x + 12, 90), BZ.y - 14, WIPE() ? "ABSCHMINKTÜCHER!" : "BAZOOKA!", WIPE() ? "#ffb8e0" : "#7ef9ff", true); }
     if (BZ){ BZ.t++; const pb = MODE === "fly" ? {x:P.x + 4, y:P.y, w:26, h:26} : {x:P.x - 4, y:P.y - 4, w:P.w + 8, h:P.h + 8};
-      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("clear"); float(P.x + 8, P.y - 10, "BAZOOKA!", "#7ef9ff", true); if (ui.arm) ui.arm(3); } }
-    if (P.baz && keys.F && !P.fl && !dead){ P.fl = 1; P.baz--; if (ui.arm) ui.arm(P.baz); const f = MODE === "fly" ? 1 : P.face;
-      ROCK.push({x:P.x + (MODE === "fly" ? 30 : f > 0 ? 18 : -10), y:P.y + (MODE === "fly" ? 12 : 9), vx:f*2, f, t:0}); sfx("shoot"); shake(3, 6); P.vx -= f*1.5; }
+      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("clear"); float(P.x + 8, P.y - 10, WIPE() ? "Tücher!" : "BAZOOKA!", WIPE() ? "#ffb8e0" : "#7ef9ff", true); if (ui.arm) ui.arm(3, WIPE() ? "🧻" : undefined); } }
+    if (P.baz && keys.F && !P.fl && !dead){ P.fl = 1; P.baz--; if (ui.arm) ui.arm(P.baz, WIPE() ? "🧻" : undefined); const f = MODE === "fly" ? 1 : P.face;
+      ROCK.push({x:P.x + (MODE === "fly" ? 30 : f > 0 ? 18 : -10), y:P.y + (MODE === "fly" ? 12 : 9), vx:f*2, f, t:0, w:WIPE()}); if (WIPE()){ sfx("jump"); float(P.x + 8, P.y - 8, "Abschminken!", "#ffb8e0"); } else { sfx("shoot"); shake(3, 6); P.vx -= f*1.5; } }
     if (!keys.F) P.fl = 0;
-    ROCK.forEach(r => { r.t++; r.vx = Math.max(-7.5, Math.min(7.5, r.vx + r.f*.35)); r.x += r.vx; if (r.t % 2 === 0) PT.push({x:r.x - r.f*6, y:r.y + 2, vx:-r.f*1.2, vy:(Math.random() - .5)*.6, g:0, life:16, max:16, c:Math.random() < .5 ? "#ff9a3c" : "#ffd23f", s:3});
-      if (!b.dead && b.hp > 0 && hit({x:r.x - 6, y:r.y - 3, w:14, h:8}, {x:b.x, y:b.y, w:b.w, h:b.h})){ r.t = 999; emit(r.x, r.y, 30, ["#ff4f2a","#ffd23f","#ffffff"], 4, .1, 34, 4); if (!b.inv) bossDown(b); else sfx("stomp"); } });
+    ROCK.forEach(r => { r.t++; r.vx = Math.max(-7.5, Math.min(7.5, r.vx + r.f*.35)); r.x += r.vx; if (r.t % 2 === 0) PT.push({x:r.x - r.f*6, y:r.y + 2, vx:-r.f*1.2, vy:(Math.random() - .5)*.6, g:0, life:16, max:16, c:r.w ? (Math.random() < .5 ? "#ffffff" : "#ffb8e0") : Math.random() < .5 ? "#ff9a3c" : "#ffd23f", s:r.w ? 2 : 3});
+      if (!b.dead && b.hp > 0 && hit({x:r.x - 6, y:r.y - 3, w:14, h:8}, {x:b.x, y:b.y, w:b.w, h:b.h})){ r.t = 999; emit(r.x, r.y, 30, r.w ? ["#ffffff","#ffb8e0","#ff4f9a"] : ["#ff4f2a","#ffd23f","#ffffff"], 4, .1, 34, 4); if (r.w) float(b.x + b.w/2, b.y - 24, "Mein Make-up!!", "#ffb8e0", true); if (!b.inv) bossDown(b); else sfx("stomp"); } });
     ROCK = ROCK.filter(r => r.t < 200 && r.x > -30 && r.x < VW + 30);
     if (P.baz === 0 && !BZ && !ROCK.length && b.hp === 1 && b.bzGiven === 1 && !dead){ b.bzGiven = 2; b.bzWait = 360; }
     if (b.bzGiven === 2 && --b.bzWait <= 0) b.bzGiven = 0;            /* alle Schüsse daneben: nach 6 s kommt eine neue */
   }
   const TOUCH = matchMedia("(hover: none)").matches;
   function drawBazHint(){ if (!P || !P.baz || dead || (BS && BS.hp <= 0)) return;
-    const t = TOUCH ? "💥 tippen oder aufs Bild tippen = FEUER" : "FEUER: Taste F, ↓ oder Klick ins Bild" + "  (" + P.baz + "×)";
+    const t = WIPE() ? (TOUCH ? "🧻 tippen oder aufs Bild tippen = Tuch werfen" : "TUCH WERFEN: Taste F, ↓ oder Klick ins Bild" + "  (" + P.baz + "×)") : TOUCH ? "💥 tippen oder aufs Bild tippen = FEUER" : "FEUER: Taste F, ↓ oder Klick ins Bild" + "  (" + P.baz + "×)";
     cx.font = "bold 10px Nunito, sans-serif"; const w = cx.measureText(t).width + 14; cx.globalAlpha = .75 + Math.sin(fr*.2)*.25;
     cx.fillStyle = "rgba(26,11,46,.85)"; cx.fillRect(VW/2 - w/2, 214, w, 16); cx.strokeStyle = "#7ef9ff"; cx.lineWidth = 1; cx.strokeRect(VW/2 - w/2 + .5, 214.5, w - 1, 15);
     cx.fillStyle = "#7ef9ff"; cx.textAlign = "center"; cx.fillText(t, VW/2, 226); cx.textAlign = "left"; cx.globalAlpha = 1; }
   function drawBazooka(){
     const tube = (x, y, f) => { cx.fillStyle = "#3f6b2a"; cx.fillRect(x, y, 22*f, 7); cx.fillStyle = "#ffd23f"; cx.fillRect(x + (f > 0 ? 18 : -22), y - 1, 4, 9); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (f > 0 ? 6 : -10), y + 7, 4, 4); };
-    if (BZ){ const y = BZ.y + Math.sin(BZ.t*.1)*3; cx.save(); cx.globalAlpha = .35 + .25*Math.sin(BZ.t*.2); cx.fillStyle = "#7ef9ff"; cx.beginPath(); cx.ellipse(BZ.x + 12, y + 4, 20, 12, 0, 0, 7); cx.fill(); cx.restore(); tube(BZ.x, y, 1); }
-    if (P.baz && !dead){ const f = MODE === "fly" ? 1 : P.face; tube(MODE === "fly" ? P.x + 14 : P.x + 8 - f*4, MODE === "fly" ? P.y + 9 : P.y + 8, f); }
-    ROCK.forEach(r => { cx.fillStyle = "#cfd6e6"; cx.fillRect(r.x - 6, r.y, 12, 5); cx.fillStyle = "#ff4f2a"; cx.fillRect(r.x + (r.f > 0 ? 6 : -9), r.y - 1, 3, 7); });
+    const pack = (x, y) => { cx.fillStyle = "#ff8ac8"; cx.fillRect(x, y, 18, 10); cx.fillStyle = "#ffffff"; cx.fillRect(x + 5, y - 3, 8, 5); cx.fillRect(x + 2, y + 3, 14, 2); };
+    const w = WIPE();
+    if (BZ){ const y = BZ.y + Math.sin(BZ.t*.1)*3; cx.save(); cx.globalAlpha = .35 + .25*Math.sin(BZ.t*.2); cx.fillStyle = w ? "#ffb8e0" : "#7ef9ff"; cx.beginPath(); cx.ellipse(BZ.x + 12, y + 4, 20, 12, 0, 0, 7); cx.fill(); cx.restore(); if (w) pack(BZ.x + 3, y - 1); else tube(BZ.x, y, 1); }
+    if (P.baz && !dead){ const f = MODE === "fly" ? 1 : P.face; if (w) pack(P.x + (f > 0 ? 12 : -6), P.y + 10); else tube(MODE === "fly" ? P.x + 14 : P.x + 8 - f*4, MODE === "fly" ? P.y + 9 : P.y + 8, f); }
+    ROCK.forEach(r => { if (r.w){ cx.save(); cx.translate(r.x, r.y + 2); cx.rotate(r.t*.35); cx.fillStyle = "#ffffff"; cx.fillRect(-6, -6, 12, 12); cx.fillStyle = "#ffb8e0"; cx.fillRect(-6, -6, 12, 2); cx.fillRect(-2, -1, 4, 4); cx.restore(); return; } cx.fillStyle = "#cfd6e6"; cx.fillRect(r.x - 6, r.y, 12, 5); cx.fillStyle = "#ff4f2a"; cx.fillRect(r.x + (r.f > 0 ? 6 : -9), r.y - 1, 3, 7); });
   }
   function stepBossCommon(){
     const b = BS;
