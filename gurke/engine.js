@@ -349,7 +349,10 @@ function runLevel(cv, L, ui){
     if (L.gpad && gs > 0 && P.ground && P.x + P.w > L.gpad[0] + 4 && P.x < L.gpad[1]){ gs = -1; P.ground = false; P.vy = -2; sfx("flip"); emit(P.x + 8, P.y + 24, 10, ["#7ef9ff","#fff"], 2, 0, 20); }
     (L.rpads || []).forEach(([a,b]) => { if (gs < 0 && P.ground && P.x + P.w > a + 4 && P.x < b){ gs = 1; P.ground = false; P.vy = 2; sfx("flip"); emit(P.x + 8, P.y, 10, ["#7ef9ff","#fff"], 2, 0, 20); } });
     (L.gpads || []).forEach(([a,b]) => { if (gs > 0 && P.ground && P.x + P.w > a + 4 && P.x < b){ gs = -1; P.ground = false; P.vy = -2; sfx("flip"); emit(P.x + 8, P.y + 24, 10, ["#7ef9ff","#fff"], 2, 0, 20); } });
-    if (keys.J && (P.ground || P.coy > 0) && !P.jl){ P.vy = JV*gs; P.ground = false; P.coy = 0; P.carry = P.on && P.on.go && P.on.x < P.on.x2 ? P.on.sp : (P.on && TK.includes(P.on) ? P.on.dx : 0); P.on = null; P.sq = -6; sfx("jump"); P.jl = 1; }
+    if (keys.J && (P.ground || P.coy > 0) && !P.jl){ P.vy = JV*gs; P.ground = false; P.coy = 0; P.carry = P.on && P.on.go && P.on.x < P.on.x2 ? P.on.sp : (P.on && TK.includes(P.on) ? P.on.dx : 0); P.on = null; P.sq = -6; sfx("jump"); P.jl = 1;
+      if (fr - (P.pupsT ?? -9999) > 600 && Math.random() < .07){ P.pupsT = fr; sfx("pups"); /* ab und zu ein kleiner Pups beim Springen */
+        for (let k = 0; k < 14; k++) PT.push({x:P.x + 8 - P.face*7 + (Math.random() - .5)*6, y:(gs > 0 ? P.y + 21 : P.y + 3) + (Math.random() - .5)*4, vx:-P.face*(.2 + Math.random()*.6) + (Math.random() - .5)*.4, vy:(Math.random() - .5)*.4 + .2*gs, g:-.01*gs, life:50 + Math.random()*30, max:80, c:["#b8e07a","#9acd5a","#d8f0a0","#c8e890"][k % 4], s:3 + Math.random()*3});
+        float(Math.max(cam + 75, Math.min(cam + VW - 75, P.x + 8)), P.y - 16, "Upsi! Gurkenduft für euch", "#c8f08a"); } }
     else if (PW.dj && keys.J && !P.jl && !P.ground && P.dj){ P.dj = 0; P.vy = JV*.88*gs; P.sq = -6; P.bnc = 0; sfx("jump"); P.jl = 1; P.spin = 16;
       emit(P.x + 8, gs > 0 ? P.y + 24 : P.y, 10, ["#ffffff","#7ef9ff","#ffd23f"], 2, .05, 18); }
     if (P.ground) P.dj = 1;
