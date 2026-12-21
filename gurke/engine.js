@@ -158,11 +158,11 @@ function runLevel(cv, L, ui){
       draw: drawPanzer
     },
     lebkuchen: { name:"LEBKUCHEN-LORD",
-      init: o => ({x:250, y:FLOOR-56, w:56, h:56, jt:0, kb:0}),
-      upd(b){ const fast = b.max - b.hp, spd = .8 + fast*.45; if (b.kb){ b.x += b.kb; b.kb *= .9; if (Math.abs(b.kb) < .3) b.kb = 0; }
-        if (b.ground){ b.dir = P.x + 8 < b.x + b.w/2 ? -1 : 1; b.x += b.dir*spd; if (++b.jt > 100 - fast*18){ b.jt = 0; b.vy = -7.5 - fast*.3; b.ground = false; } }
-        else { b.vy += .35; b.y += b.vy; b.x += b.dir*spd*1.5; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(4, 10); sfx("land");
-          proj({x:b.x - 4, y:FLOOR - 12, vx:-3 - fast*.3, w:12, h:12, kind:"shock", gnd:"none", life:200}); proj({x:b.x + b.w - 8, y:FLOOR - 12, vx:3 + fast*.3, w:12, h:12, kind:"shock", gnd:"none", life:200}); } }
+      init: o => ({x:250, y:FLOOR-46, w:46, h:46, jt:0, kb:0}),
+      upd(b){ const fast = b.max - b.hp, spd = .65 + fast*.35; if (b.kb){ b.x += b.kb; b.kb *= .9; if (Math.abs(b.kb) < .3) b.kb = 0; }
+        if (b.ground){ b.dir = P.x + 8 < b.x + b.w/2 ? -1 : 1; b.x += b.dir*spd; if (++b.jt > 115 - fast*15){ b.jt = 0; b.vy = -6.2 - fast*.25; b.ground = false; } }
+        else { b.vy += .35; b.y += b.vy; b.x += b.dir*spd*1.3; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(4, 10); sfx("land");
+          proj({x:b.x - 4, y:FLOOR - 12, vx:-2.6 - fast*.25, w:12, h:12, kind:"shock", gnd:"none", life:200}); proj({x:b.x + b.w - 8, y:FLOOR - 12, vx:2.6 + fast*.25, w:12, h:12, kind:"shock", gnd:"none", life:200}); } }
         b.x = Math.max(0, Math.min(VW - b.w, b.x)); },
       weak: () => true,
       hitBy(b){ b.kb = (b.x + b.w/2 > P.x + 8 ? 1 : -1)*4; b.jt = -30; say(b, ["Mein Zuckerguss!","Krümel-Alarm!","Ich bröckle!"][b.max - b.hp - 1] || "Grr!"); },
@@ -810,9 +810,14 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "#fff"; cx.fillRect(x + 18, y, 6, 5); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 18, y + 2, 3, 3); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 17, y - 1, 8, 1);
     cx.restore(); cx.restore(); }
   function drawLebkuchen(b){ if (blink(b)) return; cx.save(); deadFx(b);
-    const x = b.x, y = b.y; cx.fillStyle = "#b5651d"; cx.beginPath(); cx.arc(x + 28, y + 14, 13, 0, 7); cx.fill(); cx.fillRect(x + 12, y + 24, 32, 22); cx.fillRect(x + 2, y + 26, 12, 9); cx.fillRect(x + 42, y + 26, 12, 9); cx.fillRect(x + 12, y + 44, 12, 12); cx.fillRect(x + 32, y + 44, 12, 12);
+    cx.translate(b.x, b.y); cx.scale(46/56, 46/56); const x = 0, y = 0; cx.fillStyle = "#b5651d"; cx.beginPath(); cx.arc(x + 28, y + 14, 13, 0, 7); cx.fill(); cx.fillRect(x + 12, y + 24, 32, 22); cx.fillRect(x + 2, y + 26, 12, 9); cx.fillRect(x + 42, y + 26, 12, 9); cx.fillRect(x + 12, y + 44, 12, 12); cx.fillRect(x + 32, y + 44, 12, 12);
     cx.fillStyle = "#ffffff"; cx.fillRect(x + 21, y + 9, 5, 5); cx.fillRect(x + 31, y + 9, 5, 5); cx.fillRect(x + 4, y + 29, 8, 2); cx.fillRect(x + 44, y + 29, 8, 2); cx.fillRect(x + 12, y + 50, 12, 2); cx.fillRect(x + 32, y + 50, 12, 2);
-    cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 23 + b.dir, y + 11, 2, 3); cx.fillRect(x + 33 + b.dir, y + 11, 2, 3); cx.fillRect(x + 20, y + 6, 7, 2); cx.fillRect(x + 30, y + 6, 7, 2); cx.fillRect(x + 23, y + 19, 11, 2);
+    /* böser Blick: rot glühende Pupillen, V-Brauen, Zackenmaul */
+    cx.fillStyle = fr % 40 < 20 ? "#ff1f1f" : "#ff5a2a"; cx.fillRect(x + 23 + b.dir, y + 10, 2, 3); cx.fillRect(x + 32 + b.dir, y + 10, 2, 3);
+    cx.fillStyle = "#1a0b2e"; cx.beginPath(); cx.moveTo(x + 18, y + 5); cx.lineTo(x + 28, y + 10); cx.lineTo(x + 28, y + 7); cx.lineTo(x + 19, y + 2); cx.fill();
+    cx.beginPath(); cx.moveTo(x + 38, y + 5); cx.lineTo(x + 28, y + 10); cx.lineTo(x + 28, y + 7); cx.lineTo(x + 37, y + 2); cx.fill();
+    cx.fillRect(x + 20, y + 18, 16, 5); cx.fillStyle = "#ffffff"; for (let k = 0; k < 4; k++){ cx.beginPath(); cx.moveTo(x + 21 + k*4, y + 18); cx.lineTo(x + 23 + k*4, y + 21); cx.lineTo(x + 25 + k*4, y + 18); cx.fill(); }
+    cx.fillStyle = "#8a4a14"; cx.fillRect(x + 19, y + 16, 2, 2); cx.fillRect(x + 35, y + 16, 2, 2);
     cx.fillStyle = "#ff4f9a"; [30,37,44].forEach(yy => { cx.beginPath(); cx.arc(x + 28, y + yy, 2.5, 0, 7); cx.fill(); });
     cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.moveTo(x + 16, y + 2); cx.lineTo(x + 18, y - 10); cx.lineTo(x + 23, y - 3); cx.lineTo(x + 28, y - 12); cx.lineTo(x + 33, y - 3); cx.lineTo(x + 38, y - 10); cx.lineTo(x + 40, y + 2); cx.fill(); cx.restore(); }
   function drawTomate(b){ if (blink(b)) return; cx.save(); deadFx(b); const x = b.x, y = b.y, sq = b.sq ? 1 + b.sq/30 : (b.ground ? 1 : .9);
