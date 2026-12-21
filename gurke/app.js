@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.63"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.64"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";

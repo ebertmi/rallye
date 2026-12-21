@@ -109,7 +109,7 @@ const LEVELS = [
     crush:[[200,240,168],[460,500,440],[700,740,760,1],[400,435,450,2],[160,195,215,3]], trees:[[880,2]], foes:[[380,312,450,.8,"knoblauch"]],
     door:{x:960,y:200,hops:[[">",900,640,200],["near",60,300,200],["near",60,40,200]], cp:[1,2]}, /* Tür hüpft Stück für Stück zurück zum Anfang, jedes Mal kommen neue Fallen dazu */
     tip:"Alles, was ihr gelernt habt. Und noch ein bisschen mehr." },
-  { name:"Wurst-Regen", w:1100,
+  { name:"Wurst-Regen", w:1100, throwRange:150, throwSlow:1.25,
     floor:[[0,240],[240,280,222],[280,400],[450,800],[850,900,-1],[900,1100]], plats:[[300,140,60],[620,140,60],[950,140,60]], crush:[[180,220,160]], spikes:[[720,742,705]],
     throwers:[[322,140,60,0],[642,140,55,20],[972,140,50,40]], foes:[[520,470,600,.8,"igel"],[900,860,940,.7]],
     cps:[[460]], door:{x:1060,y:200}, tip:"Willi zielt dahin, wo ihr gleich seid. Tempo wechseln und springen!" },

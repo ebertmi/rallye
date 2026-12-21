@@ -75,7 +75,7 @@ function runLevel(cv, L, ui){
     MP = (L.mps || []).map(([x,y,w,ax,ay,per,ph]) => ({cx:x, cy:y, x, y, w, h:14, ax, ay, per, ph, st:0, gone:0, crumble:1}))
       .concat((L.plats || []).map(([x,y,w,ax,ay,per,ph]) => ({cx:x, cy:y, x, y, w, h:10, ax:ax||0, ay:ay||0, per:per||100, ph:ph||0, st:0, gone:0, crumble:0})));
     FL = (L.flames || []).map(([x,dir,len,per,on,ph,y]) => ({x, dir, len, per, on, ph, y:y || FLOOR}));
-    TH = (L.throwers || []).map(([x,y,every,ph]) => ({x, y, every:Math.round(every/EASE), ph:ph || 0, arm:0}));
+    TH = (L.throwers || []).map(([x,y,every,ph]) => ({x, y, every:Math.round(every*(L.throwSlow || 1)/EASE), ph:ph || 0, arm:0}));
     TK = (L.tanks || []).map(([x,w,a,b,sp,every]) => ({x, y:FLOOR-24, w, h:24, a, b, sp, every, dir:-1, n:0, pause:0, face:-1, dx:0}));
     FO = (L.foes || []).map(([x,a,b,sp,kind,y]) => ({x, a, b, sp, kind:kind || "zwiebel", y:(y || FLOOR), dir:-1, dead:0, w:kind === "biene" ? 16 : kind === "tomatino" ? 14 : 18, h:kind === "biene" ? 14 : kind === "tomatino" ? 14 : 18, ph:x*.1}));
     TRS = []; (L.trees || []).forEach(([x,n,regrow,ahead]) => {
@@ -407,8 +407,8 @@ function runLevel(cv, L, ui){
     MP.forEach(m => { if (m.gone){ if (--m.gone === 0) m.st = 0; return; }
       const a = Math.sin(fr*2*Math.PI/m.per + m.ph), nx = m.cx + m.ax*a, ny = m.cy + m.ay*a, dx = nx - m.x, dy = ny - m.y; m.x = nx; m.y = ny;
       if (P.on === m){ P.x += dx; P.y += dy; if (m.crumble && ++m.st > 38){ m.gone = 80; P.on = null; P.ground = false; sfx("splat"); emit(m.x + m.w/2, m.y + 6, 12, ["#e8323c","#ff8a8a"], 2, .2, 25); } } });
-    TH.forEach(t => { if (t.arm) t.arm--; if ((fr + t.ph) % t.every === 0 && fr > 20 && t.x > cam + 4 && t.x < cam + VW - 4){ /* nur wenn der Werfer im Bild ist */ t.arm = 12; const tt = 40 + Math.floor(Math.random()*20), sx = t.x - 2, sy = t.y - 20;
-        const tx = P.x + 8 + P.vx*tt*.85, ty = FLOOR - 10, g = .2; proj({x:sx, y:sy, vx:(tx - sx)/tt, vy:(ty - sy - .5*g*tt*tt)/tt, g, kind:"wurst", vr:.3, w:12, h:7}); sfx("throw"); } });
+    TH.forEach(t => { if (t.arm) t.arm--; if ((fr + t.ph) % t.every === 0 && fr > 20 && t.x > cam + 4 && t.x < cam + VW - 4 && Math.abs(P.x + 8 - t.x) < (L.throwRange || 9999)){ /* nur wenn der Werfer im Bild ist (und, falls begrenzt, nah genug) */ t.arm = 12; const tt = 40 + Math.floor(Math.random()*20), sx = t.x - 2, sy = t.y - 20;
+        const rg = L.throwRange || 9999, tx = Math.max(t.x - rg, Math.min(t.x + rg, P.x + 8 + P.vx*tt*.85)), ty = FLOOR - 10, g = .2; proj({x:sx, y:sy, vx:(tx - sx)/tt, vy:(ty - sy - .5*g*tt*tt)/tt, g, kind:"wurst", vr:.3, w:12, h:7}); sfx("throw"); } });
     DR.forEach(d => { if ((fr + d.ph) % d.every === 0 && d.x > cam - 20 && d.x < cam + VW + 20) proj({x:d.x - 9, y:-30, g:0, w:18, h:14, kind:L.dropKind || "topf", gnd:"die", warn:36}); });
     const solidAt = (x, y) => F.some(f => !f.fall && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
     FO.forEach(o => { if (o.dead){ o.dead++; return; }
