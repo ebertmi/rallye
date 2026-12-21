@@ -555,11 +555,11 @@ function runLevel(cv, L, ui){
     if (T.deco === "city" || T.deco === "sea"){ cx.fillStyle = "#ff4fa3"; cx.globalAlpha = .35; cx.beginPath(); cx.arc(200, 170, 70, Math.PI, 0); cx.fill(); cx.globalAlpha = 1; }
     for (let layer = 0; layer < 2; layer++){
       const off = layer ? near : far; cx.fillStyle = layer ? T.near : T.far;
-      DECO.forEach((d, i) => { if (i % 2 !== layer) return; const span = Math.max(W, 800)*(layer ? .45 : .2) + VW + 200, x = ((d.x*(layer ? .45 : .2) + off) % span + span) % span - 100, base = FLOOR + 10;
+      DECO.forEach((d, i) => { if (i % 2 !== layer) return; const span = Math.max(W, 800)*(layer ? .45 : .2) + VW + 200, x = Math.round((((d.x*(layer ? .45 : .2) + off) % span + span) % span - 100)*dpr)/dpr, base = FLOOR + 10; /* auf Gerätepixel runden, sonst flimmert es */
         switch (T.deco){
           case "hills": cx.beginPath(); cx.arc(x, base, 40 + d.s*50, Math.PI, 0); cx.fill(); break;
           case "trees": cx.fillRect(x - 3, base - 40 - d.s*20, 6, 50); cx.beginPath(); cx.arc(x, base - 50 - d.s*20, 16 + d.s*10, 0, 7); cx.fill(); break;
-          case "city": { const h = 40 + d.s*90, w = 24 + d.t*20; cx.fillRect(x, base - h, w, h); if (layer){ cx.fillStyle = "rgba(126,249,255,.5)"; for (let wy = base - h + 6; wy < base - 10; wy += 10) for (let wx = x + 4; wx < x + w - 4; wx += 8) if ((wx*7 + wy*3) % 5 < 2) cx.fillRect(wx, wy, 3, 4); cx.fillStyle = T.near; } break; }
+          case "city": { const h = 40 + d.s*90, w = 24 + d.t*20; cx.fillRect(x, base - h, w, h); if (layer){ cx.fillStyle = "rgba(126,249,255,.5)"; for (let r = 0, wy = base - h + 6; wy < base - 10; r++, wy += 10) for (let c = 0, wx = x + 4; wx < x + w - 4; c++, wx += 8) if ((c*7 + r*3 + i) % 5 < 2) cx.fillRect(wx, wy, 3, 4); /* Fenstermuster hängt am Haus, nicht an der Bildschirmposition */ cx.fillStyle = T.near; } break; }
           case "sea": if (layer){ cx.fillRect(x, base - 30, 30, 12); cx.fillRect(x + 12, base - 54, 3, 24); cx.beginPath(); cx.moveTo(x + 15, base - 54); cx.lineTo(x + 32, base - 34); cx.lineTo(x + 15, base - 34); cx.fill(); } else { cx.fillRect(x, base - 20 - d.s*30, 50, 40); } break;
           case "dunes": cx.beginPath(); cx.ellipse(x, base, 70 + d.s*40, 26 + d.s*26, 0, Math.PI, 0); cx.fill(); if (layer && d.t > .6){ cx.fillRect(x, base - 60, 5, 40); cx.fillRect(x - 8, base - 50, 8, 4); cx.fillRect(x - 8, base - 58, 4, 10); cx.fillRect(x + 5, base - 46, 8, 4); cx.fillRect(x + 9, base - 54, 4, 10); } break;
           case "clouds": cx.globalAlpha = layer ? .9 : .6; cx.fillStyle = "#ffffff"; const cy = 30 + d.t*120; cx.beginPath(); cx.arc(x, cy, 14 + d.s*10, 0, 7); cx.arc(x + 18, cy - 6, 18 + d.s*10, 0, 7); cx.arc(x + 36, cy, 14 + d.s*8, 0, 7); cx.fill(); cx.globalAlpha = 1; break;
