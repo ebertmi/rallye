@@ -134,7 +134,7 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
   .dpad button[data-k=R]{left:calc(max(14px,env(safe-area-inset-left)) + min(20vh,96px) + 16px)}
   .dpad button[data-k=L]::after,.dpad button[data-k=R]::after{inset:-26px -8px}
   .dpad .dj{right:max(18px,env(safe-area-inset-right));width:min(24vh,112px);height:min(24vh,112px);background:rgba(255,79,154,.5);border-color:rgba(255,210,63,.7)}
-  .dpad .df{right:calc(max(18px,env(safe-area-inset-right)) + min(24vh,112px) + 18px);width:min(19vh,92px);height:min(19vh,92px);background:rgba(42,122,58,.6)}
+  .dpad .df{position:absolute;flex:none;right:calc(max(18px,env(safe-area-inset-right)) + min(24vh,112px) + 18px);width:min(19vh,92px);height:min(19vh,92px);background:rgba(42,122,58,.6)} /* neben dem Sprung-Knopf, nicht als Ellipse oben */
   .dpad button::after{inset:-26px}
   .keys{display:none!important}
 }
@@ -224,10 +224,10 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=64"></script>
-<script src="audio.js?v=64"></script>
-<script src="engine.js?v=64"></script>
-<script src="levels.js?v=64"></script>
-<script src="app.js?v=64"></script>
+<script src="tracker.js?v=65"></script>
+<script src="audio.js?v=65"></script>
+<script src="engine.js?v=65"></script>
+<script src="levels.js?v=65"></script>
+<script src="app.js?v=65"></script>
 </body>
 </html>

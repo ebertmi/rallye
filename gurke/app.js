@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.64"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.65"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -77,6 +77,9 @@ function togglePause(){ if (G) setPause(!G.paused); }
 $("gPause").addEventListener("click", e => { e.preventDefault(); AU.sfx("click"); togglePause(); });
 /* Vollbild (Computer, Android). Safari auf dem iPhone kann das für Webseiten nicht, dort bleibt der Knopf weg. */
 { const de = document.documentElement, req = de.requestFullscreen || de.webkitRequestFullscreen, fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
+  if (!(req && (document.fullscreenEnabled || document.webkitFullscreenEnabled))){ const b = $("gFull"); b.hidden = false; /* iPhone: kein Vollbild für Webseiten – Knopf erklärt den Weg über den Home-Bildschirm */
+    if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) b.hidden = true;
+    b.addEventListener("click", e => { e.preventDefault(); AU.sfx("click"); setPause(true); $("gtip").textContent = "Vollbild auf dem iPhone: In Safari auf Teilen ⬆︎ tippen → „Zum Home-Bildschirm“. Dann startet das Spiel ohne Leisten."; }); }
   if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)){ const b = $("gFull"); b.hidden = false;
     b.addEventListener("click", e => { e.preventDefault(); AU.sfx("click");
       if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
