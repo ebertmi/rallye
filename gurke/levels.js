@@ -144,7 +144,7 @@ const LEVELS = [
   { name:"Alles auf einmal", w:1500,
     floor:[[0,320],[380,700],[760,1100],[1160,1260],[1260,1300,1240],[1300,1500]], plats:[[970,140,60]], crush:[[262,300,244]], mps:[[1130,175,24,0,10,80,0]],
     trees:[[200,3,120]], saws:[[520,188,12,50,0,110,0]], flames:[[620,"up",70,96,.45,0],[880,"up",70,96,.45,40]],
-    foes:[[460,400,500,.8,"igel"],[820,770,860,.9],[1300,1200,1420,1,"biene"]], throwers:[[992,140,55,0]], spikes:[[1440,1460],[1190,1210,1176]],
+    foes:[[460,400,500,.8,"igel"],[820,770,860,.9],[1300,1200,1420,1,"biene"]], throwers:[[992,140,55,0]], throwRange:150, throwSlow:1.25, spikes:[[1440,1460],[1190,1210,1176]],
     cps:[[770]], door:{x:1475,y:200}, tip:"Ein Hindernis nach dem anderen. Lieber kurz warten als zu früh springen." },
   { name:"Die Flucht", w:2000, chase:1.15, chaser:"evelyn", hello:"Lauf! Passenger Princess Evelyn will dich knuddeln!", dropKind:"becher",
     floor:[[0,400],[450,700],[760,1000],[1000,1050,980],[1050,1300],[1360,1420],[1420,1460,1400],[1460,1700],[1750,2000]],
