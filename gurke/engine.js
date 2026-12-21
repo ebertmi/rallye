@@ -681,7 +681,8 @@ function runLevel(cv, L, ui){
     P.x = Math.max(cam + 2, Math.min(cam + VW - 36, P.x));
     if (fr % 3 === 0) PT.push({x:P.x + 2, y:P.y + 24, vx:-1, vy:(Math.random() - .5)*.4, g:0, life:18, max:18, c:["#ffd23f","#ff4f9a","#7ef9ff"][fr % 3], s:2});
     const pb = {x:P.x + 9, y:P.y + 5, w:17, h:17}; /* großzügige Trefferbox */
-    if (P.y + 24 > (L.sea || 216)) die("Platsch!");
+    if (BS && BS.hp <= 0 && P.y + 30 > (L.sea || 216)){ P.y = (L.sea || 216) - 30; if (P.vy > 0) P.vy = 0; }
+    else if (P.y + 24 > (L.sea || 216)) die("Platsch!"); /* Boss besiegt: Boden wird fest */
     if (bt > 0) bt--; if (btCd > 0) btCd--;
     if (keys.F && !P.fk && !P.baz && !bt && btN > 0){ btN--; bt = 90; btCd = 60; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); if (ui.arm) ui.arm(btN, "⏳"); } /* von Hand: F, ↓ oder ⏳-Knopf */
     P.fk = keys.F;
@@ -821,6 +822,7 @@ function runLevel(cv, L, ui){
     CPS.forEach(c => { cx.fillStyle = "#cfd6e6"; cx.fillRect(c.x, c.y - 40, 2, 40); cx.fillStyle = c.on ? "#7fd66b" : "#ff4f9a"; cx.beginPath(); cx.moveTo(c.x + 2, c.y - 40); cx.lineTo(c.x + 18 + Math.sin(fr*.2)*2, c.y - 34); cx.lineTo(c.x + 2, c.y - 28); cx.fill(); if (c.on){ cx.fillStyle = "#fff"; cx.font = "bold 7px sans-serif"; cx.fillText("✓", c.x + 4, c.y - 31); } });
     /* Teppich-Welt */
     if (MODE === "fly"){ cx.fillStyle = L.seaColor || "#1f6fd1"; cx.fillRect(cam, L.sea || 216, VW, 40); cx.fillStyle = "#7ef9ff"; for (let x = Math.floor(cam/24)*24 - 24; x < cam + VW + 24; x += 24){ const o = (fr*.6) % 24; cx.beginPath(); cx.arc(x + o, (L.sea || 216) + 2, 7, Math.PI, 0); cx.fill(); }
+      if (BS && BS.hp <= 0){ const sy = (L.sea || 216) - 6; cx.fillStyle = "#4fae5a"; cx.fillRect(cam, sy, VW, 46); cx.fillStyle = "#ffd23f"; cx.fillRect(cam, sy, VW, 3); } /* Boss besiegt: Wasser wird zu festem Boden */
       TW.forEach(t => { if (t.x + t.w < cam - 10 || t.x > cam + VW + 10) return; cx.fillStyle = T.ground; if (t.hang){ cx.fillRect(t.x, 0, t.w, t.top); cx.fillStyle = T.edge; cx.fillRect(t.x, t.top - 4, t.w, 4); cx.fillStyle = "#e8e8ff"; for (let x = t.x; x < t.x + t.w - 1; x += 8){ cx.beginPath(); cx.moveTo(x, t.top); cx.lineTo(x + 4, t.top + 7); cx.lineTo(x + 8, t.top); cx.fill(); } }
         else { cx.fillRect(t.x, t.top, t.w, VH - t.top); cx.fillStyle = T.edge; cx.fillRect(t.x - 3, t.top, t.w + 6, 5); cx.fillStyle = "rgba(0,0,0,.2)"; for (let y = t.top + 12; y < VH; y += 14) cx.fillRect(t.x + 4, y, t.w - 8, 4); } });
       BI.forEach(b => { if (!b.act || b.dead) return; drawBird(b); });
