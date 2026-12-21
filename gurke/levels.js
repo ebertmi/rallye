@@ -23,6 +23,7 @@ const LEVELS = [
 
   /* ---------- Welt 2: Obstwiese ---------- */
   { name:"Apfelbäume", w:1100,
+    signs:[[40,"Neu: Salto! ⤒ ⤒"]],
     floor:[[0,160],[160,210,128],[210,400],[400,445,378],[445,600],[600,650,-1],[650,820],[820,870,796],[870,1100]], trees:[[95,3],[310,3],[520,4],[735,3],[960,3]], crush:[[250,290,232]], spikes:[[690,712,676],[905,925,890]], foes:[[1010,970,1070,.7]],
     door:{x:1060,y:200}, tip:"Bleibt stehen, wenn ein Apfel wackelt! Und traut dem Boden nicht." },
   { name:"Wackeltreppe", w:800,
