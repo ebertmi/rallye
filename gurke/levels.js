@@ -93,7 +93,7 @@ const LEVELS = [
     tower:-1030,
     foes:[[200,150,226,.6,"tomatino",-30],[330,290,366,.7,"tomatino",-255],[230,180,266,.7,"tomatino",-395],[240,190,276,.8,"tomatino",-575],[250,220,286,.8,"tomatino",-840]],
     tramps:[[80,-165],[360,-440],[100,-710]], pickles:[[100,-5],[320,-95],[70,-370],[235,-505],[350,-640],[225,-775],[150,-920]], cps:[[110,-165],[120,-530]],
-    door:{x:40,y:-880,hops:[["near",60,340,-800]]}, tip:"Über die Tomaten, dann ganz nach oben! Trampoline schleudern euch hoch, Essiggürkchen bringen Aura." },
+    jarAt:[205,-120], door:{x:40,y:-880,hops:[["near",60,374,200]]}, tip:"Über die Tomaten, dann ganz nach oben! Trampoline schleudern euch hoch, Essiggürkchen bringen Aura." },
   { name:"Säge-Bot 3000", boss:{kind:"saege", hp:3}, floor:[[0,400]], door:{x:190,y:200},
     hello:"MINI-BOSS!", tip:"Über den Säge-Bot springen! Kracht er gegen die Wand, ist er benommen – dann drauf!" },
 

@@ -1085,6 +1085,7 @@ function runLevel(cv, L, ui){
     cx.font = "bold 28px Nunito, sans-serif"; cx.fillText("PAUSE", VW/2, VH/2 - 6); cx.fillStyle = "#fff"; cx.font = "bold 11px Nunito, sans-serif"; cx.fillText("Tippen oder ▶ drücken zum Weiterspielen", VW/2, VH/2 + 18); cx.restore(); }
   load();
   if (PW.jar && MODE === "run" && !L.boss && !L.bonus && !L.roof && !L.water && !L.flip && (L.n || 0) >= 5){ /* Einmachglas auf sicheren Boden um 35 % des Levels legen */
+    if (L.jarAt) JAR = {x:L.jarAt[0], y:L.jarAt[1] - 26};
     const bad = x => (L.spikes || []).some(([a,b]) => x > a - 24 && x < b + 24) || (L.crush || []).some(([a,b]) => x > a - 20 && x < b + 20) || (L.trees || []).some(([t]) => Math.abs(x - t) < 40);
     for (let d = 0; d < 400 && !JAR; d += 10) for (const x of [W*.35 + d, W*.35 - d]){
       const f = F.find(f => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12); if (f && !bad(x) && x > 80){ JAR = {x, y:FLOOR - 26}; break; } } }
