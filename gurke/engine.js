@@ -25,7 +25,7 @@ function runLevel(cv, L, ui){
   const SPD = 2.4, JV = -8.2;
   /* Superkräfte: Doppelsprung (ab 1-4), Gleiter (mit Cape), Zeitlupe (Teppich), Einmachglas (Extra-Leben) */
   const PW = ui.powers || {};
-  let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0, MEGA = null, megaT = 0; /* MEGA-GURKE: 3x so groß für 15 s */
+  let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0, MEGA = null, megaT = 0, megaAt = 8 + Math.floor(Math.random()*5); /* nach 8–12 Toden taucht die MEGA-GURKE als Hilfe auf */ /* MEGA-GURKE: 3x so groß für 15 s */
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
   let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
@@ -79,6 +79,10 @@ function runLevel(cv, L, ui){
     CPS = (L.cps || []).map(([x,y]) => ({x, y:y || FLOOR, on:cpt && cpt.x >= x}));
     D = L.door ? {x:L.door.x, y:L.door.y, hops:(L.door.hops || (L.door.run ? [[">", L.door.run, L.door.to, L.door.y]] : [])).map(h => h.slice()), moving:false, moved:0, tx:0, ty:0} : null;
     BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(MODE === "fly" ? btN : 0, MODE === "fly" ? "⏳" : undefined);
+    if (MODE === "run" && !L.roof && !L.water && deaths >= megaAt && !(MEGA && L.mega)){ /* Hilfe nach vielen Toden: kurz vor der Gurke auf sicherem Boden */
+      MEGA = null; for (const d of [60, 90, 40, 120, 30, 150]){ const x = P.x + 8 + d; const f = F.find(f => !f.t && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
+        if (f && !(L.spikes || []).some(([a,b]) => x > a - 16 && x < b + 16)){ MEGA = {x, y:FLOOR - 30, got:false}; break; } }
+      if (MEGA && deaths === megaAt) float(MEGA.x, MEGA.y - 26, "HILFE IST DA!", "#7fd66b", true); }
     /* Auto */
     TRK = L.track || null; OB = (L.obst || []).map(([x,kind]) => ({x, kind:kind || "kegel"}));
     if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0}; }
@@ -1005,6 +1009,6 @@ function runLevel(cv, L, ui){
   raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get MEGA(){ return MEGA; }, get deaths(){ return deaths; }, get megaAt(){ return megaAt; }, get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
