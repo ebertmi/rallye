@@ -7,11 +7,11 @@ const WORLDS = [
 ];
 const LEVELS = [
   /* ---------- Welt 1: Gemüsegarten ---------- */
-  { name:"Los geht's!", w:1000, hello:"Laufen mit ◀ ▶, springen mit ⤒",
-    floor:[[0,280],[330,560],[600,1000]], plats:[[420,150,50]], foes:[[400,340,550,.6],[700,620,900,.7]],
-    signs:[[70,"◀ ▶ laufen"],[190,"⤒ springen"],[262,"Lücke? Drüber!"],[370,"Zwiebel? Draufspringen!"],[580,"Lang drücken = hoch"],[740,"Vorsicht, Decke!"],[905,"Ab zur Tür ▶"]],
-    crush:[[790,830,735]], trees:[[860,2]],
-    door:{x:960,y:200}, tip:"Springt den Zwiebeln auf den Kopf! Und Äpfel fallen gern." },
+  { name:"Los geht's!", w:1600, hello:"Laufen mit ◀ ▶, springen mit ⤒",
+    floor:[[0,420],[470,960],[1010,1600]], plats:[[880,150,50]], foes:[[640,560,760,.6],[1120,1050,1200,.7]],
+    signs:[[70,"◀ ▶ laufen"],[250,"⤒ springen"],[375,"Lücke? Drüber!"],[530,"Zwiebel? Draufspringen!"],[820,"Lang drücken = hoch"],[1235,"Vorsicht, Decke!"],[1390,"Apfel? Kurz warten!"],[1500,"Ab zur Tür ▶"]],
+    crush:[[1305,1345,1255]], trees:[[1450,2]],
+    door:{x:1560,y:200}, tip:"Springt den Zwiebeln auf den Kopf! Und Äpfel fallen gern." },
   { name:"Ganz einfach…", w:900,
     floor:[[0,140],[140,190,100],[190,260],[260,300,232],[300,480],[480,530,450],[530,900]], spikes:[[620,650,590]], foes:[[760,700,860,.8]], crush:[[380,415,360]], trees:[[820,2]],
     door:{x:860,y:200}, tip:"Der Boden ist nicht euer Freund. Und der Himmel auch nicht." },

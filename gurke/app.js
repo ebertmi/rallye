@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.30"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.31"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -35,7 +35,7 @@ function renderCapes(){
   for (let w = 1; w <= 8; w++){ const own = ownsCape(w);
     h += own ? `<button class="cape ${w0 === w ? "on" : ""}" data-c="${w}" aria-label="${CAPES[w].name}"><canvas width="48" height="40"></canvas><span>${CAPES[w].name.replace("-Cape", "")}</span></button>`
              : `<button class="cape locked" disabled aria-label="Gesperrt bis Level ${w}-4"><b>🔒</b><span>nach ${w}-4</span></button>`; }
-  h += `</div></section>`;
+  h += `</div><p class="legend" style="margin:0">🦘 Doppelsprung: in der Luft nochmal ⤒ (ab 1-4) · 🪂 Gleiten: mit Cape ⤒ beim Fallen halten · 🫙 Einmachglas: rettet dich einmal · ⏳ Zeitlupe auf dem Teppich</p></section>`;
   return h;
 }
 function renderMap(){
@@ -91,7 +91,7 @@ function play(n){
   if (G) G.stop();
   AU.music(...songFor(L));
   G = runLevel($("cv"), L, {
-    keys, sfx: AU.sfx, cape: wornCape(),
+    keys, sfx: AU.sfx, cape: wornCape(), powers: {dj: done(4), glide: wornCape() > 0, jar: true},
     arm: n => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzN").textContent = n ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
     tip: t => { $("gtip").textContent = t; },
     died: d => { setHud(d); const el = $("gDeaths"); el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 160); },
@@ -119,7 +119,7 @@ function win(L, deaths){
 let capeStop = null;
 function showResult(L, deaths, aura, prev, before, newCape){
   if (capeStop) capeStop(); $("rCape").hidden = !newCape;
-  if (newCape){ $("rCapeT").textContent = `${CAPES[newCape].icon} Neues Cape: ${CAPES[newCape].name}!`; capeStop = capeLoop($("rCapeCv"), newCape, 2); setTimeout(() => AU.sfx("star"), 700); }
+  if (newCape){ $("rCapeT").textContent = `${CAPES[newCape].icon} Neues Cape: ${CAPES[newCape].name}!` + (newCape === 1 ? " + Doppelsprung & Gleiter!" : ""); capeStop = capeLoop($("rCapeCv"), newCape, 2); setTimeout(() => AU.sfx("star"), 700); }
   $("game").hidden = true; document.body.classList.remove("playing");
   const base = auraBase(L), boost = auraBoost(L), pen = auraPenalty(L);
   $("rLv").textContent = `Level ${L.id} · ${L.name}`;
