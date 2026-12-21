@@ -374,8 +374,8 @@ function runLevel(cv, L, ui){
     TRS.forEach(tr => tr.apples.forEach(a => {
       if (a.st === 0){ const dx = a.hx - (P.x + 8)*(1) ; if ((dx > 0 && dx < a.ahead && P.x > cam - 10) || (a.regrow && a.wait-- <= 0 && Math.abs(dx) < 220 && Math.random() < .01)){ a.st = 1; a.t = 16; sfx("shake"); } }
       else if (a.st === 1){ a.x = a.hx + Math.sin(fr*1.3)*1.6; if (--a.t <= 0){ a.st = 2; a.vy = 0; a.x = a.hx; } }
-      else if (a.st === 2){ a.vy += .45; a.y += a.vy; if (a.y >= FLOOR - 6){ a.y = FLOOR - 6; a.st = 3; a.t = 40; sfx("apple"); emit(a.x, FLOOR - 3, 5, ["#e8323c","#7fd66b"], 1.5, .15, 14); } }
-      else if (a.st === 3){ a.x += .6; if (--a.t <= 0){ a.st = a.regrow ? 4 : 5; a.t = a.regrow; } }
+      else if (a.st === 2){ a.vy += .45; a.y += a.vy; if (a.y >= FLOOR - 6){ a.y = FLOOR - 6; a.st = 3; a.t = 24; sfx("apple"); emit(a.x, FLOOR - 3, 5, ["#e8323c","#7fd66b"], 1.5, .15, 14); } }
+      else if (a.st === 3){ if (--a.t <= 0){ a.st = a.regrow ? 4 : 5; a.t = a.regrow; } }
       else if (a.st === 4){ if (--a.t <= 0){ a.st = 0; a.x = a.hx; a.y = a.hy; a.wait = 30 + Math.random()*90; } } }));
     stepProj();
 
@@ -414,7 +414,7 @@ function runLevel(cv, L, ui){
     (L.rspikes || []).forEach(([a,b]) => { if (hit(P, {x:a + 2, y:40, w:b - a - 4, h:9})) die(); });
     if (L.ceil && P.y < L.ceil) die("Kopfnuss!");
     SP.forEach(s => { if (s.h > 3 && hit(P, {x:s.x + 2, y:s.y - s.h, w:s.w - 4, h:s.h})) die("Pieks!"); });
-    TRS.forEach(tr => tr.apples.forEach(a => { if ((a.st === 2 || a.st === 3) && hit(pb, {x:a.x - 5, y:a.y - 5, w:10, h:10})) die("Apfel-Bonk!"); }));
+    TRS.forEach(tr => tr.apples.forEach(a => { if (a.st === 2 && hit(pb, {x:a.x - 5, y:a.y - 5, w:10, h:10})) die("Apfel-Bonk!"); }));
     FO.forEach(o => { if (o.dead) return; const ob = {x:o.x, y:(o.kind === "biene" ? o.yy : o.y - o.h), w:o.w, h:o.h};
       if (hit(pb, ob)){ if (megaT > 0 || (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12)){ o.dead = 1; if (!megaT){ P.vy = -6.5; P.bnc = 10; } sfx("squish"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
         else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : "Zwiebel-Tränen!"); } });
