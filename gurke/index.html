@@ -79,12 +79,19 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 .gtop button{background:none;border:2px solid #fff6;color:#fff;border-radius:10px;width:38px;height:38px;padding:0;font-size:1rem;flex:none}
 #cv{width:100%;max-width:640px;aspect-ratio:400/240;border-radius:12px;border:3px solid var(--pink);box-shadow:0 0 22px rgba(255,79,163,.45);image-rendering:pixelated;max-height:62dvh;object-fit:contain}
 #gtip{margin:0;min-height:1.4em;text-align:center;color:var(--cyan);font-weight:700;font-size:.92rem;max-width:640px}
-.dpad{width:100%;max-width:640px;display:flex;gap:12px}
-.dpad button{flex:1;height:84px;border-radius:18px;border:3px solid #fff4;background:#2a1650;color:#fff;font-size:2.2rem;touch-action:none;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.dpad{width:100%;max-width:640px;display:flex;gap:14px;padding-top:10px}
+.dpad button{flex:1;height:96px;border-radius:18px;border:3px solid #fff4;background:#2a1650;color:#fff;font-size:2.2rem;touch-action:none;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #game,#game *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #game{touch-action:none;overscroll-behavior:none}
 body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavior:none;touch-action:none}
 .dpad .dj{flex:1.3;background:#ff4f9a;border-color:#ffd23f}
+.dpad .df{flex:1;background:#2a7a3a;border-color:#7ef9ff;position:relative;animation:bzPulse .8s ease-in-out infinite alternate}
+.dpad .df[hidden]{display:none}
+.dpad .df i{position:absolute;top:4px;right:8px;font:900 .9rem var(--display);font-style:normal;color:#ffd23f}
+@keyframes bzPulse{to{box-shadow:0 0 18px #7ef9ff}}
+/* größere Trefferflächen: jeder Knopf reagiert auch ein Stück außerhalb seines Rands */
+.dpad button{position:relative}
+.dpad button::after{content:"";position:absolute;inset:-22px -7px}
 .dpad button.on{transform:scale(.95);filter:brightness(1.3)}
 @media (min-width:900px) and (hover:hover){.dpad{display:none}}
 .keys{color:var(--muted);font-size:.8rem;display:none}
@@ -100,11 +107,14 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
   .gtop b{font-size:.95rem}
   #gtip{position:absolute;bottom:6px;left:50%;transform:translateX(-50%);width:56vw;font-size:.78rem;z-index:2;pointer-events:none;text-shadow:0 1px 3px #000}
   .dpad{position:absolute;inset:0;max-width:none;pointer-events:none;z-index:3}
-  .dpad button{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:min(17vh,86px);height:min(17vh,86px);flex:none;border-radius:50%;
+  .dpad button{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));width:min(20vh,96px);height:min(20vh,96px);flex:none;border-radius:50%;
     background:rgba(42,22,80,.42);border:2px solid rgba(255,255,255,.35);font-size:1.8rem;pointer-events:auto;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
   .dpad button[data-k=L]{left:max(14px,env(safe-area-inset-left))}
-  .dpad button[data-k=R]{left:calc(max(14px,env(safe-area-inset-left)) + min(17vh,86px) + 14px)}
-  .dpad .dj{right:max(18px,env(safe-area-inset-right));width:min(22vh,104px);height:min(22vh,104px);background:rgba(255,79,154,.5);border-color:rgba(255,210,63,.7)}
+  .dpad button[data-k=R]{left:calc(max(14px,env(safe-area-inset-left)) + min(20vh,96px) + 16px)}
+  .dpad button[data-k=L]::after,.dpad button[data-k=R]::after{inset:-26px -8px}
+  .dpad .dj{right:max(18px,env(safe-area-inset-right));width:min(24vh,112px);height:min(24vh,112px);background:rgba(255,79,154,.5);border-color:rgba(255,210,63,.7)}
+  .dpad .df{right:calc(max(18px,env(safe-area-inset-right)) + min(24vh,112px) + 18px);width:min(19vh,92px);height:min(19vh,92px);background:rgba(42,122,58,.6)}
+  .dpad button::after{inset:-26px}
   .keys{display:none!important}
 }
 
@@ -159,7 +169,7 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
   <div class="gtop"><button id="gBack" aria-label="Zur Übersicht">✕</button><b id="gName"></b><span class="st" id="gDeaths">💀 0</span><span class="st" id="gAura">✨ 0</span><button id="gPause" aria-label="Pause" style="font-weight:900;letter-spacing:-1px">II</button><button id="gMute" aria-label="Ton an oder aus">🔊</button></div>
   <canvas id="cv" width="400" height="240" aria-label="Spielfeld"></canvas>
   <p id="gtip"></p>
-  <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
+  <div class="dpad"><button data-k="L" aria-label="Links">◀</button><button data-k="R" aria-label="Rechts">▶</button><button data-k="F" class="df" aria-label="Bazooka feuern" hidden>💥<i id="bzN"></i></button><button data-k="J" class="dj" aria-label="Springen">⤒</button></div>
   <p class="keys">← → laufen · ↑ oder Leertaste springen · P Pause · Esc zur Übersicht</p>
 </div>
 
@@ -190,10 +200,10 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=22"></script>
-<script src="audio.js?v=22"></script>
-<script src="engine.js?v=22"></script>
-<script src="levels.js?v=22"></script>
-<script src="app.js?v=22"></script>
+<script src="tracker.js?v=23"></script>
+<script src="audio.js?v=23"></script>
+<script src="engine.js?v=23"></script>
+<script src="levels.js?v=23"></script>
+<script src="app.js?v=23"></script>
 </body>
 </html>

@@ -59,7 +59,7 @@ function runLevel(cv, L, ui){
     DR = (L.drops || []).map(([x,every,ph]) => ({x, every:Math.round(every/EASE), ph:ph || 0}));
     CPS = (L.cps || []).map(([x,y]) => ({x, y:y || FLOOR, on:cpt && cpt.x >= x}));
     D = L.door ? {x:L.door.x, y:L.door.y, hops:(L.door.hops || (L.door.run ? [[">", L.door.run, L.door.to, L.door.y]] : [])).map(h => h.slice()), moving:false, moved:0, tx:0, ty:0} : null;
-    BS = L.boss ? makeBoss(L.boss) : null;
+    BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(0);
     /* Auto */
     TRK = L.track || null; OB = (L.obst || []).map(([x,kind]) => ({x, kind:kind || "kegel"}));
     if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0}; }
@@ -385,8 +385,34 @@ function runLevel(cv, L, ui){
       const want = L.chase + Math.max(0, P.x + 8 - cam - 200)*.04; camV += (want - camV)*.08; cam = Math.min(W - VW, cam + camV); }
     else cam += (clampCam(P.x + 8 - 170) - cam)*.15;
   }
+  /* Bazooka: erscheint, wenn der Boss nur noch ein Leben hat. Aufheben, dann mit 💥 (Taste F) feuern. */
+  let BZ = null, ROCK = [];
+  function bossDown(b){ b.hp--; b.inv = 60; sfx("bosshit"); shake(8, 18); flash = 6;
+    float(b.x + b.w/2, b.y - 10, b.hp > 0 ? "TREFFER!" : "BESIEGT!", "#ffd23f", true);
+    if (b.hp <= 0){ b.dead = 90; PR = []; wind = 0; sfx("boom"); P.baz = 0; ROCK = []; if (ui.arm) ui.arm(0); } else BOSS[b.kind].hitBy(b); }
+  function stepBazooka(){ const b = BS; if (!b || b.hp <= 0) return;
+    if (b.hp === 1 && !BZ && !P.baz && !b.bzGiven){ b.bzGiven = 1; const left = b.x + b.w/2 > VW/2;
+      BZ = {x:left ? 80 : VW - 104, y:MODE === "fly" ? 120 : FLOOR - 16, w:24, h:12, t:0}; sfx("pop"); float(BZ.x + 12, BZ.y - 14, "BAZOOKA!", "#7ef9ff", true); }
+    if (BZ){ BZ.t++; const pb = MODE === "fly" ? {x:P.x + 4, y:P.y, w:26, h:26} : {x:P.x - 4, y:P.y - 4, w:P.w + 8, h:P.h + 8};
+      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("clear"); float(P.x + 8, P.y - 10, "Feuer mit 💥!", "#7ef9ff", true); if (ui.arm) ui.arm(3); } }
+    if (P.baz && keys.F && !P.fl && !dead){ P.fl = 1; P.baz--; if (ui.arm) ui.arm(P.baz); const f = MODE === "fly" ? 1 : P.face;
+      ROCK.push({x:P.x + (MODE === "fly" ? 30 : f > 0 ? 18 : -10), y:P.y + (MODE === "fly" ? 12 : 9), vx:f*2, f, t:0}); sfx("shoot"); shake(3, 6); P.vx -= f*1.5; }
+    if (!keys.F) P.fl = 0;
+    ROCK.forEach(r => { r.t++; r.vx = Math.max(-7.5, Math.min(7.5, r.vx + r.f*.35)); r.x += r.vx; if (r.t % 2 === 0) PT.push({x:r.x - r.f*6, y:r.y + 2, vx:-r.f*1.2, vy:(Math.random() - .5)*.6, g:0, life:16, max:16, c:Math.random() < .5 ? "#ff9a3c" : "#ffd23f", s:3});
+      if (!b.dead && b.hp > 0 && hit({x:r.x - 6, y:r.y - 3, w:14, h:8}, {x:b.x, y:b.y, w:b.w, h:b.h})){ r.t = 999; emit(r.x, r.y, 30, ["#ff4f2a","#ffd23f","#ffffff"], 4, .1, 34, 4); if (!b.inv) bossDown(b); else sfx("stomp"); } });
+    ROCK = ROCK.filter(r => r.t < 200 && r.x > -30 && r.x < VW + 30);
+    if (P.baz === 0 && !BZ && !ROCK.length && b.hp === 1 && b.bzGiven === 1 && !dead){ b.bzGiven = 2; b.bzWait = 360; }
+    if (b.bzGiven === 2 && --b.bzWait <= 0) b.bzGiven = 0;            /* alle Schüsse daneben: nach 6 s kommt eine neue */
+  }
+  function drawBazooka(){
+    const tube = (x, y, f) => { cx.fillStyle = "#3f6b2a"; cx.fillRect(x, y, 22*f, 7); cx.fillStyle = "#ffd23f"; cx.fillRect(x + (f > 0 ? 18 : -22), y - 1, 4, 9); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (f > 0 ? 6 : -10), y + 7, 4, 4); };
+    if (BZ){ const y = BZ.y + Math.sin(BZ.t*.1)*3; cx.save(); cx.globalAlpha = .35 + .25*Math.sin(BZ.t*.2); cx.fillStyle = "#7ef9ff"; cx.beginPath(); cx.ellipse(BZ.x + 12, y + 4, 20, 12, 0, 0, 7); cx.fill(); cx.restore(); tube(BZ.x, y, 1); }
+    if (P.baz && !dead){ const f = MODE === "fly" ? 1 : P.face; tube(MODE === "fly" ? P.x + 14 : P.x + 8 - f*4, MODE === "fly" ? P.y + 9 : P.y + 8, f); }
+    ROCK.forEach(r => { cx.fillStyle = "#cfd6e6"; cx.fillRect(r.x - 6, r.y, 12, 5); cx.fillStyle = "#ff4f2a"; cx.fillRect(r.x + (r.f > 0 ? 6 : -9), r.y - 1, 3, 7); });
+  }
   function stepBossCommon(){
     const b = BS;
+    stepBazooka();
     if (b.sayT) b.sayT--;
     if (b.hp > 0){ if (b.inv) b.inv--; BOSS[b.kind].upd(b);
       const bb = {x:b.x + 3, y:b.y, w:b.w - 6, h:b.h};
@@ -394,10 +420,8 @@ function runLevel(cv, L, ui){
       if (hit(pb, bb)){
         const feet = pb.y + pb.h, above = feet - b.y < 16 && P.vy > (MODE === "fly" ? .2 : 1);
         const B = BOSS[b.kind];
-        if (above && B.weak(b) && !b.inv){ b.hp--; b.inv = 60; P.vy = MODE === "fly" ? -4 : -8; P.bnc = 14; if (MODE !== "fly") P.y = b.y - P.h;
-          sfx("bosshit"); shake(6, 14); flash = 4; emit(P.x + 8, b.y, 20, ["#ffd23f","#ffffff","#ff4f9a"], 3, .15, 30);
-          float(b.x + b.w/2, b.y - 10, b.hp > 0 ? "TREFFER!" : "BESIEGT!", "#ffd23f", true);
-          if (b.hp <= 0){ b.dead = 90; PR = []; wind = 0; sfx("boom"); } else B.hitBy(b); }
+        if (above && B.weak(b) && !b.inv){ P.vy = MODE === "fly" ? -4 : -8; P.bnc = 14; if (MODE !== "fly") P.y = b.y - P.h;
+          emit(P.x + 8, b.y, 20, ["#ffd23f","#ffffff","#ff4f9a"], 3, .15, 30); bossDown(b); }
         else if (above && (b.inv || (B.bouncy && B.bouncy(b)) || (!B.weak(b) && !(B.spiky && B.spiky(b)) && MODE !== "fly"))){ P.vy = MODE === "fly" ? -3 : -6; P.bnc = 10; P.ground = false; P.carry = P.x + 8 < b.x + b.w/2 ? -3 : 3; sfx("stomp"); }
         else if (!b.inv && !(B.weak(b) && B.soft)) die(b.kind === "koch" ? "Ab in den Salat!" : b.kind === "saege" ? "Zersägt!" : undefined);
       }
@@ -752,7 +776,7 @@ function runLevel(cv, L, ui){
     if (MODE === "car") drawTrack(); else drawGround();
     drawSigns(); drawThings(); drawSpikes(); drawDoor();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
-    drawProj(); drawPlayer(); drawParticles(); drawFX();
+    drawProj(); drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX();
     cx.restore();
     drawHUD();
     if (flash > 0){ cx.fillStyle = `rgba(255,255,255,${flash*.08})`; cx.fillRect(0, 0, VW, VH); }
@@ -880,6 +904,6 @@ function runLevel(cv, L, ui){
   load(); raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get BZ(){ return BZ; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
