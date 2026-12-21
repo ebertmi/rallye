@@ -27,6 +27,7 @@ function runLevel(cv, L, ui){
   const PW = ui.powers || {};
   let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0, MEGA = null, megaT = 0, megaAt = 8 + Math.floor(Math.random()*5); /* nach 8–12 Toden taucht die MEGA-GURKE als Hilfe auf */ /* MEGA-GURKE: 3x so groß für 15 s */
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
+  let camY = 0, PK = (L.pickles || []).map(([x,y]) => ({x, y, got:false})), pickles = 0, TRA = (L.tramps || []).map(([x,y]) => ({x, y, sq:0}));
   let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
   let PT = [], FX = [], SPL = [], SCR = [], KO = null, CF = [], RING = [];
@@ -43,7 +44,7 @@ function runLevel(cv, L, ui){
   function drawSplats(){ SPL.forEach(s => { cx.globalAlpha = Math.min(1, s.life/60)*.85; s.blobs.forEach(([dx, dy, r, c]) => { cx.fillStyle = c; cx.beginPath(); cx.ellipse(s.x + dx, s.y + dy, r, r*.35, 0, 0, 7); cx.fill(); }); }); cx.globalAlpha = 1; }
   function drawScreenSplats(){ SCR.forEach(s => { const t = s.life/s.max; cx.globalAlpha = Math.min(1, t*2)*.7; cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y + (1 - t)*14, s.r, 0, 7); cx.fill();
       s.dr.forEach(([dx, sp, r]) => { cx.beginPath(); cx.arc(s.x + dx*s.r, s.y + s.r*.6 + (1 - t)*s.max*sp*.5, r, 0, 7); cx.fill(); }); }); cx.globalAlpha = 1; }
-  const SPLC = {zwiebel:["#f2e6ff","#c77dff","#ffffff","#9b5de5"], knoblauch:["#fff8e7","#e8dcc0","#ffffff","#c9b98f"], biene:["#ffd23f","#1a0b2e"],
+  const SPLC = {tomatino:["#e8323c","#ff8a8a","#3fae4f","#ffffff"], zwiebel:["#f2e6ff","#c77dff","#ffffff","#9b5de5"], knoblauch:["#fff8e7","#e8dcc0","#ffffff","#c9b98f"], biene:["#ffd23f","#1a0b2e"],
     wurst:["#c0392b","#f4a261","#ffd23f"], panzer:["#3a3a3a","#6b7f3a","#ffd23f","#ff4f2a"], lebkuchen:["#b5651d","#8a4a14","#ffffff","#ff4f9a"], tomate:["#e8323c","#ff8a8a","#2e8b3d","#ffd23f"],
     saege:["#cfd6e6","#6b6f80","#ff9f1c","#1a0b2e"], kraehe:["#2a1a40","#1a0b2e","#ffd23f"], mixer:["#ff4f9a","#7ef9ff","#ffd23f","#3fae4f"], koch:["#e8323c","#ffffff","#ffd23f","#8a5a3a"]};
   let rng = 1;
@@ -71,7 +72,7 @@ function runLevel(cv, L, ui){
     FL = (L.flames || []).map(([x,dir,len,per,on,ph,y]) => ({x, dir, len, per, on, ph, y:y || FLOOR}));
     TH = (L.throwers || []).map(([x,y,every,ph]) => ({x, y, every:Math.round(every/EASE), ph:ph || 0, arm:0}));
     TK = (L.tanks || []).map(([x,w,a,b,sp,every]) => ({x, y:FLOOR-24, w, h:24, a, b, sp, every, dir:-1, n:0, pause:0, face:-1, dx:0}));
-    FO = (L.foes || []).map(([x,a,b,sp,kind,y]) => ({x, a, b, sp, kind:kind || "zwiebel", y:(y || FLOOR), dir:-1, dead:0, w:kind === "biene" ? 16 : 18, h:kind === "biene" ? 14 : 18, ph:x*.1}));
+    FO = (L.foes || []).map(([x,a,b,sp,kind,y]) => ({x, a, b, sp, kind:kind || "zwiebel", y:(y || FLOOR), dir:-1, dead:0, w:kind === "biene" ? 16 : kind === "tomatino" ? 14 : 18, h:kind === "biene" ? 14 : kind === "tomatino" ? 14 : 18, ph:x*.1}));
     TRS = []; (L.trees || []).forEach(([x,n,regrow,ahead]) => {
       const tr = {x, apples:[]};
       for (let k = 0; k < n; k++){ const ang = -Math.PI*.9 + (k + .5)/n*Math.PI*.8; tr.apples.push({hx:x + Math.cos(ang)*26, hy:118 + Math.sin(ang)*14 + 16, x:0, y:0, st:0, vy:0, regrow:regrow || 0, ahead:ahead || 90, wait:0}); }
@@ -93,6 +94,7 @@ function runLevel(cv, L, ui){
     if (MODE === "fly"){ P = {x:(cpt ? cpt.x : (L.spawn || 40)), y:(cpt ? cpt.y : 100), w:34, h:26, vx:0, vy:0, face:1, tilt:0}; }
     cam = clampCam(MODE === "fly" ? (cpt ? cpt.x - 60 : 0) : focusX() - 170);
     if (L.chase){ cam = Math.max(0, P.x - 60); camV = L.chase; }
+    camY = L.tower ? Math.max(L.tower, Math.min(0, P.y + 12 - 130)) : 0;
     ui.tip(deaths >= 3 && L.tip ? "Tipp: " + L.tip : (L.hello || "Rette die Gurke!"));
   }
   const clampCam = c => Math.max(0, Math.min(W - VW, c));
@@ -331,7 +333,7 @@ function runLevel(cv, L, ui){
 
   /* ---------- Spielschritt: Jump'n'Run ---------- */
   function solids(){
-    return F.map(f => ({x:f.x, y:f.y, w:f.w, h:f.h, f}))
+    return F.map(f => ({x:f.x, y:f.y, w:f.w, h:f.h, f, mp:L.tower && f.h === 10 ? 1 : 0})) /* Turm-Plattformen: von unten durchspringbar */
       .concat(CR.filter(c => c.on || c.done).map(c => ({x:c.x, y:c.y, w:c.w, h:c.h})))
       .concat(BD.map(b => ({x:b.x, y:b.y, w:b.w, h:b.h, b})))
       .concat(TK.map(t => ({x:t.x, y:t.y + 4, w:t.w, h:t.h - 4, b:t, tank:1})))
@@ -431,7 +433,7 @@ function runLevel(cv, L, ui){
     if (P.ground && Math.abs(P.vx) > 1 && fr % 8 === 0) emit(P.x + 8 - P.face*6, gs > 0 ? P.y + 23 : P.y + 1, 1, ["rgba(255,255,255,.6)"], .5, -.02, 14, 2);
     /* Panzer überrollt */
     TK.forEach(t => { if (t.dx && P.y + P.h > t.y + 6 && P.y < t.y + t.h){ const side = t.dx > 0 ? (P.x >= t.x + t.w - 1 && P.x <= t.x + t.w + 2) : (P.x + P.w <= t.x + 1 && P.x + P.w >= t.x - 2); if (side) die("Überrollt!"); } });
-    if (P.y > 250 || P.y < -50) die(P.y > 250 ? "Abgestürzt!" : "Ins All!");
+    if (P.y > 250 || (P.y < -50 && !L.tower)) die(P.y > 250 ? "Abgestürzt!" : "Ins All!");
     if (L.chase && P.x < cam - 12) die("Zu langsam!");
     if (L.water && P.y + P.h > FLOOR + 8) die("Platsch!");
     const pb = {x:P.x + 3, y:P.y + 3, w:P.w - 6, h:P.h - 4};
@@ -443,12 +445,17 @@ function runLevel(cv, L, ui){
     TRS.forEach(tr => tr.apples.forEach(a => { if (a.st === 2 && hit(pb, {x:a.x - 5, y:a.y - 5, w:10, h:10})) die("Apfel-Bonk!"); }));
     FO.forEach(o => { if (o.dead) return; const ob = {x:o.x, y:(o.kind === "biene" ? o.yy : o.y - o.h), w:o.w, h:o.h};
       if (hit(pb, ob)){ if (megaT > 0 || (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12)){ o.dead = 1; if (!megaT){ P.vy = -6.5; P.bnc = 10; } sfx("squish"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
-        else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : "Zwiebel-Tränen!"); } });
+        else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : o.kind === "tomatino" ? "Tomaten-Rempler!" : "Zwiebel-Tränen!"); } });
     hitProj(pb);
     /* Boss */
     if (BS){ stepBossCommon(); }
+    /* Essiggürkchen einsammeln */
+    PK.forEach(k => { if (!k.got && hit(P, {x:k.x - 7, y:k.y - 9, w:14, h:18})){ k.got = true; pickles++; sfx("ding"); emit(k.x, k.y, 10, ["#7fd66b","#3fae4f","#ffffff","#ffd23f"], 2, .05, 22); float(k.x, k.y - 14, "+2 ✨", "#7fd66b"); } });
+    /* Trampoline */
+    TRA.forEach(t => { if (t.sq) t.sq--; if (gs > 0 && P.vy >= 0 && P.x + P.w > t.x - 13 && P.x < t.x + 13 && P.y + P.h >= t.y - 8 && P.y + P.h <= t.y + 6){
+      P.y = t.y - 8 - P.h; P.vy = -13.2; P.ground = false; P.on = null; P.bnc = 18; P.dj = 1; P.sq = -8; t.sq = 12; sfx("boing"); emit(t.x, t.y - 6, 8, ["#ff4f9a","#ffffff","#7ef9ff"], 1.8, .1, 18); } });
     /* Checkpoints */
-    CPS.forEach(c => { if (!c.on && P.x > c.x){ c.on = true; cpt = {x:c.x, y:c.y}; sfx("ding"); emit(c.x + 4, c.y - 30, 14, ["#ffd23f","#7ef9ff","#ff4f9a"], 2.5, .1, 30); float(c.x, c.y - 44, "Checkpoint!", "#7ef9ff"); } });
+    CPS.forEach(c => { if (!c.on && (L.tower ? Math.abs(P.x + 8 - c.x) < 40 && Math.abs(P.y + P.h - c.y) < 20 : P.x > c.x)){ c.on = true; cpt = {x:c.x, y:c.y}; sfx("ding"); emit(c.x + 4, c.y - 30, 14, ["#ffd23f","#7ef9ff","#ff4f9a"], 2.5, .1, 30); float(c.x, c.y - 44, "Checkpoint!", "#7ef9ff"); } });
     /* Tür */
     if (D && !(BS && (BS.hp > 0 || BS.dead)) && !D.moving && !(D.hops.length && D.hops[0][0] === "near")){
       if (hit(P, {x:D.x, y:D.y - 28, w:20, h:28})) finish();
@@ -457,6 +464,7 @@ function runLevel(cv, L, ui){
     if (L.chase){ /* gleichmäßige Kamerafahrt: Tempo ändert sich weich, statt zwischen Autoscroll und Nachziehen zu springen */
       const want = L.chase + Math.max(0, P.x + 8 - cam - 200)*.04; camV += (want - camV)*.08; cam = Math.min(W - VW, cam + camV); }
     else cam += (clampCam(P.x + 8 - 170) - cam)*.15;
+    if (L.tower) camY += (Math.max(L.tower, Math.min(0, P.y + 12 - 130)) - camY)*.12; /* Turm: Kamera fährt mit nach oben */
   }
   /* Bazooka: erscheint, wenn der Boss nur noch ein Leben hat. Aufheben, dann mit 💥 (Taste F) feuern. */
   let BZ = null, ROCK = [];
@@ -632,7 +640,7 @@ function runLevel(cv, L, ui){
   function stepFin(){
     finT++;
     if (finT % 6 === 0) emit(cam + 40 + Math.random()*320, 20 + Math.random()*80, 10, ["#ffd23f","#ff4f9a","#7ef9ff","#7fd66b","#ffffff"], 2.5, .08, 45);
-    if (finT === 80) ui.won(deaths);
+    if (finT === 80) ui.won(deaths, pickles);
   }
 
   /* ---------- Zeichnen ---------- */
@@ -664,6 +672,13 @@ function runLevel(cv, L, ui){
       for (let c = 0; x0 + c*20 < VW; c++) for (let r = 0; r*20 < FLOOR; r++) if ((c0 + c + r) % 2) cx.fillRect(x0 + c*20, r*20, 20, 20); }
     cx.restore();
   }
+  function drawPickles(){ PK.forEach(k => { if (k.got) return; const y = k.y + Math.sin(fr*.08 + k.x)*2;
+      cx.save(); cx.translate(k.x, y); cx.rotate(.35); cx.fillStyle = "rgba(127,214,107,.25)"; cx.beginPath(); cx.arc(0, 0, 10 + Math.sin(fr*.15)*1.5, 0, 7); cx.fill();
+      cx.fillStyle = "#3f8a2f"; cx.beginPath(); cx.ellipse(0, 0, 4.5, 8, 0, 0, 7); cx.fill(); cx.fillStyle = "#6fbf4a"; cx.beginPath(); cx.ellipse(-1, -1, 3, 6.5, 0, 0, 7); cx.fill();
+      cx.fillStyle = "#2a5f20"; cx.fillRect(-1, -5, 1, 1); cx.fillRect(1, -1, 1, 1); cx.fillRect(-1, 3, 1, 1); cx.fillStyle = "rgba(255,255,255,.6)"; cx.fillRect(-2, -5, 1, 4); cx.restore(); }); }
+  function drawTramps(){ TRA.forEach(t => { const q = t.sq > 0 ? Math.sin(t.sq/12*Math.PI)*4 : 0, x = t.x - 13, y = t.y;
+      cx.fillStyle = "#7ef9ff"; cx.fillRect(x + 2, y - 7 + q, 2, 7 - q); cx.fillRect(x + 22, y - 7 + q, 2, 7 - q); cx.fillRect(x + 12, y - 6 + q, 2, 6 - q);
+      cx.fillStyle = "#1a0b2e"; cx.fillRect(x, y - 9 + q, 26, 3); cx.fillStyle = fr % 20 < 10 ? "#ff4f9a" : "#ffffff"; cx.fillRect(x + 1, y - 10 + q, 24, 2); }); }
   function drawGround(){
     F.forEach(f => { if (f.x + f.w < cam - 10 || f.x > cam + VW + 10) return;
       cx.fillStyle = f.t === -1 ? "#c77dff" : T.ground; cx.fillRect(f.x, f.y, f.w, f.h);
@@ -750,6 +765,11 @@ function runLevel(cv, L, ui){
     else if (o.kind === "igel"){ cx.fillStyle = "#5a3a2a"; cx.beginPath(); for (let k = 0; k <= 8; k++){ const a = Math.PI + k*Math.PI/8, r = k % 2 ? 6 : 12; cx.lineTo(x + 9 + Math.cos(a)*r, y + 16 + Math.sin(a)*r); } cx.fill();
       cx.fillStyle = "#e8e8ff"; for (let k = 1; k < 8; k += 2){ const a = Math.PI + k*Math.PI/8; cx.fillRect(x + 9 + Math.cos(a)*11 - 1, y + 16 + Math.sin(a)*11 - 1, 2, 2); }
       cx.fillStyle = "#d9a070"; cx.beginPath(); cx.ellipse(x + (o.dir < 0 ? 3 : 15), y + 14, 5, 4, 0, 0, 7); cx.fill(); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (o.dir < 0 ? 0 : 17), y + 13, 2, 2); cx.fillRect(x + (o.dir < 0 ? 3 : 14), y + 11, 2, 2); }
+    else if (o.kind === "tomatino"){ const b = Math.abs(Math.sin(fr*.25 + o.ph))*2; /* kleine laufende Tomate */
+      cx.fillStyle = "#e8323c"; cx.beginPath(); cx.ellipse(x + 7, y + 8 - b, 7, 6, 0, 0, 7); cx.fill(); cx.fillStyle = "#ff8a8a"; cx.fillRect(x + 3, y + 4 - b, 3, 2);
+      cx.fillStyle = "#3fae4f"; cx.fillRect(x + 5, y + 1 - b, 5, 2); cx.fillRect(x + 7, y - 1 - b, 1, 2);
+      cx.fillStyle = "#fff"; cx.fillRect(x + (o.dir < 0 ? 2 : 7), y + 6 - b, 3, 3); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (o.dir < 0 ? 2 : 8), y + 7 - b, 2, 2);
+      cx.fillStyle = "#8a1a1a"; cx.fillRect(x + 2 + (fr % 10 < 5 ? 0 : 2), y + 13, 3, 1); cx.fillRect(x + 8 + (fr % 10 < 5 ? 2 : 0), y + 13, 3, 1); }
     else if (o.kind === "biene"){ cx.fillStyle = "#ffd23f"; cx.beginPath(); cx.ellipse(x + 8, y + 8, 8, 6, 0, 0, 7); cx.fill(); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 6, y + 2, 2, 12); cx.fillRect(x + 10, y + 2, 2, 12);
       cx.fillStyle = "rgba(255,255,255,.7)"; cx.beginPath(); cx.ellipse(x + 6, y + (fr % 4 < 2 ? 0 : 2), 4, 3, 0, 0, 7); cx.ellipse(x + 11, y + (fr % 4 < 2 ? 0 : 2), 4, 3, 0, 0, 7); cx.fill();
       cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (o.dir < 0 ? 1 : 13), y + 6, 2, 2); cx.beginPath(); cx.moveTo(x + (o.dir < 0 ? 16 : 0), y + 8); cx.lineTo(x + (o.dir < 0 ? 20 : -4), y + 9); cx.lineTo(x + (o.dir < 0 ? 16 : 0), y + 10); cx.fill(); }
@@ -908,6 +928,7 @@ function runLevel(cv, L, ui){
     if (MODE === "car"){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(8, 8, 74, 14); cx.fillStyle = "#3a2a5a"; cx.fillRect(28, 12, 50, 6); cx.fillStyle = C.nitro > 25 ? "#7ef9ff" : "#ff4f2a"; cx.fillRect(28, 12, 50*C.nitro/100, 6); cx.fillStyle = "#fff"; cx.font = "bold 8px Nunito, sans-serif"; cx.textAlign = "left"; cx.fillText("N₂O", 11, 19);
       progBar(Math.min(1, C.x/L.finish)); }
     if ((MODE === "fly" && !BS) || (MODE === "run" && W > VW && !BS)){ progBar(MODE === "fly" ? Math.min(1, cam/(W - VW)) : Math.min(1, P.x/(W - 40))); }
+    if (L.tower && !BS) progBar(Math.max(0, Math.min(1, (FLOOR - P.y - 24)/(FLOOR - L.tower - 130))));
     if (banner > 0 && !dead){ cx.globalAlpha = Math.min(1, banner/10); cx.fillStyle = "rgba(26,11,46,.75)"; cx.fillRect(0, 92, VW, 44); cx.fillStyle = "#ffd23f"; cx.font = "22px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText(L.id + "  " + L.name, 200, 120); cx.globalAlpha = 1; }
   }
   function drawIris(){
@@ -924,9 +945,9 @@ function runLevel(cv, L, ui){
     let sx = 0, sy = 0; if (shakeT > 0){ sx = (Math.random() - .5)*shakeA*2; sy = (Math.random() - .5)*shakeA*2; }
     cx.translate(sx, sy);
     drawBG();
-    cx.save(); cx.translate(-Math.round(cam*dpr)/dpr, 0); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
+    cx.save(); cx.translate(-Math.round(cam*dpr)/dpr, -Math.round(camY*dpr)/dpr); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
     if (MODE === "car") drawTrack(); else drawGround();
-    drawSigns(); drawThings(); drawSpikes(); drawDoor();
+    drawSigns(); drawThings(); drawSpikes(); drawDoor(); drawPickles(); drawTramps();
     if (KO && KO.t < 200) drawKORays();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
     drawSplats(); drawMega(); drawJar(); drawProj(); if (!(inv > 0 && fr % 6 < 3)) drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX(); drawKOFx();

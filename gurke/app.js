@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.47"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.48"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -101,7 +101,7 @@ function play(n){
     arm: (n, icon) => { const b = document.querySelector(".dpad .df"); b.hidden = !n; $("bzIc").textContent = icon || "💥"; b.setAttribute("aria-label", icon ? "Zeitlupe" : "Bazooka feuern"); $("bzN").textContent = n ? n : ""; if (!n){ keys.F = false; b.classList.remove("on"); } },
     tip: t => { $("gtip").textContent = t; },
     died: d => { setHud(d); const el = $("gDeaths"); el.classList.add("bump"); setTimeout(() => el.classList.remove("bump"), 160); },
-    won: d => win(L, d)
+    won: (d, pk) => win(L, d, pk || 0)
   });
   window.__game = G;
 }
@@ -110,20 +110,20 @@ function setHud(d){
   const a = auraFor(cur, d), el = $("gAura"); el.textContent = "✨ " + fmt(a); el.classList.toggle("neg", a < 0);
 }
 function quit(){ if (G){ G.stop(); G = null; } $("game").hidden = true; document.body.classList.remove("playing"); toMap(); }
-function win(L, deaths){
+function win(L, deaths, pk = 0){
   if (G){ G.stop(); G = null; }
   AU.stopMusic();
-  const aura = auraFor(L, deaths), prev = S.best[L.n], before = total();
+  const aura = auraFor(L, deaths) + pk*2, prev = S.best[L.n], before = total();
   const newCape = L.isBoss && !L.bonus && !prev ? L.world + 1 : 0;
   if (newCape) S.cape = newCape; /* neues Cape gleich anziehen */
   const better = !prev || aura > prev.aura;
   if (better) S.best[L.n] = {aura, deaths: prev ? Math.min(prev.deaths, deaths) : deaths}; else S.best[L.n].deaths = Math.min(prev.deaths, deaths);
   save();
   if (L.boss && L.boss.kind === "koch") return ending(L, deaths, aura, prev, before, newCape);
-  showResult(L, deaths, aura, prev, before, newCape);
+  showResult(L, deaths, aura, prev, before, newCape, pk);
 }
 let capeStop = null;
-function showResult(L, deaths, aura, prev, before, newCape){
+function showResult(L, deaths, aura, prev, before, newCape, pk = 0){
   if (capeStop) capeStop(); $("rCape").hidden = !newCape;
   if (newCape){ $("rCapeT").textContent = `${CAPES[newCape].icon} Neues Cape: ${CAPES[newCape].name}!` + (newCape === 1 ? " + Doppelsprung & Gleiter!" : ""); capeStop = capeLoop($("rCapeCv"), newCape, 2); setTimeout(() => AU.sfx("star"), 700); }
   $("game").hidden = true; document.body.classList.remove("playing");
@@ -132,8 +132,10 @@ function showResult(L, deaths, aura, prev, before, newCape){
   $("rHead").textContent = deaths === 0 ? "Perfekt!" : aura < 0 ? "Puh, geschafft!" : "Geschafft!";
   $("rBoost").hidden = deaths !== 0; $("rBoost").textContent = `👑 Ohne Tod! Aura-Boost ×${String(boost).replace(".", ",")}`;
   let rows = `<div class="plus"><span>Level-Aura</span><span>+${base}</span></div>`;
-  if (deaths === 0) rows += `<div class="boost"><span>Aura-Boost ×${String(boost).replace(".", ",")}</span><span>+${aura - base}</span></div>`;
-  else { const raw = deaths*pen, cut = base - raw < -10; rows += `<div class="minus"><span>${deaths} ${deaths === 1 ? "Tod" : "Tode"} × −${pen}${cut ? " (höchstens −10)" : ""}</span><span>−${base - aura}</span></div>`; }
+  const la = aura - pk*2;
+  if (deaths === 0) rows += `<div class="boost"><span>Aura-Boost ×${String(boost).replace(".", ",")}</span><span>+${la - base}</span></div>`;
+  else { const raw = deaths*pen, cut = base - raw < -10; rows += `<div class="minus"><span>${deaths} ${deaths === 1 ? "Tod" : "Tode"} × −${pen}${cut ? " (höchstens −10)" : ""}</span><span>−${base - la}</span></div>`; }
+  if (pk) rows += `<div class="plus"><span>🥒 ${pk} Essiggürkchen × 2</span><span>+${pk*2}</span></div>`;
   rows += `<div class="sum ${aura < 0 ? "minus" : "plus"}"><span>Diesmal</span><span>${fmt(aura)}</span></div>`;
   $("rRows").innerHTML = rows;
   const now = total();
