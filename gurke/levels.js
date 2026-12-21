@@ -23,8 +23,8 @@ const LEVELS = [
 
   /* ---------- Welt 2: Obstwiese ---------- */
   { name:"Apfelbäume", w:1100,
-    floor:[[0,440],[490,560],[560,600,548],[600,1100]], trees:[[170,3],[330,3],[620,4],[780,3],[930,3]], crush:[[250,290,230]], spikes:[[700,722,686]], foes:[[1010,970,1070,.7]],
-    door:{x:1060,y:200}, tip:"Bleibt stehen, wenn ein Apfel wackelt!" },
+    floor:[[0,160],[160,210,128],[210,400],[400,445,378],[445,600],[600,650,-1],[650,820],[820,870,796],[870,1100]], trees:[[95,3],[310,3],[520,4],[735,3],[960,3]], crush:[[250,290,232]], spikes:[[690,712,676],[905,925,890]], foes:[[1010,970,1070,.7]],
+    door:{x:1060,y:200}, tip:"Bleibt stehen, wenn ein Apfel wackelt! Und traut dem Boden nicht." },
   { name:"Wackeltreppe", w:800,
     floor:[[0,110],[130,180,-1,175],[210,260,0,140],[290,340,-1,105],[370,420,-1,140],[450,800],[580,640,0,150]], spikes:[[540,575]],
     door:{x:760,y:200,hops:[["near",60,600,150],["near",40,760,200]]}, tip:"Nicht stehen bleiben, die Stufen wackeln! Und die Tür hat Angst." },
