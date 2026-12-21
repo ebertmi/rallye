@@ -1,6 +1,6 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 "use strict";
-const VERSION = "1.56"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+const VERSION = "1.57"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
 const $ = id => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -79,7 +79,8 @@ $("cv").addEventListener("pointerdown", () => { if (G && G.paused) return setPau
 document.addEventListener("visibilitychange", () => { if (document.hidden && G && !$("game").hidden) setPause(true); });
 /* iPhone: kein Zoomen/Verschieben durch langes Drücken, Doppeltippen oder Pinch im Spiel */
 ["gesturestart","gesturechange","dblclick"].forEach(ev => document.addEventListener(ev, e => { if (!$("game").hidden) e.preventDefault(); }, {passive:false}));
-document.addEventListener("touchmove", e => { if (!$("game").hidden) e.preventDefault(); }, {passive:false});
+document.addEventListener("touchmove", e => { if (!$("game").hidden && !(e.target.closest && e.target.closest(".overlay"))) e.preventDefault(); }, {passive:false}); /* Ergebnis-Fenster bleibt scrollbar */
+document.addEventListener("selectstart", e => { if (!(e.target.closest && e.target.closest("input,textarea"))) e.preventDefault(); }); /* kein Text markieren */
 let lastTouch = 0; document.addEventListener("touchend", e => { const now = Date.now(); if (!$("game").hidden && now - lastTouch < 350) e.preventDefault(); lastTouch = now; }, {passive:false});
 addEventListener("keyup", e => { if (KM[e.key]) keys[KM[e.key]] = false; });
 addEventListener("blur", () => { keys.L = keys.R = keys.J = keys.F = false; });
