@@ -403,7 +403,7 @@ function runLevel(cv, L, ui){
     SP.forEach(s => { if (s.h > 3 && hit(P, {x:s.x + 2, y:s.y - s.h, w:s.w - 4, h:s.h})) die("Pieks!"); });
     TRS.forEach(tr => tr.apples.forEach(a => { if ((a.st === 2 || a.st === 3) && hit(pb, {x:a.x - 5, y:a.y - 5, w:10, h:10})) die("Apfel-Bonk!"); }));
     FO.forEach(o => { if (o.dead) return; const ob = {x:o.x, y:(o.kind === "biene" ? o.yy : o.y - o.h), w:o.w, h:o.h};
-      if (hit(pb, ob)){ if (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12){ o.dead = 1; P.vy = -6.5; P.bnc = 10; sfx("stomp"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
+      if (hit(pb, ob)){ if (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12){ o.dead = 1; P.vy = -6.5; P.bnc = 10; sfx("squish"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
         else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : "Zwiebel-Tränen!"); } });
     hitProj(pb);
     /* Boss */
@@ -423,7 +423,7 @@ function runLevel(cv, L, ui){
   let BZ = null, ROCK = [];
   function bossDown(b){ b.hp--; b.inv = 60; sfx("bosshit"); shake(8, 18); flash = 6;
     float(b.x + b.w/2, b.y - 10, b.hp > 0 ? "TREFFER!" : "BESIEGT!", "#ffd23f", true);
-    if (b.hp <= 0){ b.dead = 90; PR = []; wind = 0; sfx("boom"); splat(b.x + b.w/2, b.y + b.h/2, SPLC[b.kind] || SPLC.tomate, true); P.baz = 0; ROCK = []; if (ui.arm) ui.arm(0); } else BOSS[b.kind].hitBy(b); }
+    if (b.hp <= 0){ b.dead = 90; PR = []; wind = 0; sfx("boom"); sfx("bigsquish"); splat(b.x + b.w/2, b.y + b.h/2, SPLC[b.kind] || SPLC.tomate, true); P.baz = 0; ROCK = []; if (ui.arm) ui.arm(0); } else BOSS[b.kind].hitBy(b); }
   function stepBazooka(){ const b = BS; if (!b || b.hp <= 0) return;
     if (b.hp === 1 && !BZ && !P.baz && !b.bzGiven){ b.bzGiven = 1; const left = b.x + b.w/2 > VW/2;
       BZ = {x:left ? 80 : VW - 104, y:MODE === "fly" ? 120 : FLOOR - 16, w:24, h:12, t:0}; sfx("pop"); float(BZ.x + 12, BZ.y - 14, "BAZOOKA!", "#7ef9ff", true); }
