@@ -183,8 +183,13 @@ function runLevel(cv, L, ui){
     lebkuchen: { name:"LEBKUCHEN-LORD",
       init: o => ({x:250, y:FLOOR-46, w:46, h:46, jt:0, kb:0}),
       upd(b){ const fast = b.max - b.hp, spd = .65 + fast*.35; if (b.kb){ b.x += b.kb; b.kb *= .9; if (Math.abs(b.kb) < .3) b.kb = 0; }
-        if (b.ground){ b.dir = P.x + 8 < b.x + b.w/2 ? -1 : 1; b.x += b.dir*spd; if (++b.jt > 115 - fast*15){ b.jt = 0; b.vy = -6.2 - fast*.25; b.ground = false; } }
-        else { b.vy += .35; b.y += b.vy; b.x += b.dir*spd*1.3; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(4, 10); sfx("land");
+        if (b.ground){ b.dir = P.x + 8 < b.x + b.w/2 ? -1 : 1;
+          if (b.crouch){ /* deutlich ansagen: in die Knie gehen und wackeln, dann springen */
+            if (--b.crouch <= 0){ b.vy = -6.2 - fast*.25; b.ground = false;
+              const air = 2*Math.abs(b.vy)/.35, tx = P.x + 8 - b.dir*60, want = (tx - (b.x + b.w/2))/air; /* landet ein Stück vor der Gurke, nicht auf ihr */
+              b.jvx = b.dir > 0 ? Math.max(0, Math.min(spd*1.3, want)) : Math.min(0, Math.max(-spd*1.3, want)); } }
+          else { b.x += b.dir*spd; if (++b.jt > 150 - fast*15){ b.jt = 0; b.crouch = 45; sfx("shake"); } } }
+        else { b.vy += .35; b.y += b.vy; b.x += b.jvx || 0; if (b.y >= FLOOR - b.h){ b.y = FLOOR - b.h; b.vy = 0; b.ground = true; shake(4, 10); sfx("land");
           proj({x:b.x - 4, y:FLOOR - 12, vx:-2.6 - fast*.25, w:12, h:12, kind:"shock", gnd:"none", life:200}); proj({x:b.x + b.w - 8, y:FLOOR - 12, vx:2.6 + fast*.25, w:12, h:12, kind:"shock", gnd:"none", life:200}); } }
         b.x = Math.max(0, Math.min(VW - b.w, b.x)); },
       weak: () => true,
@@ -339,7 +344,7 @@ function runLevel(cv, L, ui){
 
     /* bewegte Dinge */
     SW.forEach(w => { const a = Math.sin(fr*2*Math.PI/w.per + w.ph); w.x = w.cx + w.ax*a; w.y = w.cy + w.ay*a; });
-    BD.forEach(b => { if (!b.go && P.on === b) b.go = true; if (b.go && b.x < b.x2){ const nx = Math.min(b.x2, b.x + b.sp), dx = nx - b.x; b.x = nx; if (P.on === b) P.x += dx; } });
+    BD.forEach(b => { if (!b.go && P.on === b && P.x + 8 > b.x && P.x + 8 < b.x + b.w) b.go = true; /* erst losfahren, wenn die Gurke richtig draufsteht */ if (b.go && b.x < b.x2){ const nx = Math.min(b.x2, b.x + b.sp), dx = nx - b.x; b.x = nx; if (P.on === b) P.x += dx; } });
     TK.forEach(t => { t.face = P.x + 8 < t.x + t.w/2 ? -1 : 1;
       if (t.pause > 0){ t.pause--; t.dx = 0; } else { t.dx = t.dir*t.sp; t.x += t.dx; if (t.x < t.a){ t.x = t.a; t.dir = 1; t.pause = 30; } if (t.x > t.b){ t.x = t.b; t.dir = -1; t.pause = 30; } }
       if (P.on === t) P.x += t.dx;
@@ -878,6 +883,8 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "#fff"; cx.fillRect(x + 18, y, 6, 5); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 18, y + 2, 3, 3); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 17, y - 1, 8, 1);
     cx.restore(); cx.restore(); }
   function drawLebkuchen(b){ if (blink(b)) return; cx.save(); deadFx(b);
+    if (b.crouch){ const k = 1 - b.crouch/45; cx.translate(b.x + b.w/2 + (fr % 4 < 2 ? 1 : -1), b.y + b.h); cx.scale(1 + k*.15, 1 - k*.2); cx.translate(-b.x - b.w/2, -b.y - b.h);
+      cx.save(); cx.fillStyle = fr % 8 < 4 ? "#ff4f2a" : "#ffd23f"; cx.font = "bold 14px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText("!", b.x + b.w/2, b.y - 18); cx.restore(); }
     cx.translate(b.x, b.y); cx.scale(46/56, 46/56); const x = 0, y = 0; cx.fillStyle = "#b5651d"; cx.beginPath(); cx.arc(x + 28, y + 14, 13, 0, 7); cx.fill(); cx.fillRect(x + 12, y + 24, 32, 22); cx.fillRect(x + 2, y + 26, 12, 9); cx.fillRect(x + 42, y + 26, 12, 9); cx.fillRect(x + 12, y + 44, 12, 12); cx.fillRect(x + 32, y + 44, 12, 12);
     cx.fillStyle = "#ffffff"; cx.fillRect(x + 21, y + 9, 5, 5); cx.fillRect(x + 31, y + 9, 5, 5); cx.fillRect(x + 4, y + 29, 8, 2); cx.fillRect(x + 44, y + 29, 8, 2); cx.fillRect(x + 12, y + 50, 12, 2); cx.fillRect(x + 32, y + 50, 12, 2);
     /* böser Blick: rot glühende Pupillen, V-Brauen, Zackenmaul */
@@ -984,6 +991,6 @@ function runLevel(cv, L, ui){
   raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get FO(){ return FO; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get FO(){ return FO; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
