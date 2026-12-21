@@ -67,6 +67,7 @@ button.ghost{background:none;border:2px solid #fff4;color:#fff}
 .tile.bonus{border-color:#ff9a3c;background:linear-gradient(180deg,rgba(120,30,0,.7),rgba(10,4,30,.7))}
 @keyframes pulse{50%{box-shadow:0 0 22px rgba(255,210,63,.95)}}
 .legend{color:var(--muted);font-size:.8rem;text-align:center}
+.ver{color:var(--muted);font-size:.72rem;text-align:center;opacity:.7;margin:4px 0}
 
 /* Spiel */
 #game{position:fixed;inset:0;z-index:20;background:#0d0520;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
@@ -154,6 +155,7 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
   <div class="totalbig" id="tTotal"></div>
   <button class="go" id="play" style="width:min(80vw,320px)">▶ Spielen</button>
   <p class="foot">Handy: Knöpfe unten · Computer: Pfeiltasten und Leertaste</p>
+  <p class="ver">Version <span class="vno"></span></p>
 </main>
 
 <!-- Levelübersicht -->
@@ -161,6 +163,7 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
   <div class="bar"><button class="ghost" id="toTitle" aria-label="Zurück">←</button><h2>Levelübersicht</h2><div class="aurapill"><b id="mTotal">0</b><small>Aura</small></div></div>
   <div id="worlds" class="screen"></div>
   <p class="legend">✓ geschafft · 👑 ohne Tod (Aura-Boost!) · Tode ziehen Aura ab, höchstens −10 pro Level</p>
+  <p class="ver">Version <span class="vno"></span></p>
   <p class="foot"><button class="ghost" id="reset" style="font-size:.8rem;padding:6px 12px">Fortschritt löschen</button></p>
 </main>
 
@@ -200,10 +203,10 @@ body.playing{overflow:hidden;position:fixed;inset:0;width:100%;overscroll-behavi
 <button class="mute" id="mute" aria-label="Ton an oder aus">🔊</button>
 <canvas class="confetti" id="conf" hidden></canvas>
 
-<script src="tracker.js?v=24"></script>
-<script src="audio.js?v=24"></script>
-<script src="engine.js?v=24"></script>
-<script src="levels.js?v=24"></script>
-<script src="app.js?v=24"></script>
+<script src="tracker.js?v=25"></script>
+<script src="audio.js?v=25"></script>
+<script src="engine.js?v=25"></script>
+<script src="levels.js?v=25"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

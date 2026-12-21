@@ -370,7 +370,7 @@ function runLevel(cv, L, ui){
     TRS.forEach(tr => tr.apples.forEach(a => { if ((a.st === 2 || a.st === 3) && hit(pb, {x:a.x - 5, y:a.y - 5, w:10, h:10})) die("Apfel-Bonk!"); }));
     FO.forEach(o => { if (o.dead) return; const ob = {x:o.x, y:(o.kind === "biene" ? o.yy : o.y - o.h), w:o.w, h:o.h};
       if (hit(pb, ob)){ if (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12){ o.dead = 1; P.vy = -6.5; P.bnc = 10; sfx("stomp"); emit(o.x + 9, ob.y + 8, 10, o.kind === "biene" ? ["#ffd23f","#1a0b2e"] : ["#f2e6ff","#c77dff"], 2, .15, 20); float(o.x + 9, ob.y - 6, "Platt!", "#fff"); }
-        else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : "Zwiebel-Tränen!"); } });
+        else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : "Zwiebel-Tränen!"); } });
     hitProj(pb);
     /* Boss */
     if (BS){ stepBossCommon(); }
@@ -642,8 +642,9 @@ function runLevel(cv, L, ui){
   function drawFoe(o, y){
     const x = o.x, sq = o.dead ? Math.max(.15, 1 - o.dead/10) : 1;
     cx.save(); cx.translate(x + o.w/2, y + o.h); cx.scale(o.dead ? 1 + o.dead/20 : 1, sq); cx.translate(-x - o.w/2, -y - o.h);
-    if (o.kind === "zwiebel"){ const w = Math.sin(fr*.3 + o.ph)*1.5; cx.fillStyle = "#e9d7ff"; cx.beginPath(); cx.ellipse(x + 9, y + 11, 9, 8, 0, 0, 7); cx.fill(); cx.fillStyle = "#c77dff"; cx.beginPath(); cx.moveTo(x + 4, y + 5); cx.quadraticCurveTo(x + 9, y - 6, x + 14, y + 5); cx.fill(); cx.fillStyle = "#7fd66b"; cx.fillRect(x + 8, y - 6, 2, 6);
-      cx.strokeStyle = "rgba(160,100,220,.6)"; cx.beginPath(); cx.moveTo(x + 9, y + 3); cx.lineTo(x + 9, y + 18); cx.stroke();
+    if (o.kind === "zwiebel" || o.kind === "knoblauch"){ const kn = o.kind === "knoblauch", w = Math.sin(fr*.3 + o.ph)*1.5; cx.fillStyle = kn ? "#f7f1e3" : "#e9d7ff"; cx.beginPath(); cx.ellipse(x + 9, y + 11, 9, 8, 0, 0, 7); cx.fill(); cx.fillStyle = kn ? "#e6d6b4" : "#c77dff"; cx.beginPath(); cx.moveTo(x + 4, y + 5); cx.quadraticCurveTo(x + 9, y - 6, x + 14, y + 5); cx.fill(); cx.fillStyle = kn ? "#cfe3a0" : "#7fd66b"; cx.fillRect(x + 8, y - 6, 2, 6);
+      if (kn){ cx.strokeStyle = "rgba(170,140,100,.55)"; cx.beginPath(); cx.moveTo(x + 4, y + 6); cx.quadraticCurveTo(x + 2, y + 14, x + 6, y + 18); cx.moveTo(x + 14, y + 6); cx.quadraticCurveTo(x + 16, y + 14, x + 12, y + 18); cx.stroke(); }
+      cx.strokeStyle = kn ? "rgba(170,140,100,.6)" : "rgba(160,100,220,.6)"; cx.beginPath(); cx.moveTo(x + 9, y + 3); cx.lineTo(x + 9, y + 18); cx.stroke();
       cx.fillStyle = "#fff"; cx.fillRect(x + (o.dir < 0 ? 3 : 8), y + 8, 4, 4); cx.fillRect(x + (o.dir < 0 ? 9 : 13), y + 8, 3, 4); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + (o.dir < 0 ? 3 : 10), y + 9, 2, 3); cx.fillRect(x + (o.dir < 0 ? 9 : 14), y + 9, 2, 3);
       cx.fillStyle = "#7ef9ff"; cx.fillRect(x + (o.dir < 0 ? 4 : 11), y + 13 + (fr % 20)/5, 1, 2);
       cx.fillStyle = "#8a5a2a"; cx.fillRect(x + 4 + w, y + 18, 3, 2); cx.fillRect(x + 11 - w, y + 18, 3, 2); }
