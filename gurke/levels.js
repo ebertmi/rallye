@@ -3,7 +3,7 @@
 "use strict";
 const WORLDS = [
   {name:"Gemüsegarten", icon:"🥕"}, {name:"Obstwiese", icon:"🍎"}, {name:"Neon-Straße", icon:"🏎️"}, {name:"Hafen", icon:"⚓"},
-  {name:"Wüste", icon:"🌵"}, {name:"Wolkenland", icon:"☁️"}, {name:"Fabrik", icon:"⚙️"}, {name:"Großküche", icon:"👨‍🍳"}
+  {name:"Wüste", icon:"🌵"}, {name:"Wolkenland", icon:"☁️"}, {name:"Fabrik", icon:"⚙️"}, {name:"Dorf & Landstraße", icon:"🏡"}
 ];
 const LEVELS = [
   /* ---------- Welt 1: Gemüsegarten ---------- */
@@ -135,12 +135,12 @@ const LEVELS = [
   { name:"Mixer-Max", boss:{kind:"mixer", hp:4}, floor:[[0,400]], door:{x:190,y:200},
     hello:"MINI-BOSS!", tip:"Spring auf den Deckel! Wenn er schlürft, gegen den Sog laufen und dem Obst ausweichen." },
 
-  /* ---------- Welt 8: Großküche ---------- */
-  { name:"Küchen-Teppich", mode:"fly", w:2800, scroll:1.4, seaColor:"#9a2a1a", dropKind:"topf",
+  /* ---------- Welt 8: Dorf & Landstraße ---------- */
+  { name:"Dorf-Teppich", mode:"fly", w:2800, scroll:1.4, seaColor:"#3a6a3a", dropKind:"apfel",
     birds:[[480,90,"w",1.6],[600,150,"d",1.5],[760,60,"h",1.5],[900,170,"s",1.8],[1000,110,"d",1.5],[1150,60,"w",1.7],[1300,140,"h",1.6],[1450,80,"d",1.6],
            [1560,170,"s",1.9],[1700,100,"d",1.6],[1820,50,"w",1.8],[1950,150,"h",1.7],[2100,90,"d",1.7],[2250,160,"s",2],[2400,70,"d",1.7],[2500,130,"w",1.8]],
     towers:[[800,34,150],[1250,34,75,1],[1600,34,145],[2000,34,80,1],[2350,34,150]], drops:[[950,90,0],[1400,80,20],[1800,70,0],[2200,60,30]], cps:[[1350]],
-    tip:"Auf die roten Schatten achten – da fallen gleich Töpfe!" },
+    tip:"Auf die roten Schatten achten – da fallen gleich Äpfel!" },
   { name:"Alles auf einmal", w:1500,
     floor:[[0,320],[380,700],[760,1100],[1160,1260],[1260,1300,1240],[1300,1500]], plats:[[970,140,60]], crush:[[262,300,244]], mps:[[1130,175,24,0,10,80,0]],
     trees:[[200,3,120]], saws:[[520,188,12,50,0,110,0]], flames:[[620,"up",70,96,.45,0],[880,"up",70,96,.45,40]],

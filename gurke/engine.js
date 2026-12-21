@@ -11,7 +11,7 @@ const THEMES = [
   {name:"Wüste",        sky:["#3a0f2e","#ff7a4f"], ground:"#e0a050", edge:"#fff3b0", deco:"dunes", far:"#a8456a", near:"#c86a5a"},
   {name:"Wolkenland",   sky:["#3a5ad0","#a8d8ff"], ground:"#3b4a9a", edge:"#ffffff", deco:"clouds",far:"#7fa8ef", near:"#cfe4ff"},
   {name:"Fabrik",       sky:["#101018","#3a3a50"], ground:"#8a8aa0", edge:"#ff9a3c", deco:"factory",far:"#22222e", near:"#2e2e3e"},
-  {name:"Großküche",    sky:["#2a0a0a","#6a1a1a"], ground:"#e8e8f0", edge:"#ff4f2a", deco:"kitchen",far:"#3a1212", near:"#4a1818"},
+  {name:"Dorf & Landstraße", sky:["#1d1446","#ff8a5c"], ground:"#4a4a5a", edge:"#ffd23f", deco:"village",far:"#3a2a6a", near:"#2a1d4a"},
   {name:"Bonus",        sky:["#200008","#6a1000"], ground:"#ff4f2a", edge:"#ffd23f", deco:"fire",  far:"#3a0a0a", near:"#5a1010"}
 ];
 const DEATH_WORDS = ["Autsch!","Upsi!","Nochmal!","Fies, oder?","Gaaanz knapp!","Gurkensalat!","Mist!","Nicht aufgeben!","Haha!","So nah!"];
@@ -401,7 +401,7 @@ function runLevel(cv, L, ui){
     if (MEGA && !MEGA.got && hit(P, {x:MEGA.x - 10, y:MEGA.y - 12, w:20, h:24})){ MEGA.got = true; megaT = 300; P.y -= 48; P.w = 48; P.h = 72; P.vy = -4; P.ground = false;
       sfx("win"); shake(6, 20); flash = 8; emit(P.x + 24, P.y + 36, 40, ["#3fae4f","#7fd66b","#ffd23f","#ffffff"], 4, .1, 40); float(P.x + 24, P.y - 10, "MEGA-GURKE!", "#7fd66b", true); }
     if (megaT > 0 && --megaT === 0){ P.w = 16; P.h = 24; P.y += 48; sfx("flip"); emit(P.x + 8, P.y + 12, 20, ["#3fae4f","#ffffff"], 2.5, .05, 24); float(P.x + 8, P.y - 10, "Wieder klein!", "#fff"); }
-    if (JAR && jarSt === 0 && hit(P, {x:JAR.x - 7, y:JAR.y - 9, w:14, h:18})){ jarSt = 1; sfx("clear"); float(JAR.x, JAR.y - 14, "EINMACHGLAS!", "#7ef9ff", true); emit(JAR.x, JAR.y, 12, ["#bfefff","#ffffff"], 2, .05, 24); if (ui.jar) ui.jar(1); }
+    if (JAR && jarSt === 0 && hit(P, {x:JAR.x - 7, y:JAR.y - 9, w:14, h:18})){ jarSt = 1; sfx("jar"); float(JAR.x, JAR.y - 14, "EINMACHGLAS!", "#7ef9ff", true); emit(JAR.x, JAR.y, 12, ["#bfefff","#ffffff"], 2, .05, 24); if (ui.jar) ui.jar(1); }
     if (P.sq < 0) P.sq++; else if (P.sq > 0) P.sq--;
 
     /* bewegte Dinge */
@@ -515,7 +515,7 @@ function runLevel(cv, L, ui){
     if (b.hp === 1 && !BZ && !P.baz && !b.bzGiven){ b.bzGiven = 1; const left = b.x + b.w/2 > VW/2;
       BZ = {x:left ? 80 : VW - 104, y:MODE === "fly" ? 120 : FLOOR - 16, w:24, h:12, t:0}; sfx("pop"); float(Math.max(BZ.x + 12, 90), BZ.y - 14, WIPE() ? "ABSCHMINKTÜCHER!" : "BAZOOKA!", WIPE() ? "#ffb8e0" : "#7ef9ff", true); }
     if (BZ){ BZ.t++; const pb = MODE === "fly" ? {x:P.x + 4, y:P.y, w:26, h:26} : {x:P.x - 4, y:P.y - 4, w:P.w + 8, h:P.h + 8};
-      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("clear"); float(P.x + 8, P.y - 10, WIPE() ? "Tücher!" : "BAZOOKA!", WIPE() ? "#ffb8e0" : "#7ef9ff", true); if (ui.arm) ui.arm(3, WIPE() ? "🧻" : undefined); } }
+      if (hit(pb, {x:BZ.x, y:BZ.y - 6 + Math.sin(BZ.t*.1)*3, w:BZ.w, h:BZ.h + 6})){ BZ = null; P.baz = 3; sfx("powerup"); float(P.x + 8, P.y - 10, WIPE() ? "Tücher!" : "BAZOOKA!", WIPE() ? "#ffb8e0" : "#7ef9ff", true); if (ui.arm) ui.arm(3, WIPE() ? "🧻" : undefined); } }
     if (P.baz && keys.F && !P.fl && !dead){ P.fl = 1; P.baz--; if (ui.arm) ui.arm(P.baz, WIPE() ? "🧻" : undefined); const f = MODE === "fly" ? 1 : P.face;
       ROCK.push({x:P.x + (MODE === "fly" ? 30 : f > 0 ? 18 : -10), y:P.y + (MODE === "fly" ? 12 : 9), vx:f*2, f, t:0, w:WIPE()}); if (WIPE()){ sfx("jump"); float(P.x + 8, P.y - 8, "Abschminken!", "#ffb8e0"); } else { sfx("shoot"); shake(3, 6); P.vx -= f*1.5; } }
     if (!keys.F) P.fl = 0;
@@ -640,7 +640,7 @@ function runLevel(cv, L, ui){
       if (!C.wasBoost) sfx("nitro"); emit(C.x - 18, C.y - 6, 2, ["#7ef9ff","#ffffff","#4fa8ff","#ffd23f"], 1.2, 0, 16, 3); PT.push({x:C.x - 20, y:C.y - 6, vx:-C.vx*.6 - 2, vy:(Math.random() - .5), g:0, life:12, max:12, c:"#ff9a3c", s:4}); }
     C.wasBoost = C.boost; C.jheld = keys.J;
     if (C.ground) C.airNit = 0;
-    NB.forEach(b => { if (!b.got && Math.abs(b.x - C.x) < 22 && Math.abs(b.y - (C.y - 12)) < 26){ b.got = true; C.nitro = Math.min(100, C.nitro + 55); sfx("clear"); emit(b.x, b.y, 14, ["#7ef9ff","#4fa8ff","#ffffff"], 2.5, .05, 24); float(b.x, b.y - 16, "NITRO!", "#7ef9ff", true); } });
+    NB.forEach(b => { if (!b.got && Math.abs(b.x - C.x) < 22 && Math.abs(b.y - (C.y - 12)) < 26){ b.got = true; C.nitro = Math.min(100, C.nitro + 55); sfx("powerup"); emit(b.x, b.y, 14, ["#7ef9ff","#4fa8ff","#ffffff"], 2.5, .05, 24); float(b.x, b.y - 16, "NITRO!", "#7ef9ff", true); } });
     if (C.ground){
       const nx = C.x + C.vx, gy = trackY(nx);
       if (gy === null){ C.ground = false; C.x = nx; C.air = 0; }
@@ -719,10 +719,12 @@ function runLevel(cv, L, ui){
   let SKY = null;
   function drawBG(){
     if (!SKY){ SKY = cx.createLinearGradient(0, 0, 0, VH); SKY.addColorStop(0, T.sky[0]); SKY.addColorStop(1, T.sky[1]); } cx.fillStyle = SKY; cx.fillRect(0, 0, VW, VH);
-    if (T.deco !== "clouds" && T.deco !== "kitchen"){ cx.fillStyle = "#ffffff"; STARS.forEach(s => { cx.globalAlpha = .25 + .35*Math.abs(Math.sin(fr*.02 + s.s*9)); cx.fillRect(s.x, s.y, 1.5, 1.5); }); cx.globalAlpha = 1; }
+    if (T.deco !== "clouds"){ cx.fillStyle = "#ffffff"; STARS.forEach(s => { cx.globalAlpha = .25 + .35*Math.abs(Math.sin(fr*.02 + s.s*9)); cx.fillRect(s.x, s.y, 1.5, 1.5); }); cx.globalAlpha = 1; }
     const cs = Math.round(cam*dpr)/dpr, far = -cs*.2, near = -cs*.45;
     cx.save();
     if (T.deco === "dunes"){ cx.fillStyle = "#ffd23f"; cx.globalAlpha = .9; cx.beginPath(); cx.arc(300, 120, 34, 0, 7); cx.fill(); cx.globalAlpha = 1; cx.fillStyle = T.sky[1]; for (let k = 0; k < 4; k++) cx.fillRect(260, 112 + k*9, 80, 3); }
+    if (T.deco === "village"){ cx.fillStyle = "#ffd23f"; cx.globalAlpha = .85; cx.beginPath(); cx.arc(Math.round(VW*.72), 150, 26, 0, 7); cx.fill(); cx.globalAlpha = .25; cx.beginPath(); cx.arc(Math.round(VW*.72), 150, 40, 0, 7); cx.fill(); cx.globalAlpha = 1;
+      cx.fillStyle = "#4a3a7a"; for (let k = 0; k < 7; k++){ const hx = ((k*130 - cs*.08) % 910 + 910) % 910 - 130; cx.beginPath(); cx.ellipse(Math.round(hx*dpr)/dpr, 175, 110, 34 + (k*23 % 20), 0, Math.PI, 0); cx.fill(); } }
     if (T.deco === "city" || T.deco === "sea"){ cx.fillStyle = "#ff4fa3"; cx.globalAlpha = .35; cx.beginPath(); cx.arc(200, 170, 70, Math.PI, 0); cx.fill(); cx.globalAlpha = 1; }
     for (let layer = 0; layer < 2; layer++){
       const off = layer ? near : far; cx.fillStyle = layer ? T.near : T.far;
@@ -735,13 +737,19 @@ function runLevel(cv, L, ui){
           case "dunes": cx.beginPath(); cx.ellipse(x, base, 70 + d.s*40, 26 + d.s*26, 0, Math.PI, 0); cx.fill(); if (layer && d.t > .6){ cx.fillRect(x, base - 60, 5, 40); cx.fillRect(x - 8, base - 50, 8, 4); cx.fillRect(x - 8, base - 58, 4, 10); cx.fillRect(x + 5, base - 46, 8, 4); cx.fillRect(x + 9, base - 54, 4, 10); } break;
           case "clouds": cx.globalAlpha = layer ? .9 : .6; cx.fillStyle = "#ffffff"; const cy = 30 + d.t*120; cx.beginPath(); cx.arc(x, cy, 14 + d.s*10, 0, 7); cx.arc(x + 18, cy - 6, 18 + d.s*10, 0, 7); cx.arc(x + 36, cy, 14 + d.s*8, 0, 7); cx.fill(); cx.globalAlpha = 1; break;
           case "factory": { const h = 50 + d.s*70; cx.fillRect(x, base - h, 40, h); cx.fillRect(x + 8, base - h - 30, 8, 30); if (layer){ cx.fillStyle = "rgba(200,200,220,.25)"; const sy = base - h - 34 - ((fr*.5 + d.t*60) % 60); cx.beginPath(); cx.arc(x + 12 + Math.sin(sy*.1)*4, sy, 6 + (base - h - 34 - sy)*.1, 0, 7); cx.fill(); cx.fillStyle = "#ff9a3c"; cx.fillRect(x + 6, base - h + 10, 6, 6); cx.fillRect(x + 24, base - h + 10, 6, 6); cx.fillStyle = T.near; } break; }
-          case "kitchen": if (layer){ cx.fillRect(x, 60 + d.t*30, 60, 5); cx.fillStyle = "#6a2a2a"; cx.fillRect(x + 6, 46 + d.t*30, 14, 14); cx.fillRect(x + 30, 50 + d.t*30, 18, 10); cx.fillStyle = T.near; } else { cx.fillRect(x, 0, 2, VH); cx.fillRect(x - 20, 0, 60, 2); } break;
+          case "village": if (layer){ /* vorne: Häuschen mit Giebeldach, warme Fenster, Zaun, Laterne */
+              if (d.t < .55){ const w = 30 + Math.round(d.s*14), h = 22 + Math.round(d.s*12), by = base - 4; cx.fillRect(x, by - h, w, h); cx.beginPath(); cx.moveTo(x - 4, by - h); cx.lineTo(x + w/2, by - h - 16 - d.s*6); cx.lineTo(x + w + 4, by - h); cx.fill();
+                cx.fillStyle = "#ffcf6a"; cx.fillRect(x + 5, by - h + 6, 6, 6); if (w > 36) cx.fillRect(x + w - 11, by - h + 6, 6, 6); cx.fillStyle = "#1a1030"; cx.fillRect(x + Math.round(w/2) - 3, by - 11, 6, 11);
+                cx.fillStyle = T.near; for (let k = 1; k < 4; k++) cx.fillRect(x + w + k*7, by - 9, 2, 9); cx.fillRect(x + w + 5, by - 7, 24, 2); }
+              else if (d.t < .8){ cx.fillRect(x - 2, base - 46, 5, 46); cx.beginPath(); cx.arc(x, base - 54, 14 + d.s*6, 0, 7); cx.arc(x - 8, base - 44, 10, 0, 7); cx.arc(x + 9, base - 44, 10, 0, 7); cx.fill(); }
+              else { cx.fillRect(x, base - 50, 3, 50); cx.fillRect(x - 3, base - 52, 9, 4); cx.fillStyle = "rgba(255,207,106,.9)"; cx.fillRect(x - 1, base - 48, 5, 4); cx.fillStyle = "rgba(255,207,106,.12)"; cx.beginPath(); cx.arc(x + 1, base - 46, 14, 0, 7); cx.fill(); cx.fillStyle = T.near; } }
+            else { /* hinten: Dorfsilhouette mit Kirchturm und Windrad */
+              if (d.t < .25){ cx.fillRect(x, base - 70, 14, 70); cx.beginPath(); cx.moveTo(x - 2, base - 70); cx.lineTo(x + 7, base - 96); cx.lineTo(x + 16, base - 70); cx.fill(); cx.fillRect(x + 14, base - 40, 34, 40); cx.fillStyle = "#ffcf6a"; cx.fillRect(x + 5, base - 60, 4, 6); cx.fillStyle = T.far; }
+              else if (d.t < .4){ cx.fillRect(x - 1, base - 60, 3, 60); cx.save(); cx.translate(x, base - 60); cx.rotate(fr*.01 + i); for (let k = 0; k < 3; k++){ cx.rotate(2.094); cx.fillRect(-1, 0, 2, 20); } cx.restore(); }
+              else { const w = 22 + d.s*18, h = 16 + d.s*14; cx.fillRect(x, base - h, w, h); cx.beginPath(); cx.moveTo(x - 3, base - h); cx.lineTo(x + w/2, base - h - 12); cx.lineTo(x + w + 3, base - h); cx.fill(); if ((i % 3) === 0){ cx.fillStyle = "rgba(255,207,106,.6)"; cx.fillRect(x + 4, base - h + 4, 4, 4); cx.fillStyle = T.far; } } } break;
           case "fire": cx.globalAlpha = .25 + .15*Math.sin(fr*.1 + i); cx.fillStyle = layer ? "#ff4f2a" : "#7a1a0a"; cx.beginPath(); cx.moveTo(x - 12, base); cx.quadraticCurveTo(x, base - 40 - d.s*50 - Math.sin(fr*.08 + i)*10, x + 12, base); cx.fill(); cx.globalAlpha = 1; break;
         } });
     }
-    if (T.deco === "kitchen"){ /* Fliesen: Muster hängt an der Fliese (Spalte), nicht an der Bildschirmposition, sonst flackert es */
-      cx.fillStyle = "rgba(255,255,255,.05)"; const o = cs*.45, c0 = Math.floor(o/20), x0 = Math.round((c0*20 - o)*dpr)/dpr;
-      for (let c = 0; x0 + c*20 < VW; c++) for (let r = 0; r*20 < FLOOR; r++) if ((c0 + c + r) % 2) cx.fillRect(x0 + c*20, r*20, 20, 20); }
     cx.restore();
   }
   function drawPickles(){ PK.forEach(k => { if (k.got) return; const y = k.y + Math.sin(fr*.08 + k.x)*2;
