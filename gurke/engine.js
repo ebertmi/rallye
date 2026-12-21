@@ -25,7 +25,7 @@ function runLevel(cv, L, ui){
   const SPD = 2.4, JV = -8.2;
   /* Superkräfte: Doppelsprung (ab 1-4), Gleiter (mit Cape), Zeitlupe (Teppich), Einmachglas (Extra-Leben) */
   const PW = ui.powers || {};
-  let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0;
+  let JAR = null, jarSt = 0, inv = 0, bt = 0, btN = 3, btCd = 0, MEGA = null, megaT = 0; /* MEGA-GURKE: 3x so groß für 15 s */
   let deaths = 0, fr = 0, dead = 0, fin = 0, finT = 0, raf = 0, last = 0, acc = 0, stopped = false;
   let cam = 0, camV = 0, shakeT = 0, shakeA = 0, irisT = 0, cpt = null, flash = 0, banner = 40;
   let P, F, SP, CR, SW, BD, MP, FL, TH, PR, FO, TRS, BI, TW, TK, BS, D, CPS, DR, TRK, OB, C, G, gs, wind, slow;
@@ -58,7 +58,7 @@ function runLevel(cv, L, ui){
     fr = 0; G = L.g || .5; gs = 1; wind = 0; slow = 0; PR = []; flash = 0;
     const sx = cpt ? cpt.x : (L.spawn || 20), sy = cpt ? cpt.y : (L.spawnY || FLOOR);
     P = {x:sx, y:sy - 24, w:16, h:24, vx:0, vy:0, ground:true, face:1, coy:0, on:null, carry:0, bnc:0, sq:0, run:0, dj:1};
-    inv = 0; bt = 0; btN = 3; btCd = 0;
+    inv = 0; bt = 0; btN = L.boss ? 3 : 4; btCd = 0; megaT = 0; if (L.mega) MEGA = {x:L.mega[0], y:FLOOR - 30, got:false};
     F = (L.floor || []).map(([a,b,t,y]) => ({x:a, w:b-a, y:y || FLOOR, h:(y && y < FLOOR) ? 10 : 60, t:t || 0, fall:false, vy:0, st:0}));
     (L.roof || []).forEach(([a,b]) => F.push({x:a, w:b-a, y:-20, h:60, t:0, fall:false, vy:0, st:0, roof:1}));
     SP = (L.spikes || []).map(([a,b,t,y]) => ({x:a, w:b-a, t:t || 0, h:t ? 0 : 10, y:y || FLOOR}));
@@ -75,10 +75,10 @@ function runLevel(cv, L, ui){
       const tr = {x, apples:[]};
       for (let k = 0; k < n; k++){ const ang = -Math.PI*.9 + (k + .5)/n*Math.PI*.8; tr.apples.push({hx:x + Math.cos(ang)*26, hy:118 + Math.sin(ang)*14 + 16, x:0, y:0, st:0, vy:0, regrow:regrow || 0, ahead:ahead || 90, wait:0}); }
       tr.apples.forEach(a => { a.x = a.hx; a.y = a.hy; }); TRS.push(tr); });
-    DR = (L.drops || []).map(([x,every,ph]) => ({x, every:Math.round(every/EASE), ph:ph || 0}));
+    DR = (L.drops || []).map(([x,every,ph]) => ({x, every:Math.round(every/EASE*(MODE === "fly" ? 1.25 : 1)), ph:ph || 0}));
     CPS = (L.cps || []).map(([x,y]) => ({x, y:y || FLOOR, on:cpt && cpt.x >= x}));
     D = L.door ? {x:L.door.x, y:L.door.y, hops:(L.door.hops || (L.door.run ? [[">", L.door.run, L.door.to, L.door.y]] : [])).map(h => h.slice()), moving:false, moved:0, tx:0, ty:0} : null;
-    BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(MODE === "fly" ? 3 : 0, MODE === "fly" ? "⏳" : undefined);
+    BS = L.boss ? makeBoss(L.boss) : null; BZ = null; ROCK = []; if (P) P.baz = 0; if (ui.arm) ui.arm(MODE === "fly" ? btN : 0, MODE === "fly" ? "⏳" : undefined);
     /* Auto */
     TRK = L.track || null; OB = (L.obst || []).map(([x,kind]) => ({x, kind:kind || "kegel"}));
     if (MODE === "car"){ const x0 = cpt ? cpt.x : (L.spawn || 40); C = {x:x0, y:trackY(x0) ?? FLOOR, vx:2, vy:0, ground:true, ang:0, nitro:100, boost:false, jheld:true, wheel:0}; }
@@ -106,6 +106,7 @@ function runLevel(cv, L, ui){
   /* ---------- Tod: weich mit Hüpfer, Drehung, Funken und Kreisblende ---------- */
   function die(why){
     if (dead || fin || window.__god || inv > 0) return;
+    if (megaT > 0 && P.y < 240) return; /* MEGA-GURKE ist unverwundbar, nur Abgründe zählen */
     if (jarSt === 1 && MODE === "run"){ /* das Einmachglas rettet: Glas zerspringt, Gurke hüpft hoch */
       jarSt = 2; inv = 100; P.y = Math.min(P.y, 236); P.vy = -11.5*gs; P.ground = false; P.on = null; P.bnc = 14; P.dj = 1;
       emit(P.x + 8, P.y + 12, 26, ["#bfefff","#ffffff","#7ef9ff","#ffd23f"], 3.2, .18, 40); shake(3, 8); flash = 3; sfx("star"); sfx("stomp");
@@ -339,6 +340,9 @@ function runLevel(cv, L, ui){
     P.vy = Math.max(-10, Math.min(P.vy + G*gs, 10));
     P.glide = PW.glide && keys.J && !P.ground && P.vy*gs > 1.1 && !P.bnc; if (P.glide){ P.vy = 1.1*gs; if (fr % 4 === 0) PT.push({x:P.x + 8 - P.face*6, y:P.y + (gs > 0 ? 4 : 20), vx:-P.face*.4, vy:-.3*gs, g:0, life:16, max:16, c:"rgba(255,255,255,.7)", s:2}); }
     if (inv > 0) inv--; if (P.spin > 0) P.spin--;
+    if (MEGA && !MEGA.got && hit(P, {x:MEGA.x - 10, y:MEGA.y - 12, w:20, h:24})){ MEGA.got = true; megaT = 900; P.y -= 48; P.w = 48; P.h = 72; P.vy = -4; P.ground = false;
+      sfx("win"); shake(6, 20); flash = 8; emit(P.x + 24, P.y + 36, 40, ["#3fae4f","#7fd66b","#ffd23f","#ffffff"], 4, .1, 40); float(P.x + 24, P.y - 10, "MEGA-GURKE!", "#7fd66b", true); }
+    if (megaT > 0 && --megaT === 0){ P.w = 16; P.h = 24; P.y += 48; sfx("flip"); emit(P.x + 8, P.y + 12, 20, ["#3fae4f","#ffffff"], 2.5, .05, 24); float(P.x + 8, P.y - 10, "Wieder klein!", "#fff"); }
     if (JAR && jarSt === 0 && hit(P, {x:JAR.x - 7, y:JAR.y - 9, w:14, h:18})){ jarSt = 1; sfx("clear"); float(JAR.x, JAR.y - 14, "EINMACHGLAS!", "#7ef9ff", true); emit(JAR.x, JAR.y, 12, ["#bfefff","#ffffff"], 2, .05, 24); if (ui.jar) ui.jar(1); }
     if (P.sq < 0) P.sq++; else if (P.sq > 0) P.sq--;
 
@@ -408,7 +412,7 @@ function runLevel(cv, L, ui){
     SP.forEach(s => { if (s.h > 3 && hit(P, {x:s.x + 2, y:s.y - s.h, w:s.w - 4, h:s.h})) die("Pieks!"); });
     TRS.forEach(tr => tr.apples.forEach(a => { if ((a.st === 2 || a.st === 3) && hit(pb, {x:a.x - 5, y:a.y - 5, w:10, h:10})) die("Apfel-Bonk!"); }));
     FO.forEach(o => { if (o.dead) return; const ob = {x:o.x, y:(o.kind === "biene" ? o.yy : o.y - o.h), w:o.w, h:o.h};
-      if (hit(pb, ob)){ if (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12){ o.dead = 1; P.vy = -6.5; P.bnc = 10; sfx("squish"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
+      if (hit(pb, ob)){ if (megaT > 0 || (o.kind !== "igel" && P.vy > 1 && P.y + P.h - ob.y < 12)){ o.dead = 1; if (!megaT){ P.vy = -6.5; P.bnc = 10; } sfx("squish"); splat(o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false); shake(2, 5); float(o.x + 9, ob.y - 6, "SPLATT!", "#fff"); }
         else die(o.kind === "igel" ? "Stachelig!" : o.kind === "biene" ? "Gestochen!" : o.kind === "knoblauch" ? "Knoblauch-Atem!" : "Zwiebel-Tränen!"); } });
     hitProj(pb);
     /* Boss */
@@ -547,9 +551,9 @@ function runLevel(cv, L, ui){
   /* ---------- Spielschritt: Teppich ---------- */
   function stepFly(){
     fr++;
-    if (!BS) cam = Math.min(W - VW, cam + (L.scroll || 1.2));
+    if (!BS) cam = Math.min(W - VW, cam + (L.scroll || 1.2)*.9);
     const dx = (keys.R ? 1 : 0) - (keys.L ? 1 : 0);
-    P.vx += (dx*2.2 - P.vx)*.25; P.x += P.vx + (BS ? 0 : (L.scroll || 1.2)); /* am Ende treibt der Teppich von selbst zur Flagge */
+    P.vx += (dx*2.2 - P.vx)*.25; P.x += P.vx + (BS ? 0 : (L.scroll || 1.2)*.9); /* am Ende treibt der Teppich von selbst zur Flagge */
     if (keys.J) P.vy = Math.max(-2.8, P.vy - .32); else P.vy = Math.min(L.sink || 2.4, P.vy + (L.sink ? .1 : .15));
     P.y += P.vy; if (P.y < 6){ P.y = 6; P.vy = 0; }
     P.tilt += ((P.vy*.06 + P.vx*.03) - P.tilt)*.2;
@@ -560,7 +564,7 @@ function runLevel(cv, L, ui){
     if (bt > 0) bt--; if (btCd > 0) btCd--;
     if (keys.F && !P.fk && !P.baz && !bt && btN > 0){ btN--; bt = 90; btCd = 60; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); if (ui.arm) ui.arm(btN, "⏳"); } /* von Hand: F, ↓ oder ⏳-Knopf */
     P.fk = keys.F;
-    const tf = bt > 0 ? .35 : 1;
+    const tf = (bt > 0 ? .35 : 1)*(L.boss ? 1 : .8); /* Teppich-Level: Vögel 20 % langsamer */
     if (!bt && !btCd && btN > 0 && BI.some(b => b.act && !b.dead && (b.kind === "d" && b.st === 2 || b.kind === "s") && b.x > P.x - 10 && Math.hypot(b.x - P.x - 17, b.y - P.y - 12) < 95)){
       btN--; bt = 80; btCd = 150; sfx("flip"); float(P.x + 17, P.y - 8, "ZEITLUPE! (" + btN + " übrig)", "#7ef9ff", true); if (ui.arm) ui.arm(btN, "⏳"); }
     BI.forEach(b => { if (b.dead) return; const ox = b.x, oy = b.y;
@@ -569,11 +573,11 @@ function runLevel(cv, L, ui){
       if (b.kind === "w"){ b.x -= b.sp*EASE; b.y = b.y0 + Math.sin(fr*.05 + b.ph)*24; }
       else if (b.kind === "s"){ b.x -= b.sp*1.8*EASE; }
       else if (b.kind === "d"){ if (b.st === 0){ b.x -= b.sp; b.y = b.y0 + Math.sin(fr*.08 + b.ph)*6; if (b.x - P.x < 150){ b.st = 1; b.t = 22; sfx("caw"); } }
-        else if (b.st === 1){ b.x -= b.sp*.3; if (--b.t <= 0){ b.st = 2; const ddx = P.x + 17 - b.x, ddy = P.y + 12 - b.y, d = Math.hypot(ddx, ddy) || 1; b.vx = ddx/d*4.2; b.vy = ddy/d*4.2; } }
+        else if (b.st === 1){ b.x -= b.sp*.3; if (--b.t <= 0){ b.st = 2; const ddx = P.x + 17 - b.x, ddy = P.y + 12 - b.y, d = Math.hypot(ddx, ddy) || 1; const ds = L.boss ? 4.2 : 3.6; b.vx = ddx/d*ds; b.vy = ddy/d*ds; } }
         else { b.x += b.vx; b.y += b.vy; } }
       else if (b.kind === "h"){ b.x -= b.sp*.5; b.y += (P.y + 6 - b.y)*.02; }
       if (tf < 1 && b.act){ b.x = ox + (b.x - ox)*tf; b.y = oy + (b.y - oy)*tf; if (b.kind === "w") b.ph -= .05*(1 - tf); }
-      if (hit(pb, {x:b.x - 6, y:b.y - 4, w:12, h:8})) die("Vogel-Attacke!");
+      if (hit(pb, BS ? {x:b.x - 6, y:b.y - 4, w:12, h:8} : {x:b.x - 5, y:b.y - 3, w:10, h:6})) die("Vogel-Attacke!");
       if (b.x < cam - 50 || b.y > 280 || b.y < -60) b.dead = true; });
     TW.forEach(t => { const box = t.hang ? {x:t.x, y:0, w:t.w, h:t.top} : {x:t.x, y:t.top, w:t.w, h:VH - t.top}; if (hit(pb, shrink(box, 1))) die("Bonk!"); });
     DR.forEach(d => { if ((fr + d.ph) % d.every === 0 && d.x > cam - 20 && d.x < cam + VW + 60) proj({x:d.x - 9, y:-30, g:0, w:18, h:14, kind:L.dropKind || "topf", gnd:"none", warn:30, life:300}); });
@@ -771,6 +775,7 @@ function runLevel(cv, L, ui){
     cx.save();
     if (gs < 0){ cx.translate(0, 2*P.y + P.h); cx.scale(1, -1); }
     cx.translate(P.x + 8, P.y + 24); cx.scale(sx, sy); cx.translate(-P.x - 8, -P.y - 24);
+    if (megaT > 0 && !(megaT < 120 && fr % 10 < 5)){ cx.translate(P.x, P.y); cx.scale(3, 3); cx.translate(-P.x, -P.y); }
     if (P.spin > 0){ cx.translate(P.x + 8, P.y + 12); cx.rotate(P.face*(16 - P.spin)/16*Math.PI*2); cx.translate(-P.x - 8, -P.y - 12); }
     gurke(P.x, P.y + (P.ground && Math.abs(P.vx) > .5 ? -Math.abs(Math.sin(P.run))*1.5 : 0), P.face, {run:P.ground && Math.abs(P.vx) > .5 ? P.run : 0, v: P.glide ? 1.6 : Math.abs(P.vx)/2.5 + (P.ground ? 0 : .5)});
     cx.restore();
@@ -814,12 +819,17 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "rgba(26,11,46,.55)"; for (let k = 1; k < 10; k++) cx.fillRect(x + Math.round(k*w/10), y + 1, 1, h - 2);
     (L.cps || []).forEach(c => { const cpx = x + Math.round(w*Math.min(1, c[0]/(MODE === "car" ? L.finish : W))); cx.fillStyle = "#3fae4f"; cx.fillRect(cpx, y - 2, 1, h + 4); });
     cx.font = "10px 'Lilita One', sans-serif"; cx.textAlign = "right"; cx.fillStyle = "#ffd23f"; cx.fillText(Math.floor(v*100) + "%", x - 3, y + 7); cx.textAlign = "left"; }
+  function drawMega(){ if (!MEGA || MEGA.got) return; const x = MEGA.x, y = MEGA.y + Math.sin(fr*.08)*3;
+    cx.fillStyle = `rgba(127,214,107,${.25 + .15*Math.sin(fr*.2)})`; cx.beginPath(); cx.arc(x, y, 16, 0, 7); cx.fill();
+    cx.save(); cx.translate(x - 8, y - 12); gurke(0, 0, 1, {happy:1}); cx.restore();
+    cx.fillStyle = "#ffd23f"; cx.font = "bold 9px 'Lilita One', sans-serif"; cx.textAlign = "center"; cx.fillText("MEGA", x, y - 16); cx.textAlign = "left"; }
   function drawJar(){ if (!JAR || jarSt !== 0) return; const x = JAR.x - 6, y = JAR.y - 8 + Math.round(Math.sin(fr*.08)*2);
     cx.fillStyle = "rgba(126,249,255,.25)"; cx.beginPath(); cx.arc(x + 6, y + 8, 12 + Math.sin(fr*.1)*1.5, 0, 7); cx.fill();
     cx.fillStyle = "#ffd23f"; cx.fillRect(x + 1, y, 10, 3); cx.fillStyle = "#c79a1a"; cx.fillRect(x + 1, y + 2, 10, 1);
     cx.fillStyle = "rgba(191,239,255,.85)"; cx.fillRect(x, y + 3, 12, 13); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 5, 4, 9); cx.fillStyle = "#7fd66b"; cx.fillRect(x + 5, y + 6, 1, 6);
     cx.fillStyle = "rgba(255,255,255,.9)"; cx.fillRect(x + 1, y + 4, 1, 9); }
   function drawPowHUD(){ let x = 6; const y = 24;
+    if (megaT > 0){ const w = 120; cx.fillStyle = "rgba(26,11,46,.8)"; cx.fillRect(140, 30, w + 4, 14); cx.fillStyle = "#3fae4f"; cx.fillRect(142, 32, w*megaT/900, 10); cx.fillStyle = "#fff"; cx.font = "bold 9px Nunito, sans-serif"; cx.textAlign = "center"; cx.fillText("MEGA-GURKE " + Math.ceil(megaT/60) + " s", 202, 40); cx.textAlign = "left"; }
     if (jarSt === 1){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 16, 18); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 2, y, 8, 2); cx.fillStyle = "rgba(191,239,255,.9)"; cx.fillRect(x + 1, y + 2, 10, 11); cx.fillStyle = "#3fae4f"; cx.fillRect(x + 4, y + 4, 4, 7); x += 18; }
     if (MODE === "fly" && !BS || MODE === "fly" && BS){ cx.fillStyle = "rgba(26,11,46,.7)"; cx.fillRect(x - 2, y - 2, 34, 18); cx.font = "bold 10px Nunito, sans-serif"; cx.fillStyle = btN ? "#7ef9ff" : "#6a5a8a"; cx.textAlign = "left"; cx.fillText("⏳×" + btN, x, y + 11); }
     if (bt > 0){ cx.fillStyle = `rgba(126,249,255,${.10 + .05*Math.sin(fr*.3)})`; cx.fillRect(0, 0, VW, VH); cx.strokeStyle = "rgba(126,249,255,.6)"; cx.lineWidth = 3; cx.strokeRect(1.5, 1.5, VW - 3, VH - 3); } }
@@ -853,7 +863,7 @@ function runLevel(cv, L, ui){
     if (MODE === "car") drawTrack(); else drawGround();
     drawSigns(); drawThings(); drawSpikes(); drawDoor();
     if (BS && (BS.hp > 0 || BS.dead)) BOSS[BS.kind].draw(BS);
-    drawSplats(); drawJar(); drawProj(); if (!(inv > 0 && fr % 6 < 3)) drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX();
+    drawSplats(); drawMega(); drawJar(); drawProj(); if (!(inv > 0 && fr % 6 < 3)) drawPlayer(); if (BS) drawBazooka(); drawParticles(); drawFX();
     cx.restore();
     drawHUD();
     if (flash > 0){ cx.fillStyle = `rgba(255,255,255,${flash*.08})`; cx.fillRect(0, 0, VW, VH); }
@@ -993,6 +1003,6 @@ function runLevel(cv, L, ui){
   raf = requestAnimationFrame(loop);
   const api = { stop(){ stopped = true; cancelAnimationFrame(raf); AU.engineOff(); },
     get paused(){ return paused; }, setPaused(v){ paused = !!v; if (paused) AU.engineOff(); for (const k in ui.keys) ui.keys[k] = false; }, get deaths(){ return deaths; },
-    debug:{ get FO(){ return FO; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
+    debug:{ get FO(){ return FO; }, get megaT(){ return megaT; }, get BD(){ return BD; }, get BZ(){ return BZ; }, get JAR(){ return JAR; }, get jarSt(){ return jarSt; }, get bt(){ return bt; }, get btN(){ return btN; }, get P(){ return P; }, get BI(){ return BI; }, get C(){ return C; }, get BS(){ return BS; }, get cam(){ return cam; }, get fr(){ return fr; }, get dead(){ return dead; }, get fin(){ return fin; }, get PR(){ return PR; }, step, draw, die, finish, setCp(x, y){ cpt = {x, y:y || FLOOR}; load(); } } };
   return api;
 }
