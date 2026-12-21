@@ -60,7 +60,7 @@ function runLevel(cv, L, ui){
     P = {x:sx, y:sy - 24, w:16, h:24, vx:0, vy:0, ground:true, face:1, coy:0, on:null, carry:0, bnc:0, sq:0, run:0, dj:1};
     inv = 0; bt = 0; btN = L.boss ? 3 : 4; btCd = 0; megaT = 0; if (L.mega) MEGA = {x:L.mega[0], y:FLOOR - 30, got:false};
     F = (L.floor || []).map(([a,b,t,y]) => ({x:a, w:b-a, y:y || FLOOR, h:(y && y < FLOOR) ? 10 : 60, t:t || 0, fall:false, vy:0, st:0}));
-    (L.roof || []).forEach(([a,b]) => F.push({x:a, w:b-a, y:-20, h:60, t:0, fall:false, vy:0, st:0, roof:1}));
+    (L.roof || []).forEach(([a,b]) => F.push({x:a, w:b-a, y:-20, h:(L.roofY || 40) + 20, t:0, fall:false, vy:0, st:0, roof:1}));
     SP = (L.spikes || []).map(([a,b,t,y]) => ({x:a, w:b-a, t:t || 0, h:t ? 0 : 10, y:y || FLOOR}));
     CR = (L.crush || []).map(([a,b,t,back]) => ({x:a, w:b-a, h:25, y:-40, t, back:!!back, on:false, vy:0, done:false}));
     SW = (L.saws || []).map(([x,y,r,ax,ay,per,ph,kind]) => ({cx:x, cy:y, r, ax, ay, per:per/EASE, ph, kind, x, y}));
@@ -168,11 +168,26 @@ function runLevel(cv, L, ui){
       draw: drawWurst
     },
     panzer: { name:"PANZER-PAULE",
-      init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:90, n:0, pause:0, face:-1, recoil:0, lastT:-999}),
+      init: o => ({x:300, y:FLOOR-30, w:64, h:30, cool:90, n:0, pause:0, face:-1, recoil:0, lastT:-999, side:0, lap:420, edge:0, ceilT:0}),
       upd(b){ const fast = b.max - b.hp; if (b.recoil) b.recoil--;
+        const sp = .55 + fast*.2;
+        /* Rundfahrt: Boden → Wand hoch → Decke → Wand runter (side 0 Boden, 1 rechte Wand, 2 Decke, 3 linke Wand) */
+        if (b.side === 1 || b.side === 3){ b.dx = 0;
+          if (b.down){ b.y += sp*1.6; if (b.y >= FLOOR - 64){ const r = b.side === 1; b.side = 0; b.down = false; b.w = 64; b.h = 30; b.y = FLOOR - 30; b.x = r ? VW - 64 : 0; b.dir = r ? -1 : 1; b.pause = 40; b.lap = 420; shake(3, 8); sfx("land"); } }
+          else { b.y -= sp*1.6; if (b.y <= (L.roofY || 40)){ const r = b.side === 1; b.side = 2; b.w = 64; b.h = 30; b.y = L.roofY || 40; b.x = r ? VW - 64 : 0; b.dir = r ? -1 : 1; b.ceilT = 360; b.pause = 30; say(b, "Huiii!"); } }
+          return; }
+        if (b.side === 2){ b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
+          if (b.pause > 0){ b.pause--; b.dx = 0; return; }
+          b.ceilT--; b.x += b.dir*sp; b.dx = b.dir*sp;
+          if (b.x <= 0 || b.x >= VW - 64){ const r = b.x >= VW - 64; b.x = r ? VW - 64 : 0;
+            if (b.ceilT <= 0){ b.side = r ? 1 : 3; b.down = true; b.w = 30; b.h = 64; b.x = r ? VW - 30 : 0; b.y = L.roofY || 40; } else { b.dir = r ? -1 : 1; b.pause = 40; } }
+          return; }
+        if (b.edge){ b.dx = b.edge*sp*1.5; b.x += b.dx; b.face = b.edge;
+          if (b.x <= 0 || b.x >= VW - 64){ const r = b.edge > 0; b.edge = 0; b.side = r ? 1 : 3; b.w = 30; b.h = 64; b.x = r ? VW - 30 : 0; b.y = FLOOR - 64; sfx("flip"); }
+          return; }
+        if (--b.lap <= 0 && !b.pause){ b.edge = P.x + 8 < VW/2 ? 1 : -1; say(b, "Ab an die Wand!"); return; }
         /* Zweiter Boss: fährt gemächlich, schießt selten und langsam, nie aus nächster Nähe */
         b.face = P.x + 8 < b.x + b.w/2 ? -1 : 1;
-        const sp = .55 + fast*.2;
         if (b.pause > 0){ b.pause--; b.dx = 0; } else { b.x += b.dir*sp; b.dx = b.dir*sp;
           if (b.x < 30){ b.x = 30; b.dir = 1; b.pause = 50; } if (b.x > 312){ b.x = 312; b.dir = -1; b.pause = 50; }
           if (Math.random() < .004){ b.dir *= -1; b.pause = 50; } }
@@ -181,8 +196,8 @@ function runLevel(cv, L, ui){
           const mx = b.face < 0 ? b.x - 12 : b.x + b.w + 2;
           proj({x:mx, y:hi ? FLOOR - 40 : FLOOR - 12, vx:b.face*(2.2 + fast*.2), w:12, h:6, kind:"kugel", gnd:"none"}); sfx("shoot"); emit(mx, hi ? FLOOR-37 : FLOOR-9, 6, ["#ffd23f","#ff9a3c","#888"], 1.5, 0, 14); }
       },
-      weak: () => true,
-      hitBy(b){ b.dir = P.x < b.x ? 1 : -1; b.pause = 30; b.cool = Math.max(b.cool, 90); say(b, ["Klonk!","Meine Luke!","GRRR!"][b.max - b.hp - 1] || "Klonk!"); },
+      weak: b => b.side === 0 || b.side === 2,
+      hitBy(b){ if (b.side === 0) b.lap = Math.max(b.lap, 240); b.dir = P.x < b.x ? 1 : -1; b.pause = 30; b.cool = Math.max(b.cool, 90); say(b, ["Klonk!","Meine Luke!","GRRR!"][b.max - b.hp - 1] || "Klonk!"); },
       draw: drawPanzer
     },
     lebkuchen: { name:"LEBKUCHEN-LORD",
@@ -393,6 +408,13 @@ function runLevel(cv, L, ui){
     const S2 = solids(), wasGround = P.ground, vyBefore = P.vy;
     P.x += P.vx; P.x = Math.max(L.chase ? cam - 30 : 0, Math.min(W - P.w, P.x));
     if (BS) P.x = Math.max(0, Math.min(VW - P.w, P.x));
+    if (L.climb){ /* an den Seiten hochklettern: gegen die Wand drücken; oben geht es kopfüber an der Decke weiter */
+      const push = (P.x <= .5 && keys.L) || (P.x >= VW - P.w - .5 && keys.R);
+      if (!push) P.clk = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
+      P.climb = push && !P.clk; if (P.climb){ P.vy = -2.2*gs; P.dj = 1; P.bnc = 0;
+        if (fr % 10 === 0) emit(P.x < 10 ? P.x + 2 : P.x + P.w - 2, P.y + 12, 2, ["#ffffff","#e8e8ff"], .6, 0, 12, 2);
+        if (gs > 0 && P.y <= (L.roofY || 40) + 1){ gs = -1; P.y = L.roofY || 40; P.vy = 0; P.clk = 1; sfx("flip"); }
+        else if (gs < 0 && P.y + P.h >= FLOOR - 1){ gs = 1; P.y = FLOOR - P.h; P.vy = 0; P.clk = 1; sfx("flip"); } } }
     S2.forEach(s => { if (!s.mp && hit(P, s)){ if (P.x + P.w/2 < s.x + s.w/2) P.x = s.x - P.w; else P.x = s.x + s.w; } });
     P.y += P.vy; P.ground = false; P.on = null;
     S2.forEach(s => { if (s.mp){ /* Tomaten-Plattformen: nur von oben betretbar, schieben nie zur Seite */
@@ -471,9 +493,9 @@ function runLevel(cv, L, ui){
       const bb = {x:b.x + 3, y:b.y, w:b.w - 6, h:b.h};
       const pb = MODE === "fly" ? {x:P.x + 6, y:P.y + 2, w:22, h:22} : P;
       if (hit(pb, bb)){
-        const feet = pb.y + pb.h, above = feet - b.y < 16 && P.vy > (MODE === "fly" ? .2 : 1);
+        const feet = pb.y + pb.h, above = b.side === 2 ? (b.y + b.h - pb.y < 16 && P.vy < -1) : (feet - b.y < 16 && P.vy > (MODE === "fly" ? .2 : 1));
         const B = BOSS[b.kind];
-        if (above && B.weak(b) && !b.inv){ P.vy = MODE === "fly" ? -4 : -8; P.bnc = 14; if (MODE !== "fly") P.y = b.y - P.h;
+        if (above && B.weak(b) && !b.inv){ P.vy = MODE === "fly" ? -4 : -8; P.bnc = 14; if (b.side === 2){ P.y = b.y + b.h; P.vy = 3; P.bnc = 0; } else if (MODE !== "fly") P.y = b.y - P.h;
           emit(P.x + 8, b.y, 20, ["#ffd23f","#ffffff","#ff4f9a"], 3, .15, 30); bossDown(b); }
         else if (above && (b.inv || (B.bouncy && B.bouncy(b)) || (!B.weak(b) && !(B.spiky && B.spiky(b)) && MODE !== "fly"))){ P.vy = MODE === "fly" ? -3 : -6; P.bnc = 10; P.ground = false; P.carry = P.x + 8 < b.x + b.w/2 ? -3 : 3; sfx("stomp"); }
         else if (!b.inv && !(B.weak(b) && B.soft)) die(b.kind === "koch" ? "Ab in den Salat!" : b.kind === "saege" ? "Zersägt!" : undefined);
@@ -893,9 +915,10 @@ function runLevel(cv, L, ui){
     cx.fillStyle = "#1a0b2e"; for (let k = 0; k < Math.floor(w/10); k++){ cx.beginPath(); cx.arc(x + 6 + k*10, y + 20, 4, 0, 7); cx.fill(); cx.fillStyle = "#6b6f80"; cx.fillRect(x + 5 + k*10, y + 19 + ((f/4 + k) % 2), 2, 2); cx.fillStyle = "#1a0b2e"; }
     cx.fillStyle = "#ffd23f"; cx.fillRect(x + w*.55, y - 1, 3, 3); cx.restore();
   }
-  function drawPanzer(b){ if (blink(b)) return; cx.save(); deadFx(b); const x = b.x, y = b.y;
-    cx.save(); if (b.face > 0){ cx.translate(2*x + b.w, 0); cx.scale(-1, 1); }
-    cx.fillStyle = "#4f7a3a"; cx.fillRect(x, y + 8, b.w, 14); cx.fillStyle = "#3a5a2a"; cx.fillRect(x + 16, y - 4, 32, 14); cx.fillRect(x - 18 + b.recoil, y + 1, 36, 6);
+  function drawPanzer(b){ if (blink(b)) return; cx.save(); deadFx(b); let x = b.x, y = b.y;
+    if (b.side){ cx.translate(b.x + b.w/2 + [0, -3, 0, 3][b.side], b.y + b.h/2 + (b.side === 2 ? 3 : 0)); cx.rotate([0, -Math.PI/2, Math.PI, Math.PI/2][b.side]); x = -32; y = -15; }
+    cx.save(); if (b.face > 0){ cx.translate(2*x + 64, 0); cx.scale(-1, 1); }
+    cx.fillStyle = "#4f7a3a"; cx.fillRect(x, y + 8, 64, 14); cx.fillStyle = "#3a5a2a"; cx.fillRect(x + 16, y - 4, 32, 14); cx.fillRect(x - 18 + b.recoil, y + 1, 36, 6);
     cx.fillStyle = "#ff4f9a"; cx.fillRect(x + 24, y - 9, 16, 5); cx.fillStyle = "#ffd23f"; cx.fillRect(x + 30, y - 11, 4, 2);
     cx.fillStyle = "#1a0b2e"; for (let k = 0; k < 6; k++){ cx.beginPath(); cx.arc(x + 6 + k*10.4, y + 25, 5, 0, 7); cx.fill(); }
     cx.fillStyle = "#fff"; cx.fillRect(x + 18, y, 6, 5); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 18, y + 2, 3, 3); cx.fillStyle = "#1a0b2e"; cx.fillRect(x + 17, y - 1, 8, 1);

@@ -34,8 +34,8 @@ const LEVELS = [
   { name:"Verkehrte Welt", w:900, flip:true,
     floor:[[0,130],[130,175,100],[175,450],[500,560],[560,600,535],[600,700],[740,900]], spikes:[[260,280],[640,660]], crush:[[360,395,340]], foes:[[380,300,440,.6]],
     door:{x:860,y:200}, tip:"Links ist rechts und rechts ist links!" },
-  { name:"Panzer-Paule", boss:{kind:"panzer", hp:3}, floor:[[0,400]], door:{x:372,y:200},
-    hello:"MINI-BOSS!", tip:"Springt auf die Luke! Tiefe Kugeln: drüberspringen. Die seltenen hohen Kugeln: stehen bleiben." },
+  { name:"Panzer-Paule", boss:{kind:"panzer", hp:3}, floor:[[0,400]], roof:[[0,400]], roofY:96, climb:true, door:{x:372,y:200},
+    hello:"MINI-BOSS!", tip:"Springt auf die Luke! Fährt er an Wand und Decke: gegen die Wand drücken und hinterherklettern – oder von unten gegen die Luke springen." },
 
   /* ---------- Welt 3: Neon-Straße ---------- */
   { name:"Turbo-Gurke", mode:"car", w:5000, finish:4900, hello:"▶ Gas  ◀ Bremse  ⤒ Springen – in der Luft halten = NITRO!",
