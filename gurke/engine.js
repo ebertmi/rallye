@@ -946,19 +946,20 @@ function runLevel(cv, L, ui){
   function drawCar(){
     cx.save(); cx.translate(C.x, C.y); cx.rotate(C.ang);
     if (C.boost){ for (let k = 0; k < 3; k++){ cx.fillStyle = ["#7ef9ff","#ffffff","#ffd23f"][k]; cx.beginPath(); cx.moveTo(-17, -9); cx.lineTo(-30 - k*6 - Math.random()*8, -6); cx.lineTo(-17, -3); cx.fill(); } }
-    /* blaues Sport-Coupé im Stil der frühen 90er: lange flache Motorhaube, runde Glaskuppel, Klappscheinwerfer-Schlitz */
-    cx.fillStyle = "#1f4fd8"; cx.beginPath(); cx.moveTo(-21, -5); cx.lineTo(-21, -12); cx.lineTo(-17, -14); cx.lineTo(-11, -15);
-    cx.quadraticCurveTo(-8, -23, 1, -23); cx.quadraticCurveTo(6, -23, 10, -15); cx.lineTo(20, -12.5); cx.quadraticCurveTo(23, -11, 23, -7); cx.lineTo(22, -5); cx.closePath(); cx.fill();
-    cx.fillStyle = "#4f7ff0"; cx.fillRect(-19, -13, 36, 1.5); /* Lichtkante */
-    cx.fillStyle = "#12308a"; cx.fillRect(-20, -7, 42, 2.5); /* Schweller */
-    cx.save(); cx.beginPath(); cx.moveTo(-9, -15); cx.quadraticCurveTo(-7, -21, 1, -21.5); cx.quadraticCurveTo(5, -21.5, 8.5, -15); cx.closePath(); cx.clip();
-    cx.fillStyle = "#1a1640"; cx.fillRect(-10, -24, 20, 10);
-    cx.save(); cx.translate(-7, -24); cx.scale(.7, .7); gurke(0, 0, 1, {happy:C.boost}); cx.restore(); /* Gurke am Steuer */
-    cx.fillStyle = "rgba(126,249,255,.12)"; cx.fillRect(-10, -24, 20, 10); cx.fillStyle = "rgba(255,255,255,.45)"; cx.beginPath(); cx.moveTo(2, -21); cx.lineTo(5, -21); cx.lineTo(0, -15); cx.lineTo(-3, -15); cx.fill(); cx.restore();
-    cx.fillStyle = "#0d2470"; cx.fillRect(-2, -15, 1, 9); /* Türfuge */ cx.fillRect(-5, -13, 3, 1); /* Türgriff */
-    cx.fillStyle = "#fff3b0"; cx.fillRect(18, -11.5, 4.5, 1.6); cx.fillStyle = "#ff3a3a"; cx.fillRect(-21, -11.5, 2, 3.5);
-    cx.fillStyle = "#cfd6e6"; cx.fillRect(21, -6, 2, 1); cx.fillRect(-21, -6, 2, 1);
-    [-12, 13].forEach(wx => { cx.save(); cx.translate(wx, -4); cx.rotate(C.wheel); cx.fillStyle = "#111"; cx.beginPath(); cx.arc(0, 0, 5, 0, 7); cx.fill(); cx.fillStyle = "#cfd6e6"; cx.beginPath(); cx.arc(0, 0, 3, 0, 7); cx.fill(); cx.fillStyle = "#555"; for (let k = 0; k < 5; k++){ const a2 = k*1.2566; cx.fillRect(Math.cos(a2)*1.8 - .6, Math.sin(a2)*1.8 - .6, 1.2, 1.2); } cx.restore(); });
+    /* blaues, flaches Sport-Coupé der frühen 90er: lange Keilform, tiefe Nase, flache Glaskuppel, kurzes Heck mit Abrisskante */
+    cx.fillStyle = "#1f4fd8"; cx.beginPath(); cx.moveTo(-23, -5); cx.lineTo(-23, -10.5); cx.lineTo(-22, -12.5); cx.lineTo(-15, -12.5);
+    cx.quadraticCurveTo(-11, -18.5, -2, -18.8); cx.quadraticCurveTo(3, -18.8, 8, -13); cx.lineTo(22, -10); cx.quadraticCurveTo(25, -9.5, 25, -7); cx.lineTo(24, -5); cx.closePath(); cx.fill();
+    cx.fillStyle = "#4f7ff0"; cx.fillRect(-22, -11, 44, 1.2); /* Lichtkante */
+    cx.fillStyle = "#12308a"; cx.fillRect(-22, -6.5, 46, 2); /* Schweller */
+    cx.save(); cx.beginPath(); cx.moveTo(-14, -12.6); cx.quadraticCurveTo(-10.5, -17.6, -2, -17.8); cx.quadraticCurveTo(2.5, -17.8, 6.5, -12.8); cx.closePath(); cx.clip();
+    cx.fillStyle = "#1a1640"; cx.fillRect(-15, -19, 22, 7);
+    cx.save(); cx.translate(-7, -20.5); cx.scale(.62, .62); gurke(0, 0, 1, {happy:C.boost}); cx.restore(); /* Gurke am Steuer */
+    cx.fillStyle = "rgba(126,249,255,.12)"; cx.fillRect(-15, -19, 22, 7); cx.fillStyle = "rgba(255,255,255,.45)"; cx.beginPath(); cx.moveTo(1, -17.6); cx.lineTo(3.5, -17.6); cx.lineTo(-0.5, -12.8); cx.lineTo(-3, -12.8); cx.fill();
+    cx.fillStyle = "#1f4fd8"; cx.fillRect(-9.5, -18, 1.5, 6); cx.restore(); /* B-Säule */
+    cx.fillStyle = "#0d2470"; cx.fillRect(-8.5, -12, 1, 6); cx.fillRect(-12, -10.5, 3, 0.8); /* Türfuge, Griff */
+    cx.fillStyle = "#fff3b0"; cx.fillRect(19, -9.6, 5.5, 1.3); cx.fillStyle = "#ff3a3a"; cx.fillRect(-23, -10.5, 1.8, 3);
+    cx.fillStyle = "#cfd6e6"; cx.fillRect(23, -5.8, 2, 0.8); cx.fillRect(-23, -5.8, 2, 0.8);
+    [-14, 15].forEach(wx => { cx.save(); cx.translate(wx, -4); cx.rotate(C.wheel); cx.fillStyle = "#111"; cx.beginPath(); cx.arc(0, 0, 4.6, 0, 7); cx.fill(); cx.fillStyle = "#cfd6e6"; cx.beginPath(); cx.arc(0, 0, 3, 0, 7); cx.fill(); cx.fillStyle = "#555"; for (let k = 0; k < 5; k++){ const a2 = k*1.2566; cx.fillRect(Math.cos(a2)*1.8 - .6, Math.sin(a2)*1.8 - .6, 1.2, 1.2); } cx.restore(); });
     cx.restore();
   }
   function drawCarpet(){
