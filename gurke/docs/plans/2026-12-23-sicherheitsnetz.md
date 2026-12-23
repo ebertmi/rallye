@@ -35,7 +35,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
   - Prüfung: `cd gurke && npx playwright --version` gibt eine Version aus; `git status` zeigt kein `node_modules/`.
   - Nicht anfassen: alle Spieldateien.
 
-- [ ] **T2: Statischer Server und Playwright-Konfiguration**
+- [x] **T2: Statischer Server und Playwright-Konfiguration**
   - Modell: sonnet
   - Dateien: neu `gurke/test/server.mjs`, neu `gurke/playwright.config.mjs`
   - Schritte:
@@ -58,6 +58,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
        ```
   - Prüfung: `cd gurke && (node test/server.mjs & sleep 1; curl -s -o /dev/null -w "%{http_code} " http://localhost:4173/index.html; curl -s -o /dev/null -w "%{http_code} " "http://localhost:4173/engine.js?v=77"; curl -s -o /dev/null -w "%{http_code}\n" http://localhost:4173/../README.md; kill %1)` gibt `200 200 403` oder `200 200 404` aus (Hauptsache kein Zugriff außerhalb).
   - Nicht anfassen: Spieldateien, `package.json`.
+  - Notiz: Prüfung im Plan war schwach (`/../README.md` normalisiert auf das vorhandene `gurke/README.md` → 200). Nachgeprüft mit `curl --path-as-is` auf `/../LICENSE` (404) und `/..%2fLICENSE` (403).
 
 - [ ] **T3: Init-Skript für Determinismus + Smoke-Test**
   - Modell: sonnet
