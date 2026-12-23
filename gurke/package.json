@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "bump": "node tools/bump.mjs",
+    "importmap": "node tools/bump.mjs --same",
+    "importmap:check": "node tools/bump.mjs --check",
     "test": "playwright test",
     "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
     "typecheck": "tsc -p jsconfig.json",
