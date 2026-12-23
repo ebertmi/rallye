@@ -1,0 +1,242 @@
+// Jump'n'Run, Teil 2: bewegte Dinge, Fallen und Gegner
+import { FLOOR } from "../constants.js";
+import { emit, shake, splat } from "../fx.js";
+import { hit } from "../util.js";
+import { proj, stepProj } from "../boss/common.js";
+import { die } from "../death.js";
+
+/* bewegte Dinge: Sägen, Plattformen, Stampfer, Werfer, Gegner … */
+export function stepRunObjects(S) {
+  /* bewegte Dinge */
+  S.SW.forEach((w) => {
+    const a = Math.sin((S.fr * 2 * Math.PI) / w.per + w.ph);
+    w.x = w.cx + w.ax * a;
+    w.y = w.cy + w.ay * a;
+  });
+  S.BD.forEach((b) => {
+    if (!b.go && S.P.on === b && S.P.x + 8 > b.x && S.P.x + 8 < b.x + b.w) b.go = true;
+    /* erst losfahren, wenn die Gurke richtig draufsteht */ if (b.go && b.x < b.x2) {
+      const nx = Math.min(b.x2, b.x + b.sp),
+        dx = nx - b.x;
+      b.x = nx;
+      if (S.P.on === b) S.P.x += dx;
+    }
+  });
+  S.TK.forEach((t) => {
+    t.face = S.P.x + 8 < t.x + t.w / 2 ? -1 : 1;
+    if (t.pause > 0) {
+      t.pause--;
+      t.dx = 0;
+    } else {
+      t.dx = t.dir * t.sp;
+      t.x += t.dx;
+      if (t.x < t.a) {
+        t.x = t.a;
+        t.dir = 1;
+        t.pause = 30;
+      }
+      if (t.x > t.b) {
+        t.x = t.b;
+        t.dir = -1;
+        t.pause = 30;
+      }
+    }
+    if (S.P.on === t) S.P.x += t.dx;
+    if (Math.abs(t.x - S.P.x) < 420 && S.fr % t.every === 0) {
+      const hi = ++t.n % 3 === 0,
+        mx = t.face < 0 ? t.x - 12 : t.x + t.w + 2;
+      proj(S, {
+        x: mx,
+        y: hi ? FLOOR - 38 : FLOOR - 12,
+        vx: t.face * 3.2,
+        w: 10,
+        h: 6,
+        kind: "kugel",
+        gnd: "none",
+        life: 240,
+      });
+      if (Math.abs(t.x - S.P.x) < 300) S.sfx("shoot");
+    }
+  });
+  S.MP.forEach((m) => {
+    if (m.gone) {
+      if (--m.gone === 0) m.st = 0;
+      return;
+    }
+    const a = Math.sin((S.fr * 2 * Math.PI) / m.per + m.ph),
+      nx = m.cx + m.ax * a,
+      ny = m.cy + m.ay * a,
+      dx = nx - m.x,
+      dy = ny - m.y;
+    m.x = nx;
+    m.y = ny;
+    if (S.P.on === m) {
+      S.P.x += dx;
+      S.P.y += dy;
+      if (m.crumble && ++m.st > 38) {
+        m.gone = 80;
+        S.P.on = null;
+        S.P.ground = false;
+        S.sfx("splat");
+        emit(S, m.x + m.w / 2, m.y + 6, 12, ["#e8323c", "#ff8a8a"], 2, 0.2, 25);
+      }
+    }
+  });
+  S.TH.forEach((t) => {
+    if (t.arm) t.arm--;
+    if (
+      (S.fr + t.ph) % t.every === 0 &&
+      S.fr > 20 &&
+      t.x > S.cam + 4 &&
+      t.x < S.cam + S.VW - 4 &&
+      Math.abs(S.P.x + 8 - t.x) < (S.L.throwRange || 9999)
+    ) {
+      /* nur wenn der Werfer im Bild ist (und, falls begrenzt, nah genug) */ t.arm = 12;
+      const tt = 40 + Math.floor(Math.random() * 20),
+        sx = t.x - 2,
+        sy = t.y - 20;
+      const rg = S.L.throwRange || 9999,
+        tx = Math.max(t.x - rg, Math.min(t.x + rg, S.P.x + 8 + S.P.vx * tt * 0.85)),
+        ty = FLOOR - 10,
+        g = 0.2;
+      proj(S, {
+        x: sx,
+        y: sy,
+        vx: (tx - sx) / tt,
+        vy: (ty - sy - 0.5 * g * tt * tt) / tt,
+        g,
+        kind: "wurst",
+        vr: 0.3,
+        w: 12,
+        h: 7,
+      });
+      S.sfx("throw");
+    }
+  });
+  S.DR.forEach((d) => {
+    if ((S.fr + d.ph) % d.every === 0 && d.x > S.cam - 20 && d.x < S.cam + S.VW + 20)
+      proj(S, { x: d.x - 9, y: -30, g: 0, w: 18, h: 14, kind: S.L.dropKind || "topf", gnd: "die", warn: 36 });
+  });
+  const solidAt = (x, y) => S.F.some((f) => !f.fall && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
+  S.FO.forEach((o) => {
+    if (o.dead) {
+      o.dead++;
+      return;
+    }
+    if (o.kind !== "biene") {
+      /* Läufer: nicht über Abgründe laufen, und mitfallen, wenn der Boden wegbricht */
+      if (o.vy || !solidAt(o.x + o.w / 2, o.y)) {
+        o.vy = (o.vy || 0) + 0.5;
+        o.y += o.vy;
+        if (o.y > 300) o.dead = 99;
+        return;
+      }
+      const nx = o.x + o.dir * o.sp;
+      if (!solidAt(o.dir > 0 ? nx + o.w - 2 : nx + 2, o.y)) {
+        o.dir = -o.dir;
+        return;
+      }
+    }
+    o.x += o.dir * o.sp;
+    if (o.x < o.a) {
+      o.x = o.a;
+      o.dir = 1;
+    }
+    if (o.x + o.w > o.b) {
+      o.x = o.b - o.w;
+      o.dir = -1;
+    }
+    if (o.kind === "biene") o.yy = o.y - 40 + Math.sin(S.fr * 0.06 + o.ph) * 26;
+  });
+  S.TRS.forEach((tr) =>
+    tr.apples.forEach((a) => {
+      if (a.st === 0) {
+        const dx = a.hx - (S.P.x + 8) * 1;
+        if (
+          (dx > 0 && dx < a.ahead && S.P.x > S.cam - 10) ||
+          (a.regrow && a.wait-- <= 0 && Math.abs(dx) < 220 && Math.random() < 0.01)
+        ) {
+          a.st = 1;
+          a.t = 16;
+          S.sfx("shake");
+        }
+      } else if (a.st === 1) {
+        a.x = a.hx + Math.sin(S.fr * 1.3) * 1.6;
+        if (--a.t <= 0) {
+          a.st = 2;
+          a.vy = 0;
+          a.x = a.hx;
+        }
+      } else if (a.st === 2) {
+        a.vy += 0.45;
+        a.y += a.vy;
+        if (a.y >= FLOOR - 6) {
+          a.y = FLOOR - 6;
+          a.st = 3;
+          a.t = 24;
+          S.sfx("apple");
+          emit(S, a.x, FLOOR - 3, 5, ["#e8323c", "#7fd66b"], 1.5, 0.15, 14);
+        }
+      } else if (a.st === 3) {
+        if (--a.t <= 0) {
+          a.st = a.regrow ? 4 : 5;
+          a.t = a.regrow;
+        }
+      } else if (a.st === 4) {
+        if (--a.t <= 0) {
+          a.st = 0;
+          a.x = a.hx;
+          a.y = a.hy;
+          a.wait = 30 + Math.random() * 90;
+        }
+      }
+    }),
+  );
+  stepProj(S);
+
+  const front = S.P.x + S.P.w;
+  S.F.forEach((f) => {
+    if (f.t > 0 && !f.fall && front > f.t) {
+      f.fall = true;
+      S.sfx("shake");
+    }
+    if (f.t === -1 && f.st && ++f.st > 22) f.fall = true;
+    if (f.fall) {
+      f.vy += 0.6;
+      f.y += f.vy;
+    }
+  });
+  S.SP.forEach((s) => {
+    if (s.t && s.h < 10 && (s.back ? S.D && S.D.moved >= s.back && S.P.x < s.t : front > s.t)) {
+      if (s.h === 0) S.sfx("pop");
+      s.h = Math.min(10, s.h + 2.5);
+    }
+  });
+  S.CR.forEach((c) => {
+    if (
+      !c.on &&
+      !c.done &&
+      (c.after
+        ? c.after.done && --c.wait <= 0
+        : c.back < 0
+          ? S.D && S.D.moved >= -c.back && S.P.x > c.t
+          : c.back
+            ? S.D && S.D.moved >= c.back && S.P.x < c.t
+            : front > c.t)
+    )
+      c.on = true;
+    if (c.on) {
+      c.vy += 1.1;
+      c.y += c.vy;
+      if (c.y >= c.gy) {
+        c.y = c.gy;
+        c.on = false;
+        c.done = true;
+        shake(S, 3, 8);
+        S.sfx("land");
+        emit(S, c.x + c.w / 2, c.gy + c.h, 8, ["#7ef9ff", "#fff"], 2, 0.1, 16);
+      }
+      if (hit(S.P, c)) die(S);
+    }
+  });
+}
