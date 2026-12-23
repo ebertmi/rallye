@@ -43,22 +43,23 @@ for (let n = 1; n <= 33; n++) {
     } else {
       const alt = JSON.parse(readFileSync(datei, "utf8"));
       const neuJ = JSON.parse(JSON.stringify(neu));
-      if (alt.snaps.length !== neuJ.snaps.length)
+      /* Reihenfolge: erst Frame für Frame (aussagekräftigste Meldung), dann Anzahl, dann Abdeckung */
+      for (let i = 0; i < Math.min(alt.snaps.length, neuJ.snaps.length) && !zustandFehler; i++) {
+        const d = ersteAbweichung(alt.snaps[i], neuJ.snaps[i]);
+        if (d) zustandFehler = `Level ${r.id}: erste Abweichung bei Frame ${alt.snaps[i].f}, ${d.pfad.replace(/^\./, "")}: ${JSON.stringify(d.alt)} → ${JSON.stringify(d.neu)}`;
+      }
+      if (!zustandFehler && alt.snaps.length !== neuJ.snaps.length)
         zustandFehler = `Level ${r.id}: Anzahl Schnappschüsse ${alt.snaps.length} → ${neuJ.snaps.length}`;
-      else {
+      if (!zustandFehler) {
         const k = ersteAbweichung({ id: alt.id, kind: alt.kind, cover: alt.cover }, { id: neuJ.id, kind: neuJ.kind, cover: neuJ.cover });
         if (k) zustandFehler = `Level ${r.id}: erste Abweichung bei Abdeckung${k.pfad}: ${JSON.stringify(k.alt)} → ${JSON.stringify(k.neu)}`;
-        for (let i = 0; i < alt.snaps.length && !zustandFehler; i++) {
-          const d = ersteAbweichung(alt.snaps[i], neuJ.snaps[i]);
-          if (d) zustandFehler = `Level ${r.id}: erste Abweichung bei Frame ${alt.snaps[i].f}, ${d.pfad.replace(/^\./, "")}: ${JSON.stringify(d.alt)} → ${JSON.stringify(d.neu)}`;
-        }
       }
     }
 
     /* Bilder (erst alle vergleichen, Zustandsfehler danach) */
     for (const s of r.shots) {
       const buf = Buffer.from(s.png.split(",")[1], "base64");
-      expect.soft(buf).toMatchSnapshot(`level-${nn}-f${s.f}.png`, { maxDiffPixelRatio: 0.002 });
+      expect.soft(buf).toMatchSnapshot(`level-${nn}-f${s.f}.png`, { threshold: 0, maxDiffPixels: 20 });
     }
 
     const c = r.cover;

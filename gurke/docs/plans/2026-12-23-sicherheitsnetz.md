@@ -141,7 +141,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
   - Prüfung: danach `npm test` zweimal hintereinander → jeweils `66 passed` (33 Smoke + 33 Golden), Laufzeit unter 3 Minuten. Größe von `test/golden/` mit `du -sh test/golden` im Bericht nennen.
   - Nicht anfassen: Spieldateien, Dateien in `test/harness/` (außer echten Fehlern, im Bericht nennen).
 
-- [ ] **T6: Abdeckung prüfen und Mutationsproben**
+- [x] **T6: Abdeckung prüfen und Mutationsproben**
   - Modell: opus
   - Dateien: ggf. `gurke/test/harness/run.mjs` (Eingaben pro Level), `gurke/test/golden/*` (neu erzeugt)
   - Schritte:
@@ -149,6 +149,12 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
     2. Mutationsproben (jeweils danach `git checkout -- <datei>`): (a) `engine.js` `JV = -8.2` → `-8.3`: Golden rot mit Frame-Angabe. (b) eine Farbe in `THEMES[0]` ändern: nur Screenshot-Vergleich rot. (c) `throw new Error("probe")` am Anfang von `upd` des Bosses `wurst`: Level 4 rot wegen JS-Fehler. Ergebnisse unter dieser Aufgabe im Plan notieren.
   - Prüfung: `git status` zeigt keine Änderung an Spieldateien; `npm test` grün.
   - Nicht anfassen: Spieldateien (dauerhaft).
+  - Ergebnis (2026-12-23):
+    - Eingaben: Bosse folgen jetzt dem Boss und springen drauf, nach dem K.O. geht es zur Tür (Teppich-Boss: über den Boss steigen und absinken). `L.flip` tauscht links/rechts (2-3 kam vorher nur bis x=68). Sonder-Eingabe für 5-3 (Turm): hin und her, steigt nur ~100 px. **Lücke:** Der Turm wird kaum abgedeckt, das braucht einen echten Kletter-Bot.
+    - Abdeckung: alle 8 Bosse verlieren alle Leben (7 erreichen die Tür, 8-4 nicht in 1500 Frames). 20 von 33 Leveln erreichen das Ziel; Teppich-Level scrollen bis zum Ende ohne Ziel.
+    - Vergleich verbessert: erst Frame für Frame, dann Anzahl, dann Abdeckung (sonst meldete der Test nur „cover.frames“). Bilder exakt (`threshold: 0`, max. 20 Pixel), weil die Standard-Toleranz eine deutliche Farbänderung (#ff4f9a → #ff4f80) durchließ.
+    - Mutationsproben: (a) `JV = -8.3` → 26 Level rot mit Frame-Angabe (z. B. „Level 8-3: erste Abweichung bei Frame 30, P.vy: 6.8 → 6.7“), die übrigen sind Auto- und Teppich-Level ohne JV. (b) Bodenfarbe und Himmelfarbe (1 Stufe) in `THEMES[0]` → nur Bild-Vergleiche der Welt 1 rot, Zustand grün. (c) `throw` in `wurst.upd` → Level 4 rot (Smoke und Golden), Rest grün.
+    - Stabilität: 3× hintereinander `66 passed`, ca. 5 s.
 
 - [ ] **T7: Doku**
   - Modell: haiku

@@ -25,20 +25,36 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
   let rescues = 0, maxX = -Infinity, frames = 0;
   const bossHp0 = d.BS ? d.BS.hp : null;
 
+  /* Sonder-Eingaben für einzelne Level (n → Funktion, die keys setzt) */
+  const SPECIAL = {
+    19: f => { /* 5-3 Turm: hin und her mit kurzen Sprüngen klettert am weitesten */
+      keys.R = f % 110 < 55; keys.L = !keys.R; keys.J = f % 25 < 12; keys.F = false; },
+  };
+
   for (let f = 1; f <= FRAMES; f++) {
     frames = f;
-    if (kind === "run") {
+    const B = d.BS, alive = B && B.hp > 0;
+    if (SPECIAL[n]) SPECIAL[n](f);
+    else if (kind === "run") {
       keys.R = !(f % 300 >= 240 && f % 300 < 270); keys.L = !keys.R;
       keys.J = f % 50 < 12; keys.F = f % 90 < 3;
+      if (L.flip) [keys.L, keys.R] = [keys.R, keys.L]; /* Verkehrte Welt: Spiel tauscht links/rechts */
+    } else if (kind === "boss" && L.mode === "fly" && alive) {
+      /* Teppich-Boss: über den Boss steigen, darüber loslassen und draufsinken */
+      const dx = (B.x + B.w / 2) - (d.P.x + 8);
+      keys.R = dx > 4; keys.L = dx < -4;
+      keys.J = Math.abs(dx) < 14 ? false : d.P.y + 24 > B.y - 30; keys.F = f % 300 < 2;
+    } else if (kind === "boss" && L.mode !== "fly") {
+      /* Boss-Arena: zum Boss laufen und draufspringen, nach dem K.O. zur Tür */
+      const dx = (alive ? B.x + B.w / 2 : d.D.x + 10) - (d.P.x + 8);
+      keys.R = dx > 6; keys.L = dx < -6;
+      keys.J = alive ? Math.abs(dx) < 60 && f % 40 < 14 : f % 50 < 12; keys.F = f % 60 < 2;
     } else if (kind === "car") {
       keys.R = !(f % 240 >= 200 && f % 240 < 230); keys.L = !keys.R;
       keys.J = f % 120 < 25; keys.F = false;
-    } else if (kind === "fly") {
+    } else { /* Teppich, auch Teppich-Boss nach dem K.O. */
       keys.R = f % 200 < 100; keys.L = f % 200 >= 150;
       keys.J = f % 40 < 14; keys.F = f % 300 < 2;
-    } else {
-      keys.R = f % 240 < 120; keys.L = !keys.R;
-      keys.J = f % 45 < 10; keys.F = f % 60 < 2;
     }
     d.step();
 
