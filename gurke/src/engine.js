@@ -3,124 +3,9 @@
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
 import { AU } from "./audio.js";
 import { drawCape } from "./levels.js";
-
-const VH = 240,
-  FLOOR = 200,
-  EASE = 0.9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
-export const THEMES = [
-  {
-    name: "Gemüsegarten",
-    sky: ["#1a0b2e", "#3b1a5e"],
-    ground: "#ff4f9a",
-    edge: "#ffd23f",
-    deco: "hills",
-    far: "#2b1450",
-    near: "#3a1d66",
-  },
-  {
-    name: "Obstwiese",
-    sky: ["#0f1f3a", "#2b4a6e"],
-    ground: "#4fae5a",
-    edge: "#ffd23f",
-    deco: "trees",
-    far: "#1d3a52",
-    near: "#24503f",
-  },
-  {
-    name: "Neon-Straße",
-    sky: ["#1b0e40", "#6a2a7a"],
-    ground: "#ff4fa3",
-    edge: "#7ef9ff",
-    deco: "city",
-    far: "#2a1760",
-    near: "#3a1a70",
-  },
-  {
-    name: "Hafen",
-    sky: ["#0a1a3a", "#2a5a8a"],
-    ground: "#ffb547",
-    edge: "#fff3b0",
-    deco: "sea",
-    far: "#16325a",
-    near: "#1d4470",
-  },
-  {
-    name: "Wüste",
-    sky: ["#3a0f2e", "#ff7a4f"],
-    ground: "#e0a050",
-    edge: "#fff3b0",
-    deco: "dunes",
-    far: "#a8456a",
-    near: "#c86a5a",
-  },
-  {
-    name: "Wolkenland",
-    sky: ["#3a5ad0", "#a8d8ff"],
-    ground: "#3b4a9a",
-    edge: "#ffffff",
-    deco: "clouds",
-    far: "#7fa8ef",
-    near: "#cfe4ff",
-  },
-  {
-    name: "Fabrik",
-    sky: ["#101018", "#3a3a50"],
-    ground: "#8a8aa0",
-    edge: "#ff9a3c",
-    deco: "factory",
-    far: "#22222e",
-    near: "#2e2e3e",
-  },
-  {
-    name: "Dorf & Landstraße",
-    sky: ["#1d1446", "#ff8a5c"],
-    ground: "#4a4a5a",
-    edge: "#ffd23f",
-    deco: "village",
-    far: "#3a2a6a",
-    near: "#2a1d4a",
-  },
-  {
-    name: "Bonus",
-    sky: ["#200008", "#6a1000"],
-    ground: "#ff4f2a",
-    edge: "#ffd23f",
-    deco: "fire",
-    far: "#3a0a0a",
-    near: "#5a1010",
-  },
-];
-const DEATH_WORDS = [
-  "Autsch!",
-  "Upsi!",
-  "Nochmal!",
-  "Fies, oder?",
-  "Gaaanz knapp!",
-  "Gurkensalat!",
-  "Mist!",
-  "Nicht aufgeben!",
-  "Haha!",
-  "So nah!",
-];
-
-const SPD = 2.4;
-const JV = -8.2;
-const RAINBOW = ["#ff4f9a", "#ffd23f", "#7ef9ff", "#7fd66b", "#ff4f2a", "#b46cff", "#ffffff"];
-const SPLC = {
-  tomatino: ["#e8323c", "#ff8a8a", "#3fae4f", "#ffffff"],
-  zwiebel: ["#f2e6ff", "#c77dff", "#ffffff", "#9b5de5"],
-  knoblauch: ["#fff8e7", "#e8dcc0", "#ffffff", "#c9b98f"],
-  biene: ["#ffd23f", "#1a0b2e"],
-  wurst: ["#c0392b", "#f4a261", "#ffd23f"],
-  panzer: ["#3a3a3a", "#6b7f3a", "#ffd23f", "#ff4f2a"],
-  lebkuchen: ["#b5651d", "#8a4a14", "#ffffff", "#ff4f9a"],
-  tomate: ["#e8323c", "#ff8a8a", "#2e8b3d", "#ffd23f"],
-  saege: ["#cfd6e6", "#6b6f80", "#ff9f1c", "#1a0b2e"],
-  kraehe: ["#2a1a40", "#1a0b2e", "#ffd23f"],
-  mixer: ["#ff4f9a", "#7ef9ff", "#ffd23f", "#3fae4f"],
-  koch: ["#e8323c", "#ffffff", "#ffd23f", "#8a5a3a"],
-  prinzessin: ["#ff4f9a", "#6b3e1f", "#ffd23f", "#ffffff", "#b46cff"],
-};
+import { VH, FLOOR, EASE, SPD, JV, DEATH_WORDS, RAINBOW, SPLC } from "./engine/constants.js";
+import { THEMES } from "./engine/themes.js";
+import { rnd, clampCam, focusX, hit, shrink, flameState, flameBox } from "./engine/util.js";
 
 function fitView(S) {
   const r = S.cv.getBoundingClientRect(),
@@ -204,8 +89,6 @@ function drawScreenSplats(S) {
   });
   S.cx.globalAlpha = 1;
 }
-
-const rnd = (S) => (S.rng = (S.rng * 16807) % 2147483647) / 2147483647;
 
 /* ---------- Laden / Neustart ---------- */
 function load(S) {
@@ -524,14 +407,6 @@ function load(S) {
   S.camY = S.L.tower ? Math.max(S.L.tower, Math.min(0, S.P.y + 12 - 130)) : 0;
   S.ui.tip(S.deaths >= 3 && S.L.tip ? "Tipp: " + S.L.tip : S.L.hello || "Rette die Gurke!");
 }
-
-const clampCam = (S, c) => Math.max(0, Math.min(S.W - S.VW, c));
-
-const focusX = (S) => (S.MODE === "car" ? S.C.x : S.P.x + 8);
-
-const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-
-const shrink = (b, m) => ({ x: b.x + m, y: b.y + m, w: b.w - 2 * m, h: b.h - 2 * m });
 
 /* ---------- Effekte ---------- */
 function emit(S, x, y, n, colors, spd, g, life, size) {
@@ -1594,19 +1469,6 @@ function solids(S) {
     .concat(S.TK.map((t) => ({ x: t.x, y: t.y + 4, w: t.w, h: t.h - 4, b: t, tank: 1 })))
     .concat(S.MP.filter((m) => !m.gone).map((m) => ({ x: m.x, y: m.y, w: m.w, h: m.h, b: m, mp: 1 })));
 }
-
-const flameState = (S, f) => {
-  const t = (S.fr + f.ph) % f.per,
-    onT = f.per * f.on;
-  return t < onT ? 2 : t > f.per - 22 ? 1 : 0;
-};
-
-const flameBox = (f) =>
-  f.dir === "up"
-    ? { x: f.x, y: f.y - f.len, w: 16, h: f.len }
-    : f.dir === "down"
-      ? { x: f.x, y: f.y, w: 16, h: f.len }
-      : { x: f.x - f.len, y: f.y - 22, w: f.len, h: 12 };
 
 function stepRun(S) {
   S.fr++;
