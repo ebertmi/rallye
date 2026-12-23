@@ -2,7 +2,7 @@
 import { AU } from "../audio.js";
 import { DEATH_WORDS } from "./constants.js";
 import { emit, float, shake } from "./fx.js";
-import { load } from "../engine.js";
+import { load } from "./load.js";
 
 /* ---------- Tod: weich mit Hüpfer, Drehung, Funken und Kreisblende ---------- */
 export function die(S, why) {
