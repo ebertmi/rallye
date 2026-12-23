@@ -92,7 +92,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
   - Prüfung: `cd gurke && npx playwright test smoke` → 33 passed.
   - Nicht anfassen: Spieldateien.
 
-- [ ] **T4: Lauf-Logik im Browser (Eingaben, Schnappschüsse, Bilder)**
+- [x] **T4: Lauf-Logik im Browser (Eingaben, Schnappschüsse, Bilder)**
   - Modell: sonnet
   - Dateien: neu `gurke/test/harness/run.mjs`, neu `gurke/test/harness/try-level.mjs`
   - Schritte:
