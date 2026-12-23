@@ -6,6 +6,18 @@ import { drawCape } from "./levels.js";
 import { VH, FLOOR, EASE, SPD, JV, DEATH_WORDS, RAINBOW, SPLC } from "./engine/constants.js";
 import { THEMES } from "./engine/themes.js";
 import { rnd, clampCam, focusX, hit, shrink, flameState, flameBox } from "./engine/util.js";
+import {
+  splat,
+  drawSplats,
+  drawScreenSplats,
+  emit,
+  float,
+  shake,
+  drawParticles,
+  stepParticles,
+  drawFX,
+} from "./engine/fx.js";
+import { die, stepDead, finish, stepFin } from "./engine/death.js";
 
 function fitView(S) {
   const r = S.cv.getBoundingClientRect(),
@@ -18,80 +30,8 @@ function fitView(S) {
   S.cx.imageSmoothingEnabled = false;
 }
 
-/* Splatter: Tropfen fliegen, Flecken bleiben ein paar Sekunden am Boden, bei Bossen auch auf dem Bildschirm */
-function splat(S, x, y, cols, big) {
-  const n = big ? 60 : 40;
-  for (let k = 0; k < n; k++) {
-    const a = Math.random() * Math.PI * 2,
-      v = (big ? 2 : 1.2) + Math.random() * (big ? 5 : 3.2);
-    S.PT.push({
-      x,
-      y,
-      vx: Math.cos(a) * v,
-      vy: Math.sin(a) * v - (big ? 3 : 2.5),
-      g: 0.25,
-      life: 30 + Math.random() * 30,
-      max: 60,
-      c: cols[k % cols.length],
-      s: 2.5 + Math.random() * (big ? 4 : 3),
-    });
-  }
-  const gy = S.MODE === "fly" ? y + 10 : S.gs < 0 ? y : FLOOR;
-  const blobs = [];
-  for (let k = 0; k < (big ? 14 : 10); k++)
-    blobs.push([
-      (Math.random() - 0.5) * (big ? 90 : 54),
-      (Math.random() - 0.5) * 3,
-      3 + Math.random() * (big ? 9 : 7),
-      cols[k % cols.length],
-    ]);
-  S.SPL.push({ x, y: gy, blobs, life: big ? 360 : 240, max: big ? 360 : 240 });
-  if (big) {
-    for (let k = 0; k < 7; k++)
-      S.SCR.push({
-        x: 30 + Math.random() * 340,
-        y: 20 + Math.random() * 180,
-        r: 10 + Math.random() * 22,
-        c: cols[k % cols.length],
-        life: 120 + Math.random() * 40,
-        max: 160,
-        dr: [...Array(4)].map(() => [Math.random() * 2 - 1, Math.random(), 2 + Math.random() * 4]),
-      });
-  }
-}
-
-function drawSplats(S) {
-  S.SPL.forEach((s) => {
-    S.cx.globalAlpha = Math.min(1, s.life / 60) * 0.85;
-    s.blobs.forEach(([dx, dy, r, c]) => {
-      S.cx.fillStyle = c;
-      S.cx.beginPath();
-      S.cx.ellipse(s.x + dx, s.y + dy, r, r * 0.35, 0, 0, 7);
-      S.cx.fill();
-    });
-  });
-  S.cx.globalAlpha = 1;
-}
-
-function drawScreenSplats(S) {
-  S.SCR.forEach((s) => {
-    const t = s.life / s.max;
-    S.cx.globalAlpha = Math.min(1, t * 2) * 0.7;
-    S.cx.fillStyle = s.c;
-    S.cx.beginPath();
-    S.cx.arc(s.x, s.y + (1 - t) * 14, s.r, 0, 7);
-    S.cx.fill();
-    s.dr.forEach(([dx, sp, r]) => {
-      S.cx.beginPath();
-      S.cx.arc(s.x + dx * s.r, s.y + s.r * 0.6 + (1 - t) * s.max * sp * 0.5, r, 0, 7);
-      S.cx.fill();
-    });
-  });
-  S.cx.globalAlpha = 1;
-}
-
 /* ---------- Laden / Neustart ---------- */
-function load(S) {
+export function load(S) {
   S.fr = 0;
   S.G = S.L.g || 0.5;
   S.gs = 1;
@@ -406,92 +346,6 @@ function load(S) {
   }
   S.camY = S.L.tower ? Math.max(S.L.tower, Math.min(0, S.P.y + 12 - 130)) : 0;
   S.ui.tip(S.deaths >= 3 && S.L.tip ? "Tipp: " + S.L.tip : S.L.hello || "Rette die Gurke!");
-}
-
-/* ---------- Effekte ---------- */
-function emit(S, x, y, n, colors, spd, g, life, size) {
-  for (let k = 0; k < n; k++) {
-    const a = Math.random() * Math.PI * 2,
-      s = (spd || 2) * (0.3 + Math.random());
-    S.PT.push({
-      x,
-      y,
-      vx: Math.cos(a) * s,
-      vy: Math.sin(a) * s - (g ? 1 : 0),
-      g: g ?? 0.15,
-      life: (life || 30) * (0.6 + Math.random() * 0.6),
-      max: life || 30,
-      c: colors[k % colors.length],
-      s: size || 2 + Math.random() * 2,
-    });
-  }
-}
-
-function float(S, x, y, t, c, big) {
-  S.FX.push({ x, y, t, c: c || "#ffd23f", life: 60, big });
-}
-
-function shake(S, a, t) {
-  S.shakeA = Math.max(S.shakeA, a);
-  S.shakeT = Math.max(S.shakeT, t);
-}
-
-/* ---------- Tod: weich mit Hüpfer, Drehung, Funken und Kreisblende ---------- */
-function die(S, why) {
-  if (S.dead || S.fin || window.__god || S.inv > 0) return;
-  if (S.megaT > 0 && S.P.y < 240) return; /* MEGA-GURKE ist unverwundbar, nur Abgründe zählen */
-  if (S.jarSt === 1 && S.MODE === "run") {
-    /* das Einmachglas rettet: Glas zerspringt, Gurke hüpft hoch */
-    S.jarSt = 2;
-    S.inv = 100;
-    S.P.y = Math.min(S.P.y, 236);
-    S.P.vy = -11.5 * S.gs;
-    S.P.ground = false;
-    S.P.on = null;
-    S.P.bnc = 14;
-    S.P.dj = 1;
-    emit(S, S.P.x + 8, S.P.y + 12, 26, ["#bfefff", "#ffffff", "#7ef9ff", "#ffd23f"], 3.2, 0.18, 40);
-    shake(S, 3, 8);
-    S.flash = 3;
-    S.sfx("star");
-    S.sfx("stomp");
-    float(S, S.P.x + 8, S.P.y - 12, "GLAS GERETTET!", "#7ef9ff", true);
-    if (S.ui.jar) S.ui.jar(0);
-    return;
-  }
-  S.dead = 1;
-  S.deaths++;
-  const px = S.MODE === "car" ? S.C.x : S.P.x + (S.MODE === "fly" ? 17 : 8),
-    py = S.MODE === "car" ? S.C.y - 10 : S.P.y + 12;
-  S.P.dx = px;
-  S.P.dy = py;
-  S.P.dvx = S.MODE === "car" ? -1.5 : -S.P.face * 1.3;
-  S.P.dvy = -6.5;
-  S.P.rot = 0;
-  emit(S, px, py, 18, ["#3fae4f", "#7fd66b", "#ffffff", "#ffd23f"], 3, 0.2, 40);
-  shake(S, 5, 14);
-  S.flash = 6;
-  S.sfx(S.MODE === "car" ? "boom" : "die");
-  if (S.MODE === "car") AU.engineOff();
-  float(S, px, py - 20, why || DEATH_WORDS[(S.deaths - 1) % DEATH_WORDS.length], "#ff4f9a", true);
-  S.ui.died(S.deaths);
-}
-
-function stepDead(S) {
-  S.dead++;
-  S.P.dx += S.P.dvx;
-  S.P.dy += S.P.dvy;
-  S.P.dvy += 0.32;
-  S.P.rot += 0.18;
-  if (S.dead === 50) S.irisT = 1;
-  if (S.irisT) S.irisT++;
-  if (S.dead === 66) {
-    load(S);
-  }
-  if (S.dead >= 66 + 20) {
-    S.dead = 0;
-    S.irisT = 0;
-  }
 }
 
 /* ---------- Bosse ---------- */
@@ -2935,31 +2789,6 @@ function stepFly(S) {
   if (S.BS && S.BS.hp <= 0 && !S.BS.dead && S.D && hit(pb, { x: S.D.x - 6, y: S.D.y - 40, w: 32, h: 40 })) finish(S);
 }
 
-function finish(S) {
-  if (S.fin) return;
-  S.fin = 1;
-  S.finT = 0;
-  S.sfx("door");
-  setTimeout(() => S.sfx("win"), 250);
-  if (S.MODE === "car") AU.engineOff();
-}
-
-function stepFin(S) {
-  S.finT++;
-  if (S.finT % 6 === 0)
-    emit(
-      S,
-      S.cam + 40 + Math.random() * 320,
-      20 + Math.random() * 80,
-      10,
-      ["#ffd23f", "#ff4f9a", "#7ef9ff", "#7fd66b", "#ffffff"],
-      2.5,
-      0.08,
-      45,
-    );
-  if (S.finT === 80) S.ui.won(S.deaths, S.pickles);
-}
-
 function drawBG(S) {
   if (!S.SKY) {
     S.SKY = S.cx.createLinearGradient(0, 0, 0, VH);
@@ -4365,60 +4194,6 @@ function drawCarpet(S) {
   S.cx.fillRect(x + 34, y + 20 + w1, 3, 1);
   S.cx.fillRect(x + 34, y + 22 + w1, 3, 1);
   S.cx.restore();
-}
-
-function drawParticles(S) {
-  S.PT.forEach((p) => {
-    S.cx.globalAlpha = Math.max(0, p.life / p.max);
-    S.cx.fillStyle = p.c;
-    S.cx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
-  });
-  S.cx.globalAlpha = 1;
-}
-
-function stepParticles(S) {
-  S.CF.forEach((f) => {
-    f.x += f.vx + Math.sin(f.a) * 0.6;
-    f.y += f.vy;
-    f.a += f.va;
-    f.life--;
-  });
-  S.CF = S.CF.filter((f) => f.life > 0 && f.y < VH + 10);
-  S.RING.forEach((r) => {
-    r.r += (r.max - r.r) * 0.07 + 1.2;
-  });
-  S.RING = S.RING.filter((r) => r.r < r.max - 2);
-  S.SPL.forEach((s) => s.life--);
-  S.SPL = S.SPL.filter((s) => s.life > 0);
-  S.SCR.forEach((s) => s.life--);
-  S.SCR = S.SCR.filter((s) => s.life > 0);
-  S.PT.forEach((p) => {
-    p.vy += p.g;
-    p.x += p.vx;
-    p.y += p.vy;
-    p.life--;
-  });
-  S.PT = S.PT.filter((p) => p.life > 0);
-  if (S.PT.length > 500) S.PT.splice(0, S.PT.length - 500);
-  S.FX.forEach((f) => {
-    f.y -= 0.5;
-    f.life--;
-  });
-  S.FX = S.FX.filter((f) => f.life > 0);
-}
-
-function drawFX(S) {
-  S.FX.forEach((f) => {
-    S.cx.globalAlpha = Math.min(1, f.life / 20);
-    S.cx.font = `${f.big ? 18 : 12}px "Lilita One", sans-serif`;
-    S.cx.textAlign = "center";
-    S.cx.lineWidth = 3;
-    S.cx.strokeStyle = "#1a0b2e";
-    S.cx.strokeText(f.t, f.x, f.y);
-    S.cx.fillStyle = f.c;
-    S.cx.fillText(f.t, f.x, f.y);
-  });
-  S.cx.globalAlpha = 1;
 }
 
 function progBar(S, p) {
