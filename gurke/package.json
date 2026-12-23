@@ -5,11 +5,13 @@
   "scripts": {
     "test": "playwright test",
     "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
+    "typecheck": "tsc -p jsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
   }
 }
