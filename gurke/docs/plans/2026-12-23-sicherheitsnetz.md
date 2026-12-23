@@ -12,7 +12,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
 
 ---
 
-- [ ] **T1: Node-Projekt anlegen**
+- [x] **T1: Node-Projekt anlegen**
   - Modell: haiku
   - Dateien: neu `gurke/package.json`, neu `gurke/.gitignore`; geändert `.github/workflows/pages.yml`
   - Schritte:
