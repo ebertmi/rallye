@@ -129,7 +129,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
   - Prüfung: `cd gurke && (node test/server.mjs & sleep 1; node test/harness/try-level.mjs 1 4 9 24 33; kill %1)` gibt für alle fünf Level eine Zeile ohne Fehler aus; zweimal ausgeführt sind die `cover`-Werte identisch.
   - Nicht anfassen: Spieldateien, `smoke.spec.mjs`, `init.js` (außer ein Fehler darin verhindert die Prüfung; dann im Bericht nennen).
 
-- [ ] **T5: Golden-Test mit Vergleich und Aktualisierung**
+- [x] **T5: Golden-Test mit Vergleich und Aktualisierung**
   - Modell: sonnet
   - Dateien: neu `gurke/test/golden.spec.mjs`, neu `gurke/test/golden/*.json` und `gurke/test/golden/screens/*.png` (erzeugt)
   - Schritte:
