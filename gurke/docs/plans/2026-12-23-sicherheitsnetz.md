@@ -156,7 +156,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
     - Mutationsproben: (a) `JV = -8.3` → 26 Level rot mit Frame-Angabe (z. B. „Level 8-3: erste Abweichung bei Frame 30, P.vy: 6.8 → 6.7“), die übrigen sind Auto- und Teppich-Level ohne JV. (b) Bodenfarbe und Himmelfarbe (1 Stufe) in `THEMES[0]` → nur Bild-Vergleiche der Welt 1 rot, Zustand grün. (c) `throw` in `wurst.upd` → Level 4 rot (Smoke und Golden), Rest grün.
     - Stabilität: 3× hintereinander `66 passed`, ca. 5 s.
 
-- [ ] **T7: Doku**
+- [x] **T7: Doku**
   - Modell: haiku
   - Dateien: geändert `gurke/README.md` (Abschnitt „## 7. Testen“), `gurke/docs/WORKFLOW.md`, `gurke/CLAUDE.md`
   - Schritte:

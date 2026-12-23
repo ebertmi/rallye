@@ -233,9 +233,17 @@ Nitroflaschen werden automatisch gesetzt: vor jeder Lücke und alle etwa 420 px,
 - **Level-Arrays mit Positions-Parametern** sind schwer lesbar (`[x, y, r, ax, ay, per, ph]`). Benannte Felder oder ein kleiner Level-Editor würden helfen. Neue Parameter sind bisher hinten angehängt worden.
 - **`EASE`, `throwSlow`, `E` bei Evelyn …:** Schwierigkeit ist an mehreren Stellen verteilt.
 - **`koch`-Boss und `drawKoch`** sind unbenutzter Code.
-- **Keine automatischen Tests im Repo.** Getestet wurde bisher mit Playwright-Skripten außerhalb des Repos (siehe 7).
+- **Golden-Test vorhanden (Abschnitt 7), aber nur bis zum Phaser-Umbau gültig.** Vorher wurde mit Playwright-Skripten außerhalb des Repos getestet.
 
 ## 7. Testen
+
+### Golden-Test (automatisch)
+
+- Einmalig: `cd gurke && npm install && npx playwright install chromium`.
+- `npm test` prüft alle 33 Level gegen `test/golden/`: pro Level der Zustand alle 30 Frames sowie 3 Bilder. Deterministisch durch `test/harness/init.js` (festes `Math.random`).
+- Die Eingaben sind synthetisch (`test/harness/run.mjs`): Godmode plus Sonder-Eingaben pro Level. Der Turm in 5-3 ist damit kaum abgedeckt.
+- `npm run test:update` nur, wenn eine Verhaltensänderung gewollt ist. Das im Commit nennen.
+- Ausprobieren: Server vorher mit `node test/server.mjs` starten, dann `node test/harness/try-level.mjs <n…>`.
 
 - Lokal: `python3 -m http.server` im Repo-Wurzelverzeichnis, dann http://localhost:8000/gurke/?alle aufrufen. Der Worker braucht `http://`, nicht `file://`.
 - In der Browser-Konsole beziehungsweise per Playwright:

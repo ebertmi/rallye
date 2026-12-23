@@ -27,7 +27,7 @@ Faustregel für die Modell-Stufe einer Aufgabe:
 - **Nicht öffentlich:** `gurke/docs/` und `.claude/` werden vom Pages-Deploy ausgeschlossen (`.github/workflows/pages.yml`).
 - **Version:** Auf dem Branch wird `VERSION`/`?v=` nicht pro Commit erhöht, sondern einmal beim Merge nach `main`.
 - **Commits auf dem Branch:** `Gurke Refactor: <Aufgabe>` (eine Aufgabe = ein Commit).
-- **Sicherheitsnetz:** Sobald der Golden-Test (Phase 0) existiert, muss jede Umbau-Aufgabe ihn bestehen. Verhaltensänderungen sind im Umbau nicht erlaubt, außer der Plan sagt es ausdrücklich.
+- **Sicherheitsnetz:** Prüfbefehl: `cd gurke && npm test`. Sobald der Golden-Test (Phase 0) existiert, muss jede Umbau-Aufgabe ihn bestehen. Verhaltensänderungen sind im Umbau nicht erlaubt, außer der Plan sagt es ausdrücklich.
 - **Plan = Zwischenstand:** Erledigte Aufgaben werden im Plan abgehakt (`- [x]`). Eine neue Sitzung macht einfach mit `/implement <plan>` weiter.
 
 ## Roadmap

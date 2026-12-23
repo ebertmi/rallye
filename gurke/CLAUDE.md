@@ -17,3 +17,4 @@ Der große Umbau (Sicherheitsnetz → Refactoring → Phaser) läuft auf `gurke-
 - Auf dem Branch: keine Versionserhöhung pro Commit, Commits heißen `Gurke Refactor: …`. Version wird einmal beim Merge nach `main` erhöht.
 - Die Regel „kein Build, keine Abhängigkeiten“ gilt auf dem Branch nicht mehr, sobald die Spec es festlegt. Ziel-Engine ist Phaser.
 - Bis zum Merge gelten die Doku in README.md und die Regeln oben weiter für `main`.
+- Auf dem Branch ersetzt `cd gurke && npm test` den manuellen Smoke-Test.
