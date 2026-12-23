@@ -3,7 +3,7 @@ import { FLOOR, VH } from "./constants.js";
 import { hit } from "./util.js";
 import { emit } from "./fx.js";
 import { die } from "./death.js";
-import { trackY } from "../engine.js";
+import { trackY } from "./modes/car.js";
 
 /* Alte Autoreifen fliegen von der Seite herein (L.tires = Abstand in Frames). Vorher blinkt ein Warnzeichen am Rand. */
 export function stepTires(S, pb) {
