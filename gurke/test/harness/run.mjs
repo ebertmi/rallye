@@ -10,12 +10,13 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
   const g = __game, d = g.debug, L = levelByN(n);
   const kind = L.boss ? "boss" : (L.mode || "run");
 
-  const KEYS = ["P","C","cam","fr","dead","fin","deaths","D","BS","PR","FO","CR","SP","SW","BI","TY","NB","MEGA","megaT","JAR","jarSt","bt","btN","BZ","BD"];
+  const KEYS = ["P","C","cam","camY","fr","dead","fin","deaths","gs","wind","slow","D","BS","PR","FO","CR","SP","SW","BI","TY","NB","MEGA","megaT","JAR","jarSt","bt","btN","BZ","BD",
+    "F","MP","FL","TH","TRS","TW","TK","DR","OB","CPS","PK","TRA"];
   /* Zahlen auf 3 Nachkommastellen; Funktionen weg; Tiefe begrenzt (fängt Zyklen ab) */
   const ser = (v, depth) => {
     if (typeof v === "number") return Number.isFinite(v) ? Math.round(v * 1000) / 1000 : String(v);
     if (v === null || typeof v === "boolean" || typeof v === "string") return v;
-    if (typeof v !== "object" || depth > 2) return undefined;
+    if (typeof v !== "object" || depth > 3) return undefined;
     if (Array.isArray(v)) return v.map(x => ser(x, depth + 1) ?? null);
     const o = {}; for (const k of Object.keys(v).sort()) { const s = ser(v[k], depth + 1); if (s !== undefined) o[k] = s; } return o;
   };
@@ -71,8 +72,9 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
 
     const last = f === FRAMES || !!d.fin;
     if (f % SNAP_EVERY === 0 || last) snaps.push(snap(f));
+    /* wie im echten Spiel jedes Frame zeichnen (findet Fehler im Zeichencode), Bild nur zu festen Frames */
+    __drawRng(true); d.draw(); __drawRng(false);
     if (SHOT_FRAMES.includes(f) || last) {
-      __drawRng(true); d.draw(); __drawRng(false);
       shots.push({ f, png: document.getElementById("cv").toDataURL("image/png") });
     }
     if (d.fin) break;

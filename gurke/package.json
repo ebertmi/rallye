@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "test:update": "UPDATE_GOLDEN=1 playwright test --update-snapshots"
+    "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test"
   },
   "devDependencies": { "@playwright/test": "^1.57.0" }
 }

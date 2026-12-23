@@ -9,6 +9,7 @@ for (let n = 1; n <= 33; n++) {
       for (let i = 0; i < 60; i++) __game.debug.step();
       __drawRng(true); __game.debug.draw(); __drawRng(false);
     }, n);
+    await page.waitForTimeout(500); /* Timer des Spiels (fitView, Töne) laufen nach evaluate */
     expect(errors).toEqual([]);
   });
 }

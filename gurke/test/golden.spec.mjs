@@ -31,15 +31,18 @@ for (let n = 1; n <= 33; n++) {
     const nn = String(n).padStart(2, "0");
     const { errors } = await openGame(page);
     const r = await page.evaluate(runInPage, { n, FRAMES, SNAP_EVERY, SHOT_FRAMES });
+    await page.waitForTimeout(500); /* Timer des Spiels (fitView, Töne) laufen nach evaluate */
     expect(errors, "JS-Fehler im Spiel").toEqual([]);
 
     /* Zustand */
     const datei = `${DIR}level-${nn}.json`;
     const neu = { id: r.id, kind: r.kind, cover: r.cover, snaps: r.snaps };
     let zustandFehler = null;
-    if (process.env.UPDATE_GOLDEN || !existsSync(datei)) {
+    if (process.env.UPDATE_GOLDEN) {
       mkdirSync(DIR, { recursive: true });
       writeFileSync(datei, serialisiere(neu));
+    } else if (!existsSync(datei)) {
+      zustandFehler = `Level ${r.id}: Golden-Datei fehlt (${datei}); nur npm run test:update legt sie an`;
     } else {
       const alt = JSON.parse(readFileSync(datei, "utf8"));
       const neuJ = JSON.parse(JSON.stringify(neu));

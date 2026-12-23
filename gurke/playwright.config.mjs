@@ -1,4 +1,6 @@
 import { defineConfig } from "@playwright/test";
+/* eigener, selten benutzter Port; nie einen fremden Server wiederverwenden (sonst testet man evtl. anderen Code) */
+const PORT = Number(process.env.PORT) || 4317;
 export default defineConfig({
   testDir: "./test",
   testMatch: /.*\.spec\.mjs/,
@@ -6,8 +8,10 @@ export default defineConfig({
   reporter: "list",
   timeout: 60_000,
   snapshotPathTemplate: "{testDir}/golden/screens/{arg}{ext}",
-  use: { baseURL: "http://localhost:4173", browserName: "chromium",
+  /* fehlende Bilder nie still anlegen, nur über npm run test:update */
+  updateSnapshots: process.env.UPDATE_GOLDEN ? "all" : "none",
+  use: { baseURL: `http://localhost:${PORT}`, browserName: "chromium",
          viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 },
-  webServer: { command: "node test/server.mjs", url: "http://localhost:4173/index.html",
-               reuseExistingServer: true },
+  webServer: { command: "node test/server.mjs", url: `http://localhost:${PORT}/index.html`,
+               env: { PORT: String(PORT) }, reuseExistingServer: false },
 });

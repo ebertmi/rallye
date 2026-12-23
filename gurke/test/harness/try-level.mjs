@@ -1,10 +1,10 @@
 /* Zum Ausprobieren (kein Test): node test/harness/try-level.mjs 1 4 9
-   Der Server (node test/server.mjs) muss auf Port 4173 laufen. */
+   Der Server (node test/server.mjs) muss auf Port 4317 (oder $PORT) laufen. */
 import { chromium } from "@playwright/test";
 import { openGame } from "./page.mjs";
 import { runInPage, FRAMES, SNAP_EVERY, SHOT_FRAMES } from "./run.mjs";
 
-const BASE = "http://localhost:4173";
+const BASE = `http://localhost:${Number(process.env.PORT) || 4317}`;
 const browser = await chromium.launch();
 try {
   for (const a of process.argv.slice(2)) {
