@@ -22,8 +22,10 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
+      # Interne Arbeitsdateien (Specs, Pläne, Claude-Konfiguration) nicht veröffentlichen
+      - run: rsync -a --exclude .git --exclude .github --exclude .claude --exclude gurke/docs ./ _site/
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v5

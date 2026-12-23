@@ -23,7 +23,8 @@ Faustregel für die Modell-Stufe einer Aufgabe:
 
 ## Regeln
 
-- **Branch:** Der Umbau läuft auf `gurke-refactor`. `main` bleibt die Live-Seite; dort weiter nur kleine Level-Fixes. `main` regelmäßig in den Branch mergen.
+- **Branch:** Der Umbau läuft auf `gurke-refactor`. `main` bleibt die Live-Seite; während des Umbaus sind dort keine Level-Änderungen geplant.
+- **Nicht öffentlich:** `gurke/docs/` und `.claude/` werden vom Pages-Deploy ausgeschlossen (`.github/workflows/pages.yml`).
 - **Version:** Auf dem Branch wird `VERSION`/`?v=` nicht pro Commit erhöht, sondern einmal beim Merge nach `main`.
 - **Commits auf dem Branch:** `Gurke Refactor: <Aufgabe>` (eine Aufgabe = ein Commit).
 - **Sicherheitsnetz:** Sobald der Golden-Test (Phase 0) existiert, muss jede Umbau-Aufgabe ihn bestehen. Verhaltensänderungen sind im Umbau nicht erlaubt, außer der Plan sagt es ausdrücklich.
