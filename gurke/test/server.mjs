@@ -16,28 +16,30 @@ const MIME = {
   ".svg": "image/svg+xml",
 };
 
-http.createServer((req, res) => {
-  let pathname;
-  try {
-    // Query-String ignorieren, Pfad dekodieren
-    pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
-  } catch {
-    res.writeHead(400).end("Bad Request");
-    return;
-  }
-  if (pathname === "/") pathname = "/index.html";
-  const file = path.resolve(ROOT, "." + pathname);
-  // Zugriff außerhalb von gurke/ verbieten
-  if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
-    res.writeHead(403).end("Forbidden");
-    return;
-  }
-  fs.readFile(file, (err, data) => {
-    if (err) {
-      res.writeHead(404).end("Not Found");
+http
+  .createServer((req, res) => {
+    let pathname;
+    try {
+      // Query-String ignorieren, Pfad dekodieren
+      pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname);
+    } catch {
+      res.writeHead(400).end("Bad Request");
       return;
     }
-    res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
-    res.end(data);
-  });
-}).listen(PORT, () => console.log(`Server läuft auf http://localhost:${PORT}`));
+    if (pathname === "/") pathname = "/index.html";
+    const file = path.resolve(ROOT, "." + pathname);
+    // Zugriff außerhalb von gurke/ verbieten
+    if (file !== ROOT && !file.startsWith(ROOT + path.sep)) {
+      res.writeHead(403).end("Forbidden");
+      return;
+    }
+    fs.readFile(file, (err, data) => {
+      if (err) {
+        res.writeHead(404).end("Not Found");
+        return;
+      }
+      res.writeHead(200, { "Content-Type": MIME[path.extname(file)] || "application/octet-stream" });
+      res.end(data);
+    });
+  })
+  .listen(PORT, () => console.log(`Server läuft auf http://localhost:${PORT}`));

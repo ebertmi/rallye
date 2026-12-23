@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       # Interne Arbeitsdateien (Specs, Pläne, Claude-Konfiguration) nicht veröffentlichen
-      - run: rsync -a --exclude .git --exclude .github --exclude .claude --exclude gurke/docs --exclude gurke/test --exclude gurke/node_modules --exclude 'gurke/package*.json' --exclude gurke/playwright.config.mjs --exclude gurke/.gitignore ./ _site/
+      - run: rsync -a --exclude .git --exclude .github --exclude .claude --exclude gurke/docs --exclude gurke/test --exclude gurke/node_modules --exclude 'gurke/package*.json' --exclude gurke/playwright.config.mjs --exclude gurke/.gitignore --exclude gurke/.prettierrc.json --exclude gurke/.prettierignore --exclude gurke/jsconfig.json --exclude gurke/tools ./ _site/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
