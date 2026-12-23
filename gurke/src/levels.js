@@ -1,7 +1,6 @@
 /* Rette die Gurke – alle Level. 8 Welten x 4 Level, das 4. Level jeder Welt ist ein Mini-Boss, 8-4 ist der Endboss.
    Formate siehe engine.js: floor [von,bis,Auslöser,Höhe], spikes [von,bis,Auslöser], saws [x,y,r,ax,ay,Periode,Phase,Art] … */
-"use strict";
-const WORLDS = [
+export const WORLDS = [
   { name: "Gemüsegarten", icon: "🥕" },
   { name: "Obstwiese", icon: "🍎" },
   { name: "Neon-Straße", icon: "🏎️" },
@@ -11,7 +10,7 @@ const WORLDS = [
   { name: "Fabrik", icon: "⚙️" },
   { name: "Dorf & Landstraße", icon: "🏡" },
 ];
-const LEVELS = [
+export const LEVELS = [
   /* ---------- Welt 1: Gemüsegarten ---------- */
   {
     name: "Los geht's!",
@@ -991,7 +990,7 @@ const LEVELS = [
     tip: "Ausweichen, bis sie Nagelpause macht (▼ JETZT!), dann aufs Krönchen springen. Die Plattformen helfen!",
   },
 ];
-const BONUS = {
+export const BONUS = {
   name: "Flammenwerfer",
   w: 900,
   theme: 8,
@@ -1026,21 +1025,21 @@ BONUS.id = "★";
 BONUS.world = 8;
 BONUS.seed = 99;
 /* Aura: jedes Level gibt mehr. Ohne Tod gibt es den Boost (1,5 bis 4), mit jedem Tod wird abgezogen, höchstens bis -10. */
-function auraBase(L) {
+export function auraBase(L) {
   return L.bonus ? 250 : L.n * 10;
 }
-function auraBoost(L) {
+export function auraBoost(L) {
   return L.bonus ? 3 : Math.min(4, Math.round((1.5 + ((L.n - 1) * 2.5) / 31) * 2) / 2);
 }
-function auraPenalty(L) {
+export function auraPenalty(L) {
   return Math.ceil(auraBase(L) / 4);
 }
-function auraFor(L, deaths) {
+export function auraFor(L, deaths) {
   return deaths === 0 ? Math.round(auraBase(L) * auraBoost(L)) : Math.max(-10, auraBase(L) - deaths * auraPenalty(L));
 }
 
 /* Capes: nach jedem Boss-Level (x-4) gibt es ein neues. Index 1-8 = Welt. */
-const CAPES = [
+export const CAPES = [
   null,
   { name: "Senf-Cape", icon: "🌭", base: "#d62828" },
   { name: "Tarn-Cape", icon: "🪖", base: "#5a6e30" },
@@ -1052,7 +1051,7 @@ const CAPES = [
   { name: "Kronen-Cape", icon: "👑", base: "#ffd23f" },
 ];
 /* Zeichnet das Cape hinter einer 16x24-Gurke bei (x, y), Blick f (1 rechts, -1 links). t = Zeit in Frames, v = Tempo (0..1+) für das Flattern. */
-function drawCape(cx, x, y, f, id, t, v) {
+export function drawCape(cx, x, y, f, id, t, v) {
   const C = CAPES[id];
   if (!C) return;
   const len = 9 + Math.round(Math.min(1, v || 0) * 3);

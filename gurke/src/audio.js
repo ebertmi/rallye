@@ -1,6 +1,5 @@
 /* Rette die Gurke – Töne und Musik, alles selbst synthetisiert (WebAudio) */
-"use strict";
-const AU = (() => {
+export const AU = (() => {
   let ac = null,
     master = null,
     sfxBus = null,

@@ -1,6 +1,8 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
-"use strict";
-const VERSION = "1.77"; /* bei jeder Änderung erhöhen (gleich wie ?v= in index.html) */
+import { VERSION } from "./version.js";
+import { AU } from "./audio.js";
+import { runLevel } from "./engine.js";
+import { WORLDS, LEVELS, BONUS, auraBase, auraBoost, auraPenalty, auraFor, CAPES, drawCape } from "./levels.js";
 const $ = (id) => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
@@ -823,3 +825,6 @@ if (/[?&]level=(\d+)/.test(location.search)) {
 document.querySelectorAll(".vno").forEach((e) => {
   e.textContent = VERSION;
 });
+
+/* Schnittstelle für Tests und Konsole */
+Object.assign(window, { play, levelByN, keys });

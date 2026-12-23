@@ -1,12 +1,13 @@
 /* Rette die Gurke – Spiel-Engine.
    Drei Spielarten: "run" (Jump'n'Run, scrollt), "car" (Auto mit Schanzen und Nitro), "fly" (fliegender Teppich).
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
-"use strict";
+import { AU } from "./audio.js";
+import { drawCape } from "./levels.js";
 let VW = 400;
 const VH = 240,
   FLOOR = 200,
   EASE = 0.9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
-const THEMES = [
+export const THEMES = [
   {
     name: "Gemüsegarten",
     sky: ["#1a0b2e", "#3b1a5e"],
@@ -102,7 +103,7 @@ const DEATH_WORDS = [
   "So nah!",
 ];
 
-function runLevel(cv, L, ui) {
+export function runLevel(cv, L, ui) {
   const cx = cv.getContext("2d");
   const dpr = Math.min(
     2,
