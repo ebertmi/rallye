@@ -1,0 +1,306 @@
+// Gemeinsame Boss-Grundlagen: Erzeugen, Sprechblasen, Geschosse, Treffer, Blinken, Todeseffekte
+import { FLOOR, EASE, RAINBOW } from "../constants.js";
+import { hit } from "../util.js";
+import { emit, shake } from "../fx.js";
+import { die } from "../death.js";
+import { BOSS } from "../../engine.js";
+import { stepBazooka, bossDown } from "../bazooka.js";
+
+/* ---------- Bosse ---------- */
+export function makeBoss(S, o) {
+  const b = {
+    kind: o.kind,
+    hp: o.hp,
+    max: o.hp,
+    inv: 0,
+    dead: 0,
+    t: 0,
+    st: "start",
+    vx: 0,
+    vy: 0,
+    dir: -1,
+    ground: true,
+    say: "",
+    sayT: 0,
+    phase: 1,
+    ...BOSS[o.kind].init(S, o),
+  };
+  b.name = BOSS[o.kind].name;
+  return b;
+}
+
+export function say(b, t, n) {
+  b.say = t;
+  b.sayT = n || 70;
+}
+
+export function proj(S, o) {
+  const p = Object.assign({ vx: 0, vy: 0, g: 0, rot: 0, vr: 0, w: 10, h: 10, life: 400, gnd: "die", kind: "ball" }, o);
+  p.vx *= EASE;
+  p.vy *= EASE;
+  p.g *= EASE * EASE;
+  p.life = Math.round(p.life / EASE);
+  S.PR.push(p);
+}
+
+/* alles 10 % langsamer, gleiche Flugbahn */
+export function aimed(S, sx, sy, t, kind, extra, lead) {
+  const tx = S.P.x + 8 + S.P.vx * t * (lead ?? 0.8),
+    ty = FLOOR - 10,
+    g = 0.2;
+  proj(
+    S,
+    Object.assign(
+      { x: sx, y: sy, vx: (tx - sx) / t, vy: (ty - sy - 0.5 * g * t * t) / t, g, kind, vr: 0.3, w: 12, h: 8 },
+      extra || {},
+    ),
+  );
+  S.sfx("throw");
+}
+
+/* Hoher, langsamer Bogenwurf auf die aktuelle Position (nie flach) */
+export function lob(S, sx, sy, kind) {
+  const g = 0.18,
+    vy = -5.2,
+    ty = FLOOR - 10,
+    t = (-vy + Math.sqrt(vy * vy + 2 * g * (ty - sy))) / g;
+  const vx = Math.max(-2.2, Math.min(2.2, (S.P.x + 8 - sx) / t));
+  proj(S, { x: sx, y: sy, vx, vy, g, kind, vr: 0.25, w: 12, h: 7 });
+  S.sfx("throw");
+}
+
+export function stepBossCommon(S) {
+  const b = S.BS;
+  stepBazooka(S);
+  if (b.sayT) b.sayT--;
+  if (b.hp > 0) {
+    if (b.inv) b.inv--;
+    BOSS[b.kind].upd(S, b);
+    const bb = { x: b.x + 3, y: b.y, w: b.w - 6, h: b.h };
+    const pb = S.MODE === "fly" ? { x: S.P.x + 6, y: S.P.y + 2, w: 22, h: 22 } : S.P;
+    if (hit(pb, bb)) {
+      const feet = pb.y + pb.h,
+        above =
+          b.side === 2
+            ? b.y + b.h - pb.y < 16 && S.P.vy < -1
+            : feet - b.y < 16 && S.P.vy > (S.MODE === "fly" ? 0.2 : 1);
+      const B = BOSS[b.kind];
+      if (above && B.weak(S, b) && !b.inv) {
+        S.P.vy = S.MODE === "fly" ? -4 : -8;
+        S.P.bnc = 14;
+        if (b.side === 2) {
+          S.P.y = b.y + b.h;
+          S.P.vy = 3;
+          S.P.bnc = 0;
+        } else if (S.MODE !== "fly") S.P.y = b.y - S.P.h;
+        emit(S, S.P.x + 8, b.y, 20, ["#ffd23f", "#ffffff", "#ff4f9a"], 3, 0.15, 30);
+        bossDown(S, b);
+      } else if (
+        above &&
+        (b.inv || (B.bouncy && B.bouncy(S, b)) || (!B.weak(S, b) && !(B.spiky && B.spiky(S, b)) && S.MODE !== "fly"))
+      ) {
+        S.P.vy = S.MODE === "fly" ? -3 : -6;
+        S.P.bnc = 10;
+        S.P.ground = false;
+        S.P.carry = S.P.x + 8 < b.x + b.w / 2 ? -3 : 3;
+        S.sfx("stomp");
+      } else if (!b.inv && !(B.weak(S, b) && B.soft))
+        die(
+          S,
+          b.kind === "koch"
+            ? "Ab in den Salat!"
+            : b.kind === "prinzessin"
+              ? "Totgeknuddelt!"
+              : b.kind === "saege"
+                ? "Zersägt!"
+                : undefined,
+        );
+    }
+  } else if (b.dead) {
+    b.dead--;
+    if (S.KO) {
+      const t = ++S.KO.t;
+      if (t === 18 || t === 36) {
+        S.RING.push({ x: S.KO.x, y: S.KO.y, r: 4, max: 300, c: RAINBOW[t % 7], w: 5 });
+        shake(S, 10, 24);
+        S.flash = 6;
+        S.sfx("boom");
+        emit(S, S.KO.x, S.KO.y, 40, S.KO.c.concat(RAINBOW), 7, 0.15, 70, 4);
+      }
+      if (t % 13 === 0 && t < 180) {
+        const fx = S.cam + 40 + Math.random() * (S.VW - 80),
+          fy = 50 + Math.random() * 90,
+          c1 = RAINBOW[Math.floor(Math.random() * 7)],
+          c2 = RAINBOW[Math.floor(Math.random() * 7)];
+        for (let k = 0; k < 40; k++) {
+          const a = (k / 40) * Math.PI * 2,
+            v = 2.6 + (k % 2) * 1.1;
+          S.PT.push({
+            x: fx,
+            y: fy,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v,
+            g: 0.05,
+            life: 55 + Math.random() * 20,
+            max: 75,
+            c: k % 2 ? c1 : c2,
+            s: 3,
+          });
+        }
+        S.RING.push({ x: fx, y: fy, r: 2, max: 46, c: c1, w: 2 });
+        S.sfx(t % 26 ? "pop" : "boom");
+      }
+      if (t < 170)
+        for (let k = 0; k < 3; k++)
+          S.CF.push({
+            x: S.cam + Math.random() * S.VW,
+            y: -8 - Math.random() * 20,
+            vx: (Math.random() - 0.5) * 0.8,
+            vy: 1 + Math.random() * 1.6,
+            a: Math.random() * 6,
+            va: (Math.random() - 0.5) * 0.35,
+            c: RAINBOW[Math.floor(Math.random() * 7)],
+            life: 260,
+          });
+      if (t === 50) S.sfx("win");
+    }
+    if (b.dead % 8 === 0) {
+      emit(
+        S,
+        b.x + Math.random() * b.w,
+        b.y + Math.random() * b.h,
+        14,
+        ["#ffd23f", "#ff4f2a", "#ffffff", "#ff4f9a", "#7ef9ff"],
+        3.5,
+        0.05,
+        40,
+      );
+      S.sfx("pop");
+      shake(S, 3, 6);
+    }
+    if (b.dead === 0) {
+      S.sfx("door");
+      if (S.D) emit(S, S.D.x + 10, S.D.y - 14, 24, ["#ffd23f", "#ffffff"], 3, 0.05, 40);
+    }
+  }
+}
+
+/* Wurfgeschosse und Kugeln */
+export function stepProj(S) {
+  const ground = S.MODE === "fly" ? 250 : FLOOR;
+  S.PR.forEach((p) => {
+    if (p.warn > 0) {
+      p.warn--;
+      return;
+    }
+    if (p.ax) p.vx += p.ax;
+    p.vy += p.g || (p.warn === 0 ? 0.35 : 0);
+    p.x += p.vx;
+    p.y += p.vy;
+    p.rot += p.vr;
+    p.life--;
+    if (p.bob) p.y = FLOOR - 12 - Math.abs(Math.sin(S.fr * 0.12)) * 26;
+    if (p.boom && Math.sign(p.vx) !== Math.sign(p.vx - p.ax) && !p.back) {
+      p.back = 1;
+      p.y = p.y < FLOOR - 30 ? FLOOR - 14 : FLOOR - 44;
+    }
+    /* Plattformen schützen: fallende Geschosse zerschellen oben auf Plattformen statt durchzufallen */
+    if (p.gnd !== "none" && p.vy > 0 && S.MODE !== "fly") {
+      const ctr = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz",
+        px = ctr ? p.x : p.x + p.w / 2,
+        bot = ctr ? p.y + 3 : p.y + p.h;
+      for (const m of S.MP) {
+        if (m.gone || px < m.x - 2 || px > m.x + m.w + 2) continue;
+        if (bot >= m.y && bot - p.vy <= m.y + 2) {
+          p.life = 0;
+          if (p.kind === "topf" || p.kind === "pfanne") S.sfx("clang");
+          emit(S, px, m.y - 2, 6, ["#ffffff", "#cfd6e6", "#ffd23f"], 1.5, 0.15, 14);
+          break;
+        }
+      }
+      if (p.life <= 0) return;
+    }
+    if (p.gnd !== "none" && p.y + p.h / 2 >= ground) {
+      if (p.gnd === "bounce" && Math.abs(p.vy) > 1.5) {
+        p.y = ground - p.h / 2;
+        p.vy = -p.vy * 0.6;
+      } else {
+        p.life = 0;
+        if (p.kind === "topf" || p.kind === "pfanne") {
+          S.sfx("clang");
+          shake(S, 2, 6);
+          emit(S, p.x + p.w / 2, ground - 4, 8, ["#cfd6e6", "#ffffff", "#ffd23f"], 2, 0.15, 18);
+        } else
+          emit(
+            S,
+            p.x,
+            ground - 4,
+            6,
+            p.kind === "wurst"
+              ? ["#a0522d", "#d9824a"]
+              : p.kind === "tomate"
+                ? ["#e8323c", "#ff8a8a"]
+                : ["#ffffff", "#cfd6e6"],
+            1.5,
+            0.15,
+            16,
+          );
+      }
+    }
+  });
+  S.PR = S.PR.filter((p) => p.life > 0 && p.x > S.cam - 80 && p.x < S.cam + S.VW + 80 && p.y < 300);
+}
+
+export function hitProj(S, pb) {
+  pb = { x: pb.x + 1, y: pb.y + 1, w: pb.w - 2, h: pb.h - 2 };
+  S.PR.forEach((p) => {
+    if (p.warn > 0) return;
+    const box =
+      p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz"
+        ? { x: p.x - 6, y: p.y - 3, w: 12, h: 6 }
+        : { x: p.x + 1, y: p.y + 1, w: p.w - 2, h: p.h - 2 };
+    if (hit(pb, box))
+      die(
+        S,
+        {
+          wurst: "Wurst-Treffer!",
+          kugel: "Bumm!",
+          doener: "Döner-Treffer!",
+          shock: "Erdbeben!",
+          tomate: "Ketchup!",
+          loeffel: "Löffel-Bonk!",
+          nudelholz: "Platt gerollt!",
+          rolle: "Platt gerollt!",
+          topf: "Topf auf den Kopf!",
+          pfanne: "PFANNE!",
+          brett: "Brett vorm Kopf!",
+          becher: "Becher-Bonk!",
+          lasso: "Eingefangen!",
+          lippenstift: "Lippenstift-Treffer!",
+          puder: "Puder-Wolke!",
+          parfum: "Parfüm-Attacke!",
+          tasche: "Handtaschen-Hieb!",
+          herz: "Totgeknuddelt!",
+          feder: "Federleicht… tot.",
+          funke: "Funkenflug!",
+          banane: "Bananen-Bonk!",
+          apfel: "Apfel-Bonk!",
+        }[p.kind],
+      );
+  });
+}
+
+export function blink(S, b) {
+  return b.inv && S.fr % 6 < 3;
+}
+
+export function deadFx(S, b) {
+  if (b.hp <= 0) {
+    const t = b.dead / 90;
+    S.cx.globalAlpha = Math.max(0, t);
+    S.cx.translate(b.x + b.w / 2, b.y + b.h);
+    S.cx.rotate((1 - t) * 0.6);
+    S.cx.scale(1 + (1 - t) * 0.4, Math.max(0.05, t));
+    S.cx.translate(-b.x - b.w / 2, -b.y - b.h);
+  }
+}

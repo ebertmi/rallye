@@ -2,7 +2,8 @@
 import { FLOOR, EASE } from "./constants.js";
 import { clampCam, focusX } from "./util.js";
 import { float } from "./fx.js";
-import { trackY, makeBoss } from "../engine.js";
+import { trackY } from "../engine.js";
+import { makeBoss } from "./boss/common.js";
 
 /* ---------- Laden / Neustart ---------- */
 export function load(S) {
