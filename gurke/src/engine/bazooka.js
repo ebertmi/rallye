@@ -2,7 +2,7 @@
 import { FLOOR, SPLC, RAINBOW } from "./constants.js";
 import { hit } from "./util.js";
 import { emit, float, shake, splat } from "./fx.js";
-import { BOSS } from "../engine.js";
+import { BOSS } from "./boss/index.js";
 
 export const WIPE = (S) => S.BS && S.BS.kind === "prinzessin";
 

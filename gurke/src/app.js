@@ -74,7 +74,7 @@ function toMap() {
   AU.music("happy", -2);
 }
 const songFor = (L) => [
-  L.boss && (L.boss.kind === "koch" || L.boss.kind === "prinzessin")
+  L.boss && L.boss.kind === "prinzessin"
     ? "chef"
     : L.boss
       ? "boss"
@@ -428,8 +428,7 @@ function win(L, deaths, pk = 0) {
   if (better) S.best[L.n] = { aura, deaths: prev ? Math.min(prev.deaths, deaths) : deaths };
   else S.best[L.n].deaths = Math.min(prev.deaths, deaths);
   save();
-  if (L.boss && (L.boss.kind === "koch" || L.boss.kind === "prinzessin"))
-    return ending(L, deaths, aura, prev, before, newCape);
+  if (L.boss && L.boss.kind === "prinzessin") return ending(L, deaths, aura, prev, before, newCape);
   showResult(L, deaths, aura, prev, before, newCape, pk);
 }
 let capeStop = null;

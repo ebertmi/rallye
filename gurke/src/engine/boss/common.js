@@ -3,7 +3,7 @@ import { FLOOR, EASE, RAINBOW } from "../constants.js";
 import { hit } from "../util.js";
 import { emit, shake } from "../fx.js";
 import { die } from "../death.js";
-import { BOSS } from "../../engine.js";
+import { BOSS } from "./index.js";
 import { stepBazooka, bossDown } from "../bazooka.js";
 
 /* ---------- Bosse ---------- */

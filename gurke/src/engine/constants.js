@@ -29,6 +29,5 @@ export const SPLC = {
   saege: ["#cfd6e6", "#6b6f80", "#ff9f1c", "#1a0b2e"],
   kraehe: ["#2a1a40", "#1a0b2e", "#ffd23f"],
   mixer: ["#ff4f9a", "#7ef9ff", "#ffd23f", "#3fae4f"],
-  koch: ["#e8323c", "#ffffff", "#ffd23f", "#8a5a3a"],
   prinzessin: ["#ff4f9a", "#6b3e1f", "#ffd23f", "#ffffff", "#b46cff"],
 };

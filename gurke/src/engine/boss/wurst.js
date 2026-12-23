@@ -1,0 +1,83 @@
+// Boss Wurst-Willi XL: Verhalten und Zeichnung
+import { FLOOR } from "../constants.js";
+import { die } from "../death.js";
+import { shake } from "../fx.js";
+import { say, lob, blink, deadFx } from "./common.js";
+
+export const wurst = {
+  name: "WURST-WILLI XL",
+  init: (S, o) => ({ x: 300, y: FLOOR - 46, w: 30, h: 46, cool: 60, n: 0, arm: 0 }),
+  upd(S, b) {
+    const fast = b.max - b.hp;
+    if (b.arm) b.arm--;
+    /* Erster Boss: gemütlich. Wirft langsam, zielt nicht voraus, springt selten */
+    if (b.ground) {
+      const want = S.P.x < 200 ? 330 : 60;
+      b.dir = Math.sign(want - b.x) || 1;
+      b.x += b.dir * (0.4 + fast * 0.15);
+      /* Nur werfen, wenn die Gurke weit genug weg ist – wer auf ihn zuspringt, wird nie beworfen */
+      const far = Math.abs(S.P.x + 8 - (b.x + 15)) > 110;
+      if (--b.cool <= 0 && far && S.fr - (b.lastT || -999) >= 120) {
+        b.lastT = S.fr;
+        b.cool = 130 - fast * 12;
+        b.n++;
+        b.arm = 14;
+        lob(S, b.x + 15, b.y + 4, "wurst");
+        if (b.n % 4 === 0) {
+          b.vy = -6;
+          b.ground = false;
+        }
+      }
+    } else {
+      b.vy += 0.4;
+      b.y += b.vy;
+      if (b.y >= FLOOR - b.h) {
+        b.y = FLOOR - b.h;
+        b.vy = 0;
+        b.ground = true;
+        shake(S, 2, 6);
+        S.sfx("land");
+      }
+    }
+  },
+  weak: (S) => true,
+  hitBy(S, b) {
+    b.cool = Math.max(b.cool, 90);
+    say(b, ["Aua, mein Senf!", "Na warte!", "Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!");
+  },
+  draw: drawWurst,
+};
+
+export function drawWilli(S, x, y, arm, s) {
+  S.cx.fillStyle = "#ffffff";
+  S.cx.fillRect(x + 2, y - 30, 14, 5);
+  S.cx.fillRect(x + 4, y - 34, 10, 4);
+  S.cx.fillStyle = "#ffc9a8";
+  S.cx.fillRect(x + 3, y - 25, 12, 7);
+  S.cx.fillStyle = "#1a0b2e";
+  S.cx.fillRect(x + 5, y - 23, 2, 2);
+  S.cx.fillRect(x + 6, y - 20, 5, 1);
+  S.cx.fillStyle = "#3a7bd5";
+  S.cx.fillRect(x + 2, y - 18, 14, 12);
+  S.cx.fillStyle = "#ffffff";
+  S.cx.fillRect(x + 4, y - 16, 10, 10);
+  S.cx.fillStyle = "#ffc9a8";
+  S.cx.fillRect(arm ? x - 6 : x - 1, arm ? y - 24 : y - 16, 5, 3);
+  S.cx.fillStyle = "#3a3a5a";
+  S.cx.fillRect(x + 3, y - 6, 4, 6);
+  S.cx.fillRect(x + 11, y - 6, 4, 6);
+}
+
+function drawWurst(S, b) {
+  if (blink(S, b)) return;
+  S.cx.save();
+  deadFx(S, b);
+  S.cx.translate(b.x - 15, b.y + 46);
+  S.cx.scale(2, 2);
+  drawWilli(S, 0, 0, b.arm, 1);
+  S.cx.restore();
+  S.cx.fillStyle = "#a0522d";
+  S.cx.beginPath();
+  S.cx.ellipse(b.x + 26, b.y + 30, 8, 3, 0.6, 0, 7);
+  S.cx.fill();
+}
