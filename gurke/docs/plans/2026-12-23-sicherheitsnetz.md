@@ -60,7 +60,7 @@ Prüfbefehl (global): `cd gurke && npm test` (ab T5; vorher die Prüfung der jew
   - Nicht anfassen: Spieldateien, `package.json`.
   - Notiz: Prüfung im Plan war schwach (`/../README.md` normalisiert auf das vorhandene `gurke/README.md` → 200). Nachgeprüft mit `curl --path-as-is` auf `/../LICENSE` (404) und `/..%2fLICENSE` (403).
 
-- [ ] **T3: Init-Skript für Determinismus + Smoke-Test**
+- [x] **T3: Init-Skript für Determinismus + Smoke-Test**
   - Modell: sonnet
   - Dateien: neu `gurke/test/harness/init.js`, neu `gurke/test/harness/page.mjs`, neu `gurke/test/smoke.spec.mjs`
   - Schritte:
