@@ -1,20 +1,18 @@
 /* Rette die Gurke – Spiel-Engine.
    Drei Spielarten: "run" (Jump'n'Run, scrollt), "car" (Auto mit Schanzen und Nitro), "fly" (fliegender Teppich).
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
-import { AU } from "./audio.js";
-import { VH, FLOOR } from "./engine/constants.js";
-import { THEMES } from "./engine/themes.js";
-import { stepParticles } from "./engine/fx.js";
-import { die, stepDead, finish, stepFin } from "./engine/death.js";
-import { load, placeJar } from "./engine/load.js";
-import { BOSS } from "./engine/boss/index.js";
-import { trackY, stepCar } from "./engine/modes/car.js";
-import { stepFly } from "./engine/modes/fly.js";
-import { stepRun } from "./engine/modes/run.js";
-import { initBackground } from "./engine/draw/background.js";
-import { draw } from "./engine/draw/index.js";
-import { drawPause } from "./engine/draw/hud.js";
-export { BOSS };
+import { AU } from "../audio.js";
+import { VH, FLOOR } from "./constants.js";
+import { THEMES } from "./themes.js";
+import { stepParticles } from "./fx.js";
+import { die, stepDead, finish, stepFin } from "./death.js";
+import { load, placeJar } from "./load.js";
+import { trackY, stepCar } from "./modes/car.js";
+import { stepFly } from "./modes/fly.js";
+import { stepRun } from "./modes/run.js";
+import { initBackground } from "./draw/background.js";
+import { draw } from "./draw/index.js";
+import { drawPause } from "./draw/hud.js";
 
 function fitView(S) {
   const r = S.cv.getBoundingClientRect(),
@@ -49,7 +47,7 @@ function step(S) {
 }
 
 export function runLevel(cv, L, ui) {
-  /** @type {import("./engine/types.js").State} */
+  /** @type {import("./types.js").State} */
   const S = { cv, L, ui };
   S.cx = S.cv.getContext("2d");
   S.dpr = Math.min(

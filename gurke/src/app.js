@@ -1,7 +1,7 @@
 /* Rette die Gurke – Bildschirme, Fortschritt und Aura */
 import { VERSION } from "./version.js";
 import { AU } from "./audio.js";
-import { runLevel } from "./engine.js";
+import { runLevel } from "./engine/index.js";
 import { WORLDS, LEVELS, BONUS, auraBase, auraBoost, auraPenalty, auraFor, CAPES, drawCape } from "./levels.js";
 const $ = (id) => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
