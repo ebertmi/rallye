@@ -50,7 +50,21 @@ export function say(b, t, n) {
  */
 export function proj(S, o) {
   const p = /** @type {Projectile} */ (
-    Object.assign({ vx: 0, vy: 0, g: 0, rot: 0, vr: 0, w: 10, h: 10, life: 400, gnd: "die", kind: "ball" }, o)
+    Object.assign(
+      /** @type {Projectile} */ ({
+        vx: 0,
+        vy: 0,
+        g: 0,
+        rot: 0,
+        vr: 0,
+        w: 10,
+        h: 10,
+        life: 400,
+        gnd: "die",
+        kind: "ball",
+      }),
+      o,
+    )
   );
   p.vx *= EASE;
   p.vy *= EASE;
@@ -76,7 +90,17 @@ export function aimed(S, sx, sy, t, kind, extra, lead) {
   proj(
     S,
     Object.assign(
-      { x: sx, y: sy, vx: (tx - sx) / t, vy: (ty - sy - 0.5 * g * t * t) / t, g, kind, vr: 0.3, w: 12, h: 8 },
+      /** @type {Partial<Projectile>} */ ({
+        x: sx,
+        y: sy,
+        vx: (tx - sx) / t,
+        vy: (ty - sy - 0.5 * g * t * t) / t,
+        g,
+        kind,
+        vr: 0.3,
+        w: 12,
+        h: 8,
+      }),
       extra || {},
     ),
   );

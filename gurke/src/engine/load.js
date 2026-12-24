@@ -46,27 +46,33 @@ export function load(S) {
   S.bulletTimeCooldown = 0;
   S.megaTimer = 0;
   if (S.level.mega) S.megaPickup = { x: S.level.mega.x, y: FLOOR - 30, got: false };
-  S.floors = (S.level.floor || []).map(({ from: a, to: b, fall: t, y }) => ({
-    x: a,
-    w: b - a,
-    y: y || FLOOR,
-    h: y && y < FLOOR ? 10 : 60,
-    t: t || 0,
-    fall: false,
-    vy: 0,
-    st: 0,
-  }));
+  S.floors = (S.level.floor || []).map(
+    ({ from: a, to: b, fall: t, y }) =>
+      /** @type {Floor} */ ({
+        x: a,
+        w: b - a,
+        y: y || FLOOR,
+        h: y && y < FLOOR ? 10 : 60,
+        t: t || 0,
+        fall: false,
+        vy: 0,
+        st: 0,
+      }),
+  );
   (S.level.roof || []).forEach(({ from: a, to: b }) =>
     S.floors.push({ x: a, w: b - a, y: -20, h: (S.level.roofY || 40) + 20, t: 0, fall: false, vy: 0, st: 0, roof: 1 }),
   );
-  S.spikes = (S.level.spikes || []).map(({ from: a, to: b, trig: t, y, back }) => ({
-    x: a,
-    w: b - a,
-    t: t || 0,
-    h: t ? 0 : 10,
-    y: y || FLOOR,
-    back: back || 0,
-  })); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
+  S.spikes = (S.level.spikes || []).map(
+    ({ from: a, to: b, trig: t, y, back }) =>
+      /** @type {Spike} */ ({
+        x: a,
+        w: b - a,
+        t: t || 0,
+        h: t ? 0 : 10,
+        y: y || FLOOR,
+        back: back || 0,
+      }),
+  ); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
   S.crushers = [];
   (S.level.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
     /** @type {Crusher} */
@@ -87,59 +93,71 @@ export function load(S) {
         wait: stack,
       });
   }); /* stack: zweiter Block fällt kurz danach obendrauf */
-  S.saws = (S.level.saws || []).map(({ x, y, r, ax, ay, per, ph, kind }) => ({
-    cx: x,
-    cy: y,
-    r,
-    ax,
-    ay,
-    per: per / EASE,
-    ph,
-    kind,
-    x,
-    y,
-  }));
-  S.boards = (S.level.boards || []).map(({ x, w, toX: x2, speed: sp }) => ({
-    x,
-    w,
-    x2,
-    sp,
-    go: false,
-    y: FLOOR,
-    h: 6,
-  }));
-  S.movingPlatforms = (S.level.mps || [])
-    .map(({ x, y, w, ax, ay, per, ph }) => ({
-      cx: x,
-      cy: y,
-      x,
-      y,
-      w,
-      h: 14,
-      ax,
-      ay,
-      per,
-      ph,
-      st: 0,
-      gone: 0,
-      crumble: 1,
-    }))
-    .concat(
-      (S.level.plats || []).map(({ x, y, w, ax, ay, per, ph }) => ({
+  S.saws = (S.level.saws || []).map(
+    ({ x, y, r, ax, ay, per, ph, kind }) =>
+      /** @type {Saw} */ ({
         cx: x,
         cy: y,
+        r,
+        ax,
+        ay,
+        per: per / EASE,
+        ph,
+        kind,
         x,
         y,
+      }),
+  );
+  S.boards = (S.level.boards || []).map(
+    ({ x, w, toX: x2, speed: sp }) =>
+      /** @type {Board} */ ({
+        x,
         w,
-        h: 10,
-        ax: ax || 0,
-        ay: ay || 0,
-        per: per || 100,
-        ph: ph || 0,
-        st: 0,
-        gone: 0,
-        crumble: 0,
-      })),
+        x2,
+        sp,
+        go: false,
+        y: FLOOR,
+        h: 6,
+      }),
+  );
+  S.movingPlatforms = (S.level.mps || [])
+    .map(
+      ({ x, y, w, ax, ay, per, ph }) =>
+        /** @type {MovingPlatform} */ ({
+          cx: x,
+          cy: y,
+          x,
+          y,
+          w,
+          h: 14,
+          ax,
+          ay,
+          per,
+          ph,
+          st: 0,
+          gone: 0,
+          crumble: 1,
+        }),
+    )
+    .concat(
+      (S.level.plats || []).map(
+        ({ x, y, w, ax, ay, per, ph }) =>
+          /** @type {MovingPlatform} */ ({
+            cx: x,
+            cy: y,
+            x,
+            y,
+            w,
+            h: 10,
+            ax: ax || 0,
+            ay: ay || 0,
+            per: per || 100,
+            ph: ph || 0,
+            st: 0,
+            gone: 0,
+            crumble: 0,
+          }),
+      ),
     );
   S.flames = (S.level.flames || []).map(({ x, dir, len, per, on, ph, y }) => ({
     x,
@@ -150,41 +168,50 @@ export function load(S) {
     ph,
     y: y || FLOOR,
   }));
-  S.throwers = (S.level.throwers || []).map(({ x, y, every, ph }) => ({
-    x,
-    y,
-    every: Math.round((every * (S.level.throwSlow || 1)) / EASE),
-    ph: ph || 0,
-    arm: 0,
-  }));
-  S.tanks = (S.level.tanks || []).map(({ x, w, from: a, to: b, speed: sp, every }) => ({
-    x,
-    y: FLOOR - 24,
-    w,
-    h: 24,
-    a,
-    b,
-    sp,
-    every,
-    dir: -1,
-    n: 0,
-    pause: 0,
-    face: -1,
-    dx: 0,
-  }));
-  S.foes = (S.level.foes || []).map(({ x, from: a, to: b, speed: sp, kind, y }) => ({
-    x,
-    a,
-    b,
-    sp,
-    kind: kind || "zwiebel",
-    y: y || FLOOR,
-    dir: -1,
-    dead: 0,
-    w: kind === "biene" ? 16 : kind === "tomatino" ? 14 : 18,
-    h: kind === "biene" ? 14 : kind === "tomatino" ? 14 : 18,
-    ph: x * 0.1,
-  }));
+  S.throwers = (S.level.throwers || []).map(
+    ({ x, y, every, ph }) =>
+      /** @type {Thrower} */ ({
+        x,
+        y,
+        every: Math.round((every * (S.level.throwSlow || 1)) / EASE),
+        ph: ph || 0,
+        arm: 0,
+      }),
+  );
+  S.tanks = (S.level.tanks || []).map(
+    ({ x, w, from: a, to: b, speed: sp, every }) =>
+      /** @type {Tank} */ ({
+        x,
+        y: FLOOR - 24,
+        w,
+        h: 24,
+        a,
+        b,
+        sp,
+        every,
+        dir: -1,
+        n: 0,
+        pause: 0,
+        face: -1,
+        dx: 0,
+      }),
+  );
+  S.foes = (S.level.foes || []).map(
+    ({ x, from: a, to: b, speed: sp, kind, y }) =>
+      /** @type {Foe} */ ({
+        x,
+        a,
+        b,
+        sp,
+        kind: kind || "zwiebel",
+        y: y || FLOOR,
+        dir: -1,
+        dead: 0,
+        w: kind === "biene" ? 16 : kind === "tomatino" ? 14 : 18,
+        h: kind === "biene" ? 14 : kind === "tomatino" ? 14 : 18,
+        ph: x * 0.1,
+      }),
+  );
   S.trees = [];
   (S.level.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
     /** @type {Tree} */
@@ -209,16 +236,22 @@ export function load(S) {
     });
     S.trees.push(tr);
   });
-  S.droppers = (S.level.drops || []).map(({ x, every, ph }) => ({
-    x,
-    every: Math.round((every / EASE) * (S.mode === "fly" ? 1.25 : 1)),
-    ph: ph || 0,
-  }));
-  S.checkpoints = (S.level.cps || []).map(({ x, y }) => ({
-    x,
-    y: y || FLOOR,
-    on: S.checkpoint && S.checkpoint.x >= x,
-  }));
+  S.droppers = (S.level.drops || []).map(
+    ({ x, every, ph }) =>
+      /** @type {Dropper} */ ({
+        x,
+        every: Math.round((every / EASE) * (S.mode === "fly" ? 1.25 : 1)),
+        ph: ph || 0,
+      }),
+  );
+  S.checkpoints = (S.level.cps || []).map(
+    ({ x, y }) =>
+      /** @type {Checkpoint} */ ({
+        x,
+        y: y || FLOOR,
+        on: S.checkpoint && S.checkpoint.x >= x,
+      }),
+  );
   S.door = S.level.door
     ? {
         x: S.level.door.x,
@@ -325,19 +358,22 @@ export function load(S) {
     S.nitroBottles.forEach((b) => (b.y = trackY(S, b.x) - 24));
   }
   /* Teppich */
-  S.birds = (S.level.birds || []).map(({ x, y, kind, speed: sp }) => ({
-    x,
-    y,
-    y0: y,
-    kind: kind || "w",
-    sp: sp || 1.6,
-    act: false,
-    st: 0,
-    vx: 0,
-    vy: 0,
-    dead: false,
-    ph: x * 0.07,
-  }));
+  S.birds = (S.level.birds || []).map(
+    ({ x, y, kind, speed: sp }) =>
+      /** @type {Bird} */ ({
+        x,
+        y,
+        y0: y,
+        kind: kind || "w",
+        sp: sp || 1.6,
+        act: false,
+        st: 0,
+        vx: 0,
+        vy: 0,
+        dead: false,
+        ph: x * 0.07,
+      }),
+  );
   S.towers = (S.level.towers || []).map(({ x, w, top, hang }) => ({ x, w, top, hang: !!hang }));
   if (S.mode === "fly") {
     S.player = {

@@ -124,9 +124,9 @@ export function runLevel(cv, L, ui) {
   S.tireTimer = 0;
   S.nitroBottles = [];
   S.cameraY = 0;
-  S.pickles = (S.level.pickles || []).map(({ x, y }) => ({ x, y, got: false }));
+  S.pickles = (S.level.pickles || []).map(({ x, y }) => /** @type {Pickup} */ ({ x, y, got: false }));
   S.picklesCollected = 0;
-  S.trampolines = (S.level.tramps || []).map(({ x, y }) => ({ x, y, sq: 0 }));
+  S.trampolines = (S.level.tramps || []).map(({ x, y }) => /** @type {Trampoline} */ ({ x, y, sq: 0 }));
   S.cameraX = 0;
   S.cameraSpeed = 0;
   S.shakeTimer = 0;
