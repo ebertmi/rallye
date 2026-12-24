@@ -1,3 +1,40 @@
 // @ts-check
-/* Einstieg: lädt die Bildschirmlogik, die alles Weitere einbindet */
-import "./app.js";
+// Einstieg: verdrahtet Knöpfe, startet den Titelbildschirm und stellt die Test-Schnittstelle bereit
+import { AU } from "./audio.js";
+import { VERSION } from "./version.js";
+import { $, toTitle, toMap, renderMap, syncMute } from "./app/screens.js";
+import { setS, save, levelByN, unlocked } from "./app/progress.js";
+import { play, keys, quit } from "./app/game.js";
+
+/* ---------- Knöpfe ---------- */
+$("play").onclick = () => {
+  AU.ctx();
+  AU.sfx("click");
+  toMap();
+};
+$("toTitle").onclick = () => toTitle();
+$("gBack").onclick = quit;
+$("reset").onclick = () => {
+  if (confirm("Wirklich den ganzen Fortschritt und alle Aura löschen?")) {
+    setS({ best: {} });
+    save();
+    renderMap();
+  }
+};
+$("mute").onclick = $("gMute").onclick = () => {
+  AU.setMuted(!AU.muted);
+  syncMute();
+};
+syncMute();
+toTitle();
+if (/[?&]level=(\d+)/.test(location.search)) {
+  const n = Number(/[?&]level=(\d+)/.exec(location.search)[1]);
+  if (n >= 1 && n <= 33 && unlocked(n)) play(n);
+}
+
+document.querySelectorAll(".vno").forEach((e) => {
+  e.textContent = VERSION;
+});
+
+/* Schnittstelle für Tests und Konsole */
+Object.assign(window, { play, levelByN, keys });
