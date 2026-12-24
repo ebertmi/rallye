@@ -1,8 +1,9 @@
-// Ansicht Geschosse: Würste und Äpfel als Textur, Drehung per setRotation, dazu der Warnhinweis vor Fallobjekten.
-// Entspricht den Fällen „wurst“, „apfel“ und warnTimer in drawProj (src/engine/draw/projectiles.ts);
+// Ansicht Geschosse: Würste, Äpfel und Becher als Textur, Drehung per setRotation, dazu der Warnhinweis vor Fallobjekten.
+// Entspricht den Fällen „wurst“, „apfel“, „becher“ und warnTimer in drawProj (src/engine/draw/projectiles.ts);
 // andere Arten zeichnet weiter die Leinwand-Schicht.
 import type * as Phaser from "phaser";
 import { floorY } from "../../engine/constants.ts";
+import { paintBecher } from "../../engine/draw/projectiles.ts";
 import { makeTexture } from "../textures.ts";
 import type { View } from "./index.ts";
 
@@ -29,6 +30,11 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
     ctx.fillRect(-3, -7, 6, 2);
     ctx.fillStyle = "rgba(255,255,255,.5)";
     ctx.fillRect(-3, -3, 2, 2);
+  });
+  /* Becher: Ursprung (8, 12) in Spielpunkten, Platz für −8 … +10 in x und −12 … +8 in y */
+  const cupKey = makeTexture(scene, "proj-becher", 24, 24, dpr, (ctx) => {
+    ctx.translate(8, 12);
+    paintBecher(ctx);
   });
   /* Warnhinweis: „!“ als Textur (Grundlinie bei y = 12), der Schatten am Boden pro Bild als Graphics */
   const markKey = makeTexture(scene, "proj-warn", 12, 16, dpr, (ctx) => {
@@ -66,13 +72,17 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
           markCount++;
           return;
         }
-        if (p.kind !== "wurst" && p.kind !== "apfel") return;
+        if (p.kind !== "wurst" && p.kind !== "apfel" && p.kind !== "becher") return;
         seen.add(p);
         let image = images.get(p);
         if (!image) {
-          image = scene.add.image(0, 0, p.kind === "wurst" ? key : appleKey).setDepth(depth);
+          image = scene.add.image(0, 0, key).setDepth(depth);
           images.set(p, image);
         }
+        /* Textur und Ursprung je Art setzen */
+        image.setTexture(p.kind === "wurst" ? key : p.kind === "apfel" ? appleKey : cupKey);
+        if (p.kind === "becher") image.setOrigin(8 / 24, 12 / 24);
+        else image.setOrigin(0.5, 0.5);
         if (p.kind === "wurst") image.setPosition(p.x * dpr, p.y * dpr).setRotation(p.rotation);
         else image.setPosition((p.x + p.w / 2) * dpr, (p.y + p.h / 2) * dpr).setRotation(p.rotation);
       });

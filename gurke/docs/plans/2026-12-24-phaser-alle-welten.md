@@ -109,7 +109,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 5-3, 8-2. Gleichheitstest fand Fehler in `views/foes.ts` (Tomatino-Auge per `flipX` statt wie im Malcode versetzt) → Subagent hat die Blickrichtung in die Textur-Phase genommen (außerhalb der Aufgabe, richtig).
 
-- [ ] **T8: Verfolger und Becher** (`chase`, `drops:becher`)
+- [x] **T8: Verfolger und Becher** (`chase`, `drops:becher`)
   - Modell: sonnet
   - Dateien: `src/phaser/views/index.ts`, `src/phaser/views/projectiles.ts`, `src/engine/draw/projectiles.ts`, Bilder der freigeschalteten Level
   - Hintergrund: Die Verfolger-Anzeige (roter Verlauf links und Gesicht von Koch bzw. Evelyn, `if (game.level.chase)` in `src/engine/draw/index.ts`) liegt in Bildschirm-Koordinaten nach dem HUD und wird von der Schicht immer gezeichnet, auch bei aktiven Ansichten. Die Lücke `chase` ist deshalb unnötig. 8-3 fehlt außerdem der herabfallende Becher (`dropKind: "becher"`).

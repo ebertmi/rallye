@@ -81,10 +81,9 @@ export function nativeViewGaps(game: Game): string[] {
     ["towers", game.towers],
   ];
   for (const [name, list] of lists) if (list && list.length) gaps.push(name);
-  if (level.chase) gaps.push("chase");
-  /* herabfallende Gegenstände: die Ansicht „projectiles“ kennt bisher nur Äpfel (und Würste der Bosse) */
+  /* herabfallende Gegenstände: die Ansicht „projectiles“ kennt bisher nur Äpfel, Becher (und Würste der Bosse) */
   const dropKind = level.dropKind || "topf";
-  if (game.droppers.length && !["apfel"].includes(dropKind)) gaps.push("drops:" + dropKind);
+  if (game.droppers.length && !["apfel", "becher"].includes(dropKind)) gaps.push("drops:" + dropKind);
   if (!supportedDecos.includes(game.theme.deco)) gaps.push("deco:" + game.theme.deco);
   if (game.boss && game.boss.kind !== "wurst") gaps.push("boss:" + game.boss.kind);
   return [...new Set(gaps)];

@@ -1,10 +1,33 @@
 // Zeichnen: Geschosse
 import { floorY } from "../constants.ts";
 
+/* Becher (Ursprung Mitte, schon gedreht); auch von der Ansicht „projectiles“ genutzt */
+export function paintBecher(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#b69cff";
+  ctx.beginPath();
+  ctx.moveTo(-5, -6);
+  ctx.lineTo(5, -6);
+  ctx.lineTo(4, 7);
+  ctx.lineTo(-4, 7);
+  ctx.fill();
+  ctx.fillStyle = "#e8e8f0";
+  ctx.fillRect(-5, -8, 10, 3);
+  ctx.fillStyle = "#ff4f9a";
+  ctx.fillRect(1, -12, 2, 5);
+  ctx.strokeStyle = "#b69cff";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(6, 0, 3, -1.4, 1.4);
+  ctx.stroke();
+}
+
 export function drawProj(game: Game) {
   game.projectiles.forEach((p) => {
-    if (game.nativeViews.has("projectiles") && (p.kind === "wurst" || p.kind === "apfel" || p.warnTimer > 0))
-      return; /* die Ansicht „projectiles“ zeigt Würste, Äpfel und Warnhinweise */
+    if (
+      game.nativeViews.has("projectiles") &&
+      (p.kind === "wurst" || p.kind === "apfel" || p.kind === "becher" || p.warnTimer > 0)
+    )
+      return; /* die Ansicht „projectiles“ zeigt Würste, Äpfel, Becher und Warnhinweise */
     if (p.warnTimer > 0) {
       const gy = game.mode === "fly" ? game.level.sea || 216 : floorY;
       game.ctx.fillStyle = `rgba(255,79,42,${0.25 + 0.35 * ((game.frame % 8 < 4) as any)})`;
@@ -170,22 +193,7 @@ export function drawProj(game: Game) {
       case "becher":
         game.ctx.translate(p.w / 2, p.h / 2);
         game.ctx.rotate(p.rotation);
-        game.ctx.fillStyle = "#b69cff";
-        game.ctx.beginPath();
-        game.ctx.moveTo(-5, -6);
-        game.ctx.lineTo(5, -6);
-        game.ctx.lineTo(4, 7);
-        game.ctx.lineTo(-4, 7);
-        game.ctx.fill();
-        game.ctx.fillStyle = "#e8e8f0";
-        game.ctx.fillRect(-5, -8, 10, 3);
-        game.ctx.fillStyle = "#ff4f9a";
-        game.ctx.fillRect(1, -12, 2, 5);
-        game.ctx.strokeStyle = "#b69cff";
-        game.ctx.lineWidth = 2;
-        game.ctx.beginPath();
-        game.ctx.arc(6, 0, 3, -1.4, 1.4);
-        game.ctx.stroke();
+        paintBecher(game.ctx);
         break;
       case "lasso": {
         game.ctx.translate(p.w / 2, p.h / 2);
