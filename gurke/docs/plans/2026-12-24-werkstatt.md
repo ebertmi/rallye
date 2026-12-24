@@ -16,7 +16,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 - Temporäres nur unter `/private/tmp/claude-501/s/975239753964/scratchpad`. Eigene Server (Vite) nur über ihre eigene Prozess-ID beenden.
 - Bericht: geänderte Dateien, Ausgaben der Prüfungen (Exit-Codes einzeln, nicht durch `| tail` verdecken), Zweifel.
 
-- [ ] **T1: Haken in Engine und App**
+- [x] **T1: Haken in Engine und App**
   - Modell: sonnet
   - Dateien: `src/types.d.ts`, `src/engine/index.ts`, `src/app/game.ts`
   - Schritte:

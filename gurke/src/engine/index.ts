@@ -59,11 +59,13 @@ function step(game: Game) {
 /* ein Bildschirm-Frame (von Phaser gerufen, delta in ms): feste 60-Hz-Schritte, dann zeichnen */
 function frame(game: Game, delta: number) {
   if (game.stopped) return;
+  if (game.ui.adjustDelta) delta = game.ui.adjustDelta(delta, game);
   game.frameAccumulator += Math.min(100, delta);
   if (game.paused) {
     game.frameAccumulator = 0;
     draw(game);
     drawPause(game);
+    game.ui.afterDraw?.(game);
     presentLayer();
     syncLevelViews(game);
     return;
@@ -73,6 +75,7 @@ function frame(game: Game, delta: number) {
     game.frameAccumulator -= 1000 / 60;
   }
   draw(game);
+  game.ui.afterDraw?.(game);
   presentLayer();
   syncLevelViews(game);
 }

@@ -712,6 +712,10 @@ interface GameUi {
   died: (deaths: number) => void;
   won: (deaths: number, pickles?: number) => void;
   jar?: (n: number) => void;
+  /* nur Werkstatt (Entwickler-Werkzeug): darf die Zeit pro Bildschirm-Frame ändern (0 = angehalten) */
+  adjustDelta?: (delta: number, game: Game) => number;
+  /* nur Werkstatt (Entwickler-Werkzeug): zeichnet nach draw in die Leinwand-Schicht */
+  afterDraw?: (game: Game) => void;
 }
 
 /** Was runLevel nach außen gibt (Steuerung und Fenster in den Golden-Test) */
