@@ -13,40 +13,40 @@ export const panzer = {
     y: FLOOR - 30,
     w: 64,
     h: 30,
-    cool: 90,
-    n: 0,
-    pause: 0,
-    face: -1,
+    cooldown: 90,
+    shotCount: 0,
+    pauseTimer: 0,
+    facing: -1,
     recoil: 0,
-    lastT: -999,
+    lastShotFrame: -999,
     side: 0,
-    lap: 420,
-    edge: 0,
-    ceilT: 0,
-    toll: 0,
-    tollCd: 300,
+    lapTimer: 420,
+    edgeDir: 0,
+    ceilingTimer: 0,
+    frenzyTimer: 0,
+    frenzyCooldown: 300,
   }),
   /** @param {Game} S */
-  upd(S, b) {
-    const fast = b.max - b.hp;
+  update(S, b) {
+    const fast = b.maxHp - b.hp;
     if (b.recoil) b.recoil--;
     const sp = 0.65 + fast * 0.22;
     /* Tollwut: ab und zu springt er 3 Sekunden lang wild zwischen Boden und Decke hin und her (vorher zittert er kurz) */
-    if (b.toll) {
-      b.toll--;
+    if (b.frenzyTimer) {
+      b.frenzyTimer--;
       b.dx = 0;
       const ry = S.level.roofY || 40,
         fy = FLOOR - 30;
-      if (b.toll > 180) {
-        b.x = Math.max(0, Math.min(S.viewWidth - 64, b.x + (b.toll % 4 < 2 ? 1.5 : -1.5)));
-        if (b.toll === 219) {
+      if (b.frenzyTimer > 180) {
+        b.x = Math.max(0, Math.min(S.viewWidth - 64, b.x + (b.frenzyTimer % 4 < 2 ? 1.5 : -1.5)));
+        if (b.frenzyTimer === 219) {
           say(b, "TOLLWUT!!", 70);
           S.sfx("flip");
           shake(S, 2, 30);
         }
         return;
       }
-      const t = 180 - b.toll,
+      const t = 180 - b.frenzyTimer,
         up = Math.floor(t / 18) % 2 === 0,
         ty = up ? ry : fy;
       if (t % 18 === 0) {
@@ -55,20 +55,20 @@ export const panzer = {
       }
       b.y += (ty - b.y) * 0.5;
       b.side = b.y < (ry + fy) / 2 ? 2 : 0;
-      b.face = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
+      b.facing = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
       if (!b.thud && Math.abs(ty - b.y) < 3) {
         b.thud = 1;
         shake(S, 4, 8);
         S.sfx("land");
         emit(S, b.x + 32, up ? ry + 2 : FLOOR - 2, 10, ["#ffd23f", "#ffffff", "#6b7f3a"], 2, 0.1, 16);
       }
-      if (b.toll === 0) {
+      if (b.frenzyTimer === 0) {
         b.y = fy;
         b.side = 0;
-        b.pause = 60;
-        b.cool = Math.max(b.cool, 90);
-        b.tollCd = 360 + Math.floor(Math.random() * 240);
-        b.lap = Math.max(b.lap, 200);
+        b.pauseTimer = 60;
+        b.cooldown = Math.max(b.cooldown, 90);
+        b.frenzyCooldown = 360 + Math.floor(Math.random() * 240);
+        b.lapTimer = Math.max(b.lapTimer, 200);
       }
       return;
     }
@@ -86,8 +86,8 @@ export const panzer = {
           b.y = FLOOR - 30;
           b.x = r ? S.viewWidth - 64 : 0;
           b.dir = r ? -1 : 1;
-          b.pause = 40;
-          b.lap = 420;
+          b.pauseTimer = 40;
+          b.lapTimer = 420;
           shake(S, 3, 8);
           S.sfx("land");
         }
@@ -101,27 +101,27 @@ export const panzer = {
           b.y = S.level.roofY || 40;
           b.x = r ? S.viewWidth - 64 : 0;
           b.dir = r ? -1 : 1;
-          b.ceilT = 360;
-          b.pause = 30;
+          b.ceilingTimer = 360;
+          b.pauseTimer = 30;
           say(b, "Huiii!");
         }
       }
       return;
     }
     if (b.side === 2) {
-      b.face = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
-      if (b.pause > 0) {
-        b.pause--;
+      b.facing = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
+      if (b.pauseTimer > 0) {
+        b.pauseTimer--;
         b.dx = 0;
         return;
       }
-      b.ceilT--;
+      b.ceilingTimer--;
       b.x += b.dir * sp;
       b.dx = b.dir * sp;
       if (b.x <= 0 || b.x >= S.viewWidth - 64) {
         const r = b.x >= S.viewWidth - 64;
         b.x = r ? S.viewWidth - 64 : 0;
-        if (b.ceilT <= 0) {
+        if (b.ceilingTimer <= 0) {
           b.side = r ? 1 : 3;
           b.down = true;
           b.w = 30;
@@ -130,18 +130,18 @@ export const panzer = {
           b.y = S.level.roofY || 40;
         } else {
           b.dir = r ? -1 : 1;
-          b.pause = 40;
+          b.pauseTimer = 40;
         }
       }
       return;
     }
-    if (b.edge) {
-      b.dx = b.edge * sp * 1.5;
+    if (b.edgeDir) {
+      b.dx = b.edgeDir * sp * 1.5;
       b.x += b.dx;
-      b.face = b.edge;
+      b.facing = b.edgeDir;
       if (b.x <= 0 || b.x >= S.viewWidth - 64) {
-        const r = b.edge > 0;
-        b.edge = 0;
+        const r = b.edgeDir > 0;
+        b.edgeDir = 0;
         b.side = r ? 1 : 3;
         b.w = 30;
         b.h = 64;
@@ -151,19 +151,19 @@ export const panzer = {
       }
       return;
     }
-    if (!b.pause && --b.tollCd <= 0) {
-      b.toll = 220;
+    if (!b.pauseTimer && --b.frenzyCooldown <= 0) {
+      b.frenzyTimer = 220;
       return;
     }
-    if (--b.lap <= 0 && !b.pause) {
-      b.edge = S.player.x + 8 < S.viewWidth / 2 ? 1 : -1;
+    if (--b.lapTimer <= 0 && !b.pauseTimer) {
+      b.edgeDir = S.player.x + 8 < S.viewWidth / 2 ? 1 : -1;
       say(b, "Ab an die Wand!");
       return;
     }
     /* Zweiter Boss: fährt gemächlich, schießt selten und langsam, nie aus nächster Nähe */
-    b.face = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
-    if (b.pause > 0) {
-      b.pause--;
+    b.facing = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
+    if (b.pauseTimer > 0) {
+      b.pauseTimer--;
       b.dx = 0;
     } else {
       b.x += b.dir * sp;
@@ -171,48 +171,48 @@ export const panzer = {
       if (b.x < 30) {
         b.x = 30;
         b.dir = 1;
-        b.pause = 50;
+        b.pauseTimer = 50;
       }
       if (b.x > 312) {
         b.x = 312;
         b.dir = -1;
-        b.pause = 50;
+        b.pauseTimer = 50;
       }
       if (Math.random() < 0.004) {
         b.dir *= -1;
-        b.pause = 50;
+        b.pauseTimer = 50;
       }
     }
     const gap = Math.abs(S.player.x + 8 - (b.x + b.w / 2));
-    if (--b.cool <= 0 && gap > 110 && S.frame - b.lastT >= 120) {
-      b.n++;
-      b.lastT = S.frame;
-      const hi = b.n % 4 === 0;
-      b.cool = 110 - fast * 12;
+    if (--b.cooldown <= 0 && gap > 110 && S.frame - b.lastShotFrame >= 120) {
+      b.shotCount++;
+      b.lastShotFrame = S.frame;
+      const hi = b.shotCount % 4 === 0;
+      b.cooldown = 110 - fast * 12;
       b.recoil = 8;
-      const mx = b.face < 0 ? b.x - 12 : b.x + b.w + 2;
+      const mx = b.facing < 0 ? b.x - 12 : b.x + b.w + 2;
       /** @param {Game} S */
       proj(S, {
         x: mx,
         y: hi ? FLOOR - 40 : FLOOR - 12,
-        vx: b.face * (2.2 + fast * 0.2),
+        vx: b.facing * (2.2 + fast * 0.2),
         w: 16,
         h: 7,
         kind: "doener",
-        gnd: "none",
+        groundMode: "none",
       });
       S.sfx("shoot");
       emit(S, mx, hi ? FLOOR - 37 : FLOOR - 9, 6, ["#ffd23f", "#ff9a3c", "#888"], 1.5, 0, 14);
     }
   },
-  weak: (S, b) => !b.toll && (b.side === 0 || b.side === 2),
+  weak: (S, b) => !b.frenzyTimer && (b.side === 0 || b.side === 2),
   /** @param {Game} S */
   hitBy(S, b) {
-    if (b.side === 0) b.lap = Math.max(b.lap, 240);
+    if (b.side === 0) b.lapTimer = Math.max(b.lapTimer, 240);
     b.dir = S.player.x < b.x ? 1 : -1;
-    b.pause = 30;
-    b.cool = Math.max(b.cool, 90);
-    say(b, ["Klonk!", "Meine Luke!", "GRRR!"][b.max - b.hp - 1] || "Klonk!");
+    b.pauseTimer = 30;
+    b.cooldown = Math.max(b.cooldown, 90);
+    say(b, ["Klonk!", "Meine Luke!", "GRRR!"][b.maxHp - b.hp - 1] || "Klonk!");
   },
   draw: drawPanzer,
 };
@@ -260,7 +260,7 @@ function drawPanzer(S, b) {
     y = -15;
   }
   S.ctx.save();
-  if (b.face > 0) {
+  if (b.facing > 0) {
     S.ctx.translate(2 * x + 64, 0);
     S.ctx.scale(-1, 1);
   }

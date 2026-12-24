@@ -55,7 +55,7 @@ export function stepRunObjects(S) {
         w: 10,
         h: 6,
         kind: "kugel",
-        gnd: "none",
+        groundMode: "none",
         life: 240,
       });
       if (Math.abs(t.x - S.player.x) < 300) S.sfx("shoot");
@@ -108,9 +108,9 @@ export function stepRunObjects(S) {
         y: sy,
         vx: (tx - sx) / tt,
         vy: (ty - sy - 0.5 * g * tt * tt) / tt,
-        g,
+        gravity: g,
         kind: "wurst",
-        vr: 0.3,
+        spinSpeed: 0.3,
         w: 12,
         h: 7,
       });
@@ -119,7 +119,16 @@ export function stepRunObjects(S) {
   });
   S.droppers.forEach((d) => {
     if ((S.frame + d.ph) % d.every === 0 && d.x > S.cameraX - 20 && d.x < S.cameraX + S.viewWidth + 20)
-      proj(S, { x: d.x - 9, y: -30, g: 0, w: 18, h: 14, kind: S.level.dropKind || "topf", gnd: "die", warn: 36 });
+      proj(S, {
+        x: d.x - 9,
+        y: -30,
+        gravity: 0,
+        w: 18,
+        h: 14,
+        kind: S.level.dropKind || "topf",
+        groundMode: "die",
+        warnTimer: 36,
+      });
   });
   const solidAt = (x, y) => S.floors.some((f) => !f.fall && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
   S.foes.forEach((o) => {

@@ -7,20 +7,20 @@ import { say, proj, blink, deadFx } from "./common.js";
 /** @type {BossType} */
 export const tomate = {
   name: "TOMATEN-KÖNIG",
-  init: (S, o) => ({ x: 300, y: FLOOR - 40, w: 44, h: 40, wait: 70, sq: 0 }),
+  init: (S, o) => ({ x: 300, y: FLOOR - 40, w: 44, h: 40, waitTimer: 70, squash: 0 }),
   /** @param {Game} S */
-  upd(S, b) {
-    const fast = b.max - b.hp;
-    if (b.sq) b.sq--;
+  update(S, b) {
+    const fast = b.maxHp - b.hp;
+    if (b.squash) b.squash--;
     /* Gemütlicher: lange Pausen, landet nie direkt auf der Gurke, nur eine kleine Tomate pro Seite, langsam */
-    if (b.ground) {
-      if (--b.wait <= 0) {
+    if (b.onGround) {
+      if (--b.waitTimer <= 0) {
         const t = 56,
           side = b.x + 22 > S.player.x + 8 ? 1 : -1,
           tx = Math.max(10, Math.min(S.viewWidth - 54, S.player.x + 8 - 22 + side * 75));
         b.vx = (tx - b.x) / t;
         b.vy = -0.5 * 0.35 * t;
-        b.ground = false;
+        b.onGround = false;
         S.sfx("spring");
       }
     } else {
@@ -29,10 +29,10 @@ export const tomate = {
       b.x += b.vx;
       if (b.y >= FLOOR - b.h) {
         b.y = FLOOR - b.h;
-        b.ground = true;
+        b.onGround = true;
         b.vy = 0;
-        b.sq = 14;
-        b.wait = 95 - fast * 10;
+        b.squash = 14;
+        b.waitTimer = 95 - fast * 10;
         shake(S, 3, 8);
         S.sfx("splat");
         [-1, 1].forEach((d) =>
@@ -44,9 +44,9 @@ export const tomate = {
             w: 12,
             h: 12,
             kind: "tomate",
-            gnd: "none",
+            groundMode: "none",
             life: 150,
-            vr: d * 0.15,
+            spinSpeed: d * 0.15,
           }),
         );
       }
@@ -56,8 +56,8 @@ export const tomate = {
   weak: (S) => true,
   /** @param {Game} S */
   hitBy(S, b) {
-    say(b, ["Matsch!", "Meine Krone!", "Ketchup!", "Nein!"][b.max - b.hp - 1] || "Matsch!");
-    b.wait = 80;
+    say(b, ["Matsch!", "Meine Krone!", "Ketchup!", "Nein!"][b.maxHp - b.hp - 1] || "Matsch!");
+    b.waitTimer = 80;
   },
   draw: drawTomate,
 };
@@ -72,7 +72,7 @@ function drawTomate(S, b) {
   deadFx(S, b);
   const x = b.x,
     y = b.y,
-    sq = b.sq ? 1 + b.sq / 30 : b.ground ? 1 : 0.9;
+    sq = b.squash ? 1 + b.squash / 30 : b.onGround ? 1 : 0.9;
   S.ctx.translate(x + 22, y + 40);
   S.ctx.scale(sq, 1 / sq);
   S.ctx.translate(-x - 22, -y - 40);

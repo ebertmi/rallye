@@ -14,19 +14,19 @@ export const prinzessin = {
     y: FLOOR - 74,
     w: 48,
     h: 74,
-    st: "intro",
-    t: 90,
-    q: [],
-    n: 0,
-    face: -1,
-    arm: 0,
+    mode: "intro",
+    timer: 90,
+    queue: [],
+    shotCount: 0,
+    facing: -1,
+    armTimer: 0,
     sweat: 0,
-    pr: 1,
+    isPrincess: 1,
   }),
   /** @param {Game} S */
-  upd(S, b) {
+  update(S, b) {
     princessAttacks(S, b);
-    if (b.st !== "intro" && b.st !== "tired" && !b.sayT && Math.random() < 0.004) {
+    if (b.mode !== "intro" && b.mode !== "tired" && !b.sayTimer && Math.random() < 0.004) {
       say(
         b,
         ["Knuddel mich! Hihihi!", "Hihihi!", "Knuddel mich!", "Hihi, fang mich doch!"][Math.floor(Math.random() * 4)],
@@ -35,20 +35,20 @@ export const prinzessin = {
       S.sfx("laugh");
     }
   },
-  weak: (S, b) => b.st === "tired",
-  bouncy: (S, b) => b.st !== "tired",
+  weak: (S, b) => b.mode === "tired",
+  bouncy: (S, b) => b.mode !== "tired",
   soft: 1,
   /** @param {Game} S */
   hitBy(S, b) {
-    b.st = "angry";
-    b.t = 50;
-    b.q = [];
+    b.mode = "angry";
+    b.timer = 50;
+    b.queue = [];
     b.h = 74;
     b.y = FLOOR - 74;
     S.sfx("laugh");
     say(
       b,
-      ["Meine Frisur!!", "Mein Nagellack!", "Hihi, nochmal!", "Nicht mein Make-up!", "NEEEIN!"][b.max - b.hp - 1] ||
+      ["Meine Frisur!!", "Mein Nagellack!", "Hihi, nochmal!", "Nicht mein Make-up!", "NEEEIN!"][b.maxHp - b.hp - 1] ||
         "Hihi!",
       80,
     );
@@ -67,9 +67,9 @@ function drawPrinz(S, b) {
   S.ctx.save();
   deadFx(S, b);
   const x = b.x,
-    f = b.face,
-    tired = b.st === "tired",
-    angry = b.st === "angry" || b.phase === 3,
+    f = b.facing,
+    tired = b.mode === "tired",
+    angry = b.mode === "angry" || b.phase === 3,
     y = FLOOR - 74 + (b.y - (FLOOR - b.h));
   S.ctx.save();
   if (f > 0) {
@@ -112,7 +112,7 @@ function drawPrinz(S, b) {
   S.ctx.fillStyle = "#ffd23f";
   S.ctx.fillRect(x + 15, y + 42 + bob, 18, 2);
   /* Arme */
-  const arm = b.arm > 0;
+  const arm = b.armTimer > 0;
   S.ctx.fillStyle = SKIN;
   S.ctx.fillRect(arm ? x - 6 : x + 8, arm ? y + 26 : y + 38 + bob, 6, arm ? 12 : 14);
   S.ctx.fillRect(x + 34, y + 38 + bob, 6, 14);

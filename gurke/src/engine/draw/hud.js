@@ -225,17 +225,17 @@ export function drawHUD(S) {
     S.ctx.fillRect(S.hudX + 110, 6, 180, 22);
     S.ctx.fillStyle = "#3a2a5a";
     S.ctx.fillRect(S.hudX + 116, 18, 168, 6);
-    S.ctx.fillStyle = b.inv && S.frame % 6 < 3 ? "#ffffff" : "#ff4f2a";
-    S.ctx.fillRect(S.hudX + 116, 18, (168 * b.hp) / b.max, 6);
+    S.ctx.fillStyle = b.invincibleTimer && S.frame % 6 < 3 ? "#ffffff" : "#ff4f2a";
+    S.ctx.fillRect(S.hudX + 116, 18, (168 * b.hp) / b.maxHp, 6);
     S.ctx.fillStyle = "#fff";
     S.ctx.font = "11px 'Lilita One', sans-serif";
     S.ctx.textAlign = "center";
     S.ctx.fillText(b.name, S.hudX + 200, 16);
-    if (b.sayT) {
+    if (b.sayTimer) {
       const bx = Math.max(60, Math.min(340, b.x + b.w / 2)),
         by = Math.max(46, b.y - 14);
       S.ctx.font = "bold 10px Nunito, sans-serif";
-      const w = S.ctx.measureText(b.say).width + 12;
+      const w = S.ctx.measureText(b.sayText).width + 12;
       S.ctx.fillStyle = "#ffffff";
       S.ctx.fillRect(bx - w / 2, by - 14, w, 16);
       S.ctx.beginPath();
@@ -244,7 +244,7 @@ export function drawHUD(S) {
       S.ctx.lineTo(bx + 4, by + 2);
       S.ctx.fill();
       S.ctx.fillStyle = "#1a0b2e";
-      S.ctx.fillText(b.say, bx, by - 3);
+      S.ctx.fillText(b.sayText, bx, by - 3);
     }
   }
   if (S.boss && S.boss.hp <= 0 && !S.boss.dead && !S.finished) {

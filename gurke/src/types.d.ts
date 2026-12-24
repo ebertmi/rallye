@@ -288,11 +288,11 @@ interface Boss {
   kind: string;
   name: string;
   hp: number;
-  max: number;
-  inv: number;
+  maxHp: number;
+  invincibleTimer: number;
   dead: number;
-  t: number;
-  st: string;
+  timer: number;
+  mode: string;
   x: number;
   y: number;
   w: number;
@@ -300,59 +300,59 @@ interface Boss {
   vx: number;
   vy: number;
   dir: number;
-  ground: boolean;
-  say: string;
-  sayT: number;
+  onGround: boolean;
+  sayText: string;
+  sayTimer: number;
   phase: number;
   /* Bazooka (bazooka.js) */
   bzGiven?: number;
   bzWait?: number;
   /* Krähe */
-  a?: number;
-  tx?: number;
+  angle?: number;
+  targetX?: number;
   ty?: number;
   /* Lebkuchen */
-  jt?: number;
-  kb?: number;
+  jumpTimer?: number;
+  knockback?: number;
   crouch?: number;
-  jvx?: number;
+  jumpVx?: number;
   /* Mixer */
   spin?: number;
   /* Panzer */
-  cool?: number;
-  n?: number;
-  pause?: number;
-  face?: number;
+  cooldown?: number;
+  shotCount?: number;
+  pauseTimer?: number;
+  facing?: number;
   recoil?: number;
-  lastT?: number;
+  lastShotFrame?: number;
   side?: number;
-  lap?: number;
-  edge?: number;
-  ceilT?: number;
-  toll?: number;
-  tollCd?: number;
+  lapTimer?: number;
+  edgeDir?: number;
+  ceilingTimer?: number;
+  frenzyTimer?: number;
+  frenzyCooldown?: number;
   dx?: number;
   thud?: number;
   down?: boolean;
   /* Prinzessin */
-  q?: any[]; // Warteschlange; wird nur angelegt und nie gelesen
-  arm?: number;
+  queue?: any[]; // Warteschlange; wird nur angelegt und nie gelesen
+  armTimer?: number;
   sweat?: number;
-  pr?: number;
+  isPrincess?: number;
   shock?: number;
-  last?: string;
-  lastHi?: boolean;
-  k?: number;
+  lastAttack?: string;
+  lastHigh?: boolean;
+  throwCount?: number;
   /* Tomate */
-  wait?: number;
-  sq?: number;
+  waitTimer?: number;
+  squash?: number;
 }
 
 /** Eintrag der Boss-Tabelle (engine/boss/*.js); Zusatzfunktionen hat nicht jede Boss-Art */
 interface BossType {
   name: string;
   init: (S: Game, o: LevelBoss) => Partial<Boss>;
-  upd: (S: Game, b: Boss) => void;
+  update: (S: Game, b: Boss) => void;
   weak: (S: Game, b: Boss) => boolean;
   bouncy?: (S: Game, b: Boss) => boolean;
   spiky?: (S: Game, b: Boss) => boolean;
@@ -368,19 +368,19 @@ interface Projectile {
   y: number;
   vx: number;
   vy: number;
-  g: number;
-  rot: number;
-  vr: number;
+  gravity: number;
+  rotation: number;
+  spinSpeed: number;
   w: number;
   h: number;
   life: number;
-  gnd: string;
-  warn?: number;
-  ax?: number;
-  back?: number;
-  cent?: number;
-  boom?: number;
-  bob?: boolean;
+  groundMode: string;
+  warnTimer?: number;
+  accelX?: number;
+  returns?: number;
+  centered?: number;
+  explodes?: number;
+  bobs?: boolean;
 }
 
 interface Bird {

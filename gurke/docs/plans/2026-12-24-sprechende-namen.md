@@ -59,7 +59,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Schritte: wie T4, nacheinander `--type Player`, `--type Car`, `--type CheckpointState`, `--type Door`; nach jedem Typ `npm run typecheck`. Danach einmal `test:update`, `npm run rename:verify -- --types Player,Car,CheckpointState,Door`, `npm test`.
   - Prüfung: wie T4.
 
-- [ ] **T6: `Boss`, `BossType`, `Projectile` umbenennen**
+- [x] **T6: `Boss`, `BossType`, `Projectile` umbenennen**
   - Modell: haiku
   - Schritte und Prüfung: wie T5 mit diesen drei Typen; `npm run rename:verify -- --types Boss,BossType,Projectile`.
 

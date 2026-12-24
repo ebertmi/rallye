@@ -136,12 +136,12 @@ export function stepFly(S) {
       proj(S, {
         x: d.x - 9,
         y: -30,
-        g: 0,
+        gravity: 0,
         w: 18,
         h: 14,
         kind: S.level.dropKind || "topf",
-        gnd: "none",
-        warn: 30,
+        groundMode: "none",
+        warnTimer: 30,
         life: 300,
       });
   });

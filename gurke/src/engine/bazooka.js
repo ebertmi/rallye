@@ -15,7 +15,7 @@ export const WIPE = (S) => S.boss && S.boss.kind === "prinzessin";
  */
 export function bossDown(S, b) {
   b.hp--;
-  b.inv = 60;
+  b.invincibleTimer = 60;
   S.sfx("bosshit");
   shake(S, 8, 18);
   S.flash = 6;
@@ -129,7 +129,7 @@ export function stepBazooka(S) {
       r.t = 999;
       emit(S, r.x, r.y, 30, r.w ? ["#ffffff", "#ffb8e0", "#ff4f9a"] : ["#ff4f2a", "#ffd23f", "#ffffff"], 4, 0.1, 34, 4);
       if (r.w) float(S, b.x + b.w / 2, b.y - 24, "Mein Make-up!!", "#ffb8e0", true);
-      if (!b.inv) bossDown(S, b);
+      if (!b.invincibleTimer) bossDown(S, b);
       else S.sfx("stomp");
     }
   });

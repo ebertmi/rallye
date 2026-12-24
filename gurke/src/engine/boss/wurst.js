@@ -8,27 +8,27 @@ import { say, lob, blink, deadFx } from "./common.js";
 /** @type {BossType} */
 export const wurst = {
   name: "WURST-WILLI XL",
-  init: (S, o) => ({ x: 300, y: FLOOR - 46, w: 30, h: 46, cool: 60, n: 0, arm: 0 }),
+  init: (S, o) => ({ x: 300, y: FLOOR - 46, w: 30, h: 46, cooldown: 60, shotCount: 0, armTimer: 0 }),
   /** @param {Game} S */
-  upd(S, b) {
-    const fast = b.max - b.hp;
-    if (b.arm) b.arm--;
+  update(S, b) {
+    const fast = b.maxHp - b.hp;
+    if (b.armTimer) b.armTimer--;
     /* Erster Boss: gemütlich. Wirft langsam, zielt nicht voraus, springt selten */
-    if (b.ground) {
+    if (b.onGround) {
       const want = S.player.x < 200 ? 330 : 60;
       b.dir = Math.sign(want - b.x) || 1;
       b.x += b.dir * (0.4 + fast * 0.15);
       /* Nur werfen, wenn die Gurke weit genug weg ist – wer auf ihn zuspringt, wird nie beworfen */
       const far = Math.abs(S.player.x + 8 - (b.x + 15)) > 110;
-      if (--b.cool <= 0 && far && S.frame - (b.lastT || -999) >= 120) {
-        b.lastT = S.frame;
-        b.cool = 130 - fast * 12;
-        b.n++;
-        b.arm = 14;
+      if (--b.cooldown <= 0 && far && S.frame - (b.lastShotFrame || -999) >= 120) {
+        b.lastShotFrame = S.frame;
+        b.cooldown = 130 - fast * 12;
+        b.shotCount++;
+        b.armTimer = 14;
         lob(S, b.x + 15, b.y + 4, "wurst");
-        if (b.n % 4 === 0) {
+        if (b.shotCount % 4 === 0) {
           b.vy = -6;
-          b.ground = false;
+          b.onGround = false;
         }
       }
     } else {
@@ -37,7 +37,7 @@ export const wurst = {
       if (b.y >= FLOOR - b.h) {
         b.y = FLOOR - b.h;
         b.vy = 0;
-        b.ground = true;
+        b.onGround = true;
         shake(S, 2, 6);
         S.sfx("land");
       }
@@ -46,8 +46,8 @@ export const wurst = {
   weak: (S) => true,
   /** @param {Game} S */
   hitBy(S, b) {
-    b.cool = Math.max(b.cool, 90);
-    say(b, ["Aua, mein Senf!", "Na warte!", "Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!");
+    b.cooldown = Math.max(b.cooldown, 90);
+    say(b, ["Aua, mein Senf!", "Na warte!", "Wurst-Alarm!"][b.maxHp - b.hp - 1] || "Aua!");
   },
   draw: drawWurst,
 };
@@ -83,7 +83,7 @@ function drawWurst(S, b) {
   deadFx(S, b);
   S.ctx.translate(b.x - 15, b.y + 46);
   S.ctx.scale(2, 2);
-  drawWilli(S, 0, 0, b.arm, 1);
+  drawWilli(S, 0, 0, b.armTimer, 1);
   S.ctx.restore();
   S.ctx.fillStyle = "#a0522d";
   S.ctx.beginPath();

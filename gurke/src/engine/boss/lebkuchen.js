@@ -8,32 +8,32 @@ import { say, proj, blink, deadFx } from "./common.js";
 /** @type {BossType} */
 export const lebkuchen = {
   name: "LEBKUCHEN-LORD",
-  init: (S, o) => ({ x: 250, y: FLOOR - 46, w: 46, h: 46, jt: 0, kb: 0 }),
+  init: (S, o) => ({ x: 250, y: FLOOR - 46, w: 46, h: 46, jumpTimer: 0, knockback: 0 }),
   /** @param {Game} S */
-  upd(S, b) {
-    const fast = b.max - b.hp,
+  update(S, b) {
+    const fast = b.maxHp - b.hp,
       spd = 0.65 + fast * 0.35;
-    if (b.kb) {
-      b.x += b.kb;
-      b.kb *= 0.9;
-      if (Math.abs(b.kb) < 0.3) b.kb = 0;
+    if (b.knockback) {
+      b.x += b.knockback;
+      b.knockback *= 0.9;
+      if (Math.abs(b.knockback) < 0.3) b.knockback = 0;
     }
-    if (b.ground) {
+    if (b.onGround) {
       b.dir = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
       if (b.crouch) {
         /* deutlich ansagen: in die Knie gehen und wackeln, dann springen */
         if (--b.crouch <= 0) {
           b.vy = -6.2 - fast * 0.25;
-          b.ground = false;
+          b.onGround = false;
           const air = (2 * Math.abs(b.vy)) / 0.35,
             tx = S.player.x + 8 - b.dir * 60,
             want = (tx - (b.x + b.w / 2)) / air; /* landet ein Stück vor der Gurke, nicht auf ihr */
-          b.jvx = b.dir > 0 ? Math.max(0, Math.min(spd * 1.3, want)) : Math.min(0, Math.max(-spd * 1.3, want));
+          b.jumpVx = b.dir > 0 ? Math.max(0, Math.min(spd * 1.3, want)) : Math.min(0, Math.max(-spd * 1.3, want));
         }
       } else {
         b.x += b.dir * spd;
-        if (++b.jt > 150 - fast * 15) {
-          b.jt = 0;
+        if (++b.jumpTimer > 150 - fast * 15) {
+          b.jumpTimer = 0;
           b.crouch = 45;
           S.sfx("shake");
         }
@@ -41,11 +41,11 @@ export const lebkuchen = {
     } else {
       b.vy += 0.35;
       b.y += b.vy;
-      b.x += b.jvx || 0;
+      b.x += b.jumpVx || 0;
       if (b.y >= FLOOR - b.h) {
         b.y = FLOOR - b.h;
         b.vy = 0;
-        b.ground = true;
+        b.onGround = true;
         shake(S, 4, 10);
         S.sfx("land");
         /** @param {Game} S */
@@ -56,7 +56,7 @@ export const lebkuchen = {
           w: 12,
           h: 12,
           kind: "shock",
-          gnd: "none",
+          groundMode: "none",
           life: 200,
         });
         /** @param {Game} S */
@@ -67,7 +67,7 @@ export const lebkuchen = {
           w: 12,
           h: 12,
           kind: "shock",
-          gnd: "none",
+          groundMode: "none",
           life: 200,
         });
       }
@@ -77,9 +77,9 @@ export const lebkuchen = {
   weak: (S) => true,
   /** @param {Game} S */
   hitBy(S, b) {
-    b.kb = (b.x + b.w / 2 > S.player.x + 8 ? 1 : -1) * 4;
-    b.jt = -30;
-    say(b, ["Mein Zuckerguss!", "Krümel-Alarm!", "Ich bröckle!"][b.max - b.hp - 1] || "Grr!");
+    b.knockback = (b.x + b.w / 2 > S.player.x + 8 ? 1 : -1) * 4;
+    b.jumpTimer = -30;
+    say(b, ["Mein Zuckerguss!", "Krümel-Alarm!", "Ich bröckle!"][b.maxHp - b.hp - 1] || "Grr!");
   },
   draw: drawLebkuchen,
 };

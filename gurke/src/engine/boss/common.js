@@ -16,17 +16,17 @@ export function makeBoss(S, o) {
   const b = /** @type {Boss} */ ({
     kind: o.kind,
     hp: o.hp,
-    max: o.hp,
-    inv: 0,
+    maxHp: o.hp,
+    invincibleTimer: 0,
     dead: 0,
-    t: 0,
-    st: "start",
+    timer: 0,
+    mode: "start",
     vx: 0,
     vy: 0,
     dir: -1,
-    ground: true,
-    say: "",
-    sayT: 0,
+    onGround: true,
+    sayText: "",
+    sayTimer: 0,
     phase: 1,
     ...BOSS[o.kind].init(S, o),
   });
@@ -40,8 +40,8 @@ export function makeBoss(S, o) {
  * @param {number} [n]
  */
 export function say(b, t, n) {
-  b.say = t;
-  b.sayT = n || 70;
+  b.sayText = t;
+  b.sayTimer = n || 70;
 }
 
 /**
@@ -54,13 +54,13 @@ export function proj(S, o) {
       /** @type {Projectile} */ ({
         vx: 0,
         vy: 0,
-        g: 0,
-        rot: 0,
-        vr: 0,
+        gravity: 0,
+        rotation: 0,
+        spinSpeed: 0,
         w: 10,
         h: 10,
         life: 400,
-        gnd: "die",
+        groundMode: "die",
         kind: "ball",
       }),
       o,
@@ -68,7 +68,7 @@ export function proj(S, o) {
   );
   p.vx *= EASE;
   p.vy *= EASE;
-  p.g *= EASE * EASE;
+  p.gravity *= EASE * EASE;
   p.life = Math.round(p.life / EASE);
   S.projectiles.push(p);
 }
@@ -95,9 +95,9 @@ export function aimed(S, sx, sy, t, kind, extra, lead) {
         y: sy,
         vx: (tx - sx) / t,
         vy: (ty - sy - 0.5 * g * t * t) / t,
-        g,
+        gravity: g,
         kind,
-        vr: 0.3,
+        spinSpeed: 0.3,
         w: 12,
         h: 8,
       }),
@@ -115,7 +115,7 @@ export function lob(S, sx, sy, kind) {
     ty = FLOOR - 10,
     t = (-vy + Math.sqrt(vy * vy + 2 * g * (ty - sy))) / g;
   const vx = Math.max(-2.2, Math.min(2.2, (S.player.x + 8 - sx) / t));
-  proj(S, { x: sx, y: sy, vx, vy, g, kind, vr: 0.25, w: 12, h: 7 });
+  proj(S, { x: sx, y: sy, vx, vy, gravity: g, kind, spinSpeed: 0.25, w: 12, h: 7 });
   S.sfx("throw");
 }
 
@@ -123,10 +123,10 @@ export function lob(S, sx, sy, kind) {
 export function stepBossCommon(S) {
   const b = S.boss;
   stepBazooka(S);
-  if (b.sayT) b.sayT--;
+  if (b.sayTimer) b.sayTimer--;
   if (b.hp > 0) {
-    if (b.inv) b.inv--;
-    BOSS[b.kind].upd(S, b);
+    if (b.invincibleTimer) b.invincibleTimer--;
+    BOSS[b.kind].update(S, b);
     /** @type {Box} */
     const bb = { x: b.x + 3, y: b.y, w: b.w - 6, h: b.h };
     /** @type {Box} */
@@ -138,7 +138,7 @@ export function stepBossCommon(S) {
             ? b.y + b.h - pb.y < 16 && S.player.vy < -1
             : feet - b.y < 16 && S.player.vy > (S.mode === "fly" ? 0.2 : 1);
       const B = BOSS[b.kind];
-      if (above && B.weak(S, b) && !b.inv) {
+      if (above && B.weak(S, b) && !b.invincibleTimer) {
         S.player.vy = S.mode === "fly" ? -4 : -8;
         S.player.bounceTimer = 14;
         if (b.side === 2) {
@@ -150,14 +150,16 @@ export function stepBossCommon(S) {
         bossDown(S, b);
       } else if (
         above &&
-        (b.inv || (B.bouncy && B.bouncy(S, b)) || (!B.weak(S, b) && !(B.spiky && B.spiky(S, b)) && S.mode !== "fly"))
+        (b.invincibleTimer ||
+          (B.bouncy && B.bouncy(S, b)) ||
+          (!B.weak(S, b) && !(B.spiky && B.spiky(S, b)) && S.mode !== "fly"))
       ) {
         S.player.vy = S.mode === "fly" ? -3 : -6;
         S.player.bounceTimer = 10;
         S.player.onGround = false;
         S.player.carryVx = S.player.x + 8 < b.x + b.w / 2 ? -3 : 3;
         S.sfx("stomp");
-      } else if (!b.inv && !(B.weak(S, b) && B.soft))
+      } else if (!b.invincibleTimer && !(B.weak(S, b) && B.soft))
         die(S, b.kind === "prinzessin" ? "Totgeknuddelt!" : b.kind === "saege" ? "Zersägt!" : undefined);
     }
   } else if (b.dead) {
@@ -234,23 +236,23 @@ export function stepBossCommon(S) {
 export function stepProj(S) {
   const ground = S.mode === "fly" ? 250 : FLOOR;
   S.projectiles.forEach((p) => {
-    if (p.warn > 0) {
-      p.warn--;
+    if (p.warnTimer > 0) {
+      p.warnTimer--;
       return;
     }
-    if (p.ax) p.vx += p.ax;
-    p.vy += p.g || (p.warn === 0 ? 0.35 : 0);
+    if (p.accelX) p.vx += p.accelX;
+    p.vy += p.gravity || (p.warnTimer === 0 ? 0.35 : 0);
     p.x += p.vx;
     p.y += p.vy;
-    p.rot += p.vr;
+    p.rotation += p.spinSpeed;
     p.life--;
-    if (p.bob) p.y = FLOOR - 12 - Math.abs(Math.sin(S.frame * 0.12)) * 26;
-    if (p.boom && Math.sign(p.vx) !== Math.sign(p.vx - p.ax) && !p.back) {
-      p.back = 1;
+    if (p.bobs) p.y = FLOOR - 12 - Math.abs(Math.sin(S.frame * 0.12)) * 26;
+    if (p.explodes && Math.sign(p.vx) !== Math.sign(p.vx - p.accelX) && !p.returns) {
+      p.returns = 1;
       p.y = p.y < FLOOR - 30 ? FLOOR - 14 : FLOOR - 44;
     }
     /* Plattformen schützen: fallende Geschosse zerschellen oben auf Plattformen statt durchzufallen */
-    if (p.gnd !== "none" && p.vy > 0 && S.mode !== "fly") {
+    if (p.groundMode !== "none" && p.vy > 0 && S.mode !== "fly") {
       const ctr = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz",
         px = ctr ? p.x : p.x + p.w / 2,
         bot = ctr ? p.y + 3 : p.y + p.h;
@@ -265,8 +267,8 @@ export function stepProj(S) {
       }
       if (p.life <= 0) return;
     }
-    if (p.gnd !== "none" && p.y + p.h / 2 >= ground) {
-      if (p.gnd === "bounce" && Math.abs(p.vy) > 1.5) {
+    if (p.groundMode !== "none" && p.y + p.h / 2 >= ground) {
+      if (p.groundMode === "bounce" && Math.abs(p.vy) > 1.5) {
         p.y = ground - p.h / 2;
         p.vy = -p.vy * 0.6;
       } else {
@@ -305,7 +307,7 @@ export function stepProj(S) {
 export function hitProj(S, pb) {
   pb = { x: pb.x + 1, y: pb.y + 1, w: pb.w - 2, h: pb.h - 2 };
   S.projectiles.forEach((p) => {
-    if (p.warn > 0) return;
+    if (p.warnTimer > 0) return;
     /** @type {Box} */
     const box =
       p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz"
@@ -347,7 +349,7 @@ export function hitProj(S, pb) {
  * @param {Boss} b
  */
 export function blink(S, b) {
-  return b.inv && S.frame % 6 < 3;
+  return b.invincibleTimer && S.frame % 6 < 3;
 }
 
 /**

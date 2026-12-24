@@ -5,11 +5,11 @@ import { FLOOR } from "../constants.js";
 /** @param {Game} S */
 export function drawProj(S) {
   S.projectiles.forEach((p) => {
-    if (p.warn > 0) {
+    if (p.warnTimer > 0) {
       const gy = S.mode === "fly" ? S.level.sea || 216 : FLOOR;
       S.ctx.fillStyle = `rgba(255,79,42,${0.25 + 0.35 * /** @type {any} */ (S.frame % 8 < 4)})`;
       S.ctx.beginPath();
-      S.ctx.ellipse(p.x + p.w / 2, gy + 1, 11 - p.warn * 0.1, 3, 0, 0, 7);
+      S.ctx.ellipse(p.x + p.w / 2, gy + 1, 11 - p.warnTimer * 0.1, 3, 0, 0, 7);
       S.ctx.fill();
       S.ctx.fillStyle = "#ffd23f";
       S.ctx.font = "bold 12px sans-serif";
@@ -18,10 +18,10 @@ export function drawProj(S) {
       return;
     }
     S.ctx.save();
-    S.ctx.translate(p.x + (p.cent ? 0 : 0), p.y);
+    S.ctx.translate(p.x + (p.centered ? 0 : 0), p.y);
     switch (p.kind) {
       case "wurst":
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#a0522d";
         S.ctx.beginPath();
         S.ctx.ellipse(0, 0, 8, 3.5, 0, 0, 7);
@@ -75,7 +75,7 @@ export function drawProj(S) {
       case "tomate":
       case "apfel":
         S.ctx.translate(p.w / 2, p.h / 2);
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = p.kind === "apfel" ? "#7fd66b" : "#e8323c";
         S.ctx.beginPath();
         S.ctx.arc(0, 0, 6, 0, 7);
@@ -87,7 +87,7 @@ export function drawProj(S) {
         break;
       case "banane":
         S.ctx.translate(p.w / 2, p.h / 2);
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.strokeStyle = "#ffd23f";
         S.ctx.lineWidth = 4;
         S.ctx.beginPath();
@@ -95,7 +95,7 @@ export function drawProj(S) {
         S.ctx.stroke();
         break;
       case "loeffel":
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#c8894a";
         S.ctx.fillRect(-8, -1.5, 11, 3);
         S.ctx.beginPath();
@@ -103,7 +103,7 @@ export function drawProj(S) {
         S.ctx.fill();
         break;
       case "nudelholz":
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#e0b070";
         S.ctx.fillRect(-6, -3, 12, 6);
         S.ctx.fillStyle = "#8a5a2a";
@@ -118,7 +118,7 @@ export function drawProj(S) {
         S.ctx.fillRect(-14, -2, 5, 4);
         S.ctx.fillRect(9, -2, 5, 4);
         S.ctx.fillStyle = "rgba(0,0,0,.2)";
-        const o = (p.rot * 4) % 6;
+        const o = (p.rotation * 4) % 6;
         S.ctx.fillRect(-9 + ((o + 6) % 6), -5, 2, 10);
         S.ctx.fillRect(-9 + ((o + 12) % 18), -5, 2, 10);
         break;
@@ -134,7 +134,7 @@ export function drawProj(S) {
         break;
       case "pfanne":
         S.ctx.translate(p.w / 2, p.h / 2);
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#3a3a4a";
         S.ctx.beginPath();
         S.ctx.ellipse(0, 0, 8, 6, 0, 0, 7);
@@ -159,7 +159,7 @@ export function drawProj(S) {
         S.ctx.fillRect(p.vx < 0 ? p.w + 2 : -10, 2, 8, 2);
         break;
       case "feder":
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#3a2a5a";
         S.ctx.beginPath();
         S.ctx.ellipse(0, 0, 7, 2.5, 0, 0, 7);
@@ -169,7 +169,7 @@ export function drawProj(S) {
         break;
       case "becher":
         S.ctx.translate(p.w / 2, p.h / 2);
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#b69cff";
         S.ctx.beginPath();
         S.ctx.moveTo(-5, -6);
@@ -200,7 +200,7 @@ export function drawProj(S) {
         S.ctx.stroke();
         S.ctx.strokeStyle = "#ffd23f";
         S.ctx.beginPath();
-        const sw = Math.sin(p.rot * 2) * 6;
+        const sw = Math.sin(p.rotation * 2) * 6;
         S.ctx.moveTo(p.vx < 0 ? 8 : -8, 0);
         S.ctx.quadraticCurveTo(p.vx < 0 ? 16 : -16, -10 + sw, p.vx < 0 ? 24 : -24, 2);
         S.ctx.stroke();
@@ -239,7 +239,7 @@ export function drawProj(S) {
         break;
       case "tasche":
         S.ctx.translate(p.w / 2, p.h / 2);
-        S.ctx.rotate(p.rot);
+        S.ctx.rotate(p.rotation);
         S.ctx.fillStyle = "#c0397b";
         S.ctx.fillRect(-8, -3, 16, 10);
         S.ctx.strokeStyle = "#ffd23f";
