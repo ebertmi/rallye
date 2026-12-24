@@ -2,6 +2,7 @@
 import { LEVELS, BONUS } from "../levels/index.ts";
 import { play, setDevHooks } from "../app/game.ts";
 import { onLevelsChanged } from "../levels/hot.ts";
+import { drawOverlay } from "./overlay.ts";
 
 let levelN = 0;
 let game: Game | null = null;
@@ -169,6 +170,7 @@ export function startWerkstatt(levelIdText: string) {
     },
     afterDraw: (g) => {
       game = g;
+      if (overlayOn) drawOverlay(g, { x: mouseX, y: mouseY });
       if (pendingX !== null) {
         placePlayerAt(pendingX);
         pendingX = null;

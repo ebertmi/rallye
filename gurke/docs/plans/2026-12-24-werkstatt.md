@@ -78,7 +78,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: Orchestrator ergänzte, dass Klicks aufs Bild nicht ans Spiel gehen (sonst Bazooka). Live-Neuladen samt Gurke an alter Stelle und Fehlermeldung im Browser geprüft.
 
-- [ ] **T4: Einblendung**
+- [x] **T4: Einblendung**
   - Modell: sonnet
   - Dateien: neu `src/werkstatt/overlay.ts`; geändert `src/werkstatt/index.ts` (Aufruf im `afterDraw`, wenn `overlayOn`)
   - Schritte: `drawOverlay(game: Game, mouse: { x: number; y: number } | null)` zeichnet mit `game.ctx` (Transform beim Aufruf: `dpr`-Skalierung, Bildschirm-Koordinaten) – Welt-Teile in `ctx.save(); ctx.translate(-game.cameraX, -game.cameraY); … ctx.restore();`. Linien 1 px (`lineWidth = 1`), Schrift `8px monospace`, halbdurchsichtig, damit das Spiel sichtbar bleibt. Inhalte und Farben:
