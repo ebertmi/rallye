@@ -206,7 +206,7 @@ export function drawThings(S) {
     const y = o.kind === "biene" ? o.yy : o.y - o.h;
     drawFoe(S, o, y);
   });
-  (S.L.rspikes || []).forEach(([a, b]) => {
+  (S.L.rspikes || []).forEach(({ from: a, to: b }) => {
     S.cx.fillStyle = "#e8e8ff";
     for (let x = a; x < b - 1; x += 8) {
       S.cx.beginPath();
@@ -232,9 +232,9 @@ export function drawThings(S) {
     }
     S.cx.fill();
   };
-  if (S.L.gpad) pad(S.L.gpad[0], S.L.gpad[1], 1);
-  (S.L.gpads || []).forEach(([a, b]) => pad(a, b, 1));
-  (S.L.rpads || []).forEach(([a, b]) => pad(a, b, 0));
+  if (S.L.gpad) pad(S.L.gpad.from, S.L.gpad.to, 1);
+  (S.L.gpads || []).forEach(({ from: a, to: b }) => pad(a, b, 1));
+  (S.L.rpads || []).forEach(({ from: a, to: b }) => pad(a, b, 0));
   if (S.L.ceil) {
     S.cx.fillStyle = "#3a2a5a";
     S.cx.fillRect(S.cam, 0, S.VW, S.L.ceil - 14);

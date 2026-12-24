@@ -44,7 +44,7 @@ export function load(S) {
   S.btCd = 0;
   S.megaT = 0;
   if (S.L.mega) S.MEGA = { x: S.L.mega[0], y: FLOOR - 30, got: false };
-  S.F = (S.L.floor || []).map(([a, b, t, y]) => ({
+  S.F = (S.L.floor || []).map(({ from: a, to: b, fall: t, y }) => ({
     x: a,
     w: b - a,
     y: y || FLOOR,
@@ -54,10 +54,10 @@ export function load(S) {
     vy: 0,
     st: 0,
   }));
-  (S.L.roof || []).forEach(([a, b]) =>
+  (S.L.roof || []).forEach(({ from: a, to: b }) =>
     S.F.push({ x: a, w: b - a, y: -20, h: (S.L.roofY || 40) + 20, t: 0, fall: false, vy: 0, st: 0, roof: 1 }),
   );
-  S.SP = (S.L.spikes || []).map(([a, b, t, y, back]) => ({
+  S.SP = (S.L.spikes || []).map(({ from: a, to: b, trig: t, y, back }) => ({
     x: a,
     w: b - a,
     t: t || 0,
@@ -66,7 +66,7 @@ export function load(S) {
     back: back || 0,
   })); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
   S.CR = [];
-  (S.L.crush || []).forEach(([a, b, t, back, stack]) => {
+  (S.L.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
     const c = { x: a, w: b - a, h: 25, y: -40, t, back: back || 0, on: false, vy: 0, done: false, gy: FLOOR - 25 };
     S.CR.push(c);
     if (stack)
@@ -98,7 +98,7 @@ export function load(S) {
   }));
   S.BD = (S.L.boards || []).map(([x, w, x2, sp]) => ({ x, w, x2, sp, go: false, y: FLOOR, h: 6 }));
   S.MP = (S.L.mps || [])
-    .map(([x, y, w, ax, ay, per, ph]) => ({
+    .map(({ x, y, w, ax, ay, per, ph }) => ({
       cx: x,
       cy: y,
       x,
@@ -114,7 +114,7 @@ export function load(S) {
       crumble: 1,
     }))
     .concat(
-      (S.L.plats || []).map(([x, y, w, ax, ay, per, ph]) => ({
+      (S.L.plats || []).map(({ x, y, w, ax, ay, per, ph }) => ({
         cx: x,
         cy: y,
         x,
@@ -227,7 +227,7 @@ export function load(S) {
     for (const d of [60, 90, 40, 120, 30, 150]) {
       const x = S.P.x + 8 + d;
       const f = S.F.find((f) => !f.t && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
-      if (f && !(S.L.spikes || []).some(([a, b]) => x > a - 16 && x < b + 16)) {
+      if (f && !(S.L.spikes || []).some(({ from: a, to: b }) => x > a - 16 && x < b + 16)) {
         S.MEGA = { x, y: FLOOR - 30, got: false };
         break;
       }
@@ -264,7 +264,7 @@ export function load(S) {
       } /* nicht an Rampen und Kanten */
       return (
         !S.OB.some((o) => Math.abs(o.x - x) < 60) &&
-        !(S.L.spikes || []).some(([a, b]) => x > a - 60 && x < b + 60) &&
+        !(S.L.spikes || []).some(({ from: a, to: b }) => x > a - 60 && x < b + 60) &&
         !(S.L.flames || []).some((f) => Math.abs(f[0] - x) < 70)
       );
     };
@@ -338,8 +338,8 @@ export function placeJar(S) {
     /* Einmachglas auf sicheren Boden um 35 % des Levels legen */
     if (S.L.jarAt) S.JAR = { x: S.L.jarAt[0], y: S.L.jarAt[1] - 26 };
     const bad = (x) =>
-      (S.L.spikes || []).some(([a, b]) => x > a - 24 && x < b + 24) ||
-      (S.L.crush || []).some(([a, b]) => x > a - 20 && x < b + 20) ||
+      (S.L.spikes || []).some(({ from: a, to: b }) => x > a - 24 && x < b + 24) ||
+      (S.L.crush || []).some(({ from: a, to: b }) => x > a - 20 && x < b + 20) ||
       (S.L.trees || []).some(([t]) => Math.abs(x - t) < 40);
     for (let d = 0; d < 400 && !S.JAR; d += 10)
       for (const x of [S.W * 0.35 + d, S.W * 0.35 - d]) {

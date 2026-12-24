@@ -14,14 +14,14 @@ export function stepRunPlayer(S) {
   if (S.wind) S.P.vx += S.wind;
   if (S.P.ground) S.P.coy = 6;
   else if (S.P.coy > 0) S.P.coy--;
-  if (S.L.gpad && S.gs > 0 && S.P.ground && S.P.x + S.P.w > S.L.gpad[0] + 4 && S.P.x < S.L.gpad[1]) {
+  if (S.L.gpad && S.gs > 0 && S.P.ground && S.P.x + S.P.w > S.L.gpad.from + 4 && S.P.x < S.L.gpad.to) {
     S.gs = -1;
     S.P.ground = false;
     S.P.vy = -2;
     S.sfx("flip");
     emit(S, S.P.x + 8, S.P.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
   }
-  (S.L.rpads || []).forEach(([a, b]) => {
+  (S.L.rpads || []).forEach(({ from: a, to: b }) => {
     if (S.gs < 0 && S.P.ground && S.P.x + S.P.w > a + 4 && S.P.x < b) {
       S.gs = 1;
       S.P.ground = false;
@@ -30,7 +30,7 @@ export function stepRunPlayer(S) {
       emit(S, S.P.x + 8, S.P.y, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
     }
   });
-  (S.L.gpads || []).forEach(([a, b]) => {
+  (S.L.gpads || []).forEach(({ from: a, to: b }) => {
     if (S.gs > 0 && S.P.ground && S.P.x + S.P.w > a + 4 && S.P.x < b) {
       S.gs = -1;
       S.P.ground = false;

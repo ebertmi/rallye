@@ -23,7 +23,7 @@ export function stepRunHazards(S) {
       if (hit(pb, { x: b.x + 2, y: b.y + 3, w: b.w - 4, h: b.h - 3 })) die(S, "Gegrillt!");
     }
   });
-  (S.L.rspikes || []).forEach(([a, b]) => {
+  (S.L.rspikes || []).forEach(({ from: a, to: b }) => {
     if (hit(S.P, { x: a + 2, y: 40, w: b - a - 4, h: 9 })) die(S);
   });
   if (S.L.ceil && S.P.y < S.L.ceil) die(S, "Kopfnuss!");

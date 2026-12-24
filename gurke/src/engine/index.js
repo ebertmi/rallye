@@ -48,7 +48,25 @@ function step(S) {
 }
 
 export function runLevel(cv, L, ui) {
-  L = toLegacy(L); /* Übergang: Engine liest noch das alte Array-Format */
+  L = toLegacy(L, [
+    "saws",
+    "foes",
+    "trees",
+    "drops",
+    "throwers",
+    "flames",
+    "boards",
+    "signs",
+    "cps",
+    "obst",
+    "birds",
+    "towers",
+    "tramps",
+    "pickles",
+    "mega",
+    "jarAt",
+    "door.hops",
+  ]); /* Übergang: Engine liest die übrigen Schlüssel noch im alten Array-Format */
   /** @type {import("./types.js").State} */
   const S = { cv, L, ui };
   S.cx = S.cv.getContext("2d");
