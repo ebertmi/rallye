@@ -57,11 +57,7 @@ export function draw(game: Game) {
     drawPickles(game);
     drawTramps(game);
     if (game.knockout && game.knockout.timer < 200 && !game.nativeViews.has("boss")) drawKORays(game);
-    if (
-      game.boss &&
-      (game.boss.hp > 0 || game.boss.dead) &&
-      !(game.nativeViews.has("boss") && game.boss.kind === "wurst") /* die Ansicht „boss“ zeigt Wurst-Willi */
-    )
+    if (game.boss && (game.boss.hp > 0 || game.boss.dead) && !game.nativeViews.has("boss"))
       bossTypes[game.boss.kind].draw(game, game.boss);
     if (!game.nativeViews.has("splats")) drawSplats(game);
     if (!game.nativeViews.has("jar")) drawMega(game);

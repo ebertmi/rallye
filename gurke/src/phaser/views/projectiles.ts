@@ -1,10 +1,11 @@
 // Ansicht Geschosse: Würste, Äpfel und Becher als Textur, Drehung per setRotation, dazu der Warnhinweis vor Fallobjekten.
 // Entspricht den Fällen „wurst“, „apfel“, „becher“ und warnTimer in drawProj (src/engine/draw/projectiles.ts);
-// andere Arten zeichnet weiter die Leinwand-Schicht.
+// alle anderen Arten zeichnet der vorhandene Malcode (drawProjectile) in eine Welt-Leinwand.
 import type * as Phaser from "phaser";
 import { floorY } from "../../engine/constants.ts";
-import { paintBecher } from "../../engine/draw/projectiles.ts";
+import { drawProjectile, paintBecher } from "../../engine/draw/projectiles.ts";
 import { makeTexture } from "../textures.ts";
+import { createWorldCanvas } from "./canvas.ts";
 import type { View } from "./index.ts";
 
 const depth = -6.95;
@@ -46,6 +47,7 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
   const warnGraphics = scene.add.graphics().setDepth(depth);
   const marks: Phaser.GameObjects.Image[] = [];
   const images = new Map<Projectile, Phaser.GameObjects.Image>();
+  const canvas = createWorldCanvas(scene, game, "projectiles-canvas", depth + 0.001);
 
   return {
     sync(game) {
@@ -54,6 +56,7 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
       /* bewusst pro Frame */
       warnGraphics.clear();
       let markCount = 0;
+      const rest: Projectile[] = []; /* Arten ohne eigene Textur: Malcode in der Welt-Leinwand */
       game.projectiles.forEach((p) => {
         if (p.warnTimer > 0) {
           const gy = game.mode === "fly" ? game.level.sea || 216 : floorY,
@@ -72,7 +75,10 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
           markCount++;
           return;
         }
-        if (p.kind !== "wurst" && p.kind !== "apfel" && p.kind !== "becher") return;
+        if (p.kind !== "wurst" && p.kind !== "apfel" && p.kind !== "becher") {
+          rest.push(p);
+          return;
+        }
         seen.add(p);
         let image = images.get(p);
         if (!image) {
@@ -86,6 +92,7 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
         if (p.kind === "wurst") image.setPosition(p.x * dpr, p.y * dpr).setRotation(p.rotation);
         else image.setPosition((p.x + p.w / 2) * dpr, (p.y + p.h / 2) * dpr).setRotation(p.rotation);
       });
+      canvas.paint(rest.length ? (g) => rest.forEach((p) => drawProjectile(g, p)) : null);
       marks.forEach((mark, index) => mark.setVisible(index < markCount));
       images.forEach((image, p) => {
         if (seen.has(p)) return;
@@ -98,6 +105,7 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
       images.clear();
       marks.forEach((mark) => mark.destroy());
       warnGraphics.destroy();
+      canvas.destroy();
     },
   };
 }

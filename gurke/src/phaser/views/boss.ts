@@ -1,10 +1,12 @@
-// Ansicht Boss (Probe Welt 1): K.O.-Strahlen (Graphics pro Bild) und Wurst-Willi (Textur je Arm-Stellung).
-// Entspricht drawKORays (src/engine/draw/hud.ts) und bossTypes.wurst.draw (src/engine/boss/wurst.ts).
-// Andere Bosse zeichnet weiter die Leinwand-Schicht.
+// Ansicht Boss: K.O.-Strahlen (Graphics pro Bild), Wurst-Willi (Textur je Arm-Stellung)
+// und alle anderen Bosse über eine Welt-Leinwand (der vorhandene Malcode bossTypes[art].draw).
+// Entspricht drawKORays (src/engine/draw/hud.ts) und bossTypes[art].draw (src/engine/boss/).
 import type * as Phaser from "phaser";
+import { bossTypes } from "../../engine/boss/index.ts";
 import { drawWilli } from "../../engine/boss/wurst.ts";
 import { rainbowColors } from "../../engine/constants.ts";
 import { makeTexture } from "../textures.ts";
+import { createWorldCanvas } from "./canvas.ts";
 import type { View } from "./index.ts";
 
 const raysDepth = -7.0,
@@ -29,6 +31,7 @@ export function createBossView(scene: Phaser.Scene, game: Game): View {
     ctx.fill();
   });
   const sausage = scene.add.image(0, 0, sausageKey).setDepth(bossDepth).setVisible(false);
+  const canvas = createWorldCanvas(scene, game, "boss-canvas", bossDepth);
 
   return {
     sync(game) {
@@ -60,6 +63,9 @@ export function createBossView(scene: Phaser.Scene, game: Game): View {
       }
       /* Wurst-Willi */
       const boss = game.boss;
+      /* andere Bosse: Malcode in die Welt-Leinwand */
+      const other = boss && boss.kind !== "wurst" && (boss.hp > 0 || boss.dead) ? boss : null;
+      canvas.paint(other ? (g) => bossTypes[other.kind].draw(g, other) : null);
       const show =
         boss && boss.kind === "wurst" && (boss.hp > 0 || boss.dead) && !(boss.invincibleTimer && game.frame % 6 < 3);
       willi.setVisible(!!show);
@@ -91,6 +97,7 @@ export function createBossView(scene: Phaser.Scene, game: Game): View {
       rays.destroy();
       willi.destroy();
       sausage.destroy();
+      canvas.destroy();
     },
   };
 }

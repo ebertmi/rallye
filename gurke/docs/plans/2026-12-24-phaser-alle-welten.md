@@ -120,7 +120,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 8-3 leer; `npm run test:update`; nur Bilder dieses Levels geändert; Gleichheitstest grün; Bilder selbst ansehen (Verfolger-Gesicht links muss weiter sichtbar sein).
   - Nicht anfassen: Logik, Verfolger-Malcode in `src/engine/draw/index.ts`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
 
-- [ ] **T9: Welt-Leinwand für Bosse und übrige Geschosse** (`boss:<art>` außer Wurst-Willi)
+- [x] **T9: Welt-Leinwand für Bosse und übrige Geschosse** (`boss:<art>` außer Wurst-Willi)
   - Modell: sonnet
   - Entscheidung (Orchestrator, 2026-12-24): statt sieben Boss-Aufgaben mit Texturen eine gemeinsame **Welt-Leinwand**: eine Canvas-Textur in Bildgröße an der richtigen Tiefe, in die der vorhandene Malcode unverändert zeichnet. Grund: die Boss-Malfunktionen (`src/engine/boss/*.ts`, `draw…`) ändern keinen Zustand und würfeln nicht, verformen sich aber fast jedes Bild (Drehen, Stauchen, Sterbe-Effekt `deadFx`); Texturen brächten wenig und kosteten 7 Aufgaben. Echte Phaser-Objekte je Boss können später einzeln folgen (Nachfolgeplan). Kosten: eine zusätzliche Textur-Übertragung pro Bild nur in Boss-Leveln → in T18 auf dem Handy-Profil messen.
   - Dateien: neu `src/phaser/views/canvas.ts`; geändert `src/phaser/views/boss.ts`, `src/phaser/views/projectiles.ts`, `src/phaser/views/index.ts`, `src/engine/draw/index.ts` (nur die Boss-Bedingung), `src/engine/draw/projectiles.ts`, Bilder der freigeschalteten Level
