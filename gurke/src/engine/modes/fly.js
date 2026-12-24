@@ -30,11 +30,11 @@ export function stepFly(S) {
       y: S.player.y + 24,
       vx: -1,
       vy: (Math.random() - 0.5) * 0.4,
-      g: 0,
+      gravity: 0,
       life: 18,
-      max: 18,
-      c: ["#ffd23f", "#ff4f9a", "#7ef9ff"][S.frame % 3],
-      s: 2,
+      maxLife: 18,
+      color: ["#ffd23f", "#ff4f9a", "#7ef9ff"][S.frame % 3],
+      size: 2,
     });
   /** @type {Box} */
   const pb = { x: S.player.x + 9, y: S.player.y + 5, w: 17, h: 17 }; /* großzügige Trefferbox */

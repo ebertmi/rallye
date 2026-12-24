@@ -196,11 +196,11 @@ export function drawThings(S) {
         y: b.y + Math.random() * 8,
         vx: 0,
         vy: -1,
-        g: -0.02,
+        gravity: -0.02,
         life: 16,
-        max: 16,
-        c: "rgba(255,200,80,.7)",
-        s: 2,
+        maxLife: 16,
+        color: "rgba(255,200,80,.7)",
+        size: 2,
       });
   });
   S.throwers.forEach((t) => drawWilli(S, t.x, t.y, t.armTimer, 1));

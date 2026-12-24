@@ -72,11 +72,11 @@ export function stepRunPlayer(S) {
           y: (S.gravityDir > 0 ? S.player.y + 21 : S.player.y + 3) + (Math.random() - 0.5) * 4,
           vx: -S.player.facing * (0.2 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.4,
           vy: (Math.random() - 0.5) * 0.4 + 0.2 * S.gravityDir,
-          g: -0.01 * S.gravityDir,
+          gravity: -0.01 * S.gravityDir,
           life: 50 + Math.random() * 30,
-          max: 80,
-          c: ["#b8e07a", "#9acd5a", "#d8f0a0", "#c8e890"][k % 4],
-          s: 3 + Math.random() * 3,
+          maxLife: 80,
+          color: ["#b8e07a", "#9acd5a", "#d8f0a0", "#c8e890"][k % 4],
+          size: 3 + Math.random() * 3,
         });
       float(
         S,
@@ -126,11 +126,11 @@ export function stepRunPlayer(S) {
         y: S.player.y + (S.gravityDir > 0 ? 4 : 20),
         vx: -S.player.facing * 0.4,
         vy: -0.3 * S.gravityDir,
-        g: 0,
+        gravity: 0,
         life: 16,
-        max: 16,
-        c: "rgba(255,255,255,.7)",
-        s: 2,
+        maxLife: 16,
+        color: "rgba(255,255,255,.7)",
+        size: 2,
       });
   }
   if (S.invincibleTimer > 0) S.invincibleTimer--;

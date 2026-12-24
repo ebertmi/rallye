@@ -128,7 +128,7 @@ export function drawPowHUD(S) {
 
 /** @param {Game} S */
 export function drawKORays(S) {
-  const t = S.knockout.t,
+  const t = S.knockout.timer,
     al = Math.min(1, t / 10) * Math.max(0, 1 - (t - 140) / 60) * 0.35;
   if (al <= 0) return;
   S.ctx.save();
@@ -150,28 +150,28 @@ export function drawKORays(S) {
 /** @param {Game} S */
 export function drawKOFx(S) {
   S.rings.forEach((r) => {
-    S.ctx.globalAlpha = Math.max(0, 1 - r.r / r.max);
-    S.ctx.strokeStyle = r.c;
-    S.ctx.lineWidth = r.w;
+    S.ctx.globalAlpha = Math.max(0, 1 - r.radius / r.maxRadius);
+    S.ctx.strokeStyle = r.color;
+    S.ctx.lineWidth = r.lineWidth;
     S.ctx.beginPath();
-    S.ctx.arc(r.x, r.y, r.r, 0, 7);
+    S.ctx.arc(r.x, r.y, r.radius, 0, 7);
     S.ctx.stroke();
   });
   S.ctx.globalAlpha = 1;
   S.confetti.forEach((f) => {
     S.ctx.save();
     S.ctx.translate(f.x, f.y);
-    S.ctx.rotate(f.a);
-    S.ctx.fillStyle = f.c;
-    S.ctx.fillRect(-3, -1.5 * Math.abs(Math.cos(f.a * 1.7)) - 0.5, 6, 3 * Math.abs(Math.cos(f.a * 1.7)) + 1);
+    S.ctx.rotate(f.angle);
+    S.ctx.fillStyle = f.color;
+    S.ctx.fillRect(-3, -1.5 * Math.abs(Math.cos(f.angle * 1.7)) - 0.5, 6, 3 * Math.abs(Math.cos(f.angle * 1.7)) + 1);
     S.ctx.restore();
   });
 }
 
 /** @param {Game} S */
 export function drawKOText(S) {
-  if (!S.knockout || S.knockout.t > 215) return;
-  const t = S.knockout.t;
+  if (!S.knockout || S.knockout.timer > 215) return;
+  const t = S.knockout.timer;
   const al = t > 185 ? Math.max(0, 1 - (t - 185) / 30) : 1,
     sc = t < 14 ? 4 - 3 * (t / 14) : 1 + 0.06 * Math.sin(t * 0.35);
   S.ctx.save();

@@ -165,13 +165,20 @@ export function stepBossCommon(S) {
   } else if (b.dead) {
     b.dead--;
     if (S.knockout) {
-      const t = ++S.knockout.t;
+      const t = ++S.knockout.timer;
       if (t === 18 || t === 36) {
-        S.rings.push({ x: S.knockout.x, y: S.knockout.y, r: 4, max: 300, c: RAINBOW[t % 7], w: 5 });
+        S.rings.push({
+          x: S.knockout.x,
+          y: S.knockout.y,
+          radius: 4,
+          maxRadius: 300,
+          color: RAINBOW[t % 7],
+          lineWidth: 5,
+        });
         shake(S, 10, 24);
         S.flash = 6;
         S.sfx("boom");
-        emit(S, S.knockout.x, S.knockout.y, 40, S.knockout.c.concat(RAINBOW), 7, 0.15, 70, 4);
+        emit(S, S.knockout.x, S.knockout.y, 40, S.knockout.color.concat(RAINBOW), 7, 0.15, 70, 4);
       }
       if (t % 13 === 0 && t < 180) {
         const fx = S.cameraX + 40 + Math.random() * (S.viewWidth - 80),
@@ -186,14 +193,14 @@ export function stepBossCommon(S) {
             y: fy,
             vx: Math.cos(a) * v,
             vy: Math.sin(a) * v,
-            g: 0.05,
+            gravity: 0.05,
             life: 55 + Math.random() * 20,
-            max: 75,
-            c: k % 2 ? c1 : c2,
-            s: 3,
+            maxLife: 75,
+            color: k % 2 ? c1 : c2,
+            size: 3,
           });
         }
-        S.rings.push({ x: fx, y: fy, r: 2, max: 46, c: c1, w: 2 });
+        S.rings.push({ x: fx, y: fy, radius: 2, maxRadius: 46, color: c1, lineWidth: 2 });
         S.sfx(t % 26 ? "pop" : "boom");
       }
       if (t < 170)
@@ -203,9 +210,9 @@ export function stepBossCommon(S) {
             y: -8 - Math.random() * 20,
             vx: (Math.random() - 0.5) * 0.8,
             vy: 1 + Math.random() * 1.6,
-            a: Math.random() * 6,
-            va: (Math.random() - 0.5) * 0.35,
-            c: RAINBOW[Math.floor(Math.random() * 7)],
+            angle: Math.random() * 6,
+            spin: (Math.random() - 0.5) * 0.35,
+            color: RAINBOW[Math.floor(Math.random() * 7)],
             life: 260,
           });
       if (t === 50) S.sfx("win");

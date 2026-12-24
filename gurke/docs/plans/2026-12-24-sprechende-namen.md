@@ -69,7 +69,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Schritte und Prüfung: wie T5 mit `Bird`, `Board`, `Checkpoint`, `Crusher`, `Dropper`, `Floor`, `Flame`, `Foe`, `MovingPlatform`, `Saw`, `Spike`, `Tank`, `Thrower`, `Tire`, `Trampoline`, `Apple`, `Pickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
 
   - Notiz: 1. Versuch (haiku) korrekt beim Typecheck nach `Flame` angehalten: `untyped` wertete bei Kurzschreibweise `{ per }` die lokale Variable als Deklaration. Jetzt zählen nur Feld-Deklarationen; 2 Literale (`flames`, `towers` in `load.js`) vom Orchestrator gecastet. Kein Modellfehler.
-- [ ] **T8: Effekte umbenennen**
+- [x] **T8: Effekte umbenennen**
   - Modell: haiku
   - Schritte und Prüfung: wie T5 mit `Knockout`, `Particle`, `FloatText`, `Ring`, `Rocket`, `ScreenSplat`, `Splat`, `Star`, `Decoration`, `Confetto`, `BazookaPickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
 

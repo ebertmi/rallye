@@ -51,11 +51,11 @@ export function stepCar(S) {
       y: S.car.y - 6,
       vx: -S.car.vx * 0.6 - 2,
       vy: Math.random() - 0.5,
-      g: 0,
+      gravity: 0,
       life: 12,
-      max: 12,
-      c: "#ff9a3c",
-      s: 4,
+      maxLife: 12,
+      color: "#ff9a3c",
+      size: 4,
     });
   }
   S.car.wasBoosting = S.car.boost;

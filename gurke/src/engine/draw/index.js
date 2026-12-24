@@ -48,7 +48,7 @@ export function draw(S) {
   drawDoor(S);
   drawPickles(S);
   drawTramps(S);
-  if (S.knockout && S.knockout.t < 200) drawKORays(S);
+  if (S.knockout && S.knockout.timer < 200) drawKORays(S);
   if (S.boss && (S.boss.hp > 0 || S.boss.dead)) BOSS[S.boss.kind].draw(S, S.boss);
   drawSplats(S);
   drawMega(S);

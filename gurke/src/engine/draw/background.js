@@ -15,7 +15,7 @@ export function drawBG(S) {
   if (S.theme.deco !== "clouds") {
     S.ctx.fillStyle = "#ffffff";
     S.stars.forEach((s) => {
-      S.ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(S.frame * 0.02 + s.s * 9));
+      S.ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(S.frame * 0.02 + s.size * 9));
       S.ctx.fillRect(s.x, s.y, 1.5, 1.5);
     });
     S.ctx.globalAlpha = 1;
@@ -72,18 +72,18 @@ export function drawBG(S) {
       switch (S.theme.deco) {
         case "hills":
           S.ctx.beginPath();
-          S.ctx.arc(x, base, 40 + d.s * 50, Math.PI, 0);
+          S.ctx.arc(x, base, 40 + d.size * 50, Math.PI, 0);
           S.ctx.fill();
           break;
         case "trees":
-          S.ctx.fillRect(x - 3, base - 40 - d.s * 20, 6, 50);
+          S.ctx.fillRect(x - 3, base - 40 - d.size * 20, 6, 50);
           S.ctx.beginPath();
-          S.ctx.arc(x, base - 50 - d.s * 20, 16 + d.s * 10, 0, 7);
+          S.ctx.arc(x, base - 50 - d.size * 20, 16 + d.size * 10, 0, 7);
           S.ctx.fill();
           break;
         case "city": {
-          const h = 40 + d.s * 90,
-            w = 24 + d.t * 20;
+          const h = 40 + d.size * 90,
+            w = 24 + d.depth * 20;
           S.ctx.fillRect(x, base - h, w, h);
           if (layer) {
             S.ctx.fillStyle = "rgba(126,249,255,.5)";
@@ -104,14 +104,14 @@ export function drawBG(S) {
             S.ctx.lineTo(x + 15, base - 34);
             S.ctx.fill();
           } else {
-            S.ctx.fillRect(x, base - 20 - d.s * 30, 50, 40);
+            S.ctx.fillRect(x, base - 20 - d.size * 30, 50, 40);
           }
           break;
         case "dunes":
           S.ctx.beginPath();
-          S.ctx.ellipse(x, base, 70 + d.s * 40, 26 + d.s * 26, 0, Math.PI, 0);
+          S.ctx.ellipse(x, base, 70 + d.size * 40, 26 + d.size * 26, 0, Math.PI, 0);
           S.ctx.fill();
-          if (layer && d.t > 0.6) {
+          if (layer && d.depth > 0.6) {
             S.ctx.fillRect(x, base - 60, 5, 40);
             S.ctx.fillRect(x - 8, base - 50, 8, 4);
             S.ctx.fillRect(x - 8, base - 58, 4, 10);
@@ -122,21 +122,21 @@ export function drawBG(S) {
         case "clouds":
           S.ctx.globalAlpha = layer ? 0.9 : 0.6;
           S.ctx.fillStyle = "#ffffff";
-          const cy = 30 + d.t * 120;
+          const cy = 30 + d.depth * 120;
           S.ctx.beginPath();
-          S.ctx.arc(x, cy, 14 + d.s * 10, 0, 7);
-          S.ctx.arc(x + 18, cy - 6, 18 + d.s * 10, 0, 7);
-          S.ctx.arc(x + 36, cy, 14 + d.s * 8, 0, 7);
+          S.ctx.arc(x, cy, 14 + d.size * 10, 0, 7);
+          S.ctx.arc(x + 18, cy - 6, 18 + d.size * 10, 0, 7);
+          S.ctx.arc(x + 36, cy, 14 + d.size * 8, 0, 7);
           S.ctx.fill();
           S.ctx.globalAlpha = 1;
           break;
         case "factory": {
-          const h = 50 + d.s * 70;
+          const h = 50 + d.size * 70;
           S.ctx.fillRect(x, base - h, 40, h);
           S.ctx.fillRect(x + 8, base - h - 30, 8, 30);
           if (layer) {
             S.ctx.fillStyle = "rgba(200,200,220,.25)";
-            const sy = base - h - 34 - ((S.frame * 0.5 + d.t * 60) % 60);
+            const sy = base - h - 34 - ((S.frame * 0.5 + d.depth * 60) % 60);
             S.ctx.beginPath();
             S.ctx.arc(x + 12 + Math.sin(sy * 0.1) * 4, sy, 6 + (base - h - 34 - sy) * 0.1, 0, 7);
             S.ctx.fill();
@@ -150,14 +150,14 @@ export function drawBG(S) {
         case "village":
           if (layer) {
             /* vorne: Häuschen mit Giebeldach, warme Fenster, Zaun, Laterne */
-            if (d.t < 0.55) {
-              const w = 30 + Math.round(d.s * 14),
-                h = 22 + Math.round(d.s * 12),
+            if (d.depth < 0.55) {
+              const w = 30 + Math.round(d.size * 14),
+                h = 22 + Math.round(d.size * 12),
                 by = base - 4;
               S.ctx.fillRect(x, by - h, w, h);
               S.ctx.beginPath();
               S.ctx.moveTo(x - 4, by - h);
-              S.ctx.lineTo(x + w / 2, by - h - 16 - d.s * 6);
+              S.ctx.lineTo(x + w / 2, by - h - 16 - d.size * 6);
               S.ctx.lineTo(x + w + 4, by - h);
               S.ctx.fill();
               S.ctx.fillStyle = "#ffcf6a";
@@ -168,10 +168,10 @@ export function drawBG(S) {
               S.ctx.fillStyle = S.theme.near;
               for (let k = 1; k < 4; k++) S.ctx.fillRect(x + w + k * 7, by - 9, 2, 9);
               S.ctx.fillRect(x + w + 5, by - 7, 24, 2);
-            } else if (d.t < 0.8) {
+            } else if (d.depth < 0.8) {
               S.ctx.fillRect(x - 2, base - 46, 5, 46);
               S.ctx.beginPath();
-              S.ctx.arc(x, base - 54, 14 + d.s * 6, 0, 7);
+              S.ctx.arc(x, base - 54, 14 + d.size * 6, 0, 7);
               S.ctx.arc(x - 8, base - 44, 10, 0, 7);
               S.ctx.arc(x + 9, base - 44, 10, 0, 7);
               S.ctx.fill();
@@ -188,7 +188,7 @@ export function drawBG(S) {
             }
           } else {
             /* hinten: Dorfsilhouette mit Kirchturm und Windrad */
-            if (d.t < 0.25) {
+            if (d.depth < 0.25) {
               S.ctx.fillRect(x, base - 70, 14, 70);
               S.ctx.beginPath();
               S.ctx.moveTo(x - 2, base - 70);
@@ -199,7 +199,7 @@ export function drawBG(S) {
               S.ctx.fillStyle = "#ffcf6a";
               S.ctx.fillRect(x + 5, base - 60, 4, 6);
               S.ctx.fillStyle = S.theme.far;
-            } else if (d.t < 0.4) {
+            } else if (d.depth < 0.4) {
               S.ctx.fillRect(x - 1, base - 60, 3, 60);
               S.ctx.save();
               S.ctx.translate(x, base - 60);
@@ -210,8 +210,8 @@ export function drawBG(S) {
               }
               S.ctx.restore();
             } else {
-              const w = 22 + d.s * 18,
-                h = 16 + d.s * 14;
+              const w = 22 + d.size * 18,
+                h = 16 + d.size * 14;
               S.ctx.fillRect(x, base - h, w, h);
               S.ctx.beginPath();
               S.ctx.moveTo(x - 3, base - h);
@@ -231,7 +231,7 @@ export function drawBG(S) {
           S.ctx.fillStyle = layer ? "#ff4f2a" : "#7a1a0a";
           S.ctx.beginPath();
           S.ctx.moveTo(x - 12, base);
-          S.ctx.quadraticCurveTo(x, base - 40 - d.s * 50 - Math.sin(S.frame * 0.08 + i) * 10, x + 12, base);
+          S.ctx.quadraticCurveTo(x, base - 40 - d.size * 50 - Math.sin(S.frame * 0.08 + i) * 10, x + 12, base);
           S.ctx.fill();
           S.ctx.globalAlpha = 1;
           break;
@@ -247,7 +247,7 @@ export function initBackground(S) {
   S.rng = 7 + (S.level.seed || S.level.name.length * 31);
   S.decorations = [];
   for (let k = 0; k < 40; k++)
-    S.decorations.push({ x: rnd(S) * Math.max(S.levelWidth, 800), y: rnd(S), s: rnd(S), t: rnd(S) });
+    S.decorations.push({ x: rnd(S) * Math.max(S.levelWidth, 800), y: rnd(S), size: rnd(S), depth: rnd(S) });
   S.stars = [];
-  for (let k = 0; k < 40; k++) S.stars.push({ x: rnd(S) * S.viewWidth, y: rnd(S) * 150, s: rnd(S) });
+  for (let k = 0; k < 40; k++) S.stars.push({ x: rnd(S) * S.viewWidth, y: rnd(S) * 150, size: rnd(S) });
 }

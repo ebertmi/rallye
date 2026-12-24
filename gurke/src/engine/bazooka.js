@@ -22,10 +22,16 @@ export function bossDown(S, b) {
   if (b.hp > 0) float(S, b.x + b.w / 2, b.y - 10, "TREFFER!", "#ffd23f", true);
   if (b.hp <= 0) {
     b.dead = 220; /* völlig übertriebenes K.O.: Schockwellen, Feuerwerk, Konfetti, Riesen-Schrift */
-    S.knockout = { t: 0, x: b.x + b.w / 2, y: b.y + b.h / 2, c: SPLC[b.kind] || SPLC.tomate, name: BOSS[b.kind].name };
-    emit(S, S.knockout.x, S.knockout.y, 70, S.knockout.c.concat(RAINBOW), 6.5, 0.18, 90, 5);
+    S.knockout = {
+      timer: 0,
+      x: b.x + b.w / 2,
+      y: b.y + b.h / 2,
+      color: SPLC[b.kind] || SPLC.tomate,
+      name: BOSS[b.kind].name,
+    };
+    emit(S, S.knockout.x, S.knockout.y, 70, S.knockout.color.concat(RAINBOW), 6.5, 0.18, 90, 5);
     emit(S, S.knockout.x, S.knockout.y, 50, ["#ffffff", "#ffd23f"], 9, 0.05, 40, 2);
-    S.rings.push({ x: S.knockout.x, y: S.knockout.y, r: 4, max: 260, c: "#ffffff", w: 6 });
+    S.rings.push({ x: S.knockout.x, y: S.knockout.y, radius: 4, maxRadius: 260, color: "#ffffff", lineWidth: 6 });
     shake(S, 14, 40);
     S.flash = 12;
     S.projectiles = [];
@@ -46,7 +52,7 @@ export function stepBazooka(S) {
   if (b.hp === 1 && !S.bazooka && !S.player.hasBazooka && !b.bzGiven) {
     b.bzGiven = 1;
     const left = b.x + b.w / 2 > S.viewWidth / 2;
-    S.bazooka = { x: left ? 80 : S.viewWidth - 104, y: S.mode === "fly" ? 120 : FLOOR - 16, w: 24, h: 12, t: 0 };
+    S.bazooka = { x: left ? 80 : S.viewWidth - 104, y: S.mode === "fly" ? 120 : FLOOR - 16, w: 24, h: 12, timer: 0 };
     S.sfx("pop");
     float(
       S,
@@ -58,7 +64,7 @@ export function stepBazooka(S) {
     );
   }
   if (S.bazooka) {
-    S.bazooka.t++;
+    S.bazooka.timer++;
     /** @type {Box} */
     const pb =
       S.mode === "fly"
@@ -67,7 +73,7 @@ export function stepBazooka(S) {
     if (
       hit(pb, {
         x: S.bazooka.x,
-        y: S.bazooka.y - 6 + Math.sin(S.bazooka.t * 0.1) * 3,
+        y: S.bazooka.y - 6 + Math.sin(S.bazooka.timer * 0.1) * 3,
         w: S.bazooka.w,
         h: S.bazooka.h + 6,
       })
@@ -95,8 +101,8 @@ export function stepBazooka(S) {
       x: S.player.x + (S.mode === "fly" ? 30 : f > 0 ? 18 : -10),
       y: S.player.y + (S.mode === "fly" ? 12 : 9),
       vx: f * 2,
-      f,
-      t: 0,
+      direction: f,
+      timer: 0,
       w: WIPE(S),
     });
     if (WIPE(S)) {
@@ -110,30 +116,30 @@ export function stepBazooka(S) {
   }
   if (!S.keys.F) S.player.fireLatch = 0;
   S.rockets.forEach((r) => {
-    r.t++;
-    r.vx = Math.max(-7.5, Math.min(7.5, r.vx + r.f * 0.35));
+    r.timer++;
+    r.vx = Math.max(-7.5, Math.min(7.5, r.vx + r.direction * 0.35));
     r.x += r.vx;
-    if (r.t % 2 === 0)
+    if (r.timer % 2 === 0)
       S.particles.push({
-        x: r.x - r.f * 6,
+        x: r.x - r.direction * 6,
         y: r.y + 2,
-        vx: -r.f * 1.2,
+        vx: -r.direction * 1.2,
         vy: (Math.random() - 0.5) * 0.6,
-        g: 0,
+        gravity: 0,
         life: 16,
-        max: 16,
-        c: r.w ? (Math.random() < 0.5 ? "#ffffff" : "#ffb8e0") : Math.random() < 0.5 ? "#ff9a3c" : "#ffd23f",
-        s: r.w ? 2 : 3,
+        maxLife: 16,
+        color: r.w ? (Math.random() < 0.5 ? "#ffffff" : "#ffb8e0") : Math.random() < 0.5 ? "#ff9a3c" : "#ffd23f",
+        size: r.w ? 2 : 3,
       });
     if (!b.dead && b.hp > 0 && hit({ x: r.x - 6, y: r.y - 3, w: 14, h: 8 }, { x: b.x, y: b.y, w: b.w, h: b.h })) {
-      r.t = 999;
+      r.timer = 999;
       emit(S, r.x, r.y, 30, r.w ? ["#ffffff", "#ffb8e0", "#ff4f9a"] : ["#ff4f2a", "#ffd23f", "#ffffff"], 4, 0.1, 34, 4);
       if (r.w) float(S, b.x + b.w / 2, b.y - 24, "Mein Make-up!!", "#ffb8e0", true);
       if (!b.invincibleTimer) bossDown(S, b);
       else S.sfx("stomp");
     }
   });
-  S.rockets = S.rockets.filter((r) => r.t < 200 && r.x > -30 && r.x < S.viewWidth + 30);
+  S.rockets = S.rockets.filter((r) => r.timer < 200 && r.x > -30 && r.x < S.viewWidth + 30);
   if (S.player.hasBazooka === 0 && !S.bazooka && !S.rockets.length && b.hp === 1 && b.bzGiven === 1 && !S.dead) {
     b.bzGiven = 2;
     b.bzWait = 360;
@@ -185,9 +191,9 @@ export function drawBazooka(S) {
   };
   const w = WIPE(S);
   if (S.bazooka) {
-    const y = S.bazooka.y + Math.sin(S.bazooka.t * 0.1) * 3;
+    const y = S.bazooka.y + Math.sin(S.bazooka.timer * 0.1) * 3;
     S.ctx.save();
-    S.ctx.globalAlpha = 0.35 + 0.25 * Math.sin(S.bazooka.t * 0.2);
+    S.ctx.globalAlpha = 0.35 + 0.25 * Math.sin(S.bazooka.timer * 0.2);
     S.ctx.fillStyle = w ? "#ffb8e0" : "#7ef9ff";
     S.ctx.beginPath();
     S.ctx.ellipse(S.bazooka.x + 12, y + 4, 20, 12, 0, 0, 7);
@@ -210,7 +216,7 @@ export function drawBazooka(S) {
     if (r.w) {
       S.ctx.save();
       S.ctx.translate(r.x, r.y + 2);
-      S.ctx.rotate(r.t * 0.35);
+      S.ctx.rotate(r.timer * 0.35);
       S.ctx.fillStyle = "#ffffff";
       S.ctx.fillRect(-6, -6, 12, 12);
       S.ctx.fillStyle = "#ffb8e0";
@@ -222,6 +228,6 @@ export function drawBazooka(S) {
     S.ctx.fillStyle = "#cfd6e6";
     S.ctx.fillRect(r.x - 6, r.y, 12, 5);
     S.ctx.fillStyle = "#ff4f2a";
-    S.ctx.fillRect(r.x + (r.f > 0 ? 6 : -9), r.y - 1, 3, 7);
+    S.ctx.fillRect(r.x + (r.direction > 0 ? 6 : -9), r.y - 1, 3, 7);
   });
 }

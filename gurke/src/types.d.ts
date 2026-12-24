@@ -588,10 +588,10 @@ interface Obstacle {
   kind: string;
 }
 interface Knockout {
-  t: number;
+  timer: number;
   x: number;
   y: number;
-  c: string[];
+  color: string[];
   name: string;
 }
 interface Particle {
@@ -599,71 +599,71 @@ interface Particle {
   y: number;
   vx: number;
   vy: number;
-  g: number;
+  gravity: number;
   life: number;
-  max: number;
-  c: string;
-  s: number;
+  maxLife: number;
+  color: string;
+  size: number;
 }
 interface FloatText {
   x: number;
   y: number;
-  t: string;
-  c: string;
+  text: string;
+  color: string;
   life: number;
-  big: boolean;
+  isBig: boolean;
 }
 interface Ring {
   x: number;
   y: number;
-  r: number;
-  max: number;
-  c: string;
-  w: number;
+  radius: number;
+  maxRadius: number;
+  color: string;
+  lineWidth: number;
 }
 interface Rocket {
   x: number;
   y: number;
   vx: number;
-  f: number;
-  t: number;
+  direction: number;
+  timer: number;
   w: boolean;
 }
 interface ScreenSplat {
   x: number;
   y: number;
-  r: number;
-  c: string;
+  radius: number;
+  color: string;
   life: number;
-  max: number;
-  dr: number[][];
+  maxLife: number;
+  drips: number[][];
 }
 interface Splat {
   x: number;
   y: number;
   blobs: any[][]; // [dx, dy, Radius, Farbe]: gemischte Typen
   life: number;
-  max: number;
+  maxLife: number;
 }
 interface Star {
   x: number;
   y: number;
-  s: number;
+  size: number;
 }
 interface Decoration {
   x: number;
   y: number;
-  s: number;
-  t: number;
+  size: number;
+  depth: number;
 }
 interface Confetto {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  a: number;
-  va: number;
-  c: string;
+  angle: number;
+  spin: number;
+  color: string;
   life: number;
 }
 interface BazookaPickup {
@@ -671,7 +671,7 @@ interface BazookaPickup {
   y: number;
   w: number;
   h: number;
-  t: number;
+  timer: number;
 }
 
 /** Fläche, auf der der Spieler stehen kann (aus solids() in modes/run.js) */
