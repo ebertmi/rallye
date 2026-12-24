@@ -175,6 +175,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test`; `__logViews` → alle Level leer; `npm run test:update`; nur Bilder von 4-2, 6-1, 6-4, 8-1 geändert; Gleichheitstest grün; Bilder selbst ansehen.
   - Nicht anfassen: Logik, `drawBird`, `drawCarpet`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
 
-- [ ] **T18: Abnahme** (Orchestrator): Lücken überall leer, Messung, `/code-review high`, Übersicht der Bilder für Michael.
+- [x] **T18: Abnahme** (Orchestrator): Lücken überall leer, Messung, `/code-review high`, Übersicht der Bilder für Michael.
+  - Notiz (2026-12-24): `__logViews`: alle 33 Level ohne Lücken. Handy-Profil (844 × 390, dpr 3, CPU ÷ 4, 20 Mbit/s): Laden 0,57 s; mit Godmode in 1-1, 2-4 (Boss), 3-1 (Auto), 4-2 (Teppich), 6-4 (Boss im Teppich), 8-4 (Boss), ★ jeweils 60 fps, kein Bild über 17 ms. Ohne Godmode einmalige Spitzen 50–83 ms beim Neuladen nach einem Tod (Ansichten werden neu aufgebaut, Auto-Strecke rendert ihre Streifen neu) → mögliche Verbesserung: Ansichten beim Neuladen wiederverwenden statt neu bauen. Übersicht main ↔ Branch, mittleres Bild je Level: `/private/tmp/claude-501/s/975239753964/scratchpad/abnahme-alle/uebersicht-{1,2,3}.png` – alle gleichwertig.
+  - `/code-review high 2582ad6..HEAD`: keine wichtigen Funde.
 
 Aufgaben T2–T11b werden vor dem Delegieren einzeln ausformuliert (Dateien, Zeichenfunktionen, Tiefen), sobald die vorherige fertig ist.
