@@ -5,6 +5,7 @@ import { die } from "../death.js";
 import { emit, shake } from "../fx.js";
 import { say, proj, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const panzer = {
   name: "DÖNER-PANZER",
   init: (S, o) => ({
@@ -242,7 +243,10 @@ export function drawTank(S, x, y, w, face, recoil, f) {
   S.cx.restore();
 }
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawPanzer(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

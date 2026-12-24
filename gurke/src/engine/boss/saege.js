@@ -4,6 +4,7 @@ import { FLOOR } from "../constants.js";
 import { emit, shake } from "../fx.js";
 import { say, proj, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const saege = {
   name: "SÄGE-BOT 3000",
   init: (S, o) => ({ x: 320, y: FLOOR - 30, w: 40, h: 30, st: "aim", t: 40, face: -1 }),
@@ -66,7 +67,10 @@ export const saege = {
   draw: drawSaege,
 };
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawSaege(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

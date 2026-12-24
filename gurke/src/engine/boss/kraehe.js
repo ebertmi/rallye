@@ -4,6 +4,7 @@ import { FLOOR } from "../constants.js";
 import { shake } from "../fx.js";
 import { say, proj, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const kraehe = {
   name: "RIESEN-KRÄHE",
   init: (S, o) => ({ x: 280, y: 50, w: 48, h: 30, st: "circle", t: 200, a: 0, tx: 0, ty: 0 }),
@@ -90,7 +91,10 @@ export const kraehe = {
   draw: drawKraehe,
 };
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawKraehe(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

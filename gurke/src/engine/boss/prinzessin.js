@@ -6,6 +6,7 @@ import { say, blink, deadFx } from "./common.js";
 import { princessAttacks } from "./prinzessin-attacks.js";
 
 /* Endboss: Passenger Princess Evelyn – eigene Figur mit braunen Haaren und Krönchen, voller Sonderwünsche */
+/** @type {BossType} */
 export const prinzessin = {
   name: "PASSENGER PRINCESS EVELYN",
   init: (S, o) => ({
@@ -57,7 +58,10 @@ export const prinzessin = {
 };
 
 /* Passenger Princess Evelyn: lange braune Haare, Krönchen, Sonnenbrille im Haar, rosa Kleid – eigene Figur */
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawPrinz(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

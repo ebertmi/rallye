@@ -5,6 +5,7 @@ import { die } from "../death.js";
 import { shake } from "../fx.js";
 import { say, proj, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const lebkuchen = {
   name: "LEBKUCHEN-LORD",
   init: (S, o) => ({ x: 250, y: FLOOR - 46, w: 46, h: 46, jt: 0, kb: 0 }),
@@ -83,7 +84,10 @@ export const lebkuchen = {
   draw: drawLebkuchen,
 };
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawLebkuchen(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

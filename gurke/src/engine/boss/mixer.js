@@ -5,6 +5,7 @@ import { die } from "../death.js";
 import { shake } from "../fx.js";
 import { say, proj, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const mixer = {
   name: "MIXER-MAX",
   init: (S, o) => ({ x: 300, y: FLOOR - 60, w: 46, h: 60, jt: 0, st: "walk", t: 200, spin: 0 }),
@@ -79,7 +80,10 @@ export const mixer = {
   draw: drawMixer,
 };
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawMixer(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

@@ -9,4 +9,5 @@ import { kraehe } from "./kraehe.js";
 import { mixer } from "./mixer.js";
 import { prinzessin } from "./prinzessin.js";
 
+/** @type {Record<string, BossType>} */
 export const BOSS = { wurst, panzer, lebkuchen, tomate, saege, kraehe, mixer, prinzessin };

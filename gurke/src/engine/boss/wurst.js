@@ -5,6 +5,7 @@ import { die } from "../death.js";
 import { shake } from "../fx.js";
 import { say, lob, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const wurst = {
   name: "WURST-WILLI XL",
   init: (S, o) => ({ x: 300, y: FLOOR - 46, w: 30, h: 46, cool: 60, n: 0, arm: 0 }),
@@ -72,7 +73,10 @@ export function drawWilli(S, x, y, arm, s) {
   S.cx.fillRect(x + 11, y - 6, 4, 6);
 }
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawWurst(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

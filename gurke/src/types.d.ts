@@ -380,7 +380,7 @@ interface Projectile {
   back?: number;
   cent?: number;
   boom?: number;
-  bob?: number;
+  bob?: boolean;
 }
 
 interface Bird {

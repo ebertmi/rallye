@@ -4,6 +4,7 @@ import { FLOOR } from "../constants.js";
 import { splat, shake } from "../fx.js";
 import { say, proj, blink, deadFx } from "./common.js";
 
+/** @type {BossType} */
 export const tomate = {
   name: "TOMATEN-KÖNIG",
   init: (S, o) => ({ x: 300, y: FLOOR - 40, w: 44, h: 40, wait: 70, sq: 0 }),
@@ -61,7 +62,10 @@ export const tomate = {
   draw: drawTomate,
 };
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 function drawTomate(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

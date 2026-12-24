@@ -8,9 +8,12 @@ import { BOSS } from "./index.js";
 import { stepBazooka, bossDown } from "../bazooka.js";
 
 /* ---------- Bosse ---------- */
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {LevelBoss} o
+ */
 export function makeBoss(S, o) {
-  const b = {
+  const b = /** @type {Boss} */ ({
     kind: o.kind,
     hp: o.hp,
     max: o.hp,
@@ -26,19 +29,29 @@ export function makeBoss(S, o) {
     sayT: 0,
     phase: 1,
     ...BOSS[o.kind].init(S, o),
-  };
+  });
   b.name = BOSS[o.kind].name;
   return b;
 }
 
+/**
+ * @param {Boss} b
+ * @param {string} t
+ * @param {number} [n]
+ */
 export function say(b, t, n) {
   b.say = t;
   b.sayT = n || 70;
 }
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Partial<Projectile>} o
+ */
 export function proj(S, o) {
-  const p = Object.assign({ vx: 0, vy: 0, g: 0, rot: 0, vr: 0, w: 10, h: 10, life: 400, gnd: "die", kind: "ball" }, o);
+  const p = /** @type {Projectile} */ (
+    Object.assign({ vx: 0, vy: 0, g: 0, rot: 0, vr: 0, w: 10, h: 10, life: 400, gnd: "die", kind: "ball" }, o)
+  );
   p.vx *= EASE;
   p.vy *= EASE;
   p.g *= EASE * EASE;
@@ -47,7 +60,15 @@ export function proj(S, o) {
 }
 
 /* alles 10 % langsamer, gleiche Flugbahn */
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {number} sx
+ * @param {number} sy
+ * @param {number} t
+ * @param {string} kind
+ * @param {Partial<Projectile>} [extra]
+ * @param {number} [lead]
+ */
 export function aimed(S, sx, sy, t, kind, extra, lead) {
   const tx = S.P.x + 8 + S.P.vx * t * (lead ?? 0.8),
     ty = FLOOR - 10,
@@ -82,7 +103,9 @@ export function stepBossCommon(S) {
   if (b.hp > 0) {
     if (b.inv) b.inv--;
     BOSS[b.kind].upd(S, b);
+    /** @type {Box} */
     const bb = { x: b.x + 3, y: b.y, w: b.w - 6, h: b.h };
+    /** @type {Box} */
     const pb = S.MODE === "fly" ? { x: S.P.x + 6, y: S.P.y + 2, w: 22, h: 22 } : S.P;
     if (hit(pb, bb)) {
       const feet = pb.y + pb.h,
@@ -249,11 +272,15 @@ export function stepProj(S) {
   S.PR = S.PR.filter((p) => p.life > 0 && p.x > S.cam - 80 && p.x < S.cam + S.VW + 80 && p.y < 300);
 }
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Box} pb
+ */
 export function hitProj(S, pb) {
   pb = { x: pb.x + 1, y: pb.y + 1, w: pb.w - 2, h: pb.h - 2 };
   S.PR.forEach((p) => {
     if (p.warn > 0) return;
+    /** @type {Box} */
     const box =
       p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz"
         ? { x: p.x - 6, y: p.y - 3, w: 12, h: 6 }
@@ -289,12 +316,18 @@ export function hitProj(S, pb) {
   });
 }
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 export function blink(S, b) {
   return b.inv && S.fr % 6 < 3;
 }
 
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 export function deadFx(S, b) {
   if (b.hp <= 0) {
     const t = b.dead / 90;

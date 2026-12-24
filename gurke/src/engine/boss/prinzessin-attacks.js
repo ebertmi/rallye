@@ -6,7 +6,10 @@ import { shake } from "../fx.js";
 import { say, proj, aimed } from "./common.js";
 
 /* Endboss: Angriffsfolgen je Phase, danach erschöpft („Puh!“) und verwundbar */
-/** @param {Game} S */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 export function princessAttacks(S, b) {
   const ph = b.hp > (b.max * 2) / 3 ? 1 : b.hp > b.max / 3 ? 2 : 3;
   b.phase = ph;
