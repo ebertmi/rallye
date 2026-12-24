@@ -25,6 +25,7 @@ export const LIST_FIELDS = {
   towers: ["x", "w", "top", "hang?"],
   tramps: ["x", "y"],
   pickles: ["x", "y"],
+  tanks: ["x", "w", "from", "to", "speed", "every"], // fahrender Panzer zwischen from und to (in keinem Level genutzt)
 };
 
 /* einzelne Arrays, die zu Objekten werden */

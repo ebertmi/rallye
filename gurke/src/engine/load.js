@@ -139,7 +139,7 @@ export function load(S) {
     ph: ph || 0,
     arm: 0,
   }));
-  S.TK = (S.L.tanks || []).map(([x, w, a, b, sp, every]) => ({
+  S.TK = (S.L.tanks || []).map(({ x, w, from: a, to: b, speed: sp, every }) => ({
     x,
     y: FLOOR - 24,
     w,

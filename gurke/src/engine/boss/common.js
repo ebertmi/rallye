@@ -106,16 +106,7 @@ export function stepBossCommon(S) {
         S.P.carry = S.P.x + 8 < b.x + b.w / 2 ? -3 : 3;
         S.sfx("stomp");
       } else if (!b.inv && !(B.weak(S, b) && B.soft))
-        die(
-          S,
-          b.kind === "koch"
-            ? "Ab in den Salat!"
-            : b.kind === "prinzessin"
-              ? "Totgeknuddelt!"
-              : b.kind === "saege"
-                ? "Zersägt!"
-                : undefined,
-        );
+        die(S, b.kind === "prinzessin" ? "Totgeknuddelt!" : b.kind === "saege" ? "Zersägt!" : undefined);
     }
   } else if (b.dead) {
     b.dead--;
