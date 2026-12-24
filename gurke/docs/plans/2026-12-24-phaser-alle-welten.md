@@ -12,7 +12,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 - Ansichten: `src/phaser/views/<name>.ts`, `create…View(scene, game): View { sync, destroy }`, in `factories` (`src/phaser/views/index.ts`) eintragen; die Schicht überspringt übernommene Teile per `game.nativeViews.has(name)`. Ein Level nutzt die Ansichten erst, wenn `nativeViewGaps(game)` leer ist: jede Aufgabe entfernt dort die Lücke, die sie schließt. Lücken je Level: `window.__logViews = 1` → Konsole beim Levelstart.
 - Texturen über `makeTexture` (`src/phaser/textures.ts`); Zeichenfunktionen, die nur `game.ctx` nutzen, mit Ersatz-Objekt `{ ctx } as Game` aufrufen statt kopieren. Bewegtes, das sich jedes Bild verformt, als `Graphics` mit Kommentar `/* bewusst pro Frame */`. Farben über `Phaser.Display.Color.ValueToColor` (CSS-Strings sind gemischt: `#rgb`, `#rrggbb`, `rgba(…)`), Deckkraft der Farbe mitnehmen.
 - Vorher prüfen, ob der betroffene Zeichencode Zustand ändert (Zuweisungen an `game.…` oder Objekte); falls ja, wie `advanceRunPhase` herauslösen.
-- Tiefen = Zeichenreihenfolge in `draw()` / `drawThings` (`src/engine/draw/index.ts`, `things.ts`). Vergeben bzw. festgelegt: Hintergrund −10 … −8; `ground` −7.9; `signs` −7.8; Wasser −7.75; `trees` −7.7; Sägen −7.69; Bretter −7.68; Panzer −7.67; `platforms` −7.6 (auch bröckelnde); Flammen −7.58; Werfer −7.57; `foes` −7.5; Boden-Pads/Decke −7.495; `crushers` −7.49; `checkpoints` −7.48; `spikes` −7.47 (rote Stacheln −7.465); `door` −7.46; `pickles` −7.45; Trampoline −7.44; K.O.-Strahlen −7.0; `boss` −6.99; `splats` −6.98; `jar` −6.97/−6.96; `projectiles` −6.95; Reifen −6.9; `player` −6.0; `effects` −5.0 … −4.97; Schicht (HUD) 10. Ein Ort für etwas Neues: zwischen den Nachbarn in der Zeichenreihenfolge.
+- Tiefen = Zeichenreihenfolge in `draw()` / `drawThings` (`src/engine/draw/index.ts`, `things.ts`). Vergeben bzw. festgelegt: Hintergrund −10 … −8; `ground` −7.9; `signs` −7.8; Wasser −7.75; `trees` −7.7; Sägen −7.69; Bretter −7.68; Panzer −7.67; `platforms` −7.6 (auch bröckelnde); Flammen −7.58; Werfer −7.57; `foes` −7.5; rote Stacheln −7.498; Schwerkraft-Pads −7.497; Decke −7.496; `crushers` −7.49; `checkpoints` −7.48; `spikes` −7.47; `door` −7.46; `pickles` −7.45; Trampoline −7.44; K.O.-Strahlen −7.0; `boss` −6.99; `splats` −6.98; `jar` −6.97/−6.96; `projectiles` −6.95; Reifen −6.9; `player` −6.0; `effects` −5.0 … −4.97; Schicht (HUD) 10. Ein Ort für etwas Neues: zwischen den Nachbarn in der Zeichenreihenfolge.
 
 - [x] **T1: Gleichheitstest** (Orchestrator)
   - `debug.drawLayerOnly`, `debug.nativeViewCount`, `debug.viewWidth`; `PARITY`-Modus in `test/harness/run.mjs`; `test/parity.spec.mjs`.
@@ -45,7 +45,17 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 6-2 (Bilder gleich). Fabrik/Dorf/Feuer per vorübergehend erzwungenen Ansichten verglichen (`/private/tmp/claude-501/s/975239753964/scratchpad/t2b-cmp.png`): Hintergründe stimmen. Bewusste Abweichung: Fabrikrauch liegt als ein `Graphics` je Ebene über allen Elementen der Ebene statt direkt nach seinem Schornstein (25 % Deckkraft, kaum sichtbar).
 
-- [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)
+- [ ] **T3: Rote Stacheln, Schwerkraft-Pads, Decke** (`rspikes`, `gpads`, `rpads`, `gpad`, `ceil`)
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/hazards.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfragen `nativeViews.has("hazards")`), Bilder der freigeschalteten Level
+  - Schritte: Eine Ansicht `hazards` mit drei Teilen in der Reihenfolge des Malcodes in `drawThings` (nach den Gegnern):
+    1. Rote Stacheln (`level.rspikes`, Tiefe −7.498): je Abschnitt ein `TileSprite` aus einer 8 × 10-Kachel (Dreieck wie im Malcode, Farbe `#e8e8ff`, Spitze nach unten bei y 40 → 50); Breite so, dass genau die Zacken `x = a; x < b - 1; x += 8` entstehen.
+    2. Schwerkraft-Pads (`level.gpad`, `level.gpads` nach oben, `level.rpads` an der Decke, Tiefe −7.497): ein `Graphics`, pro Bild neu (`/* bewusst pro Frame */`): Farbe hängt von `game.gravityDir` ab, Spitze wippt mit `sin(frame * 0.15)`; Formeln aus `pad` im Malcode (Dreieck als `fillTriangle`).
+    3. Decke (`level.ceil`, Tiefe −7.496): dunkles Band `#3a2a5a` von y 0 bis `ceil - 14` und Zacken (10 px, `#e8e8ff`) als `TileSprite` über die ganze Levelbreite (`game.levelWidth` plus Bildbreite), Zacken an Vielfachen von 10 wie im Malcode.
+    Danach die Lücken `rspikes`, `gpads`, `rpads`, `gpad`, `ceil` aus `nativeViewGaps` entfernen.
+  - Prüfung: `npm test`; `__logViews` (Skript `/private/tmp/claude-501/s/975239753964/scratchpad/t13b/logviews.mjs`, Port 4396) → erwartet zusätzlich 3-3 und 7-3 leer; `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen.
+  - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [x] **T4: Sägen** (inkl. Art `fish`)
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/saws.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfrage `nativeViews.has("saws")`), Bilder der freigeschalteten Level
@@ -55,8 +65,14 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 3-2, 7-2 (Bilder gleichwertig). Fisch (`fish`) noch ungeprüft: kommt erst mit 4-1 (T5) in den Gleichheitstest.
 
-- [ ] **T5: Bretter und Wasser**
-- [ ] **T6: Flammen und Werfer** (inkl. ihrer Geschosse)
+- [ ] **T5: Wasser und Bretter**
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/water.ts`, `src/phaser/views/boards.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfragen), Bilder der freigeschalteten Level
+  - Schritte: (1) `water` (Tiefe −7.75, nur wenn `level.water`): blaues Band `#1f6fd1` ab `floorY + 4`, 40 hoch, über die Bildbreite (mit `scrollFactor` 1 und Position pro Bild an `cameraX`, oder über die Levelbreite), Wellen als `TileSprite` mit 20-px-Kachel (Halbkreis r 6 `#7ef9ff` bei `floorY + 6`), Versatz `(frame * 0.8) % 20` über `tilePositionX` (Vorzeichen so, dass die Wellen wie im Malcode nach rechts laufen). (2) `boards` (Tiefe −7.68): je Brett eine Textur je Breite (gelbe Ellipse + rosa Streifen), Position pro Bild; Fahrtstreifen (weißes 4 × 2-Rechteck bei `b.x - 6 - frame % 4`, nur wenn `b.moving && b.x < b.toX`) als kleines Rechteck-Objekt. Lücken `water`, `boards` entfernen.
+  - Prüfung: wie T3; erwartet zusätzlich 4-1 (und 4-3, falls T3 schon erledigt) leer; der Gleichheitstest prüft damit auch zum ersten Mal die Fische aus T4.
+  - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+- [ ] **T6: Flammen und Werfer** (inkl. ihrer Geschosse). Achtung: der Flammen-Malcode in `drawThings` legt nebenbei Partikel an (`game.particles.push`, mit `Math.random`) → das ist Zustand im Zeichencode und muss wie `advanceRunPhase` herausgelöst werden, gleiche Bedingungen und Reihenfolge der `Math.random`-Aufrufe.
 - [ ] **T7: Trampoline, bröckelnde Plattformen, Reifen**
 - [ ] **T8: Verfolger** (`chase`)
 - [ ] **T9–T15: Bosse** je einer: panzer, lebkuchen, tomate, saege, kraehe, mixer, prinzessin (mit Geschossen und Gesichtern)
