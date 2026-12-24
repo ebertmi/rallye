@@ -1,5 +1,5 @@
 // Zeichnen: Spielfiguren (Gurke, Auto, Teppich), Gegner und Vögel
-import { drawCape } from "../../levels.js";
+import { drawCape } from "../../levels/capes.js";
 
 export function drawBird(S, b) {
   const flap = Math.sin(S.fr * 0.4 + b.ph) > 0,

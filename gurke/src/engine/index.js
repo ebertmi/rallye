@@ -12,6 +12,7 @@ import { stepFly } from "./modes/fly.js";
 import { stepRun } from "./modes/run.js";
 import { initBackground } from "./draw/background.js";
 import { draw } from "./draw/index.js";
+import { toLegacy } from "../levels/legacy.js";
 import { drawPause } from "./draw/hud.js";
 
 function fitView(S) {
@@ -47,6 +48,7 @@ function step(S) {
 }
 
 export function runLevel(cv, L, ui) {
+  L = toLegacy(L); /* Übergang: Engine liest noch das alte Array-Format */
   /** @type {import("./types.js").State} */
   const S = { cv, L, ui };
   S.cx = S.cv.getContext("2d");

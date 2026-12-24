@@ -2,7 +2,9 @@
 import { VERSION } from "./version.js";
 import { AU } from "./audio.js";
 import { runLevel } from "./engine/index.js";
-import { WORLDS, LEVELS, BONUS, auraBase, auraBoost, auraPenalty, auraFor, CAPES, drawCape } from "./levels.js";
+import { WORLDS, auraBase, auraBoost, auraPenalty, auraFor } from "./levels/meta.js";
+import { LEVELS, BONUS } from "./levels/index.js";
+import { CAPES, drawCape } from "./levels/capes.js";
 const $ = (id) => document.getElementById(id);
 const ALL = new URLSearchParams(location.search).has("alle");
 const KEY = "gurke-v1";
