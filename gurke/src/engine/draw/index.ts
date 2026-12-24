@@ -50,11 +50,16 @@ export function draw(game: Game) {
   drawDoor(game);
   drawPickles(game);
   drawTramps(game);
-  if (game.knockout && game.knockout.timer < 200) drawKORays(game);
-  if (game.boss && (game.boss.hp > 0 || game.boss.dead)) bossTypes[game.boss.kind].draw(game, game.boss);
-  drawSplats(game);
-  drawMega(game);
-  drawJar(game);
+  if (game.knockout && game.knockout.timer < 200 && !game.nativeViews.has("boss")) drawKORays(game);
+  if (
+    game.boss &&
+    (game.boss.hp > 0 || game.boss.dead) &&
+    !(game.nativeViews.has("boss") && game.boss.kind === "wurst") /* die Ansicht „boss“ zeigt Wurst-Willi */
+  )
+    bossTypes[game.boss.kind].draw(game, game.boss);
+  if (!game.nativeViews.has("splats")) drawSplats(game);
+  if (!game.nativeViews.has("jar") || game.cape) drawMega(game); /* mit Umhang zeichnet die Schicht die Mega-Gurke */
+  if (!game.nativeViews.has("jar")) drawJar(game);
   drawProj(game);
   drawTires(game);
   if (!(game.invincibleTimer > 0 && game.frame % 6 < 3)) drawPlayer(game);
