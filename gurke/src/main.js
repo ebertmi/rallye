@@ -1,28 +1,28 @@
 // @ts-check
 // Einstieg: verdrahtet Knöpfe, startet den Titelbildschirm und stellt die Test-Schnittstelle bereit
-import { AU } from "./audio/index.js";
+import { sound } from "./audio/index.js";
 import { VERSION } from "./version.js";
 import { $, toTitle, toMap, renderMap, syncMute } from "./app/screens.js";
-import { setS, save, levelByN, unlocked } from "./app/progress.js";
+import { setSaveData, save, levelByN, unlocked } from "./app/progress.js";
 import { play, keys, quit } from "./app/game.js";
 
 /* ---------- Knöpfe ---------- */
 $("play").onclick = () => {
-  AU.ctx();
-  AU.sfx("click");
+  sound.ctx();
+  sound.sfx("click");
   toMap();
 };
 $("toTitle").onclick = () => toTitle();
 $("gBack").onclick = quit;
 $("reset").onclick = () => {
   if (confirm("Wirklich den ganzen Fortschritt und alle Aura löschen?")) {
-    setS({ best: {} });
+    setSaveData({ best: {} });
     save();
     renderMap();
   }
 };
 $("mute").onclick = $("gMute").onclick = () => {
-  AU.setMuted(!AU.muted);
+  sound.setMuted(!sound.muted);
   syncMute();
 };
 syncMute();

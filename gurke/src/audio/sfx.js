@@ -2,7 +2,7 @@
 // Die Tabelle der Soundeffekte (SFX), gebaut aus den Grundbausteinen tone und noise.
 import { tone, noise } from "./index.js";
 
-export const SFX = {
+export const soundEffects = {
   jump() {
     tone(330, 0.14, { to: 720, vol: 0.16 });
   },

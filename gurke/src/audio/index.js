@@ -1,6 +1,6 @@
 // @ts-check
-/* Rette die Gurke – Töne und Musik, alles selbst synthetisiert (WebAudio): Kontext, Busse, Musik und das AU-Objekt */
-import { SFX } from "./sfx.js";
+/* Rette die Gurke – Töne und Musik, alles selbst synthetisiert (WebAudio): Kontext, Busse, Musik und das sound-Objekt */
+import { soundEffects } from "./sfx.js";
 
 let ac = null,
   master = null,
@@ -289,10 +289,10 @@ function setMuted(m) {
   localStorage.setItem("gurke-mute", m ? "1" : "0");
   if (master) master.gain.value = m ? 0 : 0.9;
 }
-export const AU = {
+export const sound = {
   sfx: (n) => {
     try {
-      SFX[n] && SFX[n]();
+      soundEffects[n] && soundEffects[n]();
     } catch (e) {}
   },
   clear,

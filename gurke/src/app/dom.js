@@ -1,3 +1,3 @@
 // @ts-check
 // Hilfsfunktion für den DOM-Zugriff per Id
-export const $ = (id) => document.getElementById(id);
+export const byId = (id) => document.getElementById(id);

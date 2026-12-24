@@ -1,23 +1,23 @@
 // @ts-check
 // Kleine Hilfsfunktionen der Engine: Zufall, Kamera, Kollision, Flammen
 
-/** @param {Game} S */
-export const rnd = (S) => (S.rng = (S.rng * 16807) % 2147483647) / 2147483647;
+/** @param {Game} game */
+export const seededRandom = (game) => (game.rng = (game.rng * 16807) % 2147483647) / 2147483647;
 
 /**
- * @param {Game} S
+ * @param {Game} game
  * @param {number} c
  */
-export const clampCam = (S, c) => Math.max(0, Math.min(S.levelWidth - S.viewWidth, c));
+export const clampCam = (game, c) => Math.max(0, Math.min(game.levelWidth - game.viewWidth, c));
 
-/** @param {Game} S */
-export const focusX = (S) => (S.mode === "car" ? S.car.x : S.player.x + 8);
+/** @param {Game} game */
+export const focusX = (game) => (game.mode === "car" ? game.car.x : game.player.x + 8);
 
 /**
  * @param {Box} a
  * @param {Box} b
  */
-export const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+export const overlaps = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 
 /**
  * @param {Box} b
@@ -27,11 +27,11 @@ export const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b
 export const shrink = (b, m) => ({ x: b.x + m, y: b.y + m, w: b.w - 2 * m, h: b.h - 2 * m });
 
 /**
- * @param {Game} S
+ * @param {Game} game
  * @param {Flame} f
  */
-export const flameState = (S, f) => {
-  const t = (S.frame + f.phase) % f.period,
+export const flameState = (game, f) => {
+  const t = (game.frame + f.phase) % f.period,
     onT = f.period * f.onTime;
   return t < onT ? 2 : t > f.period - 22 ? 1 : 0;
 };

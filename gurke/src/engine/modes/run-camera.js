@@ -1,60 +1,60 @@
 // @ts-check
 // Jump'n'Run, Teil 5: Tür-Sprünge und Kamera
-import { FLOOR } from "../constants.js";
+import { floorY } from "../constants.js";
 import { float } from "../fx.js";
 import { clampCam } from "../util.js";
 
 /* Tür springt weg (door.hops) */
-/** @param {Game} S */
-export function stepRunDoor(S) {
-  if (S.door && !S.door.moving && S.door.hops.length) {
-    const h = S.door.hops[0];
+/** @param {Game} game */
+export function stepRunDoor(game) {
+  if (game.door && !game.door.moving && game.door.hops.length) {
+    const h = game.door.hops[0];
     if (
       h[0] === ">"
-        ? S.player.x > h[1]
-        : Math.abs(S.player.x + S.player.w / 2 - S.door.x - 10) < h[1] &&
-          Math.abs(S.player.y + S.player.h - S.door.y) < 30
+        ? game.player.x > h[1]
+        : Math.abs(game.player.x + game.player.w / 2 - game.door.x - 10) < h[1] &&
+          Math.abs(game.player.y + game.player.h - game.door.y) < 30
     ) {
-      S.door.moving = true;
-      S.door.moved++;
-      S.door.targetX = h[2];
-      S.door.targetY = h[3];
-      S.door.hops.shift();
-      S.sfx("laugh");
-      if ((S.level.door.cp || []).includes(S.door.moved)) {
-        S.checkpoint = { x: Math.round(S.player.x), y: FLOOR, doorMoves: S.door.moved };
-        setTimeout(() => S.sfx("ding"), 400);
-        float(S, S.player.x + 8, S.player.y - 14, "Checkpoint!", "#7ef9ff");
+      game.door.moving = true;
+      game.door.moved++;
+      game.door.targetX = h[2];
+      game.door.targetY = h[3];
+      game.door.hops.shift();
+      game.sfx("laugh");
+      if ((game.level.door.cp || []).includes(game.door.moved)) {
+        game.checkpoint = { x: Math.round(game.player.x), y: floorY, doorMoves: game.door.moved };
+        setTimeout(() => game.sfx("ding"), 400);
+        float(game, game.player.x + 8, game.player.y - 14, "Checkpoint!", "#7ef9ff");
       }
     }
   } /* Checkpoint auf dem Rückweg: Tür bleibt nach dem Tod, wo sie war */
-  if (S.door && S.door.moving) {
-    const dx = S.door.targetX - S.door.x,
-      dy = S.door.targetY - S.door.y,
+  if (game.door && game.door.moving) {
+    const dx = game.door.targetX - game.door.x,
+      dy = game.door.targetY - game.door.y,
       dd = Math.hypot(dx, dy);
     if (dd <= 7) {
-      S.door.x = S.door.targetX;
-      S.door.y = S.door.targetY;
-      S.door.moving = false;
+      game.door.x = game.door.targetX;
+      game.door.y = game.door.targetY;
+      game.door.moving = false;
     } else {
-      S.door.x += (dx / dd) * 7;
-      S.door.y += (dy / dd) * 7;
+      game.door.x += (dx / dd) * 7;
+      game.door.y += (dy / dd) * 7;
     }
   }
 }
 
 /* Kamera (auch Verfolgung und Turm) */
-/** @param {Game} S */
-export function stepRunCamera(S) {
+/** @param {Game} game */
+export function stepRunCamera(game) {
   /* Kamera */
-  if (S.level.chase) {
+  if (game.level.chase) {
     /* gleichmäßige Kamerafahrt: Tempo ändert sich weich, statt zwischen Autoscroll und Nachziehen zu springen */
-    const want = S.level.chase + Math.max(0, S.player.x + 8 - S.cameraX - 200) * 0.04;
-    S.cameraSpeed += (want - S.cameraSpeed) * 0.08;
-    S.cameraX = Math.min(S.levelWidth - S.viewWidth, S.cameraX + S.cameraSpeed);
-  } else S.cameraX += (clampCam(S, S.player.x + 8 - 170) - S.cameraX) * 0.15;
-  if (S.level.tower)
-    S.cameraY +=
-      (Math.max(S.level.tower, Math.min(0, S.player.y + 12 - 130)) - S.cameraY) *
+    const want = game.level.chase + Math.max(0, game.player.x + 8 - game.cameraX - 200) * 0.04;
+    game.cameraSpeed += (want - game.cameraSpeed) * 0.08;
+    game.cameraX = Math.min(game.levelWidth - game.viewWidth, game.cameraX + game.cameraSpeed);
+  } else game.cameraX += (clampCam(game, game.player.x + 8 - 170) - game.cameraX) * 0.15;
+  if (game.level.tower)
+    game.cameraY +=
+      (Math.max(game.level.tower, Math.min(0, game.player.y + 12 - 130)) - game.cameraY) *
       0.12; /* Turm: Kamera fährt mit nach oben */
 }

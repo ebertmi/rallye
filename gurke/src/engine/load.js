@@ -1,29 +1,29 @@
 // @ts-check
 // Laden und Neustart eines Levels: Startzustand, Plattformen, Gegner, Einmachglas
-import { FLOOR, EASE } from "./constants.js";
+import { floorY, ease } from "./constants.js";
 import { clampCam, focusX } from "./util.js";
 import { float } from "./fx.js";
 import { trackY } from "./modes/car.js";
 import { makeBoss } from "./boss/common.js";
 
 /* ---------- Laden / Neustart ---------- */
-/** @param {Game} S */
-export function load(S) {
-  S.frame = 0;
-  S.gravity = S.level.g || 0.5;
-  S.gravityDir = 1;
-  S.wind = 0;
-  S.slow = 0;
-  S.projectiles = [];
-  S.tires = [];
-  S.tireTimer = S.level.tires ? 120 : 0;
-  S.flash = 0;
-  S.knockout = null;
-  S.confetti = [];
-  S.rings = [];
-  const sx = S.checkpoint ? S.checkpoint.x : S.level.spawn || 20,
-    sy = S.checkpoint ? S.checkpoint.y : S.level.spawnY || FLOOR;
-  S.player = {
+/** @param {Game} game */
+export function loadLevel(game) {
+  game.frame = 0;
+  game.gravity = game.level.g || 0.5;
+  game.gravityDir = 1;
+  game.wind = 0;
+  game.slow = 0;
+  game.projectiles = [];
+  game.tires = [];
+  game.tireTimer = game.level.tires ? 120 : 0;
+  game.flash = 0;
+  game.knockout = null;
+  game.confetti = [];
+  game.rings = [];
+  const sx = game.checkpoint ? game.checkpoint.x : game.level.spawn || 20,
+    sy = game.checkpoint ? game.checkpoint.y : game.level.spawnY || floorY;
+  game.player = {
     x: sx,
     y: sy - 24,
     w: 16,
@@ -40,31 +40,31 @@ export function load(S) {
     runPhase: 0,
     doubleJumpReady: 1,
   };
-  S.invincibleTimer = 0;
-  S.bulletTime = 0;
-  S.bulletTimeLeft = S.level.boss ? 3 : 4;
-  S.bulletTimeCooldown = 0;
-  S.megaTimer = 0;
-  if (S.level.mega) S.megaPickup = { x: S.level.mega.x, y: FLOOR - 30, collected: false };
-  S.floors = (S.level.floor || []).map(
+  game.invincibleTimer = 0;
+  game.bulletTime = 0;
+  game.bulletTimeLeft = game.level.boss ? 3 : 4;
+  game.bulletTimeCooldown = 0;
+  game.megaTimer = 0;
+  if (game.level.mega) game.megaPickup = { x: game.level.mega.x, y: floorY - 30, collected: false };
+  game.floors = (game.level.floor || []).map(
     ({ from: a, to: b, fall: t, y }) =>
       /** @type {Floor} */ ({
         x: a,
         w: b - a,
-        y: y || FLOOR,
-        h: y && y < FLOOR ? 10 : 60,
+        y: y || floorY,
+        h: y && y < floorY ? 10 : 60,
         trigger: t || 0,
         falling: false,
         vy: 0,
         crumbleTimer: 0,
       }),
   );
-  (S.level.roof || []).forEach(({ from: a, to: b }) =>
-    S.floors.push({
+  (game.level.roof || []).forEach(({ from: a, to: b }) =>
+    game.floors.push({
       x: a,
       w: b - a,
       y: -20,
-      h: (S.level.roofY || 40) + 20,
+      h: (game.level.roofY || 40) + 20,
       trigger: 0,
       falling: false,
       vy: 0,
@@ -72,19 +72,19 @@ export function load(S) {
       isRoof: 1,
     }),
   );
-  S.spikes = (S.level.spikes || []).map(
+  game.spikes = (game.level.spikes || []).map(
     ({ from: a, to: b, trig: t, y, back }) =>
       /** @type {Spike} */ ({
         x: a,
         w: b - a,
         trigger: t || 0,
         h: t ? 0 : 10,
-        y: y || FLOOR,
+        y: y || floorY,
         backAfter: back || 0,
       }),
   ); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
-  S.crushers = [];
-  (S.level.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
+  game.crushers = [];
+  (game.level.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
     /** @type {Crusher} */
     const c = {
       x: a,
@@ -96,11 +96,11 @@ export function load(S) {
       falling: false,
       vy: 0,
       landed: false,
-      groundY: FLOOR - 25,
+      groundY: floorY - 25,
     };
-    S.crushers.push(c);
+    game.crushers.push(c);
     if (stack)
-      S.crushers.push({
+      game.crushers.push({
         x: a,
         w: b - a,
         h: 25,
@@ -109,12 +109,12 @@ export function load(S) {
         falling: false,
         vy: 0,
         landed: false,
-        groundY: FLOOR - 50,
+        groundY: floorY - 50,
         after: c,
         waitTimer: stack,
       });
   }); /* stack: zweiter Block fällt kurz danach obendrauf */
-  S.saws = (S.level.saws || []).map(
+  game.saws = (game.level.saws || []).map(
     ({ x, y, r, ax, ay, per, ph, kind }) =>
       /** @type {Saw} */ ({
         centerX: x,
@@ -122,14 +122,14 @@ export function load(S) {
         radius: r,
         ampX: ax,
         ampY: ay,
-        period: per / EASE,
+        period: per / ease,
         phase: ph,
         kind,
         x,
         y,
       }),
   );
-  S.boards = (S.level.boards || []).map(
+  game.boards = (game.level.boards || []).map(
     ({ x, w, toX: x2, speed: sp }) =>
       /** @type {Board} */ ({
         x,
@@ -137,11 +137,11 @@ export function load(S) {
         toX: x2,
         speed: sp,
         moving: false,
-        y: FLOOR,
+        y: floorY,
         h: 6,
       }),
   );
-  S.movingPlatforms = (S.level.mps || [])
+  game.movingPlatforms = (game.level.mps || [])
     .map(
       ({ x, y, w, ax, ay, per, ph }) =>
         /** @type {MovingPlatform} */ ({
@@ -161,7 +161,7 @@ export function load(S) {
         }),
     )
     .concat(
-      (S.level.plats || []).map(
+      (game.level.plats || []).map(
         ({ x, y, w, ax, ay, per, ph }) =>
           /** @type {MovingPlatform} */ ({
             centerX: x,
@@ -180,7 +180,7 @@ export function load(S) {
           }),
       ),
     );
-  S.flames = (S.level.flames || []).map(
+  game.flames = (game.level.flames || []).map(
     ({ x, dir, len, per, on, ph, y }) =>
       /** @type {Flame} */ ({
         x,
@@ -189,24 +189,24 @@ export function load(S) {
         period: per,
         onTime: on,
         phase: ph,
-        y: y || FLOOR,
+        y: y || floorY,
       }),
   );
-  S.throwers = (S.level.throwers || []).map(
+  game.throwers = (game.level.throwers || []).map(
     ({ x, y, every, ph }) =>
       /** @type {Thrower} */ ({
         x,
         y,
-        every: Math.round((every * (S.level.throwSlow || 1)) / EASE),
+        every: Math.round((every * (game.level.throwSlow || 1)) / ease),
         phase: ph || 0,
         armTimer: 0,
       }),
   );
-  S.tanks = (S.level.tanks || []).map(
+  game.tanks = (game.level.tanks || []).map(
     ({ x, w, from: a, to: b, speed: sp, every }) =>
       /** @type {Tank} */ ({
         x,
-        y: FLOOR - 24,
+        y: floorY - 24,
         w,
         h: 24,
         fromX: a,
@@ -220,7 +220,7 @@ export function load(S) {
         dx: 0,
       }),
   );
-  S.foes = (S.level.foes || []).map(
+  game.foes = (game.level.foes || []).map(
     ({ x, from: a, to: b, speed: sp, kind, y }) =>
       /** @type {Foe} */ ({
         x,
@@ -228,7 +228,7 @@ export function load(S) {
         toX: b,
         speed: sp,
         kind: kind || "zwiebel",
-        y: y || FLOOR,
+        y: y || floorY,
         dir: -1,
         dead: 0,
         w: kind === "biene" ? 16 : kind === "tomatino" ? 14 : 18,
@@ -236,8 +236,8 @@ export function load(S) {
         phase: x * 0.1,
       }),
   );
-  S.trees = [];
-  (S.level.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
+  game.trees = [];
+  (game.level.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
     /** @type {Tree} */
     const tr = { x, apples: [] };
     for (let k = 0; k < n; k++) {
@@ -258,32 +258,32 @@ export function load(S) {
       a.x = a.homeX;
       a.y = a.homeY;
     });
-    S.trees.push(tr);
+    game.trees.push(tr);
   });
-  S.droppers = (S.level.drops || []).map(
+  game.droppers = (game.level.drops || []).map(
     ({ x, every, ph }) =>
       /** @type {Dropper} */ ({
         x,
-        every: Math.round((every / EASE) * (S.mode === "fly" ? 1.25 : 1)),
+        every: Math.round((every / ease) * (game.mode === "fly" ? 1.25 : 1)),
         phase: ph || 0,
       }),
   );
-  S.checkpoints = (S.level.cps || []).map(
+  game.checkpoints = (game.level.cps || []).map(
     ({ x, y }) =>
       /** @type {Checkpoint} */ ({
         x,
-        y: y || FLOOR,
-        active: S.checkpoint && S.checkpoint.x >= x,
+        y: y || floorY,
+        active: game.checkpoint && game.checkpoint.x >= x,
       }),
   );
-  S.door = S.level.door
+  game.door = game.level.door
     ? {
-        x: S.level.door.x,
-        y: S.level.door.y,
-        hops: (S.level.door.hops
-          ? S.level.door.hops.map((h) => [h.when, h.at, h.x, h.y])
-          : S.level.door.run
-            ? [[">", S.level.door.run, S.level.door.to, S.level.door.y]]
+        x: game.level.door.x,
+        y: game.level.door.y,
+        hops: (game.level.door.hops
+          ? game.level.door.hops.map((h) => [h.when, h.at, h.x, h.y])
+          : game.level.door.run
+            ? [[">", game.level.door.run, game.level.door.to, game.level.door.y]]
             : []
         ).map((h) => h.slice()),
         moving: false,
@@ -292,50 +292,50 @@ export function load(S) {
         targetY: 0,
       }
     : null;
-  if (S.door && S.checkpoint && S.checkpoint.doorMoves)
-    for (let k = 0; k < S.checkpoint.doorMoves && S.door.hops.length; k++) {
-      const h = S.door.hops.shift();
-      S.door.x = h[2];
-      S.door.y = h[3];
-      S.door.moved++;
+  if (game.door && game.checkpoint && game.checkpoint.doorMoves)
+    for (let k = 0; k < game.checkpoint.doorMoves && game.door.hops.length; k++) {
+      const h = game.door.hops.shift();
+      game.door.x = h[2];
+      game.door.y = h[3];
+      game.door.moved++;
     }
-  S.boss = S.level.boss ? makeBoss(S, S.level.boss) : null;
-  S.bazooka = null;
-  S.rockets = [];
-  if (S.player) S.player.hasBazooka = 0;
-  if (S.ui.arm)
-    S.ui.arm(
-      S.mode === "fly" ? S.bulletTimeLeft : S.level.tower ? 1 : 0,
-      S.mode === "fly" ? "⏳" : S.level.tower ? "⤓" : undefined,
+  game.boss = game.level.boss ? makeBoss(game, game.level.boss) : null;
+  game.bazooka = null;
+  game.rockets = [];
+  if (game.player) game.player.hasBazooka = 0;
+  if (game.ui.arm)
+    game.ui.arm(
+      game.mode === "fly" ? game.bulletTimeLeft : game.level.tower ? 1 : 0,
+      game.mode === "fly" ? "⏳" : game.level.tower ? "⤓" : undefined,
     );
   if (
-    S.mode === "run" &&
-    !S.level.roof &&
-    !S.level.water &&
-    S.deaths >= S.megaAfterDeaths &&
-    !(S.megaPickup && S.level.mega)
+    game.mode === "run" &&
+    !game.level.roof &&
+    !game.level.water &&
+    game.deaths >= game.megaAfterDeaths &&
+    !(game.megaPickup && game.level.mega)
   ) {
     /* Hilfe nach vielen Toden: kurz vor der Gurke auf sicherem Boden */
-    S.megaPickup = null;
+    game.megaPickup = null;
     for (const d of [60, 90, 40, 120, 30, 150]) {
-      const x = S.player.x + 8 + d;
-      const f = S.floors.find((f) => !f.trigger && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
-      if (f && !(S.level.spikes || []).some(({ from: a, to: b }) => x > a - 16 && x < b + 16)) {
-        S.megaPickup = { x, y: FLOOR - 30, collected: false };
+      const x = game.player.x + 8 + d;
+      const f = game.floors.find((f) => !f.trigger && f.y === floorY && x > f.x + 10 && x < f.x + f.w - 10);
+      if (f && !(game.level.spikes || []).some(({ from: a, to: b }) => x > a - 16 && x < b + 16)) {
+        game.megaPickup = { x, y: floorY - 30, collected: false };
         break;
       }
     }
-    if (S.megaPickup && S.deaths === S.megaAfterDeaths)
-      float(S, S.megaPickup.x, S.megaPickup.y - 26, "HILFE IST DA!", "#7fd66b", true);
+    if (game.megaPickup && game.deaths === game.megaAfterDeaths)
+      float(game, game.megaPickup.x, game.megaPickup.y - 26, "HILFE IST DA!", "#7fd66b", true);
   }
   /* Auto */
-  S.track = S.level.track || null;
-  S.obstacles = (S.level.obst || []).map(({ x, kind }) => ({ x, kind: kind || "kegel" }));
-  if (S.mode === "car") {
-    const x0 = S.checkpoint ? S.checkpoint.x : S.level.spawn || 40;
-    S.car = {
+  game.track = game.level.track || null;
+  game.obstacles = (game.level.obst || []).map(({ x, kind }) => ({ x, kind: kind || "kegel" }));
+  if (game.mode === "car") {
+    const x0 = game.checkpoint ? game.checkpoint.x : game.level.spawn || 40;
+    game.car = {
       x: x0,
-      y: trackY(S, x0) ?? FLOOR,
+      y: trackY(game, x0) ?? floorY,
       vx: 2,
       vy: 0,
       onGround: true,
@@ -346,20 +346,20 @@ export function load(S) {
       wheelAngle: 0,
     };
     /* Nitro lädt sich nicht mehr auf: Flaschen kurz vor jeder Lücke und ab und zu dazwischen */
-    S.nitroBottles = [];
-    const segs = S.track || [],
-      end = S.level.finish || S.levelWidth;
+    game.nitroBottles = [];
+    const segs = game.track || [],
+      end = game.level.finish || game.levelWidth;
     const okNB = (x) => {
-      const y = trackY(S, x);
+      const y = trackY(game, x);
       if (y == null) return false;
       for (let d = -50; d <= 50; d += 10) {
-        const yy = trackY(S, x + d);
+        const yy = trackY(game, x + d);
         if (yy == null || Math.abs(yy - y) > 6) return false;
       } /* nicht an Rampen und Kanten */
       return (
-        !S.obstacles.some((o) => Math.abs(o.x - x) < 60) &&
-        !(S.level.spikes || []).some(({ from: a, to: b }) => x > a - 60 && x < b + 60) &&
-        !(S.level.flames || []).some((f) => Math.abs(f.x - x) < 70)
+        !game.obstacles.some((o) => Math.abs(o.x - x) < 60) &&
+        !(game.level.spikes || []).some(({ from: a, to: b }) => x > a - 60 && x < b + 60) &&
+        !(game.level.flames || []).some((f) => Math.abs(f.x - x) < 70)
       );
     };
     for (let i = 0; i < segs.length - 1; i++) {
@@ -368,7 +368,7 @@ export function load(S) {
       if (nx - e > 40) {
         for (const d of [140, 180, 110, 220, 260, 300, 90]) {
           if (okNB(e - d)) {
-            S.nitroBottles.push({ x: e - d, collected: false });
+            game.nitroBottles.push({ x: e - d, collected: false });
             break;
           }
         }
@@ -376,13 +376,13 @@ export function load(S) {
     }
     for (let x = 350; x < end - 100; x += 20) {
       if (!okNB(x)) continue;
-      if (S.nitroBottles.some((b) => Math.abs(b.x - x) < 420)) continue;
-      S.nitroBottles.push({ x, collected: false });
+      if (game.nitroBottles.some((b) => Math.abs(b.x - x) < 420)) continue;
+      game.nitroBottles.push({ x, collected: false });
     }
-    S.nitroBottles.forEach((b) => (b.y = trackY(S, b.x) - 24));
+    game.nitroBottles.forEach((b) => (b.y = trackY(game, b.x) - 24));
   }
   /* Teppich */
-  S.birds = (S.level.birds || []).map(
+  game.birds = (game.level.birds || []).map(
     ({ x, y, kind, speed: sp }) =>
       /** @type {Bird} */ ({
         x,
@@ -398,11 +398,13 @@ export function load(S) {
         phase: x * 0.07,
       }),
   );
-  S.towers = (S.level.towers || []).map(({ x, w, top, hang }) => /** @type {Tower} */ ({ x, w, top, hang: !!hang }));
-  if (S.mode === "fly") {
-    S.player = {
-      x: S.checkpoint ? S.checkpoint.x : S.level.spawn || 40,
-      y: S.checkpoint ? S.checkpoint.y : 100,
+  game.towers = (game.level.towers || []).map(
+    ({ x, w, top, hang }) => /** @type {Tower} */ ({ x, w, top, hang: !!hang }),
+  );
+  if (game.mode === "fly") {
+    game.player = {
+      x: game.checkpoint ? game.checkpoint.x : game.level.spawn || 40,
+      y: game.checkpoint ? game.checkpoint.y : 100,
       w: 34,
       h: 26,
       vx: 0,
@@ -411,39 +413,42 @@ export function load(S) {
       tilt: 0,
     };
   }
-  S.cameraX = clampCam(S, S.mode === "fly" ? (S.checkpoint ? S.checkpoint.x - 60 : 0) : focusX(S) - 170);
-  if (S.level.chase) {
-    S.cameraX = Math.max(0, S.player.x - 60);
-    S.cameraSpeed = S.level.chase;
+  game.cameraX = clampCam(
+    game,
+    game.mode === "fly" ? (game.checkpoint ? game.checkpoint.x - 60 : 0) : focusX(game) - 170,
+  );
+  if (game.level.chase) {
+    game.cameraX = Math.max(0, game.player.x - 60);
+    game.cameraSpeed = game.level.chase;
   }
-  S.cameraY = S.level.tower ? Math.max(S.level.tower, Math.min(0, S.player.y + 12 - 130)) : 0;
-  S.ui.tip(S.deaths >= 3 && S.level.tip ? "Tipp: " + S.level.tip : S.level.hello || "Rette die Gurke!");
+  game.cameraY = game.level.tower ? Math.max(game.level.tower, Math.min(0, game.player.y + 12 - 130)) : 0;
+  game.ui.tip(game.deaths >= 3 && game.level.tip ? "Tipp: " + game.level.tip : game.level.hello || "Rette die Gurke!");
 }
 
 /* Einmachglas auf sicheren Boden um 35 % des Levels legen (nach load) */
-/** @param {Game} S */
-export function placeJar(S) {
+/** @param {Game} game */
+export function placeJar(game) {
   if (
-    S.powers.jar &&
-    S.mode === "run" &&
-    !S.level.boss &&
-    !S.level.bonus &&
-    !S.level.roof &&
-    !S.level.water &&
-    !S.level.flip &&
-    (S.level.n || 0) >= 5
+    game.powers.jar &&
+    game.mode === "run" &&
+    !game.level.boss &&
+    !game.level.bonus &&
+    !game.level.roof &&
+    !game.level.water &&
+    !game.level.flip &&
+    (game.level.n || 0) >= 5
   ) {
     /* Einmachglas auf sicheren Boden um 35 % des Levels legen */
-    if (S.level.jarAt) S.jar = { x: S.level.jarAt.x, y: S.level.jarAt.y - 26 };
+    if (game.level.jarAt) game.jar = { x: game.level.jarAt.x, y: game.level.jarAt.y - 26 };
     const bad = (x) =>
-      (S.level.spikes || []).some(({ from: a, to: b }) => x > a - 24 && x < b + 24) ||
-      (S.level.crush || []).some(({ from: a, to: b }) => x > a - 20 && x < b + 20) ||
-      (S.level.trees || []).some(({ x: t }) => Math.abs(x - t) < 40);
-    for (let d = 0; d < 400 && !S.jar; d += 10)
-      for (const x of [S.levelWidth * 0.35 + d, S.levelWidth * 0.35 - d]) {
-        const f = S.floors.find((f) => !f.trigger && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12);
+      (game.level.spikes || []).some(({ from: a, to: b }) => x > a - 24 && x < b + 24) ||
+      (game.level.crush || []).some(({ from: a, to: b }) => x > a - 20 && x < b + 20) ||
+      (game.level.trees || []).some(({ x: t }) => Math.abs(x - t) < 40);
+    for (let d = 0; d < 400 && !game.jar; d += 10)
+      for (const x of [game.levelWidth * 0.35 + d, game.levelWidth * 0.35 - d]) {
+        const f = game.floors.find((f) => !f.trigger && f.y === floorY && x > f.x + 12 && x < f.x + f.w - 12);
         if (f && !bad(x) && x > 80) {
-          S.jar = { x, y: FLOOR - 26 };
+          game.jar = { x, y: floorY - 26 };
           break;
         }
       }

@@ -1,9 +1,9 @@
 // @ts-check
 // Konstanten der Engine: Bildhöhe, Boden, Physik, Todeswörter und Farben
-export const VH = 240,
-  FLOOR = 200,
-  EASE = 0.9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
-export const DEATH_WORDS = [
+export const viewHeight = 240,
+  floorY = 200,
+  ease = 0.9; /* EASE: globaler Leichtigkeits-Faktor (alle Level ca. 10 % leichter) */
+export const deathWords = [
   "Autsch!",
   "Upsi!",
   "Nochmal!",
@@ -15,10 +15,10 @@ export const DEATH_WORDS = [
   "Haha!",
   "So nah!",
 ];
-export const SPD = 2.4;
-export const JV = -8.2;
-export const RAINBOW = ["#ff4f9a", "#ffd23f", "#7ef9ff", "#7fd66b", "#ff4f2a", "#b46cff", "#ffffff"];
-export const SPLC = {
+export const runSpeed = 2.4;
+export const jumpVelocity = -8.2;
+export const rainbowColors = ["#ff4f9a", "#ffd23f", "#7ef9ff", "#7fd66b", "#ff4f2a", "#b46cff", "#ffffff"];
+export const splatColors = {
   tomatino: ["#e8323c", "#ff8a8a", "#3fae4f", "#ffffff"],
   zwiebel: ["#f2e6ff", "#c77dff", "#ffffff", "#9b5de5"],
   knoblauch: ["#fff8e7", "#e8dcc0", "#ffffff", "#c9b98f"],

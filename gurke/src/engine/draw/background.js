@@ -1,149 +1,149 @@
 // @ts-check
 // Zeichnen: Hintergrund mit vorberechneter Deko und Sternen je Level
-import { FLOOR, VH } from "../constants.js";
-import { rnd } from "../util.js";
+import { floorY, viewHeight } from "../constants.js";
+import { seededRandom } from "../util.js";
 
-/** @param {Game} S */
-export function drawBG(S) {
-  if (!S.skyGradient) {
-    S.skyGradient = S.ctx.createLinearGradient(0, 0, 0, VH);
-    S.skyGradient.addColorStop(0, S.theme.sky[0]);
-    S.skyGradient.addColorStop(1, S.theme.sky[1]);
+/** @param {Game} game */
+export function drawBG(game) {
+  if (!game.skyGradient) {
+    game.skyGradient = game.ctx.createLinearGradient(0, 0, 0, viewHeight);
+    game.skyGradient.addColorStop(0, game.theme.sky[0]);
+    game.skyGradient.addColorStop(1, game.theme.sky[1]);
   }
-  S.ctx.fillStyle = S.skyGradient;
-  S.ctx.fillRect(0, 0, S.viewWidth, VH);
-  if (S.theme.deco !== "clouds") {
-    S.ctx.fillStyle = "#ffffff";
-    S.stars.forEach((s) => {
-      S.ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(S.frame * 0.02 + s.size * 9));
-      S.ctx.fillRect(s.x, s.y, 1.5, 1.5);
+  game.ctx.fillStyle = game.skyGradient;
+  game.ctx.fillRect(0, 0, game.viewWidth, viewHeight);
+  if (game.theme.deco !== "clouds") {
+    game.ctx.fillStyle = "#ffffff";
+    game.stars.forEach((s) => {
+      game.ctx.globalAlpha = 0.25 + 0.35 * Math.abs(Math.sin(game.frame * 0.02 + s.size * 9));
+      game.ctx.fillRect(s.x, s.y, 1.5, 1.5);
     });
-    S.ctx.globalAlpha = 1;
+    game.ctx.globalAlpha = 1;
   }
-  const cs = Math.round(S.cameraX * S.dpr) / S.dpr,
+  const cs = Math.round(game.cameraX * game.dpr) / game.dpr,
     far = -cs * 0.2,
     near = -cs * 0.45;
-  S.ctx.save();
-  if (S.theme.deco === "dunes") {
-    S.ctx.fillStyle = "#ffd23f";
-    S.ctx.globalAlpha = 0.9;
-    S.ctx.beginPath();
-    S.ctx.arc(300, 120, 34, 0, 7);
-    S.ctx.fill();
-    S.ctx.globalAlpha = 1;
-    S.ctx.fillStyle = S.theme.sky[1];
-    for (let k = 0; k < 4; k++) S.ctx.fillRect(260, 112 + k * 9, 80, 3);
+  game.ctx.save();
+  if (game.theme.deco === "dunes") {
+    game.ctx.fillStyle = "#ffd23f";
+    game.ctx.globalAlpha = 0.9;
+    game.ctx.beginPath();
+    game.ctx.arc(300, 120, 34, 0, 7);
+    game.ctx.fill();
+    game.ctx.globalAlpha = 1;
+    game.ctx.fillStyle = game.theme.sky[1];
+    for (let k = 0; k < 4; k++) game.ctx.fillRect(260, 112 + k * 9, 80, 3);
   }
-  if (S.theme.deco === "village") {
-    S.ctx.fillStyle = "#ffd23f";
-    S.ctx.globalAlpha = 0.85;
-    S.ctx.beginPath();
-    S.ctx.arc(Math.round(S.viewWidth * 0.72), 150, 26, 0, 7);
-    S.ctx.fill();
-    S.ctx.globalAlpha = 0.25;
-    S.ctx.beginPath();
-    S.ctx.arc(Math.round(S.viewWidth * 0.72), 150, 40, 0, 7);
-    S.ctx.fill();
-    S.ctx.globalAlpha = 1;
-    S.ctx.fillStyle = "#4a3a7a";
+  if (game.theme.deco === "village") {
+    game.ctx.fillStyle = "#ffd23f";
+    game.ctx.globalAlpha = 0.85;
+    game.ctx.beginPath();
+    game.ctx.arc(Math.round(game.viewWidth * 0.72), 150, 26, 0, 7);
+    game.ctx.fill();
+    game.ctx.globalAlpha = 0.25;
+    game.ctx.beginPath();
+    game.ctx.arc(Math.round(game.viewWidth * 0.72), 150, 40, 0, 7);
+    game.ctx.fill();
+    game.ctx.globalAlpha = 1;
+    game.ctx.fillStyle = "#4a3a7a";
     for (let k = 0; k < 7; k++) {
       const hx = ((((k * 130 - cs * 0.08) % 910) + 910) % 910) - 130;
-      S.ctx.beginPath();
-      S.ctx.ellipse(Math.round(hx * S.dpr) / S.dpr, 175, 110, 34 + ((k * 23) % 20), 0, Math.PI, 0);
-      S.ctx.fill();
+      game.ctx.beginPath();
+      game.ctx.ellipse(Math.round(hx * game.dpr) / game.dpr, 175, 110, 34 + ((k * 23) % 20), 0, Math.PI, 0);
+      game.ctx.fill();
     }
   }
-  if (S.theme.deco === "city" || S.theme.deco === "sea") {
-    S.ctx.fillStyle = "#ff4fa3";
-    S.ctx.globalAlpha = 0.35;
-    S.ctx.beginPath();
-    S.ctx.arc(200, 170, 70, Math.PI, 0);
-    S.ctx.fill();
-    S.ctx.globalAlpha = 1;
+  if (game.theme.deco === "city" || game.theme.deco === "sea") {
+    game.ctx.fillStyle = "#ff4fa3";
+    game.ctx.globalAlpha = 0.35;
+    game.ctx.beginPath();
+    game.ctx.arc(200, 170, 70, Math.PI, 0);
+    game.ctx.fill();
+    game.ctx.globalAlpha = 1;
   }
   for (let layer = 0; layer < 2; layer++) {
     const off = layer ? near : far;
-    S.ctx.fillStyle = layer ? S.theme.near : S.theme.far;
-    S.decorations.forEach((d, i) => {
+    game.ctx.fillStyle = layer ? game.theme.near : game.theme.far;
+    game.decorations.forEach((d, i) => {
       if (i % 2 !== layer) return;
-      const span = Math.max(S.levelWidth, 800) * (layer ? 0.45 : 0.2) + S.viewWidth + 200,
-        x = Math.round((((((d.x * (layer ? 0.45 : 0.2) + off) % span) + span) % span) - 100) * S.dpr) / S.dpr,
-        base = FLOOR + 10; /* auf Gerätepixel runden, sonst flimmert es */
-      switch (S.theme.deco) {
+      const span = Math.max(game.levelWidth, 800) * (layer ? 0.45 : 0.2) + game.viewWidth + 200,
+        x = Math.round((((((d.x * (layer ? 0.45 : 0.2) + off) % span) + span) % span) - 100) * game.dpr) / game.dpr,
+        base = floorY + 10; /* auf Gerätepixel runden, sonst flimmert es */
+      switch (game.theme.deco) {
         case "hills":
-          S.ctx.beginPath();
-          S.ctx.arc(x, base, 40 + d.size * 50, Math.PI, 0);
-          S.ctx.fill();
+          game.ctx.beginPath();
+          game.ctx.arc(x, base, 40 + d.size * 50, Math.PI, 0);
+          game.ctx.fill();
           break;
         case "trees":
-          S.ctx.fillRect(x - 3, base - 40 - d.size * 20, 6, 50);
-          S.ctx.beginPath();
-          S.ctx.arc(x, base - 50 - d.size * 20, 16 + d.size * 10, 0, 7);
-          S.ctx.fill();
+          game.ctx.fillRect(x - 3, base - 40 - d.size * 20, 6, 50);
+          game.ctx.beginPath();
+          game.ctx.arc(x, base - 50 - d.size * 20, 16 + d.size * 10, 0, 7);
+          game.ctx.fill();
           break;
         case "city": {
           const h = 40 + d.size * 90,
             w = 24 + d.depth * 20;
-          S.ctx.fillRect(x, base - h, w, h);
+          game.ctx.fillRect(x, base - h, w, h);
           if (layer) {
-            S.ctx.fillStyle = "rgba(126,249,255,.5)";
+            game.ctx.fillStyle = "rgba(126,249,255,.5)";
             for (let r = 0, wy = base - h + 6; wy < base - 10; r++, wy += 10)
               for (let c = 0, wx = x + 4; wx < x + w - 4; c++, wx += 8)
-                if ((c * 7 + r * 3 + i) % 5 < 2) S.ctx.fillRect(wx, wy, 3, 4);
-            /* Fenstermuster hängt am Haus, nicht an der Bildschirmposition */ S.ctx.fillStyle = S.theme.near;
+                if ((c * 7 + r * 3 + i) % 5 < 2) game.ctx.fillRect(wx, wy, 3, 4);
+            /* Fenstermuster hängt am Haus, nicht an der Bildschirmposition */ game.ctx.fillStyle = game.theme.near;
           }
           break;
         }
         case "sea":
           if (layer) {
-            S.ctx.fillRect(x, base - 30, 30, 12);
-            S.ctx.fillRect(x + 12, base - 54, 3, 24);
-            S.ctx.beginPath();
-            S.ctx.moveTo(x + 15, base - 54);
-            S.ctx.lineTo(x + 32, base - 34);
-            S.ctx.lineTo(x + 15, base - 34);
-            S.ctx.fill();
+            game.ctx.fillRect(x, base - 30, 30, 12);
+            game.ctx.fillRect(x + 12, base - 54, 3, 24);
+            game.ctx.beginPath();
+            game.ctx.moveTo(x + 15, base - 54);
+            game.ctx.lineTo(x + 32, base - 34);
+            game.ctx.lineTo(x + 15, base - 34);
+            game.ctx.fill();
           } else {
-            S.ctx.fillRect(x, base - 20 - d.size * 30, 50, 40);
+            game.ctx.fillRect(x, base - 20 - d.size * 30, 50, 40);
           }
           break;
         case "dunes":
-          S.ctx.beginPath();
-          S.ctx.ellipse(x, base, 70 + d.size * 40, 26 + d.size * 26, 0, Math.PI, 0);
-          S.ctx.fill();
+          game.ctx.beginPath();
+          game.ctx.ellipse(x, base, 70 + d.size * 40, 26 + d.size * 26, 0, Math.PI, 0);
+          game.ctx.fill();
           if (layer && d.depth > 0.6) {
-            S.ctx.fillRect(x, base - 60, 5, 40);
-            S.ctx.fillRect(x - 8, base - 50, 8, 4);
-            S.ctx.fillRect(x - 8, base - 58, 4, 10);
-            S.ctx.fillRect(x + 5, base - 46, 8, 4);
-            S.ctx.fillRect(x + 9, base - 54, 4, 10);
+            game.ctx.fillRect(x, base - 60, 5, 40);
+            game.ctx.fillRect(x - 8, base - 50, 8, 4);
+            game.ctx.fillRect(x - 8, base - 58, 4, 10);
+            game.ctx.fillRect(x + 5, base - 46, 8, 4);
+            game.ctx.fillRect(x + 9, base - 54, 4, 10);
           }
           break;
         case "clouds":
-          S.ctx.globalAlpha = layer ? 0.9 : 0.6;
-          S.ctx.fillStyle = "#ffffff";
+          game.ctx.globalAlpha = layer ? 0.9 : 0.6;
+          game.ctx.fillStyle = "#ffffff";
           const cy = 30 + d.depth * 120;
-          S.ctx.beginPath();
-          S.ctx.arc(x, cy, 14 + d.size * 10, 0, 7);
-          S.ctx.arc(x + 18, cy - 6, 18 + d.size * 10, 0, 7);
-          S.ctx.arc(x + 36, cy, 14 + d.size * 8, 0, 7);
-          S.ctx.fill();
-          S.ctx.globalAlpha = 1;
+          game.ctx.beginPath();
+          game.ctx.arc(x, cy, 14 + d.size * 10, 0, 7);
+          game.ctx.arc(x + 18, cy - 6, 18 + d.size * 10, 0, 7);
+          game.ctx.arc(x + 36, cy, 14 + d.size * 8, 0, 7);
+          game.ctx.fill();
+          game.ctx.globalAlpha = 1;
           break;
         case "factory": {
           const h = 50 + d.size * 70;
-          S.ctx.fillRect(x, base - h, 40, h);
-          S.ctx.fillRect(x + 8, base - h - 30, 8, 30);
+          game.ctx.fillRect(x, base - h, 40, h);
+          game.ctx.fillRect(x + 8, base - h - 30, 8, 30);
           if (layer) {
-            S.ctx.fillStyle = "rgba(200,200,220,.25)";
-            const sy = base - h - 34 - ((S.frame * 0.5 + d.depth * 60) % 60);
-            S.ctx.beginPath();
-            S.ctx.arc(x + 12 + Math.sin(sy * 0.1) * 4, sy, 6 + (base - h - 34 - sy) * 0.1, 0, 7);
-            S.ctx.fill();
-            S.ctx.fillStyle = "#ff9a3c";
-            S.ctx.fillRect(x + 6, base - h + 10, 6, 6);
-            S.ctx.fillRect(x + 24, base - h + 10, 6, 6);
-            S.ctx.fillStyle = S.theme.near;
+            game.ctx.fillStyle = "rgba(200,200,220,.25)";
+            const sy = base - h - 34 - ((game.frame * 0.5 + d.depth * 60) % 60);
+            game.ctx.beginPath();
+            game.ctx.arc(x + 12 + Math.sin(sy * 0.1) * 4, sy, 6 + (base - h - 34 - sy) * 0.1, 0, 7);
+            game.ctx.fill();
+            game.ctx.fillStyle = "#ff9a3c";
+            game.ctx.fillRect(x + 6, base - h + 10, 6, 6);
+            game.ctx.fillRect(x + 24, base - h + 10, 6, 6);
+            game.ctx.fillStyle = game.theme.near;
           }
           break;
         }
@@ -154,100 +154,106 @@ export function drawBG(S) {
               const w = 30 + Math.round(d.size * 14),
                 h = 22 + Math.round(d.size * 12),
                 by = base - 4;
-              S.ctx.fillRect(x, by - h, w, h);
-              S.ctx.beginPath();
-              S.ctx.moveTo(x - 4, by - h);
-              S.ctx.lineTo(x + w / 2, by - h - 16 - d.size * 6);
-              S.ctx.lineTo(x + w + 4, by - h);
-              S.ctx.fill();
-              S.ctx.fillStyle = "#ffcf6a";
-              S.ctx.fillRect(x + 5, by - h + 6, 6, 6);
-              if (w > 36) S.ctx.fillRect(x + w - 11, by - h + 6, 6, 6);
-              S.ctx.fillStyle = "#1a1030";
-              S.ctx.fillRect(x + Math.round(w / 2) - 3, by - 11, 6, 11);
-              S.ctx.fillStyle = S.theme.near;
-              for (let k = 1; k < 4; k++) S.ctx.fillRect(x + w + k * 7, by - 9, 2, 9);
-              S.ctx.fillRect(x + w + 5, by - 7, 24, 2);
+              game.ctx.fillRect(x, by - h, w, h);
+              game.ctx.beginPath();
+              game.ctx.moveTo(x - 4, by - h);
+              game.ctx.lineTo(x + w / 2, by - h - 16 - d.size * 6);
+              game.ctx.lineTo(x + w + 4, by - h);
+              game.ctx.fill();
+              game.ctx.fillStyle = "#ffcf6a";
+              game.ctx.fillRect(x + 5, by - h + 6, 6, 6);
+              if (w > 36) game.ctx.fillRect(x + w - 11, by - h + 6, 6, 6);
+              game.ctx.fillStyle = "#1a1030";
+              game.ctx.fillRect(x + Math.round(w / 2) - 3, by - 11, 6, 11);
+              game.ctx.fillStyle = game.theme.near;
+              for (let k = 1; k < 4; k++) game.ctx.fillRect(x + w + k * 7, by - 9, 2, 9);
+              game.ctx.fillRect(x + w + 5, by - 7, 24, 2);
             } else if (d.depth < 0.8) {
-              S.ctx.fillRect(x - 2, base - 46, 5, 46);
-              S.ctx.beginPath();
-              S.ctx.arc(x, base - 54, 14 + d.size * 6, 0, 7);
-              S.ctx.arc(x - 8, base - 44, 10, 0, 7);
-              S.ctx.arc(x + 9, base - 44, 10, 0, 7);
-              S.ctx.fill();
+              game.ctx.fillRect(x - 2, base - 46, 5, 46);
+              game.ctx.beginPath();
+              game.ctx.arc(x, base - 54, 14 + d.size * 6, 0, 7);
+              game.ctx.arc(x - 8, base - 44, 10, 0, 7);
+              game.ctx.arc(x + 9, base - 44, 10, 0, 7);
+              game.ctx.fill();
             } else {
-              S.ctx.fillRect(x, base - 50, 3, 50);
-              S.ctx.fillRect(x - 3, base - 52, 9, 4);
-              S.ctx.fillStyle = "rgba(255,207,106,.9)";
-              S.ctx.fillRect(x - 1, base - 48, 5, 4);
-              S.ctx.fillStyle = "rgba(255,207,106,.12)";
-              S.ctx.beginPath();
-              S.ctx.arc(x + 1, base - 46, 14, 0, 7);
-              S.ctx.fill();
-              S.ctx.fillStyle = S.theme.near;
+              game.ctx.fillRect(x, base - 50, 3, 50);
+              game.ctx.fillRect(x - 3, base - 52, 9, 4);
+              game.ctx.fillStyle = "rgba(255,207,106,.9)";
+              game.ctx.fillRect(x - 1, base - 48, 5, 4);
+              game.ctx.fillStyle = "rgba(255,207,106,.12)";
+              game.ctx.beginPath();
+              game.ctx.arc(x + 1, base - 46, 14, 0, 7);
+              game.ctx.fill();
+              game.ctx.fillStyle = game.theme.near;
             }
           } else {
             /* hinten: Dorfsilhouette mit Kirchturm und Windrad */
             if (d.depth < 0.25) {
-              S.ctx.fillRect(x, base - 70, 14, 70);
-              S.ctx.beginPath();
-              S.ctx.moveTo(x - 2, base - 70);
-              S.ctx.lineTo(x + 7, base - 96);
-              S.ctx.lineTo(x + 16, base - 70);
-              S.ctx.fill();
-              S.ctx.fillRect(x + 14, base - 40, 34, 40);
-              S.ctx.fillStyle = "#ffcf6a";
-              S.ctx.fillRect(x + 5, base - 60, 4, 6);
-              S.ctx.fillStyle = S.theme.far;
+              game.ctx.fillRect(x, base - 70, 14, 70);
+              game.ctx.beginPath();
+              game.ctx.moveTo(x - 2, base - 70);
+              game.ctx.lineTo(x + 7, base - 96);
+              game.ctx.lineTo(x + 16, base - 70);
+              game.ctx.fill();
+              game.ctx.fillRect(x + 14, base - 40, 34, 40);
+              game.ctx.fillStyle = "#ffcf6a";
+              game.ctx.fillRect(x + 5, base - 60, 4, 6);
+              game.ctx.fillStyle = game.theme.far;
             } else if (d.depth < 0.4) {
-              S.ctx.fillRect(x - 1, base - 60, 3, 60);
-              S.ctx.save();
-              S.ctx.translate(x, base - 60);
-              S.ctx.rotate(S.frame * 0.01 + i);
+              game.ctx.fillRect(x - 1, base - 60, 3, 60);
+              game.ctx.save();
+              game.ctx.translate(x, base - 60);
+              game.ctx.rotate(game.frame * 0.01 + i);
               for (let k = 0; k < 3; k++) {
-                S.ctx.rotate(2.094);
-                S.ctx.fillRect(-1, 0, 2, 20);
+                game.ctx.rotate(2.094);
+                game.ctx.fillRect(-1, 0, 2, 20);
               }
-              S.ctx.restore();
+              game.ctx.restore();
             } else {
               const w = 22 + d.size * 18,
                 h = 16 + d.size * 14;
-              S.ctx.fillRect(x, base - h, w, h);
-              S.ctx.beginPath();
-              S.ctx.moveTo(x - 3, base - h);
-              S.ctx.lineTo(x + w / 2, base - h - 12);
-              S.ctx.lineTo(x + w + 3, base - h);
-              S.ctx.fill();
+              game.ctx.fillRect(x, base - h, w, h);
+              game.ctx.beginPath();
+              game.ctx.moveTo(x - 3, base - h);
+              game.ctx.lineTo(x + w / 2, base - h - 12);
+              game.ctx.lineTo(x + w + 3, base - h);
+              game.ctx.fill();
               if (i % 3 === 0) {
-                S.ctx.fillStyle = "rgba(255,207,106,.6)";
-                S.ctx.fillRect(x + 4, base - h + 4, 4, 4);
-                S.ctx.fillStyle = S.theme.far;
+                game.ctx.fillStyle = "rgba(255,207,106,.6)";
+                game.ctx.fillRect(x + 4, base - h + 4, 4, 4);
+                game.ctx.fillStyle = game.theme.far;
               }
             }
           }
           break;
         case "fire":
-          S.ctx.globalAlpha = 0.25 + 0.15 * Math.sin(S.frame * 0.1 + i);
-          S.ctx.fillStyle = layer ? "#ff4f2a" : "#7a1a0a";
-          S.ctx.beginPath();
-          S.ctx.moveTo(x - 12, base);
-          S.ctx.quadraticCurveTo(x, base - 40 - d.size * 50 - Math.sin(S.frame * 0.08 + i) * 10, x + 12, base);
-          S.ctx.fill();
-          S.ctx.globalAlpha = 1;
+          game.ctx.globalAlpha = 0.25 + 0.15 * Math.sin(game.frame * 0.1 + i);
+          game.ctx.fillStyle = layer ? "#ff4f2a" : "#7a1a0a";
+          game.ctx.beginPath();
+          game.ctx.moveTo(x - 12, base);
+          game.ctx.quadraticCurveTo(x, base - 40 - d.size * 50 - Math.sin(game.frame * 0.08 + i) * 10, x + 12, base);
+          game.ctx.fill();
+          game.ctx.globalAlpha = 1;
           break;
       }
     });
   }
-  S.ctx.restore();
+  game.ctx.restore();
 }
 
 /* ---------- Hintergrund: vorberechnete Deko je Level ---------- */
-/** @param {Game} S */
-export function initBackground(S) {
-  S.rng = 7 + (S.level.seed || S.level.name.length * 31);
-  S.decorations = [];
+/** @param {Game} game */
+export function initBackground(game) {
+  game.rng = 7 + (game.level.seed || game.level.name.length * 31);
+  game.decorations = [];
   for (let k = 0; k < 40; k++)
-    S.decorations.push({ x: rnd(S) * Math.max(S.levelWidth, 800), y: rnd(S), size: rnd(S), depth: rnd(S) });
-  S.stars = [];
-  for (let k = 0; k < 40; k++) S.stars.push({ x: rnd(S) * S.viewWidth, y: rnd(S) * 150, size: rnd(S) });
+    game.decorations.push({
+      x: seededRandom(game) * Math.max(game.levelWidth, 800),
+      y: seededRandom(game),
+      size: seededRandom(game),
+      depth: seededRandom(game),
+    });
+  game.stars = [];
+  for (let k = 0; k < 40; k++)
+    game.stars.push({ x: seededRandom(game) * game.viewWidth, y: seededRandom(game) * 150, size: seededRandom(game) });
 }

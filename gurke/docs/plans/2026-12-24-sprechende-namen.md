@@ -73,11 +73,12 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Modell: haiku
   - Schritte und Prüfung: wie T5 mit `Knockout`, `Particle`, `FloatText`, `Ring`, `Rocket`, `ScreenSplat`, `Splat`, `Star`, `Decoration`, `Confetto`, `BazookaPickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
 
-- [ ] **T9: Parameter und Modul-Symbole umbenennen**
+- [x] **T9: Parameter und Modul-Symbole umbenennen**
   - Modell: sonnet
   - Schritte: `npm run rename -- --symbols params`, `--symbols bossParam`, `--symbols engine`, `--symbols app`, `--symbols audio`; nach jeder Gruppe `npm run typecheck` und `npm test`. Golden-Dateien ändern sich hier nicht (sonst anhalten). Kommentare, die alte Namen erwähnen (`S.P`, `BS`, `VW` …), auf neue Namen anpassen (`grep -rnE "\b(S|P|BS|VW)\." src` in Kommentaren).
   - Prüfung: global grün; `grep -rnwE "S|BS|VW|SPD|JV|AU" src --include=*.js` zeigt nur Treffer in Strings/Daten.
 
+  - Notiz: sonnet ohne Probleme. Orchestrator entfernte 15 verirrte `/** @param {Game} S */`-Zeilen vor `spawnProjectile(...)`-Aufrufen (Rest des Annotations-Skripts aus T3a). Echter Browserlauf (Titel, 4 Level, Pause, Abschluss) ohne Fehler.
 - [ ] **T10: Regeln prüfbar machen, Doku**
   - Modell: sonnet
   - Dateien: neu `gurke/tools/rename/check-names.mjs`, `package.json` (Skript `names:check`), `gurke/README.md` (Abschnitt 3 und Namensregeln), `gurke/CLAUDE.md`, `gurke/docs/WORKFLOW.md` (Prüfbefehl ergänzen)

@@ -2,15 +2,15 @@
 // Auto-Spielart: Streckenhöhe, Schanzen, Nitro und Schritt
 import { emit, float, shake } from "../fx.js";
 import { die, finish } from "../death.js";
-import { AU } from "../../audio/index.js";
-import { FLOOR } from "../constants.js";
-import { clampCam, flameState, hit, shrink } from "../util.js";
+import { sound } from "../../audio/index.js";
+import { floorY } from "../constants.js";
+import { clampCam, flameState, overlaps, shrink } from "../util.js";
 import { stepTires } from "../tires.js";
 
 /* ---------- Spielschritt: Auto ---------- */
-/** @param {Game} S */
-export function trackY(S, x) {
-  for (const s of S.track) {
+/** @param {Game} game */
+export function trackY(game, x) {
+  for (const s of game.track) {
     if (x >= s[0][0] && x <= s[s.length - 1][0]) {
       for (let i = 0; i < s.length - 1; i++) {
         const a = s[i],
@@ -25,31 +25,37 @@ export function trackY(S, x) {
   return null;
 }
 
-/** @param {Game} S */
-export function stepCar(S) {
-  S.frame++;
-  const targ = S.keys.R ? 4.8 : S.keys.L ? 1 : 2.6;
-  if (S.car.onGround) S.car.vx += (targ - S.car.vx) * (targ < S.car.vx ? 0.05 : 0.035);
-  S.car.boost = false;
-  if (S.keys.J && S.car.onGround && !S.car.jumpHeld) {
-    S.car.vy = Math.min(S.car.vy, 0) - 5;
-    S.car.onGround = false;
-    S.sfx("jump");
-    emit(S, S.car.x, S.car.y, 6, ["#e8d8b0", "#fff"], 1.5, 0.05, 16);
+/** @param {Game} game */
+export function stepCar(game) {
+  game.frame++;
+  const targ = game.keys.R ? 4.8 : game.keys.L ? 1 : 2.6;
+  if (game.car.onGround) game.car.vx += (targ - game.car.vx) * (targ < game.car.vx ? 0.05 : 0.035);
+  game.car.boost = false;
+  if (game.keys.J && game.car.onGround && !game.car.jumpHeld) {
+    game.car.vy = Math.min(game.car.vy, 0) - 5;
+    game.car.onGround = false;
+    game.sfx("jump");
+    emit(game, game.car.x, game.car.y, 6, ["#e8d8b0", "#fff"], 1.5, 0.05, 16);
   }
-  if (!S.car.onGround && S.keys.J && S.car.nitro > 0 && S.car.airTime > 6 && (S.car.airNitro || 0) < 52) {
+  if (
+    !game.car.onGround &&
+    game.keys.J &&
+    game.car.nitro > 0 &&
+    game.car.airTime > 6 &&
+    (game.car.airNitro || 0) < 52
+  ) {
     /* Nitro pro Sprung begrenzt: weiter springen ja, ans Ende fliegen nein */
-    S.car.vx = Math.min(6.4, S.car.vx + 0.13);
-    S.car.vy -= 0.25;
-    S.car.nitro = Math.max(0, S.car.nitro - 1.6);
-    S.car.airNitro = (S.car.airNitro || 0) + 1.6;
-    S.car.boost = true;
-    if (!S.car.wasBoosting) S.sfx("nitro");
-    emit(S, S.car.x - 18, S.car.y - 6, 2, ["#7ef9ff", "#ffffff", "#4fa8ff", "#ffd23f"], 1.2, 0, 16, 3);
-    S.particles.push({
-      x: S.car.x - 20,
-      y: S.car.y - 6,
-      vx: -S.car.vx * 0.6 - 2,
+    game.car.vx = Math.min(6.4, game.car.vx + 0.13);
+    game.car.vy -= 0.25;
+    game.car.nitro = Math.max(0, game.car.nitro - 1.6);
+    game.car.airNitro = (game.car.airNitro || 0) + 1.6;
+    game.car.boost = true;
+    if (!game.car.wasBoosting) game.sfx("nitro");
+    emit(game, game.car.x - 18, game.car.y - 6, 2, ["#7ef9ff", "#ffffff", "#4fa8ff", "#ffd23f"], 1.2, 0, 16, 3);
+    game.particles.push({
+      x: game.car.x - 20,
+      y: game.car.y - 6,
+      vx: -game.car.vx * 0.6 - 2,
       vy: Math.random() - 0.5,
       gravity: 0,
       life: 12,
@@ -58,108 +64,110 @@ export function stepCar(S) {
       size: 4,
     });
   }
-  S.car.wasBoosting = S.car.boost;
-  S.car.jumpHeld = S.keys.J;
-  if (S.car.onGround) S.car.airNitro = 0;
-  S.nitroBottles.forEach((b) => {
-    if (!b.collected && Math.abs(b.x - S.car.x) < 22 && Math.abs(b.y - (S.car.y - 12)) < 26) {
+  game.car.wasBoosting = game.car.boost;
+  game.car.jumpHeld = game.keys.J;
+  if (game.car.onGround) game.car.airNitro = 0;
+  game.nitroBottles.forEach((b) => {
+    if (!b.collected && Math.abs(b.x - game.car.x) < 22 && Math.abs(b.y - (game.car.y - 12)) < 26) {
       b.collected = true;
-      S.car.nitro = Math.min(100, S.car.nitro + 55);
-      S.sfx("powerup");
-      emit(S, b.x, b.y, 14, ["#7ef9ff", "#4fa8ff", "#ffffff"], 2.5, 0.05, 24);
-      float(S, b.x, b.y - 16, "NITRO!", "#7ef9ff", true);
+      game.car.nitro = Math.min(100, game.car.nitro + 55);
+      game.sfx("powerup");
+      emit(game, b.x, b.y, 14, ["#7ef9ff", "#4fa8ff", "#ffffff"], 2.5, 0.05, 24);
+      float(game, b.x, b.y - 16, "NITRO!", "#7ef9ff", true);
     }
   });
-  if (S.car.onGround) {
-    const nx = S.car.x + S.car.vx,
-      gy = trackY(S, nx);
+  if (game.car.onGround) {
+    const nx = game.car.x + game.car.vx,
+      gy = trackY(game, nx);
     if (gy === null) {
-      S.car.onGround = false;
-      S.car.x = nx;
-      S.car.airTime = 0;
-    } else if (gy < S.car.y - 14) {
-      die(S, "Gegen die Wand!");
+      game.car.onGround = false;
+      game.car.x = nx;
+      game.car.airTime = 0;
+    } else if (gy < game.car.y - 14) {
+      die(game, "Gegen die Wand!");
       return;
     } else {
-      const nvy = gy - S.car.y;
-      if (S.car.vy < -1 && nvy > S.car.vy + 1.4) {
-        S.car.onGround = false;
-        S.car.x = nx;
-        S.car.y += S.car.vy;
-        S.car.airTime = 0;
+      const nvy = gy - game.car.y;
+      if (game.car.vy < -1 && nvy > game.car.vy + 1.4) {
+        game.car.onGround = false;
+        game.car.x = nx;
+        game.car.y += game.car.vy;
+        game.car.airTime = 0;
       } else {
-        S.car.vy = nvy;
-        S.car.y = gy;
-        S.car.x = nx;
-        S.car.angle += (Math.atan2(nvy, S.car.vx) - S.car.angle) * 0.4;
+        game.car.vy = nvy;
+        game.car.y = gy;
+        game.car.x = nx;
+        game.car.angle += (Math.atan2(nvy, game.car.vx) - game.car.angle) * 0.4;
       }
     }
   } else {
-    S.car.airTime = (S.car.airTime || 0) + 1;
-    S.car.vy += 0.32;
-    S.car.x += S.car.vx;
-    S.car.y += S.car.vy;
-    S.car.angle += (Math.max(-0.6, Math.min(0.6, Math.atan2(S.car.vy, S.car.vx) * 0.6)) - S.car.angle) * 0.08;
-    const gy = trackY(S, S.car.x);
-    if (gy !== null && S.car.y >= gy) {
-      if (S.car.y - S.car.vy <= gy + 12) {
-        const hard = S.car.vy > 6;
-        S.car.y = gy;
-        S.car.onGround = true;
-        S.sfx("land");
-        emit(S, S.car.x, gy, hard ? 14 : 7, ["#e8d8b0", "#ffffff", "#c8b890"], hard ? 2.5 : 1.5, 0.08, 20);
-        if (hard) shake(S, 4, 8);
-        S.car.vy = 0;
+    game.car.airTime = (game.car.airTime || 0) + 1;
+    game.car.vy += 0.32;
+    game.car.x += game.car.vx;
+    game.car.y += game.car.vy;
+    game.car.angle +=
+      (Math.max(-0.6, Math.min(0.6, Math.atan2(game.car.vy, game.car.vx) * 0.6)) - game.car.angle) * 0.08;
+    const gy = trackY(game, game.car.x);
+    if (gy !== null && game.car.y >= gy) {
+      if (game.car.y - game.car.vy <= gy + 12) {
+        const hard = game.car.vy > 6;
+        game.car.y = gy;
+        game.car.onGround = true;
+        game.sfx("land");
+        emit(game, game.car.x, gy, hard ? 14 : 7, ["#e8d8b0", "#ffffff", "#c8b890"], hard ? 2.5 : 1.5, 0.08, 20);
+        if (hard) shake(game, 4, 8);
+        game.car.vy = 0;
       } else {
-        die(S, "Gegen die Wand!");
+        die(game, "Gegen die Wand!");
         return;
       }
     }
   }
-  S.car.wheelAngle += S.car.vx * 0.25;
-  if (S.car.y > 300) {
-    die(S, "Abgestürzt!");
+  game.car.wheelAngle += game.car.vx * 0.25;
+  if (game.car.y > 300) {
+    die(game, "Abgestürzt!");
     return;
   }
-  if (S.car.onGround && S.car.vx > 3.5 && S.frame % 3 === 0)
-    emit(S, S.car.x - 14, S.car.y - 2, 1, ["rgba(232,216,176,.8)"], 0.6, -0.02, 16, 3);
-  AU.engine(S.car.vx, S.car.boost);
+  if (game.car.onGround && game.car.vx > 3.5 && game.frame % 3 === 0)
+    emit(game, game.car.x - 14, game.car.y - 2, 1, ["rgba(232,216,176,.8)"], 0.6, -0.02, 16, 3);
+  sound.engine(game.car.vx, game.car.boost);
   /** @type {Box} */
-  const cb = { x: S.car.x - 15, y: S.car.y - 17, w: 30, h: 14 };
-  S.spikes.forEach((s) => {
-    const y = trackY(S, s.x + s.w / 2) ?? FLOOR;
-    if (hit(cb, { x: s.x + 2, y: y - 10, w: s.w - 4, h: 10 })) die(S, "Platter Reifen!");
+  const cb = { x: game.car.x - 15, y: game.car.y - 17, w: 30, h: 14 };
+  game.spikes.forEach((s) => {
+    const y = trackY(game, s.x + s.w / 2) ?? floorY;
+    if (overlaps(cb, { x: s.x + 2, y: y - 10, w: s.w - 4, h: 10 })) die(game, "Platter Reifen!");
   });
-  stepTires(S, cb);
-  S.obstacles.forEach((o) => {
-    const y = trackY(S, o.x + 7) ?? FLOOR;
-    if (hit(cb, { x: o.x + 2, y: y - 14, w: 10, h: 14 })) die(S, o.kind === "fass" ? "Fass-Crash!" : "Kegel-Crash!");
+  stepTires(game, cb);
+  game.obstacles.forEach((o) => {
+    const y = trackY(game, o.x + 7) ?? floorY;
+    if (overlaps(cb, { x: o.x + 2, y: y - 14, w: 10, h: 14 }))
+      die(game, o.kind === "fass" ? "Fass-Crash!" : "Kegel-Crash!");
   });
-  S.flames.forEach((f) => {
-    if (flameState(S, f) === 2) {
-      const y = trackY(S, f.x + 8) ?? FLOOR,
+  game.flames.forEach((f) => {
+    if (flameState(game, f) === 2) {
+      const y = trackY(game, f.x + 8) ?? floorY,
         /** @type {Box} */
         b = { x: f.x, y: y - f.len, w: 16, h: f.len };
-      if (hit(cb, shrink(b, 2))) die(S, "Gegrillt!");
+      if (overlaps(cb, shrink(b, 2))) die(game, "Gegrillt!");
     }
   });
-  S.saws.forEach((w) => {
-    const a = Math.sin((S.frame * 2 * Math.PI) / w.period + w.phase);
+  game.saws.forEach((w) => {
+    const a = Math.sin((game.frame * 2 * Math.PI) / w.period + w.phase);
     w.x = w.centerX + w.ampX * a;
     w.y = w.centerY + w.ampY * a;
     const nx = Math.max(cb.x, Math.min(w.x, cb.x + cb.w)),
       ny = Math.max(cb.y, Math.min(w.y, cb.y + cb.h));
-    if (Math.hypot(w.x - nx, w.y - ny) < w.radius - 2) die(S, "Zersägt!");
+    if (Math.hypot(w.x - nx, w.y - ny) < w.radius - 2) die(game, "Zersägt!");
   });
-  S.checkpoints.forEach((c) => {
-    if (!c.active && S.car.x > c.x) {
+  game.checkpoints.forEach((c) => {
+    if (!c.active && game.car.x > c.x) {
       c.active = true;
-      S.checkpoint = { x: c.x, y: 0 };
-      S.sfx("ding");
-      float(S, c.x, (trackY(S, c.x) ?? FLOOR) - 44, "Checkpoint!", "#7ef9ff");
-      emit(S, c.x, (trackY(S, c.x) ?? FLOOR) - 30, 14, ["#ffd23f", "#7ef9ff", "#ff4f9a"], 2.5, 0.1, 30);
+      game.checkpoint = { x: c.x, y: 0 };
+      game.sfx("ding");
+      float(game, c.x, (trackY(game, c.x) ?? floorY) - 44, "Checkpoint!", "#7ef9ff");
+      emit(game, c.x, (trackY(game, c.x) ?? floorY) - 30, 14, ["#ffd23f", "#7ef9ff", "#ff4f9a"], 2.5, 0.1, 30);
     }
   });
-  if (S.car.x > S.level.finish) finish(S);
-  S.cameraX += (clampCam(S, S.car.x - 130 + S.car.vx * 10) - S.cameraX) * 0.12;
+  if (game.car.x > game.level.finish) finish(game);
+  game.cameraX += (clampCam(game, game.car.x - 130 + game.car.vx * 10) - game.cameraX) * 0.12;
 }

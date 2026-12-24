@@ -1,33 +1,32 @@
 // @ts-check
 // Boss Krähe: Verhalten und Zeichnung
-import { FLOOR } from "../constants.js";
+import { floorY } from "../constants.js";
 import { shake } from "../fx.js";
-import { say, proj, blink, deadFx } from "./common.js";
+import { bossSay, spawnProjectile, blink, deadFx } from "./common.js";
 
 /** @type {BossType} */
 export const kraehe = {
   name: "RIESEN-KRÄHE",
-  init: (S, o) => ({ x: 280, y: 50, w: 48, h: 30, mode: "circle", timer: 200, angle: 0, targetX: 0, ty: 0 }),
-  /** @param {Game} S */
-  update(S, b) {
-    const fast = b.maxHp - b.hp;
-    b.timer--;
-    b.angle += 0.022;
+  init: (game, o) => ({ x: 280, y: 50, w: 48, h: 30, mode: "circle", timer: 200, angle: 0, targetX: 0, ty: 0 }),
+  /** @param {Game} game */
+  update(game, boss) {
+    const fast = boss.maxHp - boss.hp;
+    boss.timer--;
+    boss.angle += 0.022;
     /* Deutlich entschärft: einzelne langsame Federn, lange Warnung, langsamer Sturzflug, der immer unten endet, lange Pause */
-    if (b.mode === "circle") {
-      const tx = 200 + Math.cos(b.angle) * 140 - b.w / 2,
-        ty = 45 + Math.sin(b.angle * 2) * 20;
-      b.x += (tx - b.x) * 0.05;
-      b.y += (ty - b.y) * 0.05;
-      if (b.timer % 95 === 0 && b.timer < 170) {
-        S.sfx("caw");
-        const dx = S.player.x + 17 - (b.x + b.w / 2),
-          dy = S.player.y + 12 - (b.y + b.h / 2),
+    if (boss.mode === "circle") {
+      const tx = 200 + Math.cos(boss.angle) * 140 - boss.w / 2,
+        ty = 45 + Math.sin(boss.angle * 2) * 20;
+      boss.x += (tx - boss.x) * 0.05;
+      boss.y += (ty - boss.y) * 0.05;
+      if (boss.timer % 95 === 0 && boss.timer < 170) {
+        game.sfx("caw");
+        const dx = game.player.x + 17 - (boss.x + boss.w / 2),
+          dy = game.player.y + 12 - (boss.y + boss.h / 2),
           a = Math.atan2(dy, dx);
-        /** @param {Game} S */
-        proj(S, {
-          x: b.x + b.w / 2,
-          y: b.y + b.h / 2,
+        spawnProjectile(game, {
+          x: boss.x + boss.w / 2,
+          y: boss.y + boss.h / 2,
           vx: Math.cos(a) * 1.6,
           vy: Math.sin(a) * 1.6,
           w: 10,
@@ -38,123 +37,125 @@ export const kraehe = {
           rotation: a,
         });
       }
-      if (b.timer <= 0) {
-        b.mode = "warn";
-        b.timer = 55;
-        S.sfx("caw");
-        const px = S.player.x + 8;
-        b.targetX = px < S.viewWidth / 2 ? Math.min(S.viewWidth - b.w - 6, px + 150) : Math.max(6, px - 150 - b.w);
+      if (boss.timer <= 0) {
+        boss.mode = "warn";
+        boss.timer = 55;
+        game.sfx("caw");
+        const px = game.player.x + 8;
+        boss.targetX =
+          px < game.viewWidth / 2 ? Math.min(game.viewWidth - boss.w - 6, px + 150) : Math.max(6, px - 150 - boss.w);
       }
-    } else if (b.mode === "warn") {
-      if (b.timer <= 0) {
-        b.mode = "swoop";
-        const px = S.player.x + 8;
-        if (Math.abs(b.targetX + b.w / 2 - px) < 110) b.targetX = px < S.viewWidth / 2 ? S.viewWidth - b.w - 6 : 6;
-        /* landet nie bei der Gurke */ const dx = b.targetX - b.x,
-          dy = 172 - b.y,
+    } else if (boss.mode === "warn") {
+      if (boss.timer <= 0) {
+        boss.mode = "swoop";
+        const px = game.player.x + 8;
+        if (Math.abs(boss.targetX + boss.w / 2 - px) < 110)
+          boss.targetX = px < game.viewWidth / 2 ? game.viewWidth - boss.w - 6 : 6;
+        /* landet nie bei der Gurke */ const dx = boss.targetX - boss.x,
+          dy = 172 - boss.y,
           d = Math.hypot(dx, dy) || 1;
-        b.vx = (dx / d) * 2.8;
-        b.vy = (dy / d) * 2.8;
+        boss.vx = (dx / d) * 2.8;
+        boss.vy = (dy / d) * 2.8;
       }
-    } else if (b.mode === "swoop") {
-      b.x += b.vx;
-      b.y += b.vy;
-      if (b.y >= 172 || b.x < -10 || b.x > S.viewWidth - b.w + 10) {
-        b.y = Math.min(172, b.y);
-        b.x = Math.max(0, Math.min(S.viewWidth - b.w, b.x));
-        b.mode = "tired";
-        b.timer = 220 - fast * 20;
-        shake(S, 3, 8);
+    } else if (boss.mode === "swoop") {
+      boss.x += boss.vx;
+      boss.y += boss.vy;
+      if (boss.y >= 172 || boss.x < -10 || boss.x > game.viewWidth - boss.w + 10) {
+        boss.y = Math.min(172, boss.y);
+        boss.x = Math.max(0, Math.min(game.viewWidth - boss.w, boss.x));
+        boss.mode = "tired";
+        boss.timer = 220 - fast * 20;
+        shake(game, 3, 8);
       }
-    } else if (b.mode === "tired") {
-      b.y += (176 - b.y) * 0.2;
-      if (b.timer <= 0) {
-        b.mode = "up";
-        b.timer = 60;
+    } else if (boss.mode === "tired") {
+      boss.y += (176 - boss.y) * 0.2;
+      if (boss.timer <= 0) {
+        boss.mode = "up";
+        boss.timer = 60;
       }
-    } else if (b.mode === "up") {
-      b.y -= 2;
-      if (b.y < 50 || b.timer <= 0) {
-        b.mode = "circle";
-        b.timer = 200;
+    } else if (boss.mode === "up") {
+      boss.y -= 2;
+      if (boss.y < 50 || boss.timer <= 0) {
+        boss.mode = "circle";
+        boss.timer = 200;
       }
     }
   },
-  weak: (S, b) => b.mode === "tired",
+  weak: (game, boss) => boss.mode === "tired",
   soft: 1,
-  /** @param {Game} S */
-  hitBy(S, b) {
-    b.mode = "up";
-    b.timer = 60;
-    say(b, ["KRAAH!", "Meine Federn!", "Ich geb auf…"][b.maxHp - b.hp - 1] || "Kraah!");
+  /** @param {Game} game */
+  hitBy(game, boss) {
+    boss.mode = "up";
+    boss.timer = 60;
+    bossSay(boss, ["KRAAH!", "Meine Federn!", "Ich geb auf…"][boss.maxHp - boss.hp - 1] || "Kraah!");
   },
   draw: drawKraehe,
 };
 
 /**
- * @param {Game} S
- * @param {Boss} b
+ * @param {Game} game
+ * @param {Boss} boss
  */
-function drawKraehe(S, b) {
-  if (blink(S, b)) return;
-  S.ctx.save();
-  deadFx(S, b);
-  const x = b.x,
-    y = b.y,
-    flap = Math.sin(S.frame * (b.mode === "tired" ? 0.1 : 0.35)) > 0;
-  if (b.mode === "tired") {
-    S.ctx.fillStyle = "#6b3e1f";
-    S.ctx.fillRect(x + 18, y + 26, 12, 40);
-    S.ctx.fillStyle = "#ff4f2a";
-    S.ctx.fillRect(x + 16, y + 26, 16, 4);
+function drawKraehe(game, boss) {
+  if (blink(game, boss)) return;
+  game.ctx.save();
+  deadFx(game, boss);
+  const x = boss.x,
+    y = boss.y,
+    flap = Math.sin(game.frame * (boss.mode === "tired" ? 0.1 : 0.35)) > 0;
+  if (boss.mode === "tired") {
+    game.ctx.fillStyle = "#6b3e1f";
+    game.ctx.fillRect(x + 18, y + 26, 12, 40);
+    game.ctx.fillStyle = "#ff4f2a";
+    game.ctx.fillRect(x + 16, y + 26, 16, 4);
   }
-  if ((b.mode === "warn" || b.mode === "swoop") && b.targetX !== undefined) {
-    S.ctx.fillStyle = S.frame % 8 < 4 ? "rgba(255,79,42,.8)" : "rgba(255,230,0,.8)";
-    S.ctx.beginPath();
-    S.ctx.ellipse(b.targetX + b.w / 2, FLOOR - 2, 22, 4, 0, 0, 7);
-    S.ctx.fill();
+  if ((boss.mode === "warn" || boss.mode === "swoop") && boss.targetX !== undefined) {
+    game.ctx.fillStyle = game.frame % 8 < 4 ? "rgba(255,79,42,.8)" : "rgba(255,230,0,.8)";
+    game.ctx.beginPath();
+    game.ctx.ellipse(boss.targetX + boss.w / 2, floorY - 2, 22, 4, 0, 0, 7);
+    game.ctx.fill();
   }
-  const warn = b.mode === "warn" && S.frame % 4 < 2;
-  S.ctx.fillStyle = warn ? "#ff4f2a" : "#2a1a40";
-  S.ctx.beginPath();
-  S.ctx.ellipse(x + 24, y + 16, 22, 12, 0, 0, 7);
-  S.ctx.fill();
-  S.ctx.beginPath();
-  S.ctx.moveTo(x + 12, y + 12);
-  S.ctx.lineTo(x + 26, flap ? y - 18 : y + 34);
-  S.ctx.lineTo(x + 36, y + 12);
-  S.ctx.fill();
-  S.ctx.beginPath();
-  S.ctx.arc(x + 6, y + 8, 9, 0, 7);
-  S.ctx.fill();
-  S.ctx.fillStyle = "#ffd23f";
-  S.ctx.beginPath();
-  S.ctx.moveTo(x - 2, y + 6);
-  S.ctx.lineTo(x - 14, y + 10);
-  S.ctx.lineTo(x - 2, y + 12);
-  S.ctx.fill();
-  S.ctx.fillStyle = "#fff";
-  S.ctx.fillRect(x + 2, y + 4, 5, 5);
-  S.ctx.fillStyle = "#ff4f2a";
-  S.ctx.fillRect(x + 3, y + 5, 3, 3);
-  S.ctx.fillStyle = "#1a0b2e";
-  S.ctx.fillRect(x, y + 1, 8, 2);
-  S.ctx.fillStyle = "#2a1a40";
-  S.ctx.beginPath();
-  S.ctx.moveTo(x + 44, y + 12);
-  S.ctx.lineTo(x + 56, y + 6);
-  S.ctx.lineTo(x + 54, y + 20);
-  S.ctx.fill();
-  if (b.mode === "tired") {
-    S.ctx.fillStyle = "#ffd23f";
-    S.ctx.font = "11px 'Lilita One', sans-serif";
-    S.ctx.textAlign = "center";
-    S.ctx.fillText("▼ JETZT DRAUF! ▼", x + 24, y - 22 + Math.sin(S.frame * 0.2) * 2);
-    S.ctx.textAlign = "left";
-    S.ctx.fillStyle = "#7ef9ff";
-    S.ctx.font = "10px sans-serif";
-    S.ctx.fillText("z", x + 20, y - 4 - (S.frame % 30) / 4);
-    S.ctx.fillText("Z", x + 30, y - 10 - (S.frame % 30) / 4);
+  const warn = boss.mode === "warn" && game.frame % 4 < 2;
+  game.ctx.fillStyle = warn ? "#ff4f2a" : "#2a1a40";
+  game.ctx.beginPath();
+  game.ctx.ellipse(x + 24, y + 16, 22, 12, 0, 0, 7);
+  game.ctx.fill();
+  game.ctx.beginPath();
+  game.ctx.moveTo(x + 12, y + 12);
+  game.ctx.lineTo(x + 26, flap ? y - 18 : y + 34);
+  game.ctx.lineTo(x + 36, y + 12);
+  game.ctx.fill();
+  game.ctx.beginPath();
+  game.ctx.arc(x + 6, y + 8, 9, 0, 7);
+  game.ctx.fill();
+  game.ctx.fillStyle = "#ffd23f";
+  game.ctx.beginPath();
+  game.ctx.moveTo(x - 2, y + 6);
+  game.ctx.lineTo(x - 14, y + 10);
+  game.ctx.lineTo(x - 2, y + 12);
+  game.ctx.fill();
+  game.ctx.fillStyle = "#fff";
+  game.ctx.fillRect(x + 2, y + 4, 5, 5);
+  game.ctx.fillStyle = "#ff4f2a";
+  game.ctx.fillRect(x + 3, y + 5, 3, 3);
+  game.ctx.fillStyle = "#1a0b2e";
+  game.ctx.fillRect(x, y + 1, 8, 2);
+  game.ctx.fillStyle = "#2a1a40";
+  game.ctx.beginPath();
+  game.ctx.moveTo(x + 44, y + 12);
+  game.ctx.lineTo(x + 56, y + 6);
+  game.ctx.lineTo(x + 54, y + 20);
+  game.ctx.fill();
+  if (boss.mode === "tired") {
+    game.ctx.fillStyle = "#ffd23f";
+    game.ctx.font = "11px 'Lilita One', sans-serif";
+    game.ctx.textAlign = "center";
+    game.ctx.fillText("▼ JETZT DRAUF! ▼", x + 24, y - 22 + Math.sin(game.frame * 0.2) * 2);
+    game.ctx.textAlign = "left";
+    game.ctx.fillStyle = "#7ef9ff";
+    game.ctx.font = "10px sans-serif";
+    game.ctx.fillText("z", x + 20, y - 4 - (game.frame % 30) / 4);
+    game.ctx.fillText("Z", x + 30, y - 10 - (game.frame % 30) / 4);
   }
-  S.ctx.restore();
+  game.ctx.restore();
 }

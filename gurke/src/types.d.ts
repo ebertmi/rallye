@@ -1,4 +1,4 @@
-// Globale Typen für JSDoc (@param {Game} S usw.), kein Import nötig.
+// Globale Typen für JSDoc (@param {Game} game usw.), kein Import nötig.
 // Felder stehen unter ihren heutigen (alten) Namen; die Umbenennung folgt in späteren Aufgaben.
 
 /* ---------- Level-Daten (Schema: src/levels/schema.js) ---------- */

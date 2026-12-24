@@ -1,7 +1,7 @@
 // @ts-check
 // Zeichnen: Einstiegspunkt, ruft alle Zeichenfunktionen in der richtigen Reihenfolge auf
-import { BOSS } from "../boss/index.js";
-import { VH } from "../constants.js";
+import { bossTypes } from "../boss/index.js";
+import { viewHeight } from "../constants.js";
 import { drawBG } from "./background.js";
 import { drawBazooka } from "../bazooka.js";
 import {
@@ -22,60 +22,60 @@ import { drawProj } from "./projectiles.js";
 import { drawThings } from "./things.js";
 import { drawTires } from "../tires.js";
 
-/** @param {Game} S */
-export function draw(S) {
-  S.ctx.save();
+/** @param {Game} game */
+export function draw(game) {
+  game.ctx.save();
   let sx = 0,
     sy = 0;
-  if (S.shakeTimer > 0) {
-    sx = (Math.random() - 0.5) * S.shakeAmount * 2;
-    sy = (Math.random() - 0.5) * S.shakeAmount * 2;
+  if (game.shakeTimer > 0) {
+    sx = (Math.random() - 0.5) * game.shakeAmount * 2;
+    sy = (Math.random() - 0.5) * game.shakeAmount * 2;
   }
-  S.ctx.translate(sx, sy);
-  drawBG(S);
-  S.ctx.save();
-  S.ctx.translate(
-    -Math.round(S.cameraX * S.dpr) / S.dpr,
-    -Math.round(S.cameraY * S.dpr) / S.dpr,
+  game.ctx.translate(sx, sy);
+  drawBG(game);
+  game.ctx.save();
+  game.ctx.translate(
+    -Math.round(game.cameraX * game.dpr) / game.dpr,
+    -Math.round(game.cameraY * game.dpr) / game.dpr,
   ); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
-  if (S.mode === "car") {
-    drawTrack(S);
-    drawNitroBottles(S);
-  } else drawGround(S);
-  drawSigns(S);
-  drawThings(S);
-  drawSpikes(S);
-  drawDoor(S);
-  drawPickles(S);
-  drawTramps(S);
-  if (S.knockout && S.knockout.timer < 200) drawKORays(S);
-  if (S.boss && (S.boss.hp > 0 || S.boss.dead)) BOSS[S.boss.kind].draw(S, S.boss);
-  drawSplats(S);
-  drawMega(S);
-  drawJar(S);
-  drawProj(S);
-  drawTires(S);
-  if (!(S.invincibleTimer > 0 && S.frame % 6 < 3)) drawPlayer(S);
-  if (S.boss) drawBazooka(S);
-  drawParticles(S);
-  drawFX(S);
-  drawKOFx(S);
-  S.ctx.restore();
-  drawHUD(S);
-  if (S.flash > 0) {
-    S.ctx.fillStyle = `rgba(255,255,255,${S.flash * 0.08})`;
-    S.ctx.fillRect(0, 0, S.viewWidth, VH);
+  if (game.mode === "car") {
+    drawTrack(game);
+    drawNitroBottles(game);
+  } else drawGround(game);
+  drawSigns(game);
+  drawThings(game);
+  drawSpikes(game);
+  drawDoor(game);
+  drawPickles(game);
+  drawTramps(game);
+  if (game.knockout && game.knockout.timer < 200) drawKORays(game);
+  if (game.boss && (game.boss.hp > 0 || game.boss.dead)) bossTypes[game.boss.kind].draw(game, game.boss);
+  drawSplats(game);
+  drawMega(game);
+  drawJar(game);
+  drawProj(game);
+  drawTires(game);
+  if (!(game.invincibleTimer > 0 && game.frame % 6 < 3)) drawPlayer(game);
+  if (game.boss) drawBazooka(game);
+  drawParticles(game);
+  drawFX(game);
+  drawKOFx(game);
+  game.ctx.restore();
+  drawHUD(game);
+  if (game.flash > 0) {
+    game.ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.08})`;
+    game.ctx.fillRect(0, 0, game.viewWidth, viewHeight);
   }
-  if (S.level.chase) {
-    const g = S.ctx.createLinearGradient(0, 0, 40, 0);
+  if (game.level.chase) {
+    const g = game.ctx.createLinearGradient(0, 0, 40, 0);
     g.addColorStop(0, "rgba(255,79,42,.7)");
     g.addColorStop(1, "rgba(255,79,42,0)");
-    S.ctx.fillStyle = g;
-    S.ctx.fillRect(0, 0, 40, VH);
-    (S.level.chaser === "evelyn"
-      ? (...a) => /** @type {any} */ (drawPrinzFace)(S, ...a)
-      : (...a) => /** @type {any} */ (drawKochFace)(S, ...a))(6, 90 + Math.sin(S.frame * 0.05) * 30);
+    game.ctx.fillStyle = g;
+    game.ctx.fillRect(0, 0, 40, viewHeight);
+    (game.level.chaser === "evelyn"
+      ? (...a) => /** @type {any} */ (drawPrinzFace)(game, ...a)
+      : (...a) => /** @type {any} */ (drawKochFace)(game, ...a))(6, 90 + Math.sin(game.frame * 0.05) * 30);
   }
-  drawIris(S);
-  S.ctx.restore();
+  drawIris(game);
+  game.ctx.restore();
 }

@@ -1,56 +1,60 @@
 // @ts-check
 // Jump'n'Run, Teil 3: Bewegung und Kollision der Gurke
-import { FLOOR } from "../constants.js";
+import { floorY } from "../constants.js";
 import { emit, shake } from "../fx.js";
-import { hit } from "../util.js";
+import { overlaps } from "../util.js";
 import { die } from "../death.js";
 import { solids } from "./run.js";
 
 /* Bewegung + Kollision (inkl. Klettern, Panzer überrollt) */
-/** @param {Game} S */
-export function stepRunMove(S) {
-  const flip = S.level.flip ? -1 : 1;
+/** @param {Game} game */
+export function stepRunMove(game) {
+  const flip = game.level.flip ? -1 : 1;
   /* Bewegung + Kollision */
-  if (S.player.dropTimer > 0) S.player.dropTimer--;
+  if (game.player.dropTimer > 0) game.player.dropTimer--;
   if (
-    S.level.tower &&
-    S.keys.F &&
-    S.player.onGround &&
-    S.gravityDir > 0 &&
-    S.floors.some(
+    game.level.tower &&
+    game.keys.F &&
+    game.player.onGround &&
+    game.gravityDir > 0 &&
+    game.floors.some(
       (f) =>
         f.h === 10 &&
-        Math.abs(f.y - S.player.y - S.player.h) < 1.5 &&
-        S.player.x + S.player.w > f.x &&
-        S.player.x < f.x + f.w,
+        Math.abs(f.y - game.player.y - game.player.h) < 1.5 &&
+        game.player.x + game.player.w > f.x &&
+        game.player.x < f.x + f.w,
     )
   ) {
-    S.player.dropTimer = 12;
-    S.player.onGround = false;
-    S.player.y += 2;
-    S.player.vy = 1;
+    game.player.dropTimer = 12;
+    game.player.onGround = false;
+    game.player.y += 2;
+    game.player.vy = 1;
   }
-  const S2 = solids(S),
-    wasGround = S.player.onGround,
-    vyBefore = S.player.vy;
-  S.player.x += S.player.vx;
-  S.player.x = Math.max(S.level.chase ? S.cameraX - 30 : 0, Math.min(S.levelWidth - S.player.w, S.player.x));
-  if (S.boss) S.player.x = Math.max(0, Math.min(S.viewWidth - S.player.w, S.player.x));
-  if (S.level.climb) {
+  const S2 = solids(game),
+    wasGround = game.player.onGround,
+    vyBefore = game.player.vy;
+  game.player.x += game.player.vx;
+  game.player.x = Math.max(
+    game.level.chase ? game.cameraX - 30 : 0,
+    Math.min(game.levelWidth - game.player.w, game.player.x),
+  );
+  if (game.boss) game.player.x = Math.max(0, Math.min(game.viewWidth - game.player.w, game.player.x));
+  if (game.level.climb) {
     /* an den Seiten hochklettern: gegen die Wand drücken; oben geht es kopfüber an der Decke weiter */
-    const push = (S.player.x <= 0.5 && S.keys.L) || (S.player.x >= S.viewWidth - S.player.w - 0.5 && S.keys.R);
+    const push =
+      (game.player.x <= 0.5 && game.keys.L) || (game.player.x >= game.viewWidth - game.player.w - 0.5 && game.keys.R);
     if (!push)
-      S.player.climbLocked = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
-    S.player.climb = push && !S.player.climbLocked;
-    if (S.player.climb) {
-      S.player.vy = -2.2 * S.gravityDir;
-      S.player.doubleJumpReady = 1;
-      S.player.bounceTimer = 0;
-      if (S.frame % 10 === 0)
+      game.player.climbLocked = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
+    game.player.climb = push && !game.player.climbLocked;
+    if (game.player.climb) {
+      game.player.vy = -2.2 * game.gravityDir;
+      game.player.doubleJumpReady = 1;
+      game.player.bounceTimer = 0;
+      if (game.frame % 10 === 0)
         emit(
-          S,
-          S.player.x < 10 ? S.player.x + 2 : S.player.x + S.player.w - 2,
-          S.player.y + 12,
+          game,
+          game.player.x < 10 ? game.player.x + 2 : game.player.x + game.player.w - 2,
+          game.player.y + 12,
           2,
           ["#ffffff", "#e8e8ff"],
           0.6,
@@ -58,73 +62,83 @@ export function stepRunMove(S) {
           12,
           2,
         );
-      if (S.gravityDir > 0 && S.player.y <= (S.level.roofY || 40) + 1) {
-        S.gravityDir = -1;
-        S.player.y = S.level.roofY || 40;
-        S.player.vy = 0;
-        S.player.climbLocked = 1;
-        S.sfx("flip");
-      } else if (S.gravityDir < 0 && S.player.y + S.player.h >= FLOOR - 1) {
-        S.gravityDir = 1;
-        S.player.y = FLOOR - S.player.h;
-        S.player.vy = 0;
-        S.player.climbLocked = 1;
-        S.sfx("flip");
+      if (game.gravityDir > 0 && game.player.y <= (game.level.roofY || 40) + 1) {
+        game.gravityDir = -1;
+        game.player.y = game.level.roofY || 40;
+        game.player.vy = 0;
+        game.player.climbLocked = 1;
+        game.sfx("flip");
+      } else if (game.gravityDir < 0 && game.player.y + game.player.h >= floorY - 1) {
+        game.gravityDir = 1;
+        game.player.y = floorY - game.player.h;
+        game.player.vy = 0;
+        game.player.climbLocked = 1;
+        game.sfx("flip");
       }
     }
   }
   S2.forEach((s) => {
-    if (!s.mp && hit(S.player, s)) {
-      if (S.player.x + S.player.w / 2 < s.x + s.w / 2) S.player.x = s.x - S.player.w;
-      else S.player.x = s.x + s.w;
+    if (!s.mp && overlaps(game.player, s)) {
+      if (game.player.x + game.player.w / 2 < s.x + s.w / 2) game.player.x = s.x - game.player.w;
+      else game.player.x = s.x + s.w;
     }
   });
-  S.player.y += S.player.vy;
-  S.player.onGround = false;
-  S.player.standingOn = null;
+  game.player.y += game.player.vy;
+  game.player.onGround = false;
+  game.player.standingOn = null;
   S2.forEach((s) => {
     if (s.mp) {
-      if (s.f && S.player.dropTimer > 0)
+      if (s.f && game.player.dropTimer > 0)
         return; /* Turm: mit ↓ durch die Plattform fallen */ /* Tomaten-Plattformen: nur von oben betretbar, schieben nie zur Seite */
-      if (!hit(S.player, s)) return;
+      if (!overlaps(game.player, s)) return;
       const ok =
-        S.gravityDir > 0
-          ? S.player.vy >= 0 && S.player.y + S.player.h - S.player.vy <= s.y + 8
-          : S.player.vy <= 0 && S.player.y - S.player.vy >= s.y + s.h - 8;
+        game.gravityDir > 0
+          ? game.player.vy >= 0 && game.player.y + game.player.h - game.player.vy <= s.y + 8
+          : game.player.vy <= 0 && game.player.y - game.player.vy >= s.y + s.h - 8;
       if (!ok) return;
     }
-    if (hit(S.player, s)) {
-      if (S.player.vy * S.gravityDir > 0 || (S.gravityDir > 0 ? S.player.vy > 0 : S.player.vy < 0)) {
-        if (S.gravityDir > 0) {
-          S.player.y = s.y - S.player.h;
+    if (overlaps(game.player, s)) {
+      if (game.player.vy * game.gravityDir > 0 || (game.gravityDir > 0 ? game.player.vy > 0 : game.player.vy < 0)) {
+        if (game.gravityDir > 0) {
+          game.player.y = s.y - game.player.h;
         } else {
-          S.player.y = s.y + s.h;
+          game.player.y = s.y + s.h;
         }
-        S.player.vy = 0;
-        S.player.onGround = true;
-        S.player.carryVx = 0;
-        S.player.standingOn = s.b || null;
+        game.player.vy = 0;
+        game.player.onGround = true;
+        game.player.carryVx = 0;
+        game.player.standingOn = s.b || null;
         if (s.f && s.f.trigger === -1 && !s.f.crumbleTimer) {
           s.f.crumbleTimer = 1;
-          S.sfx("shake");
+          game.sfx("shake");
         }
       } else {
-        if (S.gravityDir > 0) S.player.y = s.y + s.h;
-        else S.player.y = s.y - S.player.h;
-        S.player.vy = 0;
+        if (game.gravityDir > 0) game.player.y = s.y + s.h;
+        else game.player.y = s.y - game.player.h;
+        game.player.vy = 0;
       }
     }
   });
-  if (S.player.onGround && !wasGround && Math.abs(vyBefore) > 3) {
-    S.player.squash = 6;
-    S.sfx("land");
-    emit(S, S.player.x + 8, S.gravityDir > 0 ? S.player.y + 24 : S.player.y, 5, ["#ffffff", "#e8e8ff"], 1, 0.05, 12, 2);
-  }
-  if (S.player.onGround && Math.abs(S.player.vx) > 1 && S.frame % 8 === 0)
+  if (game.player.onGround && !wasGround && Math.abs(vyBefore) > 3) {
+    game.player.squash = 6;
+    game.sfx("land");
     emit(
-      S,
-      S.player.x + 8 - S.player.facing * 6,
-      S.gravityDir > 0 ? S.player.y + 23 : S.player.y + 1,
+      game,
+      game.player.x + 8,
+      game.gravityDir > 0 ? game.player.y + 24 : game.player.y,
+      5,
+      ["#ffffff", "#e8e8ff"],
+      1,
+      0.05,
+      12,
+      2,
+    );
+  }
+  if (game.player.onGround && Math.abs(game.player.vx) > 1 && game.frame % 8 === 0)
+    emit(
+      game,
+      game.player.x + 8 - game.player.facing * 6,
+      game.gravityDir > 0 ? game.player.y + 23 : game.player.y + 1,
       1,
       ["rgba(255,255,255,.6)"],
       0.5,
@@ -133,13 +147,13 @@ export function stepRunMove(S) {
       2,
     );
   /* Panzer überrollt */
-  S.tanks.forEach((t) => {
-    if (t.dx && S.player.y + S.player.h > t.y + 6 && S.player.y < t.y + t.h) {
+  game.tanks.forEach((t) => {
+    if (t.dx && game.player.y + game.player.h > t.y + 6 && game.player.y < t.y + t.h) {
       const side =
         t.dx > 0
-          ? S.player.x >= t.x + t.w - 1 && S.player.x <= t.x + t.w + 2
-          : S.player.x + S.player.w <= t.x + 1 && S.player.x + S.player.w >= t.x - 2;
-      if (side) die(S, "Überrollt!");
+          ? game.player.x >= t.x + t.w - 1 && game.player.x <= t.x + t.w + 2
+          : game.player.x + game.player.w <= t.x + 1 && game.player.x + game.player.w >= t.x - 2;
+      if (side) die(game, "Überrollt!");
     }
   });
 }

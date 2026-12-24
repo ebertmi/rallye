@@ -1,10 +1,10 @@
 // @ts-check
 // Spiel: Tastatur, Touch, Pause, Level starten, beenden und gewinnen
-import { AU } from "../audio/index.js";
+import { sound } from "../audio/index.js";
 import { runLevel } from "../engine/index.js";
 import { auraFor } from "../levels/meta.js";
-import { $ } from "./dom.js";
-import { S, save, levelByN, done, total, wornCape, fmt } from "./progress.js";
+import { byId } from "./dom.js";
+import { saveData, save, levelByN, done, total, wornCape, formatSigned } from "./progress.js";
 import { hero } from "./art.js";
 import { toMap, showResult, ending } from "./screens.js";
 
@@ -30,7 +30,7 @@ document.querySelectorAll(".dpad button").forEach((b) => {
   const k = /** @type {any} */ (b).dataset.k,
     on = (e) => {
       e.preventDefault();
-      if (G && G.paused) return;
+      if (currentGame && currentGame.paused) return;
       clearTimeout(tm);
       t0 = performance.now();
       keys[k] = true;
@@ -53,7 +53,7 @@ document.querySelectorAll(".dpad button").forEach((b) => {
   b.addEventListener("pointerleave", off);
   b.addEventListener("contextmenu", (e) => e.preventDefault());
 });
-export const KM = {
+export const keyMap = {
   ArrowLeft: "L",
   ArrowRight: "R",
   ArrowUp: "J",
@@ -71,30 +71,30 @@ export const KM = {
   Shift: "F",
 };
 addEventListener("keydown", (e) => {
-  if (!$("game").hidden && KM[e.key] && !(G && G.paused)) {
-    keys[KM[e.key]] = true;
+  if (!byId("game").hidden && keyMap[e.key] && !(currentGame && currentGame.paused)) {
+    keys[keyMap[e.key]] = true;
     e.preventDefault();
   }
-  if (e.key === "Escape" && !$("game").hidden) quit();
-  if ((e.key === "p" || e.key === "P") && !$("game").hidden) togglePause();
+  if (e.key === "Escape" && !byId("game").hidden) quit();
+  if ((e.key === "p" || e.key === "P") && !byId("game").hidden) togglePause();
 });
 /* Pause: Knopf ⏸, Taste P, Tippen aufs Bild; automatisch, wenn das Handy gesperrt oder die App gewechselt wird */
 export function setPause(v) {
-  if (!G) return;
-  G.setPaused(v);
+  if (!currentGame) return;
+  currentGame.setPaused(v);
   keys.L = keys.R = keys.J = keys.F = false;
-  $("gPause").textContent = v ? "▶" : "II";
-  $("gPause").setAttribute("aria-label", v ? "Weiterspielen" : "Pause");
-  const ac = AU.ctx();
+  byId("gPause").textContent = v ? "▶" : "II";
+  byId("gPause").setAttribute("aria-label", v ? "Weiterspielen" : "Pause");
+  const ac = sound.ctx();
   if (ac) v ? ac.suspend() : ac.resume();
   document.querySelectorAll(".dpad button").forEach((b) => b.classList.remove("on"));
 }
 export function togglePause() {
-  if (G) setPause(!G.paused);
+  if (currentGame) setPause(!currentGame.paused);
 }
-$("gPause").addEventListener("click", (e) => {
+byId("gPause").addEventListener("click", (e) => {
   e.preventDefault();
-  AU.sfx("click");
+  sound.sfx("click");
   togglePause();
 });
 /* Vollbild (Computer, Android). Safari auf dem iPhone kann das für Webseiten nicht, dort bleibt der Knopf weg. */
@@ -103,23 +103,23 @@ $("gPause").addEventListener("click", (e) => {
     req = de.requestFullscreen || de.webkitRequestFullscreen,
     fsEl = () => document.fullscreenElement || document.webkitFullscreenElement;
   if (!(req && (document.fullscreenEnabled || document.webkitFullscreenEnabled))) {
-    const b = $("gFull");
+    const b = byId("gFull");
     b.hidden = false; /* iPhone: kein Vollbild für Webseiten – Knopf erklärt den Weg über den Home-Bildschirm */
     if (navigator.standalone || matchMedia("(display-mode: standalone)").matches) b.hidden = true;
     b.addEventListener("click", (e) => {
       e.preventDefault();
-      AU.sfx("click");
+      sound.sfx("click");
       setPause(true);
-      $("gtip").textContent =
+      byId("gtip").textContent =
         "Vollbild auf dem iPhone: In Safari auf Teilen ⬆︎ tippen → „Zum Home-Bildschirm“. Dann startet das Spiel ohne Leisten.";
     });
   }
   if (req && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
-    const b = $("gFull");
+    const b = byId("gFull");
     b.hidden = false;
     b.addEventListener("click", (e) => {
       e.preventDefault();
-      AU.sfx("click");
+      sound.sfx("click");
       if (fsEl()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
       else {
         const r = req.call(de, { navigationUI: "hide" });
@@ -137,9 +137,13 @@ $("gPause").addEventListener("click", (e) => {
     document.addEventListener("webkitfullscreenchange", upd);
   }
 }
-$("cv").addEventListener("pointerdown", () => {
-  if (G && G.paused) return setPause(false);
-  if (G && G.debug.player && (G.debug.player.hasBazooka || (cur && cur.mode === "fly"))) {
+byId("cv").addEventListener("pointerdown", () => {
+  if (currentGame && currentGame.paused) return setPause(false);
+  if (
+    currentGame &&
+    currentGame.debug.player &&
+    (currentGame.debug.player.hasBazooka || (currentLevel && currentLevel.mode === "fly"))
+  ) {
     keys.F = true;
     setTimeout(() => {
       keys.F = false;
@@ -147,14 +151,14 @@ $("cv").addEventListener("pointerdown", () => {
   }
 }); /* Bazooka: aufs Spielbild tippen/klicken = Feuer */
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && G && !$("game").hidden) setPause(true);
+  if (document.hidden && currentGame && !byId("game").hidden) setPause(true);
 });
 /* iPhone: kein Zoomen/Verschieben durch langes Drücken, Doppeltippen oder Pinch im Spiel */
 ["gesturestart", "gesturechange", "dblclick"].forEach((ev) =>
   document.addEventListener(
     ev,
     (e) => {
-      if (!$("game").hidden) e.preventDefault();
+      if (!byId("game").hidden) e.preventDefault();
     },
     { passive: false },
   ),
@@ -163,7 +167,7 @@ document.addEventListener(
   "touchmove",
   (e) => {
     if (
-      !$("game").hidden &&
+      !byId("game").hidden &&
       !(/** @type {any} */ (e.target).closest && /** @type {any} */ (e.target).closest(".overlay"))
     )
       e.preventDefault();
@@ -179,34 +183,34 @@ document.addEventListener(
   "touchend",
   (e) => {
     const now = Date.now();
-    if (!$("game").hidden && now - lastTouch < 350) e.preventDefault();
+    if (!byId("game").hidden && now - lastTouch < 350) e.preventDefault();
     lastTouch = now;
   },
   { passive: false },
 );
 addEventListener("keyup", (e) => {
-  if (KM[e.key]) keys[KM[e.key]] = false;
+  if (keyMap[e.key]) keys[keyMap[e.key]] = false;
 });
 addEventListener("blur", () => {
   keys.L = keys.R = keys.J = keys.F = false;
 });
 
 /** @type {GameApi | null} */
-let G = null,
-  cur = null;
+let currentGame = null,
+  currentLevel = null;
 export function play(n) {
   const L = levelByN(n);
-  cur = L;
+  currentLevel = L;
   hero.stop();
-  $("gPause").textContent = "II";
-  $("result").hidden = true;
-  $("game").hidden = false;
-  $("mute").hidden = true;
+  byId("gPause").textContent = "II";
+  byId("result").hidden = true;
+  byId("game").hidden = false;
+  byId("mute").hidden = true;
   document.body.classList.add("playing");
-  $("gName").textContent = `${L.id} ${L.name}`;
+  byId("gName").textContent = `${L.id} ${L.name}`;
   setHud(0);
   const pw = { dj: done(4), glide: wornCape() > 0 };
-  $("gKeys").textContent =
+  byId("gKeys").textContent =
     L.mode === "fly"
       ? "↑ oder Leertaste steigen · ← → vor/zurück · F oder ↓ Zeitlupe (" +
         (L.boss ? 3 : 4) +
@@ -220,17 +224,17 @@ export function play(n) {
           (L.tower ? " · ↓ = durch die Plattform fallen" : "") +
           " · P Pause · Esc zur Übersicht";
   keys.L = keys.R = keys.J = keys.F = false;
-  if (G) G.stop();
-  AU.music(...songFor(L));
-  G = runLevel($("cv"), L, {
+  if (currentGame) currentGame.stop();
+  sound.music(...songFor(L));
+  currentGame = runLevel(byId("cv"), L, {
     keys,
-    sfx: AU.sfx,
+    sfx: sound.sfx,
     cape: wornCape(),
     powers: { dj: done(4), glide: wornCape() > 0, jar: true },
     arm: (n, icon) => {
       const b = document.querySelector(".dpad .df");
       /** @type {any} */ (b).hidden = !n;
-      $("bzIc").textContent = icon || "💥";
+      byId("bzIc").textContent = icon || "💥";
       b.setAttribute(
         "aria-label",
         icon === "⤓"
@@ -241,55 +245,55 @@ export function play(n) {
               ? "Zeitlupe"
               : "Bazooka feuern",
       );
-      $("bzN").textContent = n && icon !== "⤓" ? n : "";
+      byId("bzN").textContent = n && icon !== "⤓" ? n : "";
       if (!n) {
         keys.F = false;
         b.classList.remove("on");
       }
     },
     tip: (t) => {
-      $("gtip").textContent = t;
+      byId("gtip").textContent = t;
     },
     died: (d) => {
       setHud(d);
-      const el = $("gDeaths");
+      const el = byId("gDeaths");
       el.classList.add("bump");
       setTimeout(() => el.classList.remove("bump"), 160);
     },
     won: (d, pk) => win(L, d, pk || 0),
   });
-  window.__game = G;
+  window.__game = currentGame;
 }
 export function setHud(d) {
-  $("gDeaths").textContent = "💀 " + d;
-  const a = auraFor(cur, d),
-    el = $("gAura");
-  el.textContent = "✨ " + fmt(a);
+  byId("gDeaths").textContent = "💀 " + d;
+  const a = auraFor(currentLevel, d),
+    el = byId("gAura");
+  el.textContent = "✨ " + formatSigned(a);
   el.classList.toggle("neg", a < 0);
 }
 export function quit() {
-  if (G) {
-    G.stop();
-    G = null;
+  if (currentGame) {
+    currentGame.stop();
+    currentGame = null;
   }
-  $("game").hidden = true;
+  byId("game").hidden = true;
   document.body.classList.remove("playing");
   toMap();
 }
 export function win(L, deaths, pk = 0) {
-  if (G) {
-    G.stop();
-    G = null;
+  if (currentGame) {
+    currentGame.stop();
+    currentGame = null;
   }
-  AU.stopMusic();
+  sound.stopMusic();
   const aura = auraFor(L, deaths) + pk * 2,
-    prev = S.best[L.n],
+    prev = saveData.best[L.n],
     before = total();
   const newCape = L.isBoss && !L.bonus && !prev ? L.world + 1 : 0;
-  if (newCape) S.cape = newCape; /* neues Cape gleich anziehen */
+  if (newCape) saveData.cape = newCape; /* neues Cape gleich anziehen */
   const better = !prev || aura > prev.aura;
-  if (better) S.best[L.n] = { aura, deaths: prev ? Math.min(prev.deaths, deaths) : deaths };
-  else S.best[L.n].deaths = Math.min(prev.deaths, deaths);
+  if (better) saveData.best[L.n] = { aura, deaths: prev ? Math.min(prev.deaths, deaths) : deaths };
+  else saveData.best[L.n].deaths = Math.min(prev.deaths, deaths);
   save();
   if (L.boss && L.boss.kind === "prinzessin") return ending(L, deaths, aura, prev, before, newCape);
   showResult(L, deaths, aura, prev, before, newCape, pk);

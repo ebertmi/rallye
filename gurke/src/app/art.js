@@ -1,7 +1,7 @@
 // @ts-check
 // Kleine Zeichnungen und Szenen: Cape-Vorschau, Gurke, Prinzessin, Titel- und Endszene, Konfetti
 import { drawCape } from "../levels/capes.js";
-import { $ } from "./dom.js";
+import { byId } from "./dom.js";
 import { wornCape } from "./progress.js";
 export function capeLoop(cv, id, scale) {
   /* kleine Vorschau: Gurke mit Cape im Wind */
@@ -105,7 +105,7 @@ export function pixPrinz(cx, x, y, t) {
   cx.fill();
 }
 export const hero = (() => {
-  const cv = /** @type {HTMLCanvasElement} */ ($("heroCv")),
+  const cv = /** @type {HTMLCanvasElement} */ (byId("heroCv")),
     cx = cv.getContext("2d"),
     d = Math.min(3, devicePixelRatio || 1);
   cv.width = 400 * d;
@@ -195,7 +195,7 @@ export const hero = (() => {
   };
 })();
 export function endScene() {
-  const cv = /** @type {HTMLCanvasElement} */ ($("endCv")),
+  const cv = /** @type {HTMLCanvasElement} */ (byId("endCv")),
     cx = cv.getContext("2d"),
     d = Math.min(3, devicePixelRatio || 1);
   cv.width = 400 * d;
@@ -250,7 +250,7 @@ export function endScene() {
   /** @type {any} */ (endScene).stop = () => cancelAnimationFrame(raf);
 }
 export function confetti(ms) {
-  const cv = /** @type {HTMLCanvasElement} */ ($("conf")),
+  const cv = /** @type {HTMLCanvasElement} */ (byId("conf")),
     cx = cv.getContext("2d");
   cv.hidden = false;
   cv.width = innerWidth;
