@@ -46,7 +46,7 @@ for (const f of jsFiles) {
   origin.set(t, f);
   stats[rel(t)] = { annotate: 0, casts: 0, comments: 0 };
 }
-for (const f of dts) files.set(f, fs.readFileSync(f, "utf8")), versions.set(f, 0);
+for (const f of dts) (files.set(f, fs.readFileSync(f, "utf8")), versions.set(f, 0));
 
 const options = {
   target: ts.ScriptTarget.ES2022,
@@ -94,7 +94,7 @@ const castTag = (src, node) => {
   const trivia = src.text.slice(node.getFullStart(), node.getStart(src));
   const m = /\/\*\*\s*@type\s*\{((?:(?!\*\/)[\s\S])+)\}\s*\*\/\s*$/.exec(trivia);
   return m ? { pos: node.getFullStart() + m.index, type: m[1].trim() } : null;
-}
+};
 for (const f of tsFiles) {
   for (;;) {
     const src = ts.createSourceFile(f, files.get(f), ts.ScriptTarget.Latest, true);

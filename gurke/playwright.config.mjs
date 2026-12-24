@@ -17,7 +17,8 @@ export default defineConfig({
     deviceScaleFactor: 1,
   },
   webServer: {
-    command: "node test/server.mjs",
+    command: `npx vite build && npx vite preview --port ${PORT} --strictPort --host localhost`,
+    timeout: 120_000,
     url: `http://localhost:${PORT}/index.html`,
     env: { PORT: String(PORT) },
     reuseExistingServer: false,
