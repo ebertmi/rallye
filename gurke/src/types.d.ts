@@ -763,8 +763,13 @@ interface GameDebug {
   readonly cameraY: number;
   readonly wind: number;
   readonly slow: number;
+  readonly viewWidth: number;
+  /** Anzahl aktiver Phaser-Ansichten (0 = Level zeichnet ganz über die Leinwand-Schicht) */
+  readonly nativeViewCount: number;
 
   trackY(x: number): number | null;
+  /** Gleichheitstest: denselben Zustand nur mit der Leinwand-Schicht zeichnen */
+  drawLayerOnly(): void;
   step(...a: any[]): any; // Argumente werden durchgereicht
   draw(...a: any[]): any; // Argumente werden durchgereicht
   die(...a: any[]): any; // Argumente werden durchgereicht

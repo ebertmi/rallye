@@ -20,6 +20,7 @@ import {
   presentLayer,
   renderNow,
   getLevelScene,
+  setLayerOnTop,
 } from "../phaser/host.ts";
 import { openLevelViews, syncLevelViews, closeLevelViews } from "../phaser/views/index.ts";
 
@@ -343,6 +344,24 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
         presentLayer();
         syncLevelViews(game);
         renderNow();
+      },
+      get viewWidth() {
+        return game.viewWidth;
+      },
+      get nativeViewCount() {
+        return game.nativeViews.size;
+      },
+      /* Gleichheitstest: denselben Zustand nur mit der Leinwand-Schicht zeichnen (alter Zeichencode als Referenz).
+         Die Schicht liegt dabei oben und deckt die Ansichten mit dem Himmel ganz ab. */
+      drawLayerOnly: () => {
+        const views = game.nativeViews;
+        game.nativeViews = new Set();
+        setLayerOnTop(true);
+        draw(game);
+        presentLayer();
+        renderNow();
+        game.nativeViews = views;
+        setLayerOnTop(views.size > 0);
       },
       die: (...a) => (die as any)(game, ...a),
       finish: (...a) => (finish as any)(game, ...a),
