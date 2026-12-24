@@ -1,7 +1,7 @@
 // Auto-Spielart: Streckenhöhe, Schanzen, Nitro und Schritt
 import { emit, float, shake } from "../fx.js";
 import { die, finish } from "../death.js";
-import { AU } from "../../audio.js";
+import { AU } from "../../audio/index.js";
 import { FLOOR } from "../constants.js";
 import { clampCam, flameState, hit, shrink } from "../util.js";
 import { stepTires } from "../tires.js";

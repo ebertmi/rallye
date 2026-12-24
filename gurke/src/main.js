@@ -1,6 +1,6 @@
 // @ts-check
 // Einstieg: verdrahtet Knöpfe, startet den Titelbildschirm und stellt die Test-Schnittstelle bereit
-import { AU } from "./audio.js";
+import { AU } from "./audio/index.js";
 import { VERSION } from "./version.js";
 import { $, toTitle, toMap, renderMap, syncMute } from "./app/screens.js";
 import { setS, save, levelByN, unlocked } from "./app/progress.js";

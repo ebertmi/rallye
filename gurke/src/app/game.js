@@ -1,5 +1,5 @@
 // Spiel: Tastatur, Touch, Pause, Level starten, beenden und gewinnen
-import { AU } from "../audio.js";
+import { AU } from "../audio/index.js";
 import { runLevel } from "../engine/index.js";
 import { auraFor } from "../levels/meta.js";
 import { $ } from "./dom.js";

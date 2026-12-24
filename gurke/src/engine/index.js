@@ -1,7 +1,7 @@
 /* Rette die Gurke – Spiel-Engine.
    Drei Spielarten: "run" (Jump'n'Run, scrollt), "car" (Auto mit Schanzen und Nitro), "fly" (fliegender Teppich).
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
-import { AU } from "../audio.js";
+import { AU } from "../audio/index.js";
 import { VH, FLOOR } from "./constants.js";
 import { THEMES } from "./themes.js";
 import { stepParticles } from "./fx.js";

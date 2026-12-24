@@ -1,5 +1,5 @@
 // Bildschirme: Titel, Levelübersicht, Ergebnis, Ende, Ton-Knopf
-import { AU } from "../audio.js";
+import { AU } from "../audio/index.js";
 import { WORLDS, auraBase, auraBoost, auraPenalty } from "../levels/meta.js";
 import { LEVELS, BONUS } from "../levels/index.js";
 import { CAPES } from "../levels/capes.js";

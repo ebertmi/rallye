@@ -1,5 +1,5 @@
 // Tod und Level-Ende: Gurke stirbt, Sieg-Animation
-import { AU } from "../audio.js";
+import { AU } from "../audio/index.js";
 import { DEATH_WORDS } from "./constants.js";
 import { emit, float, shake } from "./fx.js";
 import { load } from "./load.js";
