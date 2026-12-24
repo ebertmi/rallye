@@ -75,7 +75,7 @@ let openedLoad = -1; /* game.loadCount beim letzten Aufbau */
 /* Namen aller Level-Inhalte, die keine Ansicht abdeckt (nach loadLevel auszuwerten). Leer = Level ganz in Phaser. */
 export function nativeViewGaps(game: Game): string[] {
   const gaps: string[] = [];
-  if (game.mode !== "run") gaps.push("mode");
+  if (game.mode === "fly") gaps.push("mode");
   const lists: [string, unknown[] | undefined][] = [
     ["tanks", game.tanks],
     ["birds", game.birds],

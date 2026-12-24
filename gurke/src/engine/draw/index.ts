@@ -66,8 +66,8 @@ export function draw(game: Game) {
     drawTires(game);
     if (!(game.invincibleTimer > 0 && game.frame % 6 < 3)) {
       advanceRunPhase(game); /* zählt den Zustand hoch, egal ob Phaser oder Schicht zeichnet */
-      /* Auto und Teppich zeichnet weiter die Schicht; die Ansicht „player“ zeigt nur die Gurke */
-      if (!game.nativeViews.has("player") || game.mode === "car" || game.mode === "fly") drawPlayer(game);
+      /* Den Teppich zeichnet weiter die Schicht, das Auto die Ansicht; die Ansicht „player“ zeigt nur die Gurke */
+      if (!game.nativeViews.has("player") || game.mode === "fly") drawPlayer(game);
     }
     if (!game.nativeViews.has("effects")) {
       if (game.boss) drawBazooka(game);

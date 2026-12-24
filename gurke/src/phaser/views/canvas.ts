@@ -2,6 +2,7 @@
 // Für Teile, die sich fast jedes Bild verformen (Bosse, Geschosse) und noch keine eigenen Phaser-Objekte haben.
 import type * as Phaser from "phaser";
 import { viewHeight } from "../../engine/constants.ts";
+import { withGameRandom } from "../random.ts";
 
 export interface WorldCanvas {
   /* fn zeichnet mit game.ctx in Weltkoordinaten; null = in diesem Bild nichts zu zeichnen */
@@ -9,7 +10,13 @@ export interface WorldCanvas {
   destroy(): void;
 }
 
-export function createWorldCanvas(scene: Phaser.Scene, game: Game, key: string, depth: number): WorldCanvas {
+export function createWorldCanvas(
+  scene: Phaser.Scene,
+  game: Game,
+  key: string,
+  depth: number,
+  options: { gameRandom?: boolean } = {},
+): WorldCanvas {
   /* eigener Canvas wie in sizeLayer (host.ts): zuerst der Kontext, damit der Canvas nicht auf der CPU gehalten wird */
   const canvas = document.createElement("canvas");
   let width = Math.ceil(game.viewWidth * game.dpr);
@@ -42,7 +49,8 @@ export function createWorldCanvas(scene: Phaser.Scene, game: Game, key: string, 
         const before = game.ctx;
         game.ctx = ctx;
         try {
-          fn(game);
+          if (options.gameRandom) withGameRandom(() => fn(game)); /* würfelt wie die Schicht mit dem Spielzufall */
+          else fn(game);
         } finally {
           game.ctx = before;
         }

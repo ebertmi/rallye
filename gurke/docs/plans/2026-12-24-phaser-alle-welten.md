@@ -147,7 +147,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test` grün ohne Bild-Änderungen; Bericht über den Versuch aus Schritt 4.
   - Nicht anfassen: Logik, `trackY`, `src/levels`, `test/`.
 
-- [ ] **T10b: Auto** (Auto mit Gurke; Modus `car` freischalten)
+- [x] **T10b: Auto** (Auto mit Gurke; Modus `car` freischalten)
   - Modell: sonnet
   - Dateien: `src/phaser/random.ts`, `src/phaser/views/canvas.ts`, `src/phaser/views/player.ts`, `src/phaser/views/index.ts`, `src/engine/draw/index.ts` (nur die `drawPlayer`-Bedingung), Bilder der freigeschalteten Level
   - Hintergrund: `drawCar` (`src/engine/draw/actors.ts`) würfelt die Boost-Flammen mit `Math.random`. Die Ansichten laufen unter `withPhaserRandom`; damit Ansicht und Schicht dieselben Würfe sehen und die Zahl der Würfe pro Bild im Spielzufall gleich bleibt, muss die Welt-Leinwand für das Auto den Spielzufall benutzen.
@@ -158,6 +158,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     4. `nativeViewGaps`: `mode` nur noch für `fly` melden.
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 3-1, 5-1, 7-1 leer; `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Golden-Zustand unverändert (wichtig: Zufall!); Bilder selbst ansehen (Auto, Boost-Flammen, Strecke, Ziel).
   - Nicht anfassen: Logik, `drawCar`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 3-1, 5-1, 7-1. Welt-Leinwand ruft `drawPlayer` statt `drawCar` (zeigt auch die tote Gurke wie bisher) – richtig. `withGameRandom` für würfelnden Malcode in Ansichten.
 
 - [ ] **T11a: Teppich-Welt: Meer, Türme, Flagge**
   - Modell: sonnet

@@ -8,13 +8,30 @@ const phaserRandom = () => {
   return state / 2147483647;
 };
 
+let outerRandom: (() => number) | null = null; /* Spielzufall, solange withPhaserRandom läuft */
+
 /* Führt fn mit Phasers eigenem Zufall aus und stellt Math.random danach wieder her. */
 export function withPhaserRandom<T>(fn: () => T): T {
-  const gameRandom = Math.random;
+  const gameRandom = Math.random,
+    before = outerRandom;
+  outerRandom = gameRandom;
   Math.random = phaserRandom;
   try {
     return fn();
   } finally {
     Math.random = gameRandom;
+    outerRandom = before;
+  }
+}
+
+/* Führt fn mit dem Spielzufall aus (innerhalb von withPhaserRandom); sonst einfach fn. */
+export function withGameRandom<T>(fn: () => T): T {
+  if (!outerRandom) return fn();
+  const phaser = Math.random;
+  Math.random = outerRandom;
+  try {
+    return fn();
+  } finally {
+    Math.random = phaser;
   }
 }

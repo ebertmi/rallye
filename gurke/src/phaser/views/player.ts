@@ -1,9 +1,10 @@
 // Ansicht Gurke (Probe Welt 1): Körper (Laufphase, Variante) und Umhang als eigene Bilder in zwei verschachtelten Containern.
-// Entspricht drawPlayer im Modus „run“ (src/engine/draw/actors.ts); Auto und Teppich zeichnet weiter die Schicht.
+// Entspricht drawPlayer im Modus „run“ (src/engine/draw/actors.ts); Das Auto liegt in einer Welt-Leinwand, den Teppich zeichnet weiter die Schicht.
 import type * as Phaser from "phaser";
-import { gurke } from "../../engine/draw/actors.ts";
+import { drawPlayer, gurke } from "../../engine/draw/actors.ts";
 import { drawCape } from "../../levels/capes.ts";
 import { makeTexture } from "../textures.ts";
+import { createWorldCanvas } from "./canvas.ts";
 import type { View } from "./index.ts";
 
 const depth = -6.0,
@@ -35,6 +36,8 @@ export function createPlayerView(scene: Phaser.Scene, game: Game): View {
   const spin = scene.add.container(0, 0, [cape, body]); /* dreht um die Mitte des Gurken-Kastens */
   const root = scene.add.container(0, 0, [spin]).setDepth(depth); /* Quetschen, Spiegeln, Mega */
   root.setVisible(false);
+  /* Auto: bleibt Malcode in einer Welt-Leinwand (Boost-Flammen würfeln mit dem Spielzufall) */
+  const car = game.mode === "car" ? createWorldCanvas(scene, game, "car-canvas", depth, { gameRandom: true }) : null;
 
   return {
     sync(game) {
@@ -42,6 +45,7 @@ export function createPlayerView(scene: Phaser.Scene, game: Game): View {
         player = game.player;
       /* wie im Original: nicht bei Auto/Teppich, nicht nach dem Tod-Wirbel, nicht im Blink-Aus */
       const blink = game.invincibleTimer > 0 && game.frame % 6 < 3;
+      car?.paint(blink ? null : drawPlayer); /* im Modus car: drawCar, beim Tod die Gurke wie bisher */
       const hidden = game.mode === "car" || game.mode === "fly" || blink || (game.dead && game.dead >= 66);
       root.setVisible(!hidden);
       if (hidden) return;
@@ -96,6 +100,7 @@ export function createPlayerView(scene: Phaser.Scene, game: Game): View {
       } else cape.setVisible(false);
     },
     destroy() {
+      car?.destroy();
       root.destroy(); /* Container zerstört seine Bilder mit */
     },
   };
