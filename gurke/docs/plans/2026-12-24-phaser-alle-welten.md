@@ -32,7 +32,17 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 2-1, 2-2, 2-3, 5-2 (Bilder angesehen, gleichwertig; Übersicht `/private/tmp/claude-501/s/975239753964/scratchpad/t2a/vergleich.png`). Welt-1-Bilder mit geändert (Hügel jetzt über `paintDecoration`, ≤ 326 Kantenpixel). Regel „nur `1-`“ entfällt: Level mit `[]` laufen über Phaser.
 
-- [ ] **T2b: Bewegte Hintergründe** (`clouds`, `factory`, `village`, `fire`): wie T2a; Rauch (factory), Windrad-Flügel (village, Drehung per `setRotation`), Flammen (fire) und Mond/Hügel (village) gesondert; Wolken-Deckkraft.
+- [ ] **T2b: Bewegte Hintergründe** (`clouds`, `factory`, `village`, `fire`)
+  - Modell: sonnet
+  - Dateien: `src/engine/draw/background.ts`, `src/phaser/views/background.ts`, `src/phaser/views/index.ts`, Bilder der freigeschalteten Level
+  - Schritte:
+    1. `paintDecoration` (aus T2a, `src/engine/draw/background.ts`) bekommt einen letzten Parameter `withMotion = true`. Bei `false` lässt sie die bewegten Teile weg: `factory` den Rauch (der `rgba(200,200,220,.25)`-Kreis; Fenster bleiben), `village` die drei Windrad-Flügel (Mast bleibt), `fire` zeichnet gar nichts. `drawBG` ruft weiter ohne den Parameter → Bilder der Schicht-Level bytegleich.
+    2. `views/background.ts`: Texturen je Element mit `withMotion = false`. `clouds`: Wolken-Textur in Weiß, Deckkraft per `setAlpha(layer ? 0.9 : 0.6)`; Sterne bei `clouds` wie bisher aus. Bewegtes pro Bild in einem `Graphics` je Ebene (Tiefe wie die Ebene, Kommentar `/* bewusst pro Frame */`), gleiche Formeln wie im Malcode: Rauch (`fillCircle`), Feuer (Zunge: die Kurve als Polygon aus ~12 Punkten der quadratischen Bézierkurve, `fillPoints`, Deckkraft `0.25 + 0.15 * sin(frame * 0.1 + index)`). Windrad-Flügel: eine Textur mit den drei Flügeln um den Nabenpunkt, `setRotation(frame * 0.01 + index + 2.094)` (die erste `rotate(2.094)` steckt im Malcode vor dem ersten Flügel), Ursprung an der Nabe.
+    3. `village`-Himmel vor den Elementen (Tiefe `depth + 0.5`): Mond (zwei Kreise, Deckkraft 0.85 und 0.25, Ort `round(viewWidth * 0.72)`/150) als Textur; sieben Hügel-Ellipsen (`#4a3a7a`, Parallaxe `cs * 0.08`, Formel aus `drawBG`) je als Textur mit Position pro Bild.
+    4. `supportedDecos` um die vier Arten erweitern.
+  - Prüfung: wie T2a (a) nach Schritt 1 allein keine Bildänderung, (b) danach `__logViews`-Liste (erwartet zusätzlich 6-2), `npm run test:update`, nur Bilder freigeschalteter Level geändert, Gleichheitstest grün. Zusätzlich, weil Fabrik/Dorf/Feuer noch in keinem freigeschalteten Level vorkommen: ein Skript unter dem Scratchpad, das für je ein Level jeder dieser Arten (Welt 7, 8, Bonus ★ = Level 33) vorübergehend `nativeViewGaps` umgeht (z. B. `window.__forceViews = 1`, nur im Skript-Lauf, nicht committen) und ein Bildpaar Ansichten/Schicht für Frame 1 und 200 speichert; Paare selbst ansehen, im Bericht beschreiben. Den Umgehungs-Schalter danach wieder entfernen.
+  - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)
 - [ ] **T4: Sägen** (inkl. Art `fish`)
 - [ ] **T5: Bretter und Wasser**
