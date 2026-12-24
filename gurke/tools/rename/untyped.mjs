@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Listet Stellen, die das Umbenennungswerkzeug nicht erreicht: Zugriff auf ein Feld aus
- * names.json → types, dessen Objekt den Typ `any` hat, und Objekt-Literale ohne Kontexttyp
- * (unter src/engine/) mit solchen Feldern. Muss vor dem Umbenennen leer sein.
+ * names.json → types, dessen Objekt den Typ `any` hat (unter src/engine/, sonst nur Zugriffe über
+ * `debug`), und Objekt-Literale ohne Kontexttyp (unter src/engine/) mit solchen Feldern. Muss vor dem Umbenennen leer sein.
  *
  *   node tools/rename/untyped.mjs [--type <Typ>]   nur Felder dieses Typs prüfen
  */
@@ -33,7 +33,12 @@ for (const src of program.getSourceFiles()) {
   if (!f.startsWith("src/") || f.endsWith(".d.ts")) continue;
   const at = (n) => `${f}:${src.getLineAndCharacterOfPosition(n.getStart(src)).line + 1}`;
   const visit = (n) => {
-    if (ts.isPropertyAccessExpression(n) && fields.has(n.name.text) && isAny(checker.getTypeAtLocation(n.expression)))
+    if (
+      ts.isPropertyAccessExpression(n) &&
+      fields.has(n.name.text) &&
+      (f.startsWith("src/engine/") || /\bdebug\b/.test(n.expression.getText(src))) &&
+      isAny(checker.getTypeAtLocation(n.expression))
+    )
       hits.push(`${at(n)} ${n.name.text} (Objekt: ${n.expression.getText(src).slice(0, 40)})`);
     if (
       f.startsWith("src/engine/") &&

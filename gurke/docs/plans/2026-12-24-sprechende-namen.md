@@ -41,6 +41,10 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Schritte: Jede Funktion mit erstem Parameter `S` bekommt `@param {Game} S` (vorhandenes JSDoc ergänzen). Boss-Methoden (`init`, `upd`, `draw`, `hitBy`, `weak`, `deadFx`) und Funktionen mit Boss-Parameter `b` bekommen `@param {Boss} b`; `BOSS`-Einträge `@type {BossType}`. Andere Parameter, die Laufzeitobjekte sind (`p` Geschoss, `f` Boden …), ebenso. Neue Typfehler nur durch Ergänzen/Korrigieren von `types.d.ts` oder JSDoc-Casts beheben, nie durch Code-Änderung.
   - Prüfung: global grün; `npm run rename:untyped` meldet „0 ungetypte Stellen“ (sonst weiter typisieren). Heute sind es über 100, v. a. Boss-Parameter `b`, Effekt-Objekte in `fx.js` und Objekt-Literale ohne Kontexttyp (z. B. `S.PT.push({...})` braucht typisiertes `S.PT`).
   - Nicht anfassen: Laufzeitcode, `test/`.
+  - Zuschnitt (vom Orchestrator nach T2 ergänzt, Ausgangsstand 4580 Stellen): in drei Durchgängen, je ein Subagent, Zwischenstand jeweils global grün und committet.
+    - T3a: alle `S`-Parameter in `src/engine/**` (Skript erlaubt, nur JSDoc einfügen) und die Kern-Dateien `index.js`, `load.js`, `util.js`, `fx.js`, `death.js`, `tires.js`, `themes.js`, `bazooka.js`, `draw/index.js`; `GameApi.debug` bekommt ein Interface `GameDebug` mit den Gettern, `G` in `src/app/game.js` den Typ `GameApi`.
+    - T3b: `src/engine/boss/**`.
+    - T3c: `src/engine/modes/**` und `src/engine/draw/**`; danach muss `rename:untyped` 0 melden.
 
 - [ ] **T4: `Game` umbenennen**
   - Modell: haiku
