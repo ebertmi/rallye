@@ -73,6 +73,11 @@ export function setFrameCallback(callback: FrameCallback | null) {
   frameCallback = callback;
 }
 
+/* Meldet nur den eigenen Rückruf ab (ein neues Level hat evtl. schon einen anderen gesetzt). */
+export function clearFrameCallback(callback: FrameCallback) {
+  if (frameCallback === callback) frameCallback = null;
+}
+
 /* Nach dem Zeichnen: Textur übernehmen (WebGL lädt sie hoch). */
 export function presentLayer() {
   layerTexture.refresh();

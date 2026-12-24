@@ -13,7 +13,7 @@ import { stepRun } from "./modes/run.ts";
 import { initBackground } from "./draw/background.ts";
 import { draw } from "./draw/index.ts";
 import { drawPause } from "./draw/hud.ts";
-import { sizeLayer, setFrameCallback, presentLayer, renderNow } from "../phaser/host.ts";
+import { sizeLayer, setFrameCallback, clearFrameCallback, presentLayer, renderNow } from "../phaser/host.ts";
 
 function fitView(game: Game) {
   const r = game.canvas.getBoundingClientRect(),
@@ -174,12 +174,13 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
   game.paused = false;
   loadLevel(game);
   placeJar(game);
-  setFrameCallback((delta) => frame(game, delta));
+  const frameCallback = (delta: number) => frame(game, delta);
+  setFrameCallback(frameCallback);
   game.api = {
     stop() {
       removeEventListener("resize", onResize);
       game.stopped = true;
-      setFrameCallback(null);
+      clearFrameCallback(frameCallback);
       sound.engineOff();
     },
     get paused() {
