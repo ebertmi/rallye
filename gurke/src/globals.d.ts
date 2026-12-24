@@ -4,6 +4,7 @@ declare global {
     webkitAudioContext: typeof AudioContext;
     __game: any;
     __god: any;
+    __werkstatt: any;
     __logViews: any;
   }
   interface Document {

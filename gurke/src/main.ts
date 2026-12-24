@@ -38,6 +38,10 @@ bootPhaser($("cv") as HTMLCanvasElement).then(() => {
     const n = Number(/[?&]level=(\d+)/.exec(location.search)[1]);
     if (n >= 1 && n <= 33 && unlocked(n)) play(n);
   }
+  if (import.meta.env.DEV) {
+    const match = /[?&]werkstatt=([^&]+)/.exec(location.search);
+    if (match) import("./werkstatt/index.ts").then((w) => w.startWerkstatt(decodeURIComponent(match[1])));
+  }
   /* Schnittstelle für Tests und Konsole */
   Object.assign(window, { play, levelByN, keys });
 });

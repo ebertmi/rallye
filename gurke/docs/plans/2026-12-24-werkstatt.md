@@ -47,7 +47,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: globaler Prüfbefehl grün. Zusätzlich von Hand: `npx vite --port 4318 --strictPort --bypass-lock` starten, `http://localhost:4318/?alle` in Playwright öffnen (Skript im Scratchpad), in `src/levels/world1.ts` den Namen von Level 1-1 vorübergehend ändern, 1 s warten, im Browser `levelByN(1).name` lesen → neuer Name, und prüfen, dass die Seite nicht neu geladen hat (z. B. vorher `window.__mark = 1` setzen, danach noch vorhanden). Änderung zurücknehmen (`git checkout src/levels/world1.ts`), Server beenden. Ergebnis berichten.
   - Nicht anfassen: Level-Inhalte, `validate.ts`, `schema.ts`.
 
-- [ ] **T3: Werkstatt-Grundgerüst (Start, Leiste, Zeitsteuerung, Neuladen)**
+- [x] **T3: Werkstatt-Grundgerüst (Start, Leiste, Zeitsteuerung, Neuladen)**
   - Modell: sonnet
   - Dateien: neu `src/werkstatt/index.ts`; geändert `src/main.ts`
   - Schritte:
@@ -75,6 +75,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
        - Für Tests: `window.__werkstatt = { get state() { return { levelN, paused, speed, overlayOn, frame: game?.frame ?? 0, message }; } }` (Typ in `src/globals.d.ts` als `any` ergänzen wie `__god`).
   - Prüfung: globaler Prüfbefehl grün. Von Hand mit Playwright-Skript im Scratchpad gegen `npx vite --port 4318 --strictPort --bypass-lock`: `http://localhost:4318/?werkstatt=2-3` → Leiste sichtbar, `__werkstatt.state.levelN === 7`; Taste `P` → Frame steht (zweimal mit 300 ms Abstand lesen); Taste `.` → Frame +1; keine Seitenfehler. `npm run build` und `grep -r "gurke-werkstatt" dist` → kein Treffer. Ergebnisse berichten.
   - Nicht anfassen: Spiellogik, Zeichencode, `src/app/game.ts` außer Import von `setDevHooks`/`play` (nur lesen).
+
+  - Notiz: Orchestrator ergänzte, dass Klicks aufs Bild nicht ans Spiel gehen (sonst Bazooka). Live-Neuladen samt Gurke an alter Stelle und Fehlermeldung im Browser geprüft.
 
 - [ ] **T4: Einblendung**
   - Modell: sonnet
