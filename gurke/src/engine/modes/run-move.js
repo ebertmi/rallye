@@ -11,11 +11,11 @@ import { solids } from "./run.js";
 export function stepRunMove(S) {
   const flip = S.level.flip ? -1 : 1;
   /* Bewegung + Kollision */
-  if (S.player.drop > 0) S.player.drop--;
+  if (S.player.dropTimer > 0) S.player.dropTimer--;
   if (
     S.level.tower &&
     S.keys.F &&
-    S.player.ground &&
+    S.player.onGround &&
     S.gravityDir > 0 &&
     S.floors.some(
       (f) =>
@@ -25,13 +25,13 @@ export function stepRunMove(S) {
         S.player.x < f.x + f.w,
     )
   ) {
-    S.player.drop = 12;
-    S.player.ground = false;
+    S.player.dropTimer = 12;
+    S.player.onGround = false;
     S.player.y += 2;
     S.player.vy = 1;
   }
   const S2 = solids(S),
-    wasGround = S.player.ground,
+    wasGround = S.player.onGround,
     vyBefore = S.player.vy;
   S.player.x += S.player.vx;
   S.player.x = Math.max(S.level.chase ? S.cameraX - 30 : 0, Math.min(S.levelWidth - S.player.w, S.player.x));
@@ -39,12 +39,13 @@ export function stepRunMove(S) {
   if (S.level.climb) {
     /* an den Seiten hochklettern: gegen die Wand drücken; oben geht es kopfüber an der Decke weiter */
     const push = (S.player.x <= 0.5 && S.keys.L) || (S.player.x >= S.viewWidth - S.player.w - 0.5 && S.keys.R);
-    if (!push) S.player.clk = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
-    S.player.climb = push && !S.player.clk;
+    if (!push)
+      S.player.climbLocked = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
+    S.player.climb = push && !S.player.climbLocked;
     if (S.player.climb) {
       S.player.vy = -2.2 * S.gravityDir;
-      S.player.dj = 1;
-      S.player.bnc = 0;
+      S.player.doubleJumpReady = 1;
+      S.player.bounceTimer = 0;
       if (S.frame % 10 === 0)
         emit(
           S,
@@ -61,13 +62,13 @@ export function stepRunMove(S) {
         S.gravityDir = -1;
         S.player.y = S.level.roofY || 40;
         S.player.vy = 0;
-        S.player.clk = 1;
+        S.player.climbLocked = 1;
         S.sfx("flip");
       } else if (S.gravityDir < 0 && S.player.y + S.player.h >= FLOOR - 1) {
         S.gravityDir = 1;
         S.player.y = FLOOR - S.player.h;
         S.player.vy = 0;
-        S.player.clk = 1;
+        S.player.climbLocked = 1;
         S.sfx("flip");
       }
     }
@@ -79,11 +80,11 @@ export function stepRunMove(S) {
     }
   });
   S.player.y += S.player.vy;
-  S.player.ground = false;
-  S.player.on = null;
+  S.player.onGround = false;
+  S.player.standingOn = null;
   S2.forEach((s) => {
     if (s.mp) {
-      if (s.f && S.player.drop > 0)
+      if (s.f && S.player.dropTimer > 0)
         return; /* Turm: mit ↓ durch die Plattform fallen */ /* Tomaten-Plattformen: nur von oben betretbar, schieben nie zur Seite */
       if (!hit(S.player, s)) return;
       const ok =
@@ -100,9 +101,9 @@ export function stepRunMove(S) {
           S.player.y = s.y + s.h;
         }
         S.player.vy = 0;
-        S.player.ground = true;
-        S.player.carry = 0;
-        S.player.on = s.b || null;
+        S.player.onGround = true;
+        S.player.carryVx = 0;
+        S.player.standingOn = s.b || null;
         if (s.f && s.f.t === -1 && !s.f.st) {
           s.f.st = 1;
           S.sfx("shake");
@@ -114,15 +115,15 @@ export function stepRunMove(S) {
       }
     }
   });
-  if (S.player.ground && !wasGround && Math.abs(vyBefore) > 3) {
-    S.player.sq = 6;
+  if (S.player.onGround && !wasGround && Math.abs(vyBefore) > 3) {
+    S.player.squash = 6;
     S.sfx("land");
     emit(S, S.player.x + 8, S.gravityDir > 0 ? S.player.y + 24 : S.player.y, 5, ["#ffffff", "#e8e8ff"], 1, 0.05, 12, 2);
   }
-  if (S.player.ground && Math.abs(S.player.vx) > 1 && S.frame % 8 === 0)
+  if (S.player.onGround && Math.abs(S.player.vx) > 1 && S.frame % 8 === 0)
     emit(
       S,
-      S.player.x + 8 - S.player.face * 6,
+      S.player.x + 8 - S.player.facing * 6,
       S.gravityDir > 0 ? S.player.y + 23 : S.player.y + 1,
       1,
       ["rgba(255,255,255,.6)"],

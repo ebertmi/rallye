@@ -216,7 +216,7 @@ export function drawPlayer(S) {
     if (S.dead < 66) {
       S.ctx.save();
       S.ctx.translate(S.player.dx, S.player.dy);
-      S.ctx.rotate(S.player.rot);
+      S.ctx.rotate(S.player.rotation);
       S.ctx.translate(-8, -12);
       gurke(S, 0, 0, 1, { dead: 1 });
       S.ctx.restore();
@@ -232,13 +232,13 @@ export function drawPlayer(S) {
     S.ctx.translate(S.player.x + 8, S.player.y + 24);
     S.ctx.scale(1 - t * 0.6, 1 - t * 0.6);
     S.ctx.translate(-S.player.x - 8, -S.player.y - 24);
-    gurke(S, S.player.x, S.player.y, S.player.face, { happy: 1 });
+    gurke(S, S.player.x, S.player.y, S.player.facing, { happy: 1 });
     S.ctx.restore();
     return;
   }
-  const sx = S.player.sq > 0 ? 1 + S.player.sq * 0.04 : S.player.sq < 0 ? 1 + S.player.sq * 0.025 : 1,
+  const sx = S.player.squash > 0 ? 1 + S.player.squash * 0.04 : S.player.squash < 0 ? 1 + S.player.squash * 0.025 : 1,
     sy = 1 / sx;
-  if (S.player.ground && Math.abs(S.player.vx) > 0.5) S.player.run += 0.35;
+  if (S.player.onGround && Math.abs(S.player.vx) > 0.5) S.player.runPhase += 0.35;
   S.ctx.save();
   if (S.gravityDir < 0) {
     S.ctx.translate(0, 2 * S.player.y + S.player.h);
@@ -252,19 +252,19 @@ export function drawPlayer(S) {
     S.ctx.scale(3, 3);
     S.ctx.translate(-S.player.x, -S.player.y);
   }
-  if (S.player.spin > 0) {
+  if (S.player.spinTimer > 0) {
     S.ctx.translate(S.player.x + 8, S.player.y + 12);
-    S.ctx.rotate(((S.player.face * (16 - S.player.spin)) / 16) * Math.PI * 2);
+    S.ctx.rotate(((S.player.facing * (16 - S.player.spinTimer)) / 16) * Math.PI * 2);
     S.ctx.translate(-S.player.x - 8, -S.player.y - 12);
   }
   gurke(
     S,
     S.player.x,
-    S.player.y + (S.player.ground && Math.abs(S.player.vx) > 0.5 ? -Math.abs(Math.sin(S.player.run)) * 1.5 : 0),
-    S.player.face,
+    S.player.y + (S.player.onGround && Math.abs(S.player.vx) > 0.5 ? -Math.abs(Math.sin(S.player.runPhase)) * 1.5 : 0),
+    S.player.facing,
     {
-      run: S.player.ground && Math.abs(S.player.vx) > 0.5 ? S.player.run : 0,
-      v: S.player.glide ? 1.6 : Math.abs(S.player.vx) / 2.5 + (S.player.ground ? 0 : 0.5),
+      run: S.player.onGround && Math.abs(S.player.vx) > 0.5 ? S.player.runPhase : 0,
+      v: S.player.gliding ? 1.6 : Math.abs(S.player.vx) / 2.5 + (S.player.onGround ? 0 : 0.5),
     },
   );
   S.ctx.restore();
@@ -274,7 +274,7 @@ export function drawPlayer(S) {
 export function drawCar(S) {
   S.ctx.save();
   S.ctx.translate(S.car.x, S.car.y);
-  S.ctx.rotate(S.car.ang);
+  S.ctx.rotate(S.car.angle);
   if (S.car.boost) {
     for (let k = 0; k < 3; k++) {
       S.ctx.fillStyle = ["#7ef9ff", "#ffffff", "#ffd23f"][k];
@@ -342,7 +342,7 @@ export function drawCar(S) {
   [-14, 15].forEach((wx) => {
     S.ctx.save();
     S.ctx.translate(wx, -4);
-    S.ctx.rotate(S.car.wheel);
+    S.ctx.rotate(S.car.wheelAngle);
     S.ctx.fillStyle = "#111";
     S.ctx.beginPath();
     S.ctx.arc(0, 0, 4.6, 0, 7);

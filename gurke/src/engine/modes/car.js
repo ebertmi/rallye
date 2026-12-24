@@ -29,22 +29,22 @@ export function trackY(S, x) {
 export function stepCar(S) {
   S.frame++;
   const targ = S.keys.R ? 4.8 : S.keys.L ? 1 : 2.6;
-  if (S.car.ground) S.car.vx += (targ - S.car.vx) * (targ < S.car.vx ? 0.05 : 0.035);
+  if (S.car.onGround) S.car.vx += (targ - S.car.vx) * (targ < S.car.vx ? 0.05 : 0.035);
   S.car.boost = false;
-  if (S.keys.J && S.car.ground && !S.car.jheld) {
+  if (S.keys.J && S.car.onGround && !S.car.jumpHeld) {
     S.car.vy = Math.min(S.car.vy, 0) - 5;
-    S.car.ground = false;
+    S.car.onGround = false;
     S.sfx("jump");
     emit(S, S.car.x, S.car.y, 6, ["#e8d8b0", "#fff"], 1.5, 0.05, 16);
   }
-  if (!S.car.ground && S.keys.J && S.car.nitro > 0 && S.car.air > 6 && (S.car.airNit || 0) < 52) {
+  if (!S.car.onGround && S.keys.J && S.car.nitro > 0 && S.car.airTime > 6 && (S.car.airNitro || 0) < 52) {
     /* Nitro pro Sprung begrenzt: weiter springen ja, ans Ende fliegen nein */
     S.car.vx = Math.min(6.4, S.car.vx + 0.13);
     S.car.vy -= 0.25;
     S.car.nitro = Math.max(0, S.car.nitro - 1.6);
-    S.car.airNit = (S.car.airNit || 0) + 1.6;
+    S.car.airNitro = (S.car.airNitro || 0) + 1.6;
     S.car.boost = true;
-    if (!S.car.wasBoost) S.sfx("nitro");
+    if (!S.car.wasBoosting) S.sfx("nitro");
     emit(S, S.car.x - 18, S.car.y - 6, 2, ["#7ef9ff", "#ffffff", "#4fa8ff", "#ffd23f"], 1.2, 0, 16, 3);
     S.particles.push({
       x: S.car.x - 20,
@@ -58,9 +58,9 @@ export function stepCar(S) {
       s: 4,
     });
   }
-  S.car.wasBoost = S.car.boost;
-  S.car.jheld = S.keys.J;
-  if (S.car.ground) S.car.airNit = 0;
+  S.car.wasBoosting = S.car.boost;
+  S.car.jumpHeld = S.keys.J;
+  if (S.car.onGround) S.car.airNitro = 0;
   S.nitroBottles.forEach((b) => {
     if (!b.got && Math.abs(b.x - S.car.x) < 22 && Math.abs(b.y - (S.car.y - 12)) < 26) {
       b.got = true;
@@ -70,42 +70,42 @@ export function stepCar(S) {
       float(S, b.x, b.y - 16, "NITRO!", "#7ef9ff", true);
     }
   });
-  if (S.car.ground) {
+  if (S.car.onGround) {
     const nx = S.car.x + S.car.vx,
       gy = trackY(S, nx);
     if (gy === null) {
-      S.car.ground = false;
+      S.car.onGround = false;
       S.car.x = nx;
-      S.car.air = 0;
+      S.car.airTime = 0;
     } else if (gy < S.car.y - 14) {
       die(S, "Gegen die Wand!");
       return;
     } else {
       const nvy = gy - S.car.y;
       if (S.car.vy < -1 && nvy > S.car.vy + 1.4) {
-        S.car.ground = false;
+        S.car.onGround = false;
         S.car.x = nx;
         S.car.y += S.car.vy;
-        S.car.air = 0;
+        S.car.airTime = 0;
       } else {
         S.car.vy = nvy;
         S.car.y = gy;
         S.car.x = nx;
-        S.car.ang += (Math.atan2(nvy, S.car.vx) - S.car.ang) * 0.4;
+        S.car.angle += (Math.atan2(nvy, S.car.vx) - S.car.angle) * 0.4;
       }
     }
   } else {
-    S.car.air = (S.car.air || 0) + 1;
+    S.car.airTime = (S.car.airTime || 0) + 1;
     S.car.vy += 0.32;
     S.car.x += S.car.vx;
     S.car.y += S.car.vy;
-    S.car.ang += (Math.max(-0.6, Math.min(0.6, Math.atan2(S.car.vy, S.car.vx) * 0.6)) - S.car.ang) * 0.08;
+    S.car.angle += (Math.max(-0.6, Math.min(0.6, Math.atan2(S.car.vy, S.car.vx) * 0.6)) - S.car.angle) * 0.08;
     const gy = trackY(S, S.car.x);
     if (gy !== null && S.car.y >= gy) {
       if (S.car.y - S.car.vy <= gy + 12) {
         const hard = S.car.vy > 6;
         S.car.y = gy;
-        S.car.ground = true;
+        S.car.onGround = true;
         S.sfx("land");
         emit(S, S.car.x, gy, hard ? 14 : 7, ["#e8d8b0", "#ffffff", "#c8b890"], hard ? 2.5 : 1.5, 0.08, 20);
         if (hard) shake(S, 4, 8);
@@ -116,12 +116,12 @@ export function stepCar(S) {
       }
     }
   }
-  S.car.wheel += S.car.vx * 0.25;
+  S.car.wheelAngle += S.car.vx * 0.25;
   if (S.car.y > 300) {
     die(S, "Abgestürzt!");
     return;
   }
-  if (S.car.ground && S.car.vx > 3.5 && S.frame % 3 === 0)
+  if (S.car.onGround && S.car.vx > 3.5 && S.frame % 3 === 0)
     emit(S, S.car.x - 14, S.car.y - 2, 1, ["rgba(232,216,176,.8)"], 0.6, -0.02, 16, 3);
   AU.engine(S.car.vx, S.car.boost);
   /** @type {Box} */

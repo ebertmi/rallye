@@ -116,11 +116,11 @@ export function stepBossCommon(S) {
       const B = BOSS[b.kind];
       if (above && B.weak(S, b) && !b.inv) {
         S.player.vy = S.mode === "fly" ? -4 : -8;
-        S.player.bnc = 14;
+        S.player.bounceTimer = 14;
         if (b.side === 2) {
           S.player.y = b.y + b.h;
           S.player.vy = 3;
-          S.player.bnc = 0;
+          S.player.bounceTimer = 0;
         } else if (S.mode !== "fly") S.player.y = b.y - S.player.h;
         emit(S, S.player.x + 8, b.y, 20, ["#ffd23f", "#ffffff", "#ff4f9a"], 3, 0.15, 30);
         bossDown(S, b);
@@ -129,9 +129,9 @@ export function stepBossCommon(S) {
         (b.inv || (B.bouncy && B.bouncy(S, b)) || (!B.weak(S, b) && !(B.spiky && B.spiky(S, b)) && S.mode !== "fly"))
       ) {
         S.player.vy = S.mode === "fly" ? -3 : -6;
-        S.player.bnc = 10;
-        S.player.ground = false;
-        S.player.carry = S.player.x + 8 < b.x + b.w / 2 ? -3 : 3;
+        S.player.bounceTimer = 10;
+        S.player.onGround = false;
+        S.player.carryVx = S.player.x + 8 < b.x + b.w / 2 ? -3 : 3;
         S.sfx("stomp");
       } else if (!b.inv && !(B.weak(S, b) && B.soft))
         die(S, b.kind === "prinzessin" ? "Totgeknuddelt!" : b.kind === "saege" ? "Zersägt!" : undefined);

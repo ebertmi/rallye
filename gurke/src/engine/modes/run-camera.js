@@ -17,24 +17,24 @@ export function stepRunDoor(S) {
     ) {
       S.door.moving = true;
       S.door.moved++;
-      S.door.tx = h[2];
-      S.door.ty = h[3];
+      S.door.targetX = h[2];
+      S.door.targetY = h[3];
       S.door.hops.shift();
       S.sfx("laugh");
       if ((S.level.door.cp || []).includes(S.door.moved)) {
-        S.checkpoint = { x: Math.round(S.player.x), y: FLOOR, dm: S.door.moved };
+        S.checkpoint = { x: Math.round(S.player.x), y: FLOOR, doorMoves: S.door.moved };
         setTimeout(() => S.sfx("ding"), 400);
         float(S, S.player.x + 8, S.player.y - 14, "Checkpoint!", "#7ef9ff");
       }
     }
   } /* Checkpoint auf dem Rückweg: Tür bleibt nach dem Tod, wo sie war */
   if (S.door && S.door.moving) {
-    const dx = S.door.tx - S.door.x,
-      dy = S.door.ty - S.door.y,
+    const dx = S.door.targetX - S.door.x,
+      dy = S.door.targetY - S.door.y,
       dd = Math.hypot(dx, dy);
     if (dd <= 7) {
-      S.door.x = S.door.tx;
-      S.door.y = S.door.ty;
+      S.door.x = S.door.targetX;
+      S.door.y = S.door.targetY;
       S.door.moving = false;
     } else {
       S.door.x += (dx / dd) * 7;

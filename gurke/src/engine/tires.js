@@ -69,7 +69,7 @@ export function stepTires(S, pb) {
         t.dead = 1;
         if (!S.megaTimer) {
           S.player.vy = -6.5;
-          S.player.bnc = 10;
+          S.player.bounceTimer = 10;
         }
         S.sfx("boing");
         emit(S, t.x, t.y, 10, ["#222", "#555", "#888"], 2, 0.15, 18);

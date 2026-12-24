@@ -30,15 +30,15 @@ export function load(S) {
     h: 24,
     vx: 0,
     vy: 0,
-    ground: true,
-    face: 1,
-    coy: 0,
-    on: null,
-    carry: 0,
-    bnc: 0,
-    sq: 0,
-    run: 0,
-    dj: 1,
+    onGround: true,
+    facing: 1,
+    coyoteTime: 0,
+    standingOn: null,
+    carryVx: 0,
+    bounceTimer: 0,
+    squash: 0,
+    runPhase: 0,
+    doubleJumpReady: 1,
   };
   S.invincibleTimer = 0;
   S.bulletTime = 0;
@@ -231,12 +231,12 @@ export function load(S) {
         ).map((h) => h.slice()),
         moving: false,
         moved: 0,
-        tx: 0,
-        ty: 0,
+        targetX: 0,
+        targetY: 0,
       }
     : null;
-  if (S.door && S.checkpoint && S.checkpoint.dm)
-    for (let k = 0; k < S.checkpoint.dm && S.door.hops.length; k++) {
+  if (S.door && S.checkpoint && S.checkpoint.doorMoves)
+    for (let k = 0; k < S.checkpoint.doorMoves && S.door.hops.length; k++) {
       const h = S.door.hops.shift();
       S.door.x = h[2];
       S.door.y = h[3];
@@ -245,7 +245,7 @@ export function load(S) {
   S.boss = S.level.boss ? makeBoss(S, S.level.boss) : null;
   S.bazooka = null;
   S.rockets = [];
-  if (S.player) S.player.baz = 0;
+  if (S.player) S.player.hasBazooka = 0;
   if (S.ui.arm)
     S.ui.arm(
       S.mode === "fly" ? S.bulletTimeLeft : S.level.tower ? 1 : 0,
@@ -281,12 +281,12 @@ export function load(S) {
       y: trackY(S, x0) ?? FLOOR,
       vx: 2,
       vy: 0,
-      ground: true,
-      ang: 0,
+      onGround: true,
+      angle: 0,
       nitro: 100,
       boost: false,
-      jheld: true,
-      wheel: 0,
+      jumpHeld: true,
+      wheelAngle: 0,
     };
     /* Nitro lädt sich nicht mehr auf: Flaschen kurz vor jeder Lücke und ab und zu dazwischen */
     S.nitroBottles = [];
@@ -347,7 +347,7 @@ export function load(S) {
       h: 26,
       vx: 0,
       vy: 0,
-      face: 1,
+      facing: 1,
       tilt: 0,
     };
   }

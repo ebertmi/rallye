@@ -12,63 +12,65 @@ export function stepRunPlayer(S) {
     dir = ((S.keys.R ? 1 : 0) - (S.keys.L ? 1 : 0)) * flip;
   S.player.vx += (dir * SPD - S.player.vx) * 0.55;
   if (Math.abs(S.player.vx) < 0.05) S.player.vx = 0;
-  if (dir) S.player.face = dir;
+  if (dir) S.player.facing = dir;
   if (S.wind) S.player.vx += S.wind;
-  if (S.player.ground) S.player.coy = 6;
-  else if (S.player.coy > 0) S.player.coy--;
+  if (S.player.onGround) S.player.coyoteTime = 6;
+  else if (S.player.coyoteTime > 0) S.player.coyoteTime--;
   if (
     S.level.gpad &&
     S.gravityDir > 0 &&
-    S.player.ground &&
+    S.player.onGround &&
     S.player.x + S.player.w > S.level.gpad.from + 4 &&
     S.player.x < S.level.gpad.to
   ) {
     S.gravityDir = -1;
-    S.player.ground = false;
+    S.player.onGround = false;
     S.player.vy = -2;
     S.sfx("flip");
     emit(S, S.player.x + 8, S.player.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
   }
   (S.level.rpads || []).forEach(({ from: a, to: b }) => {
-    if (S.gravityDir < 0 && S.player.ground && S.player.x + S.player.w > a + 4 && S.player.x < b) {
+    if (S.gravityDir < 0 && S.player.onGround && S.player.x + S.player.w > a + 4 && S.player.x < b) {
       S.gravityDir = 1;
-      S.player.ground = false;
+      S.player.onGround = false;
       S.player.vy = 2;
       S.sfx("flip");
       emit(S, S.player.x + 8, S.player.y, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
     }
   });
   (S.level.gpads || []).forEach(({ from: a, to: b }) => {
-    if (S.gravityDir > 0 && S.player.ground && S.player.x + S.player.w > a + 4 && S.player.x < b) {
+    if (S.gravityDir > 0 && S.player.onGround && S.player.x + S.player.w > a + 4 && S.player.x < b) {
       S.gravityDir = -1;
-      S.player.ground = false;
+      S.player.onGround = false;
       S.player.vy = -2;
       S.sfx("flip");
       emit(S, S.player.x + 8, S.player.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
     }
   });
-  if (S.keys.J && (S.player.ground || S.player.coy > 0) && !S.player.jl) {
+  if (S.keys.J && (S.player.onGround || S.player.coyoteTime > 0) && !S.player.jumpHeld) {
     S.player.vy = JV * S.gravityDir;
-    S.player.ground = false;
-    S.player.coy = 0;
-    S.player.carry =
-      S.player.on && /** @type {Board} */ (S.player.on).go && S.player.on.x < /** @type {Board} */ (S.player.on).x2
-        ? /** @type {Board} */ (S.player.on).sp
-        : S.player.on && S.tanks.includes(/** @type {Tank} */ (S.player.on))
-          ? /** @type {Tank} */ (S.player.on).dx
+    S.player.onGround = false;
+    S.player.coyoteTime = 0;
+    S.player.carryVx =
+      S.player.standingOn &&
+      /** @type {Board} */ (S.player.standingOn).go &&
+      S.player.standingOn.x < /** @type {Board} */ (S.player.standingOn).x2
+        ? /** @type {Board} */ (S.player.standingOn).sp
+        : S.player.standingOn && S.tanks.includes(/** @type {Tank} */ (S.player.standingOn))
+          ? /** @type {Tank} */ (S.player.standingOn).dx
           : 0;
-    S.player.on = null;
-    S.player.sq = -6;
+    S.player.standingOn = null;
+    S.player.squash = -6;
     S.sfx("jump");
-    S.player.jl = 1;
-    if (S.frame - (S.player.pupsT ?? -9999) > 600 && Math.random() < 0.07) {
-      S.player.pupsT = S.frame;
+    S.player.jumpHeld = 1;
+    if (S.frame - (S.player.fartTimer ?? -9999) > 600 && Math.random() < 0.07) {
+      S.player.fartTimer = S.frame;
       S.sfx("pups"); /* ab und zu ein kleiner Pups beim Springen */
       for (let k = 0; k < 14; k++)
         S.particles.push({
-          x: S.player.x + 8 - S.player.face * 7 + (Math.random() - 0.5) * 6,
+          x: S.player.x + 8 - S.player.facing * 7 + (Math.random() - 0.5) * 6,
           y: (S.gravityDir > 0 ? S.player.y + 21 : S.player.y + 3) + (Math.random() - 0.5) * 4,
-          vx: -S.player.face * (0.2 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.4,
+          vx: -S.player.facing * (0.2 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.4,
           vy: (Math.random() - 0.5) * 0.4 + 0.2 * S.gravityDir,
           g: -0.01 * S.gravityDir,
           life: 50 + Math.random() * 30,
@@ -84,14 +86,15 @@ export function stepRunPlayer(S) {
         "#c8f08a",
       );
     }
-  } else if (S.powers.dj && S.keys.J && !S.player.jl && !S.player.ground && S.player.dj) {
-    S.player.dj = 0;
+  } else if (S.powers.dj && S.keys.J && !S.player.jumpHeld && !S.player.onGround && S.player.doubleJumpReady) {
+    S.player.doubleJumpReady = 0;
     S.player.vy = S.gravityDir * Math.max(-15, Math.min(JV * 0.88, S.player.vy * S.gravityDir + JV * 0.45));
-    /* schnell nach oben (z. B. vom Trampolin): Doppelsprung legt noch etwas drauf statt zu bremsen */ S.player.sq = -6;
-    S.player.bnc = S.player.vy * S.gravityDir < -10 ? 12 : 0;
+    /* schnell nach oben (z. B. vom Trampolin): Doppelsprung legt noch etwas drauf statt zu bremsen */ S.player.squash =
+      -6;
+    S.player.bounceTimer = S.player.vy * S.gravityDir < -10 ? 12 : 0;
     S.sfx("jump");
-    S.player.jl = 1;
-    S.player.spin = 16;
+    S.player.jumpHeld = 1;
+    S.player.spinTimer = 16;
     emit(
       S,
       S.player.x + 8,
@@ -103,24 +106,25 @@ export function stepRunPlayer(S) {
       18,
     );
   }
-  if (S.player.ground) S.player.dj = 1;
-  if (!S.keys.J) S.player.jl = 0;
-  if (S.keys.J && S.player.ground) S.player.jl = 0;
-  if (!S.player.ground && S.player.carry) S.player.x += S.player.carry;
-  if (S.player.bnc) S.player.bnc--;
+  if (S.player.onGround) S.player.doubleJumpReady = 1;
+  if (!S.keys.J) S.player.jumpHeld = 0;
+  if (S.keys.J && S.player.onGround) S.player.jumpHeld = 0;
+  if (!S.player.onGround && S.player.carryVx) S.player.x += S.player.carryVx;
+  if (S.player.bounceTimer) S.player.bounceTimer--;
   else if (!S.keys.J && S.player.vy * S.gravityDir < -3) S.player.vy = -3 * S.gravityDir;
   S.player.vy = Math.max(
     -16,
     Math.min(S.player.vy + S.gravity * S.gravityDir, 10),
   ); /* nach oben bis 16 (Trampolin + Doppelsprung), nach unten höchstens 10 */
-  S.player.glide = S.powers.glide && S.keys.J && !S.player.ground && S.player.vy * S.gravityDir > 1.1 && !S.player.bnc;
-  if (S.player.glide) {
+  S.player.gliding =
+    S.powers.glide && S.keys.J && !S.player.onGround && S.player.vy * S.gravityDir > 1.1 && !S.player.bounceTimer;
+  if (S.player.gliding) {
     S.player.vy = 1.1 * S.gravityDir;
     if (S.frame % 4 === 0)
       S.particles.push({
-        x: S.player.x + 8 - S.player.face * 6,
+        x: S.player.x + 8 - S.player.facing * 6,
         y: S.player.y + (S.gravityDir > 0 ? 4 : 20),
-        vx: -S.player.face * 0.4,
+        vx: -S.player.facing * 0.4,
         vy: -0.3 * S.gravityDir,
         g: 0,
         life: 16,
@@ -130,7 +134,7 @@ export function stepRunPlayer(S) {
       });
   }
   if (S.invincibleTimer > 0) S.invincibleTimer--;
-  if (S.player.spin > 0) S.player.spin--;
+  if (S.player.spinTimer > 0) S.player.spinTimer--;
   if (
     S.megaPickup &&
     !S.megaPickup.got &&
@@ -142,7 +146,7 @@ export function stepRunPlayer(S) {
     S.player.w = 48;
     S.player.h = 72;
     S.player.vy = -4;
-    S.player.ground = false;
+    S.player.onGround = false;
     S.sfx("win");
     shake(S, 6, 20);
     S.flash = 8;
@@ -164,6 +168,6 @@ export function stepRunPlayer(S) {
     emit(S, S.jar.x, S.jar.y, 12, ["#bfefff", "#ffffff"], 2, 0.05, 24);
     if (S.ui.jar) S.ui.jar(1);
   }
-  if (S.player.sq < 0) S.player.sq++;
-  else if (S.player.sq > 0) S.player.sq--;
+  if (S.player.squash < 0) S.player.squash++;
+  else if (S.player.squash > 0) S.player.squash--;
 }

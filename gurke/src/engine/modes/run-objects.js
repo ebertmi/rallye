@@ -16,12 +16,12 @@ export function stepRunObjects(S) {
     w.y = w.cy + w.ay * a;
   });
   S.boards.forEach((b) => {
-    if (!b.go && S.player.on === b && S.player.x + 8 > b.x && S.player.x + 8 < b.x + b.w) b.go = true;
+    if (!b.go && S.player.standingOn === b && S.player.x + 8 > b.x && S.player.x + 8 < b.x + b.w) b.go = true;
     /* erst losfahren, wenn die Gurke richtig draufsteht */ if (b.go && b.x < b.x2) {
       const nx = Math.min(b.x2, b.x + b.sp),
         dx = nx - b.x;
       b.x = nx;
-      if (S.player.on === b) S.player.x += dx;
+      if (S.player.standingOn === b) S.player.x += dx;
     }
   });
   S.tanks.forEach((t) => {
@@ -43,7 +43,7 @@ export function stepRunObjects(S) {
         t.pause = 30;
       }
     }
-    if (S.player.on === t) S.player.x += t.dx;
+    if (S.player.standingOn === t) S.player.x += t.dx;
     if (Math.abs(t.x - S.player.x) < 420 && S.frame % t.every === 0) {
       const hi = ++t.n % 3 === 0,
         mx = t.face < 0 ? t.x - 12 : t.x + t.w + 2;
@@ -73,13 +73,13 @@ export function stepRunObjects(S) {
       dy = ny - m.y;
     m.x = nx;
     m.y = ny;
-    if (S.player.on === m) {
+    if (S.player.standingOn === m) {
       S.player.x += dx;
       S.player.y += dy;
       if (m.crumble && ++m.st > 38) {
         m.gone = 80;
-        S.player.on = null;
-        S.player.ground = false;
+        S.player.standingOn = null;
+        S.player.onGround = false;
         S.sfx("splat");
         emit(S, m.x + m.w / 2, m.y + 6, 12, ["#e8323c", "#ff8a8a"], 2, 0.2, 25);
       }

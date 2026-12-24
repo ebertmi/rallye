@@ -48,7 +48,7 @@ export function stepRunHazards(S) {
         o.dead = 1;
         if (!S.megaTimer) {
           S.player.vy = -6.5;
-          S.player.bnc = 10;
+          S.player.bounceTimer = 10;
         }
         S.sfx("squish");
         splat(S, o.x + 9, ob.y + 10, SPLC[o.kind] || SPLC.zwiebel, false);
@@ -98,11 +98,11 @@ export function stepRunHazards(S) {
     ) {
       S.player.y = t.y - 8 - S.player.h;
       S.player.vy = -13.2;
-      S.player.ground = false;
-      S.player.on = null;
-      S.player.bnc = 18;
-      S.player.dj = 1;
-      S.player.sq = -8;
+      S.player.onGround = false;
+      S.player.standingOn = null;
+      S.player.bounceTimer = 18;
+      S.player.doubleJumpReady = 1;
+      S.player.squash = -8;
       t.sq = 12;
       S.sfx("boing");
       emit(S, t.x, t.y - 6, 8, ["#ff4f9a", "#ffffff", "#7ef9ff"], 1.8, 0.1, 18);

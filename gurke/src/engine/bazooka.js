@@ -33,7 +33,7 @@ export function bossDown(S, b) {
     S.sfx("boom");
     S.sfx("bigsquish");
     splat(S, b.x + b.w / 2, b.y + b.h / 2, SPLC[b.kind] || SPLC.tomate, true);
-    S.player.baz = 0;
+    S.player.hasBazooka = 0;
     S.rockets = [];
     if (S.ui.arm) S.ui.arm(0);
   } else BOSS[b.kind].hitBy(S, b);
@@ -43,7 +43,7 @@ export function bossDown(S, b) {
 export function stepBazooka(S) {
   const b = S.boss;
   if (!b || b.hp <= 0) return;
-  if (b.hp === 1 && !S.bazooka && !S.player.baz && !b.bzGiven) {
+  if (b.hp === 1 && !S.bazooka && !S.player.hasBazooka && !b.bzGiven) {
     b.bzGiven = 1;
     const left = b.x + b.w / 2 > S.viewWidth / 2;
     S.bazooka = { x: left ? 80 : S.viewWidth - 104, y: S.mode === "fly" ? 120 : FLOOR - 16, w: 24, h: 12, t: 0 };
@@ -73,7 +73,7 @@ export function stepBazooka(S) {
       })
     ) {
       S.bazooka = null;
-      S.player.baz = 3;
+      S.player.hasBazooka = 3;
       S.sfx("powerup");
       float(
         S,
@@ -86,11 +86,11 @@ export function stepBazooka(S) {
       if (S.ui.arm) S.ui.arm(3, WIPE(S) ? "🧻" : undefined);
     }
   }
-  if (S.player.baz && S.keys.F && !S.player.fl && !S.dead) {
-    S.player.fl = 1;
-    S.player.baz--;
-    if (S.ui.arm) S.ui.arm(S.player.baz, WIPE(S) ? "🧻" : undefined);
-    const f = S.mode === "fly" ? 1 : S.player.face;
+  if (S.player.hasBazooka && S.keys.F && !S.player.fireLatch && !S.dead) {
+    S.player.fireLatch = 1;
+    S.player.hasBazooka--;
+    if (S.ui.arm) S.ui.arm(S.player.hasBazooka, WIPE(S) ? "🧻" : undefined);
+    const f = S.mode === "fly" ? 1 : S.player.facing;
     S.rockets.push({
       x: S.player.x + (S.mode === "fly" ? 30 : f > 0 ? 18 : -10),
       y: S.player.y + (S.mode === "fly" ? 12 : 9),
@@ -108,7 +108,7 @@ export function stepBazooka(S) {
       S.player.vx -= f * 1.5;
     }
   }
-  if (!S.keys.F) S.player.fl = 0;
+  if (!S.keys.F) S.player.fireLatch = 0;
   S.rockets.forEach((r) => {
     r.t++;
     r.vx = Math.max(-7.5, Math.min(7.5, r.vx + r.f * 0.35));
@@ -134,7 +134,7 @@ export function stepBazooka(S) {
     }
   });
   S.rockets = S.rockets.filter((r) => r.t < 200 && r.x > -30 && r.x < S.viewWidth + 30);
-  if (S.player.baz === 0 && !S.bazooka && !S.rockets.length && b.hp === 1 && b.bzGiven === 1 && !S.dead) {
+  if (S.player.hasBazooka === 0 && !S.bazooka && !S.rockets.length && b.hp === 1 && b.bzGiven === 1 && !S.dead) {
     b.bzGiven = 2;
     b.bzWait = 360;
   }
@@ -143,14 +143,14 @@ export function stepBazooka(S) {
 
 /** @param {Game} S */
 export function drawBazHint(S) {
-  if (!S.player || !S.player.baz || S.dead || (S.boss && S.boss.hp <= 0)) return;
+  if (!S.player || !S.player.hasBazooka || S.dead || (S.boss && S.boss.hp <= 0)) return;
   const t = WIPE(S)
     ? S.isTouch
       ? "🧻 tippen oder aufs Bild tippen = Tuch werfen"
-      : "TUCH WERFEN: Taste F, ↓ oder Klick ins Bild" + "  (" + S.player.baz + "×)"
+      : "TUCH WERFEN: Taste F, ↓ oder Klick ins Bild" + "  (" + S.player.hasBazooka + "×)"
     : S.isTouch
       ? "💥 tippen oder aufs Bild tippen = FEUER"
-      : "FEUER: Taste F, ↓ oder Klick ins Bild" + "  (" + S.player.baz + "×)";
+      : "FEUER: Taste F, ↓ oder Klick ins Bild" + "  (" + S.player.hasBazooka + "×)";
   S.ctx.font = "bold 10px Nunito, sans-serif";
   const w = S.ctx.measureText(t).width + 14;
   S.ctx.globalAlpha = 0.75 + Math.sin(S.frame * 0.2) * 0.25;
@@ -196,8 +196,8 @@ export function drawBazooka(S) {
     if (w) pack(S.bazooka.x + 3, y - 1);
     else tube(S.bazooka.x, y, 1);
   }
-  if (S.player.baz && !S.dead) {
-    const f = S.mode === "fly" ? 1 : S.player.face;
+  if (S.player.hasBazooka && !S.dead) {
+    const f = S.mode === "fly" ? 1 : S.player.facing;
     if (w) pack(S.player.x + (f > 0 ? 12 : -6), S.player.y + 10);
     else
       tube(

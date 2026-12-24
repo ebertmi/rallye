@@ -239,32 +239,32 @@ interface Player {
   h: number;
   vx: number;
   vy: number;
-  face: number;
-  ground?: boolean;
-  coy?: number;
-  on?: Board | Tank | MovingPlatform;
-  carry?: number;
-  bnc?: number;
-  sq?: number;
-  run?: number;
-  dj?: number;
-  jl?: number;
-  spin?: number;
-  clk?: number;
+  facing: number;
+  onGround?: boolean;
+  coyoteTime?: number;
+  standingOn?: Board | Tank | MovingPlatform;
+  carryVx?: number;
+  bounceTimer?: number;
+  squash?: number;
+  runPhase?: number;
+  doubleJumpReady?: number;
+  jumpHeld?: number;
+  spinTimer?: number;
+  climbLocked?: number;
   climb?: boolean;
-  drop?: number;
-  glide?: boolean;
-  fl?: number;
-  fk?: boolean;
-  baz?: number;
-  pupsT?: number;
+  dropTimer?: number;
+  gliding?: boolean;
+  fireLatch?: number;
+  lastFireKey?: boolean;
+  hasBazooka?: number;
+  fartTimer?: number;
   tilt?: number;
   /* Todesanimation */
   dx?: number;
   dy?: number;
-  dvx?: number;
-  dvy?: number;
-  rot?: number;
+  deathVx?: number;
+  deathVy?: number;
+  rotation?: number;
 }
 
 interface Car {
@@ -272,15 +272,15 @@ interface Car {
   y: number;
   vx: number;
   vy: number;
-  ground: boolean;
-  ang: number;
+  onGround: boolean;
+  angle: number;
   nitro: number;
   boost: boolean;
-  jheld: boolean;
-  wheel: number;
-  air?: number;
-  airNit?: number;
-  wasBoost?: boolean;
+  jumpHeld: boolean;
+  wheelAngle: number;
+  airTime?: number;
+  airNitro?: number;
+  wasBoosting?: boolean;
 }
 
 /** Boss: gemeinsame Felder, dazu je Boss-Art eigene (dort optional) */
@@ -414,7 +414,7 @@ interface Checkpoint {
 interface CheckpointState {
   x: number;
   y: number;
-  dm?: number;
+  doorMoves?: number;
 }
 interface Crusher {
   x: number;
@@ -564,8 +564,8 @@ interface Door {
   hops: any[][]; // [Bedingung, Wert, x, y]: gemischte Typen, wird in load.js und run-camera.js unterschiedlich gelesen
   moving: boolean;
   moved: number;
-  tx: number;
-  ty: number;
+  targetX: number;
+  targetY: number;
 }
 /** Einsammelbares (Gurkenglas-Stück, Nitro-Flasche, Mega-Gurke) */
 interface Pickup {

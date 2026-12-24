@@ -16,10 +16,10 @@ export function die(S, why) {
     S.invincibleTimer = 100;
     S.player.y = Math.min(S.player.y, 236);
     S.player.vy = -11.5 * S.gravityDir;
-    S.player.ground = false;
-    S.player.on = null;
-    S.player.bnc = 14;
-    S.player.dj = 1;
+    S.player.onGround = false;
+    S.player.standingOn = null;
+    S.player.bounceTimer = 14;
+    S.player.doubleJumpReady = 1;
     emit(S, S.player.x + 8, S.player.y + 12, 26, ["#bfefff", "#ffffff", "#7ef9ff", "#ffd23f"], 3.2, 0.18, 40);
     shake(S, 3, 8);
     S.flash = 3;
@@ -35,9 +35,9 @@ export function die(S, why) {
     py = S.mode === "car" ? S.car.y - 10 : S.player.y + 12;
   S.player.dx = px;
   S.player.dy = py;
-  S.player.dvx = S.mode === "car" ? -1.5 : -S.player.face * 1.3;
-  S.player.dvy = -6.5;
-  S.player.rot = 0;
+  S.player.deathVx = S.mode === "car" ? -1.5 : -S.player.facing * 1.3;
+  S.player.deathVy = -6.5;
+  S.player.rotation = 0;
   emit(S, px, py, 18, ["#3fae4f", "#7fd66b", "#ffffff", "#ffd23f"], 3, 0.2, 40);
   shake(S, 5, 14);
   S.flash = 6;
@@ -50,10 +50,10 @@ export function die(S, why) {
 /** @param {Game} S */
 export function stepDead(S) {
   S.dead++;
-  S.player.dx += S.player.dvx;
-  S.player.dy += S.player.dvy;
-  S.player.dvy += 0.32;
-  S.player.rot += 0.18;
+  S.player.dx += S.player.deathVx;
+  S.player.dy += S.player.deathVy;
+  S.player.deathVy += 0.32;
+  S.player.rotation += 0.18;
   if (S.dead === 50) S.irisTimer = 1;
   if (S.irisTimer) S.irisTimer++;
   if (S.dead === 66) {

@@ -44,7 +44,7 @@ export function stepFly(S) {
   } else if (S.player.y + 24 > (S.level.sea || 216)) die(S, "Platsch!"); /* Boss besiegt: Boden wird fest */
   if (S.bulletTime > 0) S.bulletTime--;
   if (S.bulletTimeCooldown > 0) S.bulletTimeCooldown--;
-  if (S.keys.F && !S.player.fk && !S.player.baz && !S.bulletTime && S.bulletTimeLeft > 0) {
+  if (S.keys.F && !S.player.lastFireKey && !S.player.hasBazooka && !S.bulletTime && S.bulletTimeLeft > 0) {
     S.bulletTimeLeft--;
     S.bulletTime = 90;
     S.bulletTimeCooldown = 60;
@@ -52,7 +52,7 @@ export function stepFly(S) {
     float(S, S.player.x + 17, S.player.y - 8, "ZEITLUPE! (" + S.bulletTimeLeft + " übrig)", "#7ef9ff", true);
     if (S.ui.arm) S.ui.arm(S.bulletTimeLeft, "⏳");
   } /* von Hand: F, ↓ oder ⏳-Knopf */
-  S.player.fk = S.keys.F;
+  S.player.lastFireKey = S.keys.F;
   const tf = (S.bulletTime > 0 ? 0.35 : 1) * (S.level.boss ? 1 : 0.8); /* Teppich-Level: Vögel 20 % langsamer */
   if (
     !S.bulletTime &&

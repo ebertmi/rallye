@@ -139,7 +139,7 @@ $("gPause").addEventListener("click", (e) => {
 }
 $("cv").addEventListener("pointerdown", () => {
   if (G && G.paused) return setPause(false);
-  if (G && G.debug.player && (G.debug.player.baz || (cur && cur.mode === "fly"))) {
+  if (G && G.debug.player && (G.debug.player.hasBazooka || (cur && cur.mode === "fly"))) {
     keys.F = true;
     setTimeout(() => {
       keys.F = false;
