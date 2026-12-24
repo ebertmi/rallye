@@ -1,6 +1,7 @@
 // Spiel: Tastatur, Touch, Pause, Level starten, beenden und gewinnen
 import { sound } from "../audio/index.ts";
 import { runLevel } from "../engine/index.ts";
+import { whenPhaserReady } from "../phaser/host.ts";
 import { auraFor } from "../levels/meta.ts";
 import { byId } from "./dom.ts";
 import { saveData, save, levelByN, done, total, wornCape, formatSigned } from "./progress.ts";
@@ -193,6 +194,10 @@ addEventListener("blur", () => {
 let currentGame: GameApi | null = null,
   currentLevel = null;
 export function play(n) {
+  whenPhaserReady(() => startLevel(n));
+}
+
+function startLevel(n) {
   const L = levelByN(n);
   currentLevel = L;
   hero.stop();

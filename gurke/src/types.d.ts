@@ -784,6 +784,8 @@ interface Box {
 interface Game {
   /** Bildteile, die Phaser-Ansichten zeigen (src/phaser/views); die Leinwand-Schicht lässt sie aus */
   nativeViews: Set<string>;
+  /** zählt loadLevel-Aufrufe (Start, Wiederbeleben, Checkpoint): Ansichten bauen sich danach neu auf */
+  loadCount: number;
   /** Wackel-Versatz des aktuellen Bildes (aus draw), für die Phaser-Ansichten */
   shakeX: number;
   shakeY: number;

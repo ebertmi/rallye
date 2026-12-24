@@ -49,6 +49,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
 ];
 
 let openViews: View[] = [];
+let openedLoad = -1; /* game.loadCount beim letzten Aufbau */
 
 /* Namen aller Level-Inhalte, die keine Ansicht abdeckt (nach loadLevel auszuwerten). Leer = Level ganz in Phaser. */
 export function nativeViewGaps(game: Game): string[] {
@@ -87,6 +88,7 @@ export function usesNativeViews(game: Game): boolean {
 /* Legt die Ansichten für ein Level an und trägt sie in game.nativeViews ein. */
 export function openLevelViews(scene: Phaser.Scene, game: Game) {
   closeLevelViews();
+  openedLoad = game.loadCount;
   game.nativeViews = new Set();
   if ((window as any).__logViews) console.log("views", game.level.id, JSON.stringify(nativeViewGaps(game)));
   setLayerOnTop(usesNativeViews(game)); /* HUD-Schicht über den Ansichten, sonst wie bisher darunter */
@@ -100,6 +102,8 @@ export function openLevelViews(scene: Phaser.Scene, game: Game) {
 }
 
 export function syncLevelViews(game: Game) {
+  /* loadLevel lief erneut (Wiederbeleben, Checkpoint): die Ansichten halten noch die alten Listen und Objekte */
+  if (game.nativeViews.size && game.loadCount !== openedLoad) openLevelViews(getLevelScene(), game);
   /* Kamera: Welt-Objekte stehen bei (x * dpr, y * dpr); Scroll wie in der Leinwand-Schicht (gerundet, mit Wackeln) */
   const scene = getLevelScene();
   if (scene)

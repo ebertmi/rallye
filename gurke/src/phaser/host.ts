@@ -11,6 +11,7 @@ let levelScene: LevelScene | null = null;
 let layerTexture: Phaser.Textures.CanvasTexture | null = null;
 let layerImage: Phaser.GameObjects.Image | null = null;
 let frameCallback: FrameCallback | null = null;
+let bootDone: Promise<void> | null = null;
 
 class LevelScene extends Phaser.Scene {
   constructor() {
@@ -34,7 +35,7 @@ function rendererType(): number {
 
 /* Startet Phaser auf dem Canvas; erfüllt sich, sobald die Szene bereit ist (auch ohne laufende Schleife). */
 export function bootPhaser(canvas: HTMLCanvasElement): Promise<void> {
-  return new Promise((resolve) => {
+  bootDone = new Promise((resolve) => {
     phaserGame = new Phaser.Game({
       type: rendererType(),
       canvas,
@@ -56,6 +57,13 @@ export function bootPhaser(canvas: HTMLCanvasElement): Promise<void> {
       },
     });
   });
+  return bootDone;
+}
+
+/* Ruft fn sofort, wenn Phaser bereit ist, sonst nach dem Start (Level-Kacheln sind schon vorher antippbar). */
+export function whenPhaserReady(fn: () => void) {
+  if (levelScene) fn();
+  else if (bootDone) bootDone.then(fn);
 }
 
 /* Leinwand-Schicht in Gerätepixeln anlegen bzw. anpassen; liefert den 2D-Kontext für den Zeichencode. */
@@ -63,7 +71,13 @@ export function sizeLayer(width: number, height: number): CanvasRenderingContext
   return withPhaserRandom(() => {
     phaserGame.scale.resize(width, height);
     if (!layerTexture) {
-      layerTexture = phaserGame.textures.createCanvas("layer", width, height);
+      /* eigener Canvas: Phasers createCanvas fordert willReadFrequently an, das hält den Canvas auf der CPU.
+         Der zuerst angelegte Kontext gilt; die CanvasTexture übernimmt ihn. */
+      const canvas = document.createElement("canvas");
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext("2d");
+      layerTexture = phaserGame.textures.addCanvas("layer", canvas);
       layerImage = levelScene.add.image(0, 0, "layer").setOrigin(0, 0).setScrollFactor(0);
     } else layerTexture.setSize(width, height);
     layerImage.setSize(width, height);

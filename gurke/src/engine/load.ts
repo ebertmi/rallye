@@ -7,6 +7,7 @@ import { makeBoss } from "./boss/common.ts";
 
 /* ---------- Laden / Neustart ---------- */
 export function loadLevel(game: Game) {
+  game.loadCount = (game.loadCount || 0) + 1; /* neue Listen und Objekte: Phaser-Ansichten neu aufbauen */
   game.frame = 0;
   game.gravity = game.level.g || 0.5;
   game.gravityDir = 1;
