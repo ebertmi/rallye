@@ -97,6 +97,16 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Nicht anfassen: Logik (`src/engine/modes`), `flameState`, `flameBox`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
 
 - [ ] **T7: Trampoline, bröckelnde Plattformen, Reifen**
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/trampolines.ts`, `src/phaser/views/tires.ts`; geändert `src/phaser/views/platforms.ts`, `src/phaser/views/index.ts`, `src/engine/draw/world.ts` (`drawTramps`), `src/engine/draw/things.ts` (Plattform-Schleife), `src/engine/tires.ts` (`drawTires`), Bilder der freigeschalteten Level
+  - Schritte:
+    1. Trampoline (`game.trampolines`, Ansicht `trampolines`, Tiefe −7.44): ein `Graphics` pro Bild (`/* bewusst pro Frame */`), Formeln aus `drawTramps` (Stauchung `q` aus `t.squash`, Farbwechsel `frame % 20 < 10`). `drawTramps` beginnt mit `if (game.nativeViews.has("trampolines")) return;`.
+    2. Bröckelnde Plattformen (`movingPlatforms` mit `crumbles`): die vorhandene Ansicht `platforms` (Tiefe −7.6) erweitern. Bisher zeigt sie nur nicht bröckelnde; jetzt zusätzlich ein `Graphics` pro Bild für bröckelnde: Ellipse mit Stauchung `sq`, Glanz, grüner Stiel, Augen, und bei `goneTimer > 60` die 6 Bruchstücke – Formeln aus der Plattform-Schleife in `drawThings`. Dort die Abfrage auf `if (game.nativeViews.has("platforms")) return;` vereinfachen (die Ansicht zeigt jetzt alle). Achtung Reihenfolge: in der Schicht liegen bröckelnde und nicht bröckelnde in Listenreihenfolge übereinander; gleiche Tiefe −7.6 für beide reicht (überlappen nicht).
+    3. Reifen (`game.tires`, Ansicht `tires`, Tiefe −6.9): je Reifen ein Bild aus einer Textur (Malcode nach `translate/rotate` aus `drawTires` als Funktion `paintTire(ctx)` in `src/engine/tires.ts` herausziehen, Schicht und Ansicht nutzen sie), Ursprung Mitte, `setRotation(t.rotation)`, Position `t.x/t.y`. Warnhinweis (`t.warnTimer > 0`): roter Kreis r 8 mit Deckkraft `0.35 + 0.45 * (frame % 8 < 4)` als `Graphics` pro Bild und „!“ als Textur (Vorbild: Warnhinweis in `src/phaser/views/projectiles.ts`), Position am Bildrand wie im Malcode (`cameraX + viewWidth - 10` bzw. `cameraX + 10`). Reifen sind pro Level dynamisch (entstehen und verschwinden): Bilder-Pool wie in `projectiles.ts`. `drawTires` beginnt mit `if (game.nativeViews.has("tires")) return;`.
+    4. Lücken `trampolines`, `crumbleMovingPlatforms`, `tires` (beide Stellen: Liste und `level.tires`) entfernen.
+  - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 5-3 und 8-2 leer (7-1 bleibt wegen `mode`); `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen.
+  - Nicht anfassen: Logik (`src/engine/modes`, Reifen-Logik in `tires.ts` außer `drawTires`/`paintTire`), `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [ ] **T8: Verfolger** (`chase`)
 - [ ] **T9–T15: Bosse** je einer: panzer, lebkuchen, tomate, saege, kraehe, mixer, prinzessin (mit Geschossen und Gesichtern)
 - [ ] **T16: Modus Auto** (Strecke, Nitro, Hindernisse, Auto)
