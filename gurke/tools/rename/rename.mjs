@@ -101,7 +101,9 @@ if (typeName) {
   for (const [oldName, newName] of Object.entries(map)) {
     const member = iface.members.find((m) => m.name && m.name.getText(src) === oldName);
     if (!member) {
-      console.error(`Feld ${typeName}.${oldName} fehlt im Interface`);
+      /* schon umbenannt (z. B. Nachtrag in names.json): überspringen */
+      if (iface.members.some((m) => m.name && m.name.getText(src) === newName)) continue;
+      console.error(`Feld ${typeName}.${oldName} fehlt im Interface (auch ${newName} nicht)`);
       process.exit(1);
     }
     const c = renameAt(TYPES_FILE, member.name.getStart(src), newName, `${typeName}.${oldName}`);

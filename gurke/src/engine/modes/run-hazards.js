@@ -43,7 +43,7 @@ export function stepRunHazards(game) {
   game.foes.forEach((o) => {
     if (o.dead) return;
     /** @type {Box} */
-    const ob = { x: o.x, y: o.kind === "biene" ? o.yy : o.y - o.h, w: o.w, h: o.h };
+    const ob = { x: o.x, y: o.kind === "biene" ? o.hoverY : o.y - o.h, w: o.w, h: o.h };
     if (overlaps(pb, ob)) {
       if (
         game.megaTimer > 0 ||

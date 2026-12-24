@@ -70,6 +70,11 @@ function frame(game, t) {
   draw(game);
 }
 
+/**
+ * @param {HTMLCanvasElement} cv
+ * @param {Level} level
+ * @param {GameUi} ui
+ */
 export function runLevel(cv, level, ui) {
   /** @type {Game} */
   const game = /** @type {Game} */ (

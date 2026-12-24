@@ -320,6 +320,9 @@
       "b": "platform",
       "mp": "oneWay",
       "tank": "isTank"
+    },
+    "Powers": {
+      "dj": "doubleJump"
     }
   },
   "fieldTypes": {

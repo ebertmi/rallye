@@ -209,7 +209,7 @@ export function play(n) {
   document.body.classList.add("playing");
   byId("gName").textContent = `${L.id} ${L.name}`;
   setHud(0);
-  const pw = { dj: done(4), glide: wornCape() > 0 };
+  const pw = /** @type {Powers} */ ({ doubleJump: done(4), glide: wornCape() > 0 });
   byId("gKeys").textContent =
     L.mode === "fly"
       ? "↑ oder Leertaste steigen · ← → vor/zurück · F oder ↓ Zeitlupe (" +
@@ -218,7 +218,7 @@ export function play(n) {
       : L.mode === "car"
         ? "→ Gas · ← Bremse · ↑ springen, in der Luft halten = Nitro (Flaschen einsammeln) · P Pause · Esc zur Übersicht"
         : "← → laufen · ↑ oder Leertaste springen" +
-          (pw.dj ? " · in der Luft nochmal ↑ = Salto" : "") +
+          (pw.doubleJump ? " · in der Luft nochmal ↑ = Salto" : "") +
           (pw.glide ? " · ↑ halten beim Fallen = Gleiten" : "") +
           (L.boss ? (L.boss.kind === "prinzessin" ? " · F = Abschminktuch werfen" : " · F = Bazooka") : "") +
           (L.tower ? " · ↓ = durch die Plattform fallen" : "") +
@@ -226,11 +226,11 @@ export function play(n) {
   keys.L = keys.R = keys.J = keys.F = false;
   if (currentGame) currentGame.stop();
   sound.music(...songFor(L));
-  currentGame = runLevel(byId("cv"), L, {
+  currentGame = runLevel(/** @type {HTMLCanvasElement} */ (byId("cv")), L, {
     keys,
     sfx: sound.sfx,
     cape: wornCape(),
-    powers: { dj: done(4), glide: wornCape() > 0, jar: true },
+    powers: { doubleJump: done(4), glide: wornCape() > 0, jar: true },
     arm: (n, icon) => {
       const b = document.querySelector(".dpad .df");
       /** @type {any} */ (b).hidden = !n;
@@ -245,7 +245,7 @@ export function play(n) {
               ? "Zeitlupe"
               : "Bazooka feuern",
       );
-      byId("bzN").textContent = n && icon !== "⤓" ? n : "";
+      byId("bzN").textContent = /** @type {any} */ (n && icon !== "⤓" ? n : ""); /* Zahl wird als Text gesetzt */
       if (!n) {
         keys.F = false;
         b.classList.remove("on");

@@ -158,7 +158,7 @@ export function stepRunObjects(game) {
       o.x = o.toX - o.w;
       o.dir = -1;
     }
-    if (o.kind === "biene") o.yy = o.y - 40 + Math.sin(game.frame * 0.06 + o.phase) * 26;
+    if (o.kind === "biene") o.hoverY = o.y - 40 + Math.sin(game.frame * 0.06 + o.phase) * 26;
   });
   game.trees.forEach((tr) =>
     tr.apples.forEach((a) => {

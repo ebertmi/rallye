@@ -87,7 +87,7 @@ export function stepRunPlayer(game) {
       );
     }
   } else if (
-    game.powers.dj &&
+    game.powers.doubleJump &&
     game.keys.J &&
     !game.player.jumpHeld &&
     !game.player.onGround &&

@@ -13,7 +13,8 @@
     "format:check": "prettier --check .",
     "rename": "node tools/rename/rename.mjs",
     "rename:verify": "node tools/rename/verify-golden.mjs",
-    "rename:untyped": "node tools/rename/untyped.mjs"
+    "rename:untyped": "node tools/rename/untyped.mjs",
+    "names:check": "node tools/rename/check-names.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",

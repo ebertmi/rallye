@@ -206,7 +206,7 @@ export function drawThings(game) {
   game.throwers.forEach((t) => drawWilli(game, t.x, t.y, t.armTimer, 1));
   game.foes.forEach((o) => {
     if (o.dead > 20) return;
-    const y = o.kind === "biene" ? o.yy : o.y - o.h;
+    const y = o.kind === "biene" ? o.hoverY : o.y - o.h;
     drawFoe(game, o, y);
   });
   (game.level.rspikes || []).forEach(({ from: a, to: b }) => {

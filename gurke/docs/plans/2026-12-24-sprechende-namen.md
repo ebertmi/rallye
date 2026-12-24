@@ -79,13 +79,14 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: global grün; `grep -rnwE "S|BS|VW|SPD|JV|AU" src --include=*.js` zeigt nur Treffer in Strings/Daten.
 
   - Notiz: sonnet ohne Probleme. Orchestrator entfernte 15 verirrte `/** @param {Game} S */`-Zeilen vor `spawnProjectile(...)`-Aufrufen (Rest des Annotations-Skripts aus T3a). Echter Browserlauf (Titel, 4 Level, Pause, Abschluss) ohne Fehler.
-- [ ] **T10: Regeln prüfbar machen, Doku**
+- [x] **T10: Regeln prüfbar machen, Doku**
   - Modell: sonnet
   - Dateien: neu `gurke/tools/rename/check-names.mjs`, `package.json` (Skript `names:check`), `gurke/README.md` (Abschnitt 3 und Namensregeln), `gurke/CLAUDE.md`, `gurke/docs/WORKFLOW.md` (Prüfbefehl ergänzen)
   - Vorab (vom Orchestrator ergänzt, Felder fehlten in der Tabelle): `npm run rename -- --type Foe`, `--type Solid` und `--type Boss` (`Boss.ty` → `targetY`, `Foe.yy` → `hoverY`, `Solid.f/b/mp/tank` → `floor/platform/oneWay/isTank`), danach `npm run typecheck`, `npm run test:update`, `npm run rename:verify -- --types Foe,Solid,Boss` (33/33), `npm test`.
   - Schritte: `check-names.mjs` liest `src/types.d.ts` und meldet jedes Feld unter 3 Zeichen, das nicht in `keepShort.fields` steht (ausgenommen Interfaces `Level*` = Level-Datenformat, bleibt laut Spec, und `Keys`), jedes `any` ohne Kommentar in derselben Zeile, und jede exportierte Funktion/Konstante in GROSSBUCHSTABEN außer echten Konstantentabellen (keine übrig nach T9). README Abschnitt 3: Zustand `game` und wichtigste Felder; Namensregeln (englisch, camelCase, erlaubte Kürzel, Typen in `src/types.d.ts`). `CLAUDE.md`: Regel „neue Felder zuerst in `src/types.d.ts`, sprechende englische Namen“.
   - Prüfung: `npm run names:check` ohne Befund; global grün.
 
+  - Notiz: 1. Anlauf stoppte, weil `rename.mjs` bei teilweise umbenannten Typen abbrach (jetzt: schon umbenannte Felder überspringen). `names:check` fand `powers.dj`: Orchestrator legte Interface `Powers` an, benannte zu `doubleJump` um; das `ui`-Literal in `app/game.js` hatte keinen Kontexttyp (Golden schlug an, 42/66), daher `runLevel` typisiert und `untyped.mjs` prüft nun auch Literale in `src/app/` mit Kontexttyp aus `types.d.ts`.
 - [ ] **T11: Abnahme (Orchestrator)**
   - Modell: opus
   - Schritte: alle Prüfungen; `git diff <Stand vor T4> -- gurke/test/golden/screens` leer; `/code-review high`; danach weiter mit T25 des Umbau-Plans (Handtest durch Michael, erst nach Zustimmung `npm run bump` → 1.78 und Merge).

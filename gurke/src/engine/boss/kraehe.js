@@ -7,7 +7,7 @@ import { bossSay, spawnProjectile, blink, deadFx } from "./common.js";
 /** @type {BossType} */
 export const kraehe = {
   name: "RIESEN-KRÄHE",
-  init: (game, o) => ({ x: 280, y: 50, w: 48, h: 30, mode: "circle", timer: 200, angle: 0, targetX: 0, ty: 0 }),
+  init: (game, o) => ({ x: 280, y: 50, w: 48, h: 30, mode: "circle", timer: 200, angle: 0, targetX: 0, targetY: 0 }),
   /** @param {Game} game */
   update(game, boss) {
     const fast = boss.maxHp - boss.hp;

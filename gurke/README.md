@@ -40,20 +40,20 @@ gurke/
 ├── src/
 │   ├── main.js         Einstieg: Knöpfe, Titelbildschirm, URL-Parameter, Test-Schnittstelle (play, levelByN, keys)
 │   ├── version.js      VERSION (wird von npm run bump gepflegt)
+│   ├── types.d.ts      globale Typen (Interfaces Game, Player, Boss …) für JSDoc, kein Import nötig
 │   ├── app/            UI-Schicht
 │   │   ├── art.js        Cape-Vorschau, Gurke, Prinzessin, Titel- und Endszene, Konfetti
-│   │   ├── dom.js        $(id) für den DOM-Zugriff
+│   │   ├── dom.js        byId(id) für den DOM-Zugriff
 │   │   ├── game.js       Tastatur, Touch, Pause, Level starten/beenden/gewinnen, songFor
 │   │   ├── progress.js   Speicherstand, Freischaltung, Capes
 │   │   └── screens.js    Titel, Levelübersicht, Ergebnis, Abspann, Ton-Knopf
 │   ├── audio/
-│   │   ├── index.js      AU: WebAudio-Kontext, Busse, Musik-Abspielen und -Caching, Stummschalten
-│   │   └── sfx.js        SFX: alle Soundeffekte
+│   │   ├── index.js      sound: WebAudio-Kontext, Busse, Musik-Abspielen und -Caching, Stummschalten
+│   │   └── sfx.js        soundEffects: alle Soundeffekte
 │   ├── engine/
-│   │   ├── index.js      runLevel: legt den Zustand S an, Spielschleife, Ansicht (fitView), Rückgabe G
-│   │   ├── types.js      Typ State (Zustand eines laufenden Levels)
+│   │   ├── index.js      runLevel: legt den Zustand `game` an, Spielschleife, Ansicht (fitView), Rückgabe `GameApi`
 │   │   ├── constants.js  Bildhöhe, Boden, Physik, Todeswörter, Farben
-│   │   ├── themes.js     THEMES: Farben und Deko je Welt
+│   │   ├── themes.js     themes: Farben und Deko je Welt
 │   │   ├── load.js       Laden und Neustart: Level-Daten → Laufzeit-Listen, Einmachglas
 │   │   ├── death.js      Tod und Level-Ende (Sterbe- und Sieg-Animation)
 │   │   ├── fx.js         Partikel, Schwebetexte, Wackeln, Splatter
@@ -66,7 +66,7 @@ gurke/
 │   │   │   ├── car.js       Auto
 │   │   │   └── fly.js       Teppich
 │   │   ├── boss/         je Boss eine Datei
-│   │   │   ├── index.js     BOSS: Register nach Art
+│   │   │   ├── index.js     bossTypes: Register nach Art
 │   │   │   ├── common.js    makeBoss, Sprechblasen, Geschosse, Treffer, Todeseffekte
 │   │   │   ├── wurst.js, panzer.js, lebkuchen.js, tomate.js, saege.js, kraehe.js, mixer.js
 │   │   │   └── prinzessin.js, prinzessin-attacks.js   Endboss und seine Angriffsfolgen
@@ -98,54 +98,55 @@ gurke/
 | `npm run bump` | Version +0,01 in `src/version.js` und Import-Map |
 | `npm run importmap` | Import-Map neu erzeugen, nach neuen oder umbenannten Dateien unter `src/` |
 | `npm run importmap:check` | prüft, ob die Import-Map aktuell ist |
+| `npm run names:check` | prüft die Namensregeln (siehe 3.7) |
 
 ## 3. Architektur
 
 ### 3.1 Datenfluss
 
 ```
-app/game.js  play(n) ──► runLevel(canvas, L, ui)  ──► Objekt G (stop, pause, debug …)
+app/game.js  play(n) ──► runLevel(canvas, level, ui)  ──► Objekt GameApi (stop, pause, debug …)
            ▲                      │
            │  ui.won(deaths, pk)  │  ui.died(d), ui.tip(text), ui.arm(n, icon), ui.jar(n)
            └──────────────────────┘
 ```
 
-- `app/game.js` ruft `runLevel` (`src/engine/index.js`) mit dem Level-Objekt `L` und einem `ui`-Objekt auf:
+- `app/game.js` ruft `runLevel` (`src/engine/index.js`) mit dem Level-Objekt `level` und einem `ui`-Objekt auf:
   - `keys`: gemeinsames Objekt `{L, R, J, F}`, das Tastatur und Touch füllen.
-  - `sfx`: entspricht `AU.sfx`.
+  - `sfx`: entspricht `sound.sfx`.
   - `cape`: getragenes Cape (0 = keins).
   - `powers`: `{dj, glide, jar}`.
   - Callbacks: `tip`, `died`, `won`, `arm` (Sonderknopf 💥/⏳/⤓/🧻 mit Zähler), `jar`.
-- `runLevel` legt das **Zustandsobjekt `S`** an (Typ `State` in `src/engine/types.js`). Alle Engine-Funktionen bekommen `S` als ersten Parameter. Nur-lesende Werte werden am Funktionsanfang entnommen (`const { cx, L } = S;`), alles Veränderliche geht immer über `S.x`. Zurück kommt `G` mit `stop()`, Pause-Steuerung und `debug`, einem Getter-Objekt für Tests, siehe Abschnitt 7.
+- `runLevel` legt das **Zustandsobjekt `game`** an (Typ `Game` in `src/types.d.ts`, siehe 3.7). Alle Engine-Funktionen bekommen `game` als ersten Parameter. Nur-lesende Werte werden am Funktionsanfang entnommen (`const { ctx, level } = game;`), alles Veränderliche geht immer über `game.feld`. Zurück kommt `GameApi` (`game.api`) mit `stop()`, Pause-Steuerung und `debug`, einem Getter-Objekt für Tests, siehe Abschnitt 7.
 - Konstanten in `src/engine/constants.js`:
-  - `VH = 240`, `FLOOR = 200` (Boden-y), `EASE = .9` (globaler Leichtigkeitsfaktor für Intervalle).
-  - `S.VW` ist die Bildbreite (400–680), die `fitView()` aus dem Seitenverhältnis setzt.
-  - `THEMES[]` (`src/engine/themes.js`): Himmel, Boden- und Kantenfarbe, Hintergrund-Deko je Welt; Index 8 = Bonus.
+  - `viewHeight = 240`, `floorY = 200` (Boden-y), `ease = .9` (globaler Leichtigkeitsfaktor für Intervalle).
+  - `game.viewWidth` ist die Bildbreite (400–680), die `fitView()` aus dem Seitenverhältnis setzt.
+  - `themes[]` (`src/engine/themes.js`): Himmel, Boden- und Kantenfarbe, Hintergrund-Deko je Welt; Index 8 = Bonus.
 
 ### 3.2 Spielschleife
 
 - Feste Schrittweite mit 60 Schritten pro Sekunde (`loop()` sammelt die Zeit, ruft `step()` und danach einmal `draw()`).
-- `step()`: Partikel weiterschieben, dann je nach Zustand `stepDead()` (Sterbeanimation, danach `load()` am Checkpoint), `stepFin()` (Tür und Iris) oder je nach `MODE` `stepRun()` (`modes/run.js`, aufgeteilt in `run-*.js`), `stepCar()` oder `stepFly()`.
-- `load(S)` (`src/engine/load.js`) baut alle Laufzeit-Listen aus dem Level-Objekt neu auf, auch nach jedem Tod: `F` Boden, `SP` Stacheln, `CR` Stampfer, `SW` Sägen, `MP` Plattformen, `FO` Gegner, `TRS` Bäume, `DR` Abwürfe, `TH` Werfer, `TK` Panzer, `BI` Vögel, `TW` Türme, `NB` Nitroflaschen, `D` Tür, `BS` Boss, `PR` Geschosse, `TY` Reifen …
-- Checkpoint: `cpt = {x, y, dm}`. `dm` ist die Zahl der Tür-Sprünge, die nach einem Tod direkt wieder angewendet werden.
-- Kamera: `cam` (x) mit `clampCam`. `camY` gibt es nur im Turm (5-3).
+- `step()`: Partikel weiterschieben, dann je nach Zustand `stepDead()` (Sterbeanimation, danach `loadLevel()` am Checkpoint), `stepFin()` (Tür und Iris) oder je nach `mode` `stepRun()` (`modes/run.js`, aufgeteilt in `run-*.js`), `stepCar()` oder `stepFly()`.
+- `loadLevel(game)` (`src/engine/load.js`) baut alle Laufzeit-Listen aus dem Level-Objekt neu auf, auch nach jedem Tod: `floors` Boden, `spikes` Stacheln, `crushers` Stampfer, `saws` Sägen, `movingPlatforms` Plattformen, `foes` Gegner, `trees` Bäume, `droppers` Abwürfe, `throwers` Werfer, `tanks` Panzer, `birds` Vögel, `towers` Türme, `nitroBottles` Nitroflaschen, `door` Tür, `boss` Boss, `projectiles` Geschosse, `tires` Reifen …
+- Checkpoint: `checkpoint = {x, y, doorMoves}`. `doorMoves` ist die Zahl der Tür-Sprünge, die nach einem Tod direkt wieder angewendet werden.
+- Kamera: `cameraX` mit `clampCam`. `cameraY` gibt es nur im Turm (5-3).
 - Zeichnen: `draw()` → Hintergrund (`draw/background.js`, Parallax-Deko des Themes) → Boden/Track → Dinge → Gegner/Boss → Geschosse → Spieler → Partikel/FX → HUD (`progBar`, Boss-Leiste, Power-HUD) → Iris/Pause.
 - **Pixelstabilität:** Hintergrund-Ebenen und Muster werden auf Gerätepixel gerundet, und Muster hängen an der Welt-Position, nicht an der Bildschirmposition. Sonst flackern Fenster und Fliesen (alter Bug in 3-1 und 8-2).
 
-### 3.3 Spielarten (`L.mode`)
+### 3.3 Spielarten (`level.mode`)
 
-- **`run`** (Standard): Jump'n'Run. Spieler `P` ist 16×24 groß, Sprungkraft `JV = -8.2`, Tempo `SPD = 2.4`. Dazu kommen Coyote-Time, Doppelsprung, Gleiten und Schwerkraftwechsel über `gs`.
-- **`car`**: Auto `C` auf einem Track aus Polylinien. Pfeil rechts gibt Gas, links bremst, Sprungtaste springt, in der Luft gehalten gibt sie Nitro. Nitro lädt sich nicht selbst auf, es gibt Flaschen (`NB`, automatisch platziert). Ziel ist `L.finish`.
-- **`fly`**: fliegender Teppich mit automatischem Scrollen (`L.scroll`). Sprungtaste steigt. Unten ist Wasser (`L.sea`, Standard 216), Berührung bedeutet Tod („Platsch!“). Nach einem Boss-Sieg wird das Wasser zu festem Boden.
+- **`run`** (Standard): Jump'n'Run. Spieler `player` ist 16×24 groß, Sprungkraft `jumpVelocity = -8.2`, Tempo `runSpeed = 2.4`. Dazu kommen Coyote-Time, Doppelsprung, Gleiten und Schwerkraftwechsel über `gravityDir`.
+- **`car`**: Auto `car` auf einem Track aus Polylinien. Pfeil rechts gibt Gas, links bremst, Sprungtaste springt, in der Luft gehalten gibt sie Nitro. Nitro lädt sich nicht selbst auf, es gibt Flaschen (`nitroBottles`, automatisch platziert). Ziel ist `level.finish`.
+- **`fly`**: fliegender Teppich mit automatischem Scrollen (`level.scroll`). Sprungtaste steigt. Unten ist Wasser (`level.sea`, Standard 216), Berührung bedeutet Tod („Platsch!“). Nach einem Boss-Sieg wird das Wasser zu festem Boden.
 
 ### 3.4 Bosse
 
-Jeder Boss hat eine Datei in `src/engine/boss/`; `boss/index.js` sammelt sie in `BOSS`, als `kind: {name, init(o), upd(b), weak(b), bouncy, hitBy(b), draw}`. `makeBoss` mischt Grundwerte (`hp`, `max`, `inv`, `dead` …) mit `init`.
+Jeder Boss hat eine Datei in `src/engine/boss/`; `boss/index.js` sammelt sie in `bossTypes`, als `kind: {name, init(o), update(boss), weak(boss), bouncy, hitBy(boss), draw}`. `makeBoss` mischt Grundwerte (`hp`, `maxHp`, `invincibleTimer`, `dead` …) mit `init`.
 
-- Treffer gibt es durch einen Sprung auf den Boss, wenn `weak(b)` wahr ist, oder durch die Bazooka/Tücher (`bossDown`).
-- `stepBossCommon` macht Kollision, Unverwundbarkeit, Sprechblasen (`say`) und das K.O.
+- Treffer gibt es durch einen Sprung auf den Boss, wenn `weak(boss)` wahr ist, oder durch die Bazooka/Tücher (`bossDown`).
+- `stepBossCommon` macht Kollision, Unverwundbarkeit, Sprechblasen (`bossSay`) und das K.O.
 - Das K.O. ist eine völlig übertriebene Animation: Schockwellen, Feuerwerk, Konfetti, „K.O.!“-Schrift, Dauer etwa 3,7 s.
-- Geschosse: `proj({...})` mit `kind`, Größe, `vx/vy/g`, `gnd` („die“, „none“, „roll“ …), `warn`, `life`, `boom` (Bumerang). Gezielte Würfe gehen über `aimed()` und `lob()`.
+- Geschosse: `spawnProjectile({...})` mit `kind`, Größe, `vx/vy/gravity`, `groundMode` („die“, „none“, „roll“ …), `warnTimer`, `life`, `explodes` (Bumerang). Gezielte Würfe gehen über `aimed()` und `lob()`.
 
 | Level | `kind` | Name | Leben |
 |---|---|---|---|
@@ -164,8 +165,8 @@ Jeder Boss hat eine Datei in `src/engine/boss/`; `boss/index.js` sammelt sie in 
 
 ### 3.5 Audio
 
-- **SFX:** `AU.sfx(name)` ruft `SFX[name]()` auf (`SFX` steht in `src/audio/sfx.js`) (Pulswellen 12,5/25/50 %, Rauschen, Dreieck). Ein unbekannter Name bleibt **stumm**, ohne Fehler. Neue Töne kommen in `SFX`; beim Hinzufügen prüfen, dass es den Namen gibt.
-- **Musik:** `AU.music(song, transpose)`. `songFor(L)` in `app/game.js` wählt `happy`, `cool`, `fly`, `boss` oder `chef` (Endboss). `tracker.js` rendert im Web Worker und hat eigene Melodien im Stil von FastTracker/FamiTracker/SID-Chiptunes.
+- **SFX:** `sound.sfx(name)` ruft `soundEffects[name]()` auf (`soundEffects` steht in `src/audio/sfx.js`) (Pulswellen 12,5/25/50 %, Rauschen, Dreieck). Ein unbekannter Name bleibt **stumm**, ohne Fehler. Neue Töne kommen in `soundEffects`; beim Hinzufügen prüfen, dass es den Namen gibt.
+- **Musik:** `sound.music(song, transpose)`. `songFor(L)` in `app/game.js` wählt `happy`, `cool`, `fly`, `boss` oder `chef` (Endboss). `tracker.js` rendert im Web Worker und hat eigene Melodien im Stil von FastTracker/FamiTracker/SID-Chiptunes.
 - **Lautstärke:** Musikbus 0,13 und SFX-Bus 0,55, die Musik soll leise im Hintergrund bleiben. Bei gesperrtem Handy oder Tab im Hintergrund wird der Kontext angehalten.
 - **Regel:** Keine fremden Melodien übernehmen, die Seite ist öffentlich. Nur eigene Melodien im gleichen Stil.
 
@@ -182,6 +183,29 @@ Jeder Boss hat eine Datei in `src/engine/boss/`; `boss/index.js` sammelt sie in 
 - **Querformat:** Das Spielbild füllt den Bildschirm, die Knöpfe liegen über dem Bild, die Notch wird per Safe-Area ausgespart. ⛶ schaltet Vollbild ein; auf dem iPhone erscheint stattdessen ein Hinweis auf „Zum Home-Bildschirm“.
 - **Titelbild (`hero`):** Evelyn jagt die Gurke. **Abspann (`endScene`):** nach 8-4.
 
+### 3.7 Zustand `game` und Namensregeln
+
+**Zustand:** `game` (Typ `Game` in `src/types.d.ts`) ist der Zustand eines laufenden Levels. Die wichtigsten Felder:
+
+| Feld | Bedeutung |
+|---|---|
+| `level`, `mode`, `theme` | Level-Objekt, Spielart (`run`/`car`/`fly`), Welt-Farben |
+| `player`, `car`, `boss` | Gurke, Auto, aktueller Boss (oder `null`) |
+| `floors`, `foes`, `spikes`, `saws`, `projectiles` … | Laufzeit-Listen aus `loadLevel` |
+| `door`, `checkpoint`, `checkpoints` | Tür und Checkpoints |
+| `cameraX`, `cameraY`, `viewWidth`, `levelWidth` | Kamera und Maße |
+| `keys`, `powers`, `cape`, `sfx` | Eingabe, Fähigkeiten, Cape, Ton (aus `ui`) |
+| `frame`, `deaths`, `dead`, `finished` | Schrittzähler, Tode, Sterbe- und Zielzustand |
+| `api` | `GameApi`, was `runLevel` nach außen gibt (`debug` für Tests) |
+
+**Namensregeln** (gelten für Code, nicht für das Level-Datenformat in Abschnitt 4):
+
+- Englische Bezeichner in camelCase; Listen im Plural (`foes`, `saws`), Konstanten ebenfalls in camelCase (`jumpVelocity`). Kommentare bleiben deutsch.
+- Felder sind mindestens 3 Zeichen lang. Erlaubte Kürzel (`keepShort.fields` in `tools/rename/names.json`): `x`, `y`, `w`, `h`, `vx`, `vy`, `dx`, `dy`, `hp`, `id`, `ctx`, `dpr`, `rng`, `fx`, `ui`, `api`. Die Tasten-Felder von `keys` (`L`, `R`, `J`, `F`) bleiben.
+- Die Typen stehen in `src/types.d.ts` als globale Interfaces (`Game`, `Player`, `Boss` …) und werden per JSDoc benutzt (`/** @param {Game} game */`), ohne Import. Neue Felder zuerst dort eintragen.
+- `any` nur mit Kommentar in derselben Zeile.
+- `npm run names:check` prüft das (Feldlänge, `any`, Großbuchstaben-Exporte).
+
 ## 4. Level-Format (für Leveldesign)
 
 Ein Level ist ein Objekt in `src/levels/world1.js` … `world8.js` (Bonus: `bonus.js`). `src/levels/index.js` setzt `LEVELS` zusammen. Die Reihenfolge ergibt automatisch `n` (1–32), `world`, `stage`, `id` („3-2“), `theme` (= Welt, überschreibbar), `isBoss` und `seed`.
@@ -197,7 +221,7 @@ Jedes Level hat **benannte Felder**. Die erlaubten Schlüssel und Felder stehen 
 | `name`, `hello`, `tip` | Text | Titel; Text beim Start; Tipp ab dem 3. Tod |
 | `w` | Zahl | Levelbreite in px |
 | `mode` | Text | `"run"` (Standard), `"car"`, `"fly"` |
-| `theme` | Zahl | Index in `THEMES` (Standard = Welt) |
+| `theme` | Zahl | Index in `themes` (Standard = Welt) |
 | `spawn`, `spawnY` | Zahl | Startposition |
 | `cps` | Liste `{x, y?}` | Checkpoints |
 | `door` | Objekt `{x, y, hops?, cp?, run?, to?}` | Ziel (siehe 4.3) |
@@ -221,9 +245,9 @@ Felder in Schema-Reihenfolge, `?` = optional.
 | `roof`, `roofY` | `from`, `to`; Zahl | Decke (Panzer-Arena, Kopfüber-Level), `roofY` = Höhe |
 | `plats` | `x`, `y`, `w`, `ax?`, `ay?`, `per?`, `ph?` | feste oder bewegte Plattform (Sinus mit Amplitude `ax`/`ay`, Periode `per`, Phase `ph`) |
 | `mps` | `x`, `y`, `w`, `ax`, `ay`, `per`, `ph` | Bröckelplattform (verschwindet kurz nach Betreten, kommt wieder) |
-| `spikes` | `from`, `to`, `trig?`, `y?`, `back?` | Stacheln. Mit `trig`: klappen hoch, wenn x > trig. `back = n`: erst nach dem n-ten Tür-Sprung, beim Zurücklaufen (P.x < trig) |
+| `spikes` | `from`, `to`, `trig?`, `y?`, `back?` | Stacheln. Mit `trig`: klappen hoch, wenn x > trig. `back = n`: erst nach dem n-ten Tür-Sprung, beim Zurücklaufen (player.x < trig) |
 | `rspikes` | `from`, `to` | Stacheln an der Decke |
-| `crush` | `from`, `to`, `trig`, `back?`, `stack?` | Stampfer: fällt, wenn x > trig, und bleibt als Block liegen. `back = n > 0`: nach n Tür-Sprüngen, wenn P.x < trig. `back = -n`: nach n Tür-Sprüngen, wenn P.x > trig. `stack = frames`: zweiter Block fällt so viele Frames später obendrauf |
+| `crush` | `from`, `to`, `trig`, `back?`, `stack?` | Stampfer: fällt, wenn x > trig, und bleibt als Block liegen. `back = n > 0`: nach n Tür-Sprüngen, wenn player.x < trig. `back = -n`: nach n Tür-Sprüngen, wenn player.x > trig. `stack = frames`: zweiter Block fällt so viele Frames später obendrauf |
 | `saws` | `x`, `y`, `r`, `ax`, `ay`, `per`, `ph`, `kind?` | Kreissäge auf Sinusbahn mit Radius `r`; `kind: "fish"` ist ein springender Fisch (4-1) |
 | `foes` | `x`, `from`, `to`, `speed`, `kind?`, `y?` | Patrouille zwischen `from` und `to`. `kind`: `zwiebel` (Standard), `knoblauch`, `igel` (nicht draufspringen), `biene`, `tomatino`. Sie drehen an Abgründen um |
 | `trees` | `x`, `apples`, `regrow?`, `lead?` | Apfelbaum, Äpfel fallen, wenn die Gurke sich nähert (vorher wackeln sie). `lead` = Vorlauf in px (Standard 90), `regrow` = Nachwachsen. Äpfel rollen nicht |
@@ -244,7 +268,7 @@ Felder in Schema-Reihenfolge, `?` = optional.
   - `when: "near"`: wenn die Gurke näher als `at` an der Tür ist.
   - Kurzform: `run`/`to` für einen einzigen „>“-Sprung (`run` = x-Schwelle, `to` = Ziel-x).
 - `door.cp = [n, …]`: Nach dem n-ten Sprung entsteht ein Checkpoint, und die Tür bleibt nach einem Tod dort, wo sie war.
-- `D.moved` (Zahl der Sprünge) steuert die `back`-Fallen bei `spikes` und `crush`.
+- `door.moved` (Zahl der Sprünge) steuert die `back`-Fallen bei `spikes` und `crush`.
 
 ### 4.4 Auto (`mode: "car"`)
 
@@ -304,11 +328,11 @@ Ein gültiges Run-Level im neuen Format (wird von `validateLevel` ohne Fehler ak
 
 ## 6. Ideen und offene Baustellen
 
-Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `S` statt Closure, Level mit benannten Feldern und Schema-Prüfung, `// @ts-check` überall, Golden-Test.
+Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `game` statt Closure, Level mit benannten Feldern und Schema-Prüfung, `// @ts-check` überall, Golden-Test.
 
 - **Phaser (Phase 2):** erst eine Welt als Probe, dann der Rest. Dazu ein Level-Editor bzw. Tiled fürs Leveldesign.
-- **Schwierigkeit zentralisieren:** `EASE`, `throwSlow`, `E` bei Evelyn … sind an mehreren Stellen verteilt.
-- **Typen schärfen:** `State` in `src/engine/types.js` hat noch viele `any`-Felder.
+- **Schwierigkeit zentralisieren:** `ease`, `throwSlow`, `E` bei Evelyn … sind an mehreren Stellen verteilt.
+- **Typen schärfen:** Die wenigen `any` in `src/types.d.ts` (je mit Kommentar) durch genaue Typen ersetzen.
 - **Golden-Test:** deckt den Turm in 5-3 kaum ab, und er hängt am bisherigen Verhalten; bei einem Phaser-Umbau muss er neu bewertet werden.
 
 ## 7. Testen
@@ -323,9 +347,9 @@ Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `
 
 - Lokal: `python3 -m http.server` im Repo-Wurzelverzeichnis, dann http://localhost:8000/gurke/?alle aufrufen. Der Worker braucht `http://`, nicht `file://`.
 - In der Browser-Konsole beziehungsweise per Playwright:
-  - `play(n)` startet ein Level; `window.__game` ist das laufende `G`.
+  - `play(n)` startet ein Level; `window.__game` ist das laufende `GameApi`.
   - `__game.debug.step()` rechnet einen Frame, `__game.debug.draw()` zeichnet.
-  - `__game.debug.P`, `.C`, `.BS`, `.D`, `.PR`, `.CR`, `.SP`, `.NB`, `.TY`, `.cam`, `.fin`, `.dead`, `.deaths` lesen den Zustand.
+  - `__game.debug.player`, `.car`, `.boss`, `.door`, `.projectiles`, `.crushers`, `.spikes`, `.nitroBottles`, `.tires`, `.cameraX`, `.finished`, `.dead`, `.deaths` lesen den Zustand.
   - `keys.R = true` usw. steuern.
   - `window.__god = 1` macht unverwundbar, nur für Tests.
 - Bewährte Checks: Alle 33 Level ohne JS-Fehler laden (Smoke-Test). Pro geänderten Level einen Bot mit `keys` durchlaufen lassen, einmal mit und einmal ohne `__god`.
@@ -333,7 +357,7 @@ Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `
 ## 8. Arbeitsweise
 
 - Jede Änderung an `main` bekommt eine neue Version über `npm run bump`, die Commit-Message beginnt mit „Gurke X.YY: …“.
-- Vor jedem Commit: `npm test`, `npm run typecheck`, `npm run format`. Neue oder umbenannte Dateien unter `src/`: `npm run importmap`.
+- Vor jedem Commit: `npm test`, `npm run typecheck`, `npm run format`, `npm run names:check`. Neue oder umbenannte Dateien unter `src/`: `npm run importmap`.
 - Größere Umbauten laufen auf einem eigenen Branch (siehe `CLAUDE.md` und `docs/WORKFLOW.md`); die Version wird erst beim Merge erhöht.
 - Michael möchte, dass Änderungen direkt nach `main` gemergt werden, nicht als offene PRs warten.
 - Viele Pushes kurz hintereinander können sich bei GitHub Pages gegenseitig abbrechen. Lieber bündeln.

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Listet Stellen, die das Umbenennungswerkzeug nicht erreicht: Zugriff auf ein Feld aus
  * names.json → types, dessen Objekt den Typ `any` hat (unter src/engine/, sonst nur Zugriffe über
- * `debug`), und Objekt-Literale ohne Kontexttyp (unter src/engine/) mit solchen Feldern. Muss vor dem Umbenennen leer sein.
+ * `debug`), und Objekt-Literale ohne Kontexttyp (unter src/engine/; unter src/app/ nur mit Kontexttyp aus types.d.ts) mit solchen Feldern. Muss vor dem Umbenennen leer sein.
  *
  *   node tools/rename/untyped.mjs [--type <Typ>]   nur Felder dieses Typs prüfen
  */
@@ -44,6 +44,13 @@ const program = ls.getProgram();
 const checker = program.getTypeChecker();
 const isAny = (t) => !!t && (t.flags & ts.TypeFlags.Any) !== 0;
 
+/* Kontexttyp stammt aus src/types.d.ts (in src/app/ nur solche Literale prüfen, der Rest sind App-eigene Objekte) */
+const fromTypes = (t) =>
+  !!t &&
+  (t.isUnion() ? t.types : [t]).some((x) =>
+    (x.getSymbol()?.declarations || []).some((d) => d.getSourceFile().fileName.endsWith("src/types.d.ts")),
+  );
+
 const hits = [];
 for (const src of program.getSourceFiles()) {
   const f = path.relative(ROOT, src.fileName);
@@ -58,8 +65,8 @@ for (const src of program.getSourceFiles()) {
     )
       hits.push(`${at(n)} ${n.name.text} (Objekt: ${n.expression.getText(src).slice(0, 40)})`);
     if (
-      f.startsWith("src/engine/") &&
       ts.isObjectLiteralExpression(n) &&
+      (f.startsWith("src/engine/") || (f.startsWith("src/app/") && fromTypes(checker.getContextualType(n)))) &&
       n.properties.some((p) => p.name && fields.has(p.name.getText(src)))
     ) {
       /* Jedes Feld muss per „Gehe zur Definition“ auf eine Typ-Deklaration zeigen (nicht nur auf sich selbst),

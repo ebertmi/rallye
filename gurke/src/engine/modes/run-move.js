@@ -78,7 +78,7 @@ export function stepRunMove(game) {
     }
   }
   S2.forEach((s) => {
-    if (!s.mp && overlaps(game.player, s)) {
+    if (!s.oneWay && overlaps(game.player, s)) {
       if (game.player.x + game.player.w / 2 < s.x + s.w / 2) game.player.x = s.x - game.player.w;
       else game.player.x = s.x + s.w;
     }
@@ -87,8 +87,8 @@ export function stepRunMove(game) {
   game.player.onGround = false;
   game.player.standingOn = null;
   S2.forEach((s) => {
-    if (s.mp) {
-      if (s.f && game.player.dropTimer > 0)
+    if (s.oneWay) {
+      if (s.floor && game.player.dropTimer > 0)
         return; /* Turm: mit ↓ durch die Plattform fallen */ /* Tomaten-Plattformen: nur von oben betretbar, schieben nie zur Seite */
       if (!overlaps(game.player, s)) return;
       const ok =
@@ -107,9 +107,9 @@ export function stepRunMove(game) {
         game.player.vy = 0;
         game.player.onGround = true;
         game.player.carryVx = 0;
-        game.player.standingOn = s.b || null;
-        if (s.f && s.f.trigger === -1 && !s.f.crumbleTimer) {
-          s.f.crumbleTimer = 1;
+        game.player.standingOn = s.platform || null;
+        if (s.floor && s.floor.trigger === -1 && !s.floor.crumbleTimer) {
+          s.floor.crumbleTimer = 1;
           game.sfx("shake");
         }
       } else {

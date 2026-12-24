@@ -116,7 +116,7 @@ interface LevelTower {
   x: number;
   w: number;
   top: number;
-  hang?: boolean;
+  hang?: number | boolean; // in den Level-Daten 0/1
 }
 interface LevelPoint {
   x: number;
@@ -310,7 +310,7 @@ interface Boss {
   /* Krähe */
   angle?: number;
   targetX?: number;
-  ty?: number; // nur gesetzt (Krähe), nie gelesen
+  targetY?: number; // nur gesetzt (Krähe), nie gelesen
   /* Lebkuchen */
   jumpTimer?: number;
   knockback?: number;
@@ -468,7 +468,7 @@ interface Foe {
   dead: number;
   phase: number;
   vy?: number;
-  yy?: number; // Flughöhe der Biene
+  hoverY?: number; // Flughöhe der Biene
 }
 interface MovingPlatform {
   x: number;
@@ -680,10 +680,10 @@ interface Solid {
   y: number;
   w: number;
   h: number;
-  f?: Floor;
-  b?: Board | Tank | MovingPlatform;
-  mp?: number;
-  tank?: number;
+  floor?: Floor;
+  platform?: Board | Tank | MovingPlatform;
+  oneWay?: number;
+  isTank?: number;
 }
 
 /** Tasten, die der Spieler gedrückt hält (gemeinsam mit window.keys und den Touch-Knöpfen) */
@@ -699,7 +699,7 @@ interface GameUi {
   keys: Keys;
   sfx: (name: string) => void;
   cape?: number;
-  powers?: { dj?: boolean; glide?: boolean; jar?: boolean };
+  powers?: Powers;
   arm?: (n: number, icon?: string) => void;
   tip: (text: string) => void;
   died: (deaths: number) => void;
@@ -765,10 +765,10 @@ interface GameDebug {
   readonly slow: number;
 
   trackY(x: number): number | null;
-  step(...a: any[]): any;
-  draw(...a: any[]): any;
-  die(...a: any[]): any;
-  finish(...a: any[]): any;
+  step(...a: any[]): any; // Argumente werden durchgereicht
+  draw(...a: any[]): any; // Argumente werden durchgereicht
+  die(...a: any[]): any; // Argumente werden durchgereicht
+  finish(...a: any[]): any; // Argumente werden durchgereicht
   setCp(x: number, y?: number): void;
 }
 
@@ -813,7 +813,7 @@ interface Game {
   pickles: Pickup[];
   projectiles: Projectile[];
   particles: Particle[];
-  powers: { dj?: boolean; glide?: boolean; jar?: boolean };
+  powers: Powers;
   rings: Ring[];
   rockets: Rocket[];
   screenSplats: ScreenSplat[];
@@ -873,4 +873,11 @@ interface Game {
   tireTimer: number;
   ui: GameUi;
   wind: number;
+}
+
+/** Freigeschaltete Fähigkeiten für ein Level (kommt aus der App, wird nicht gespeichert) */
+interface Powers {
+  doubleJump?: boolean;
+  glide?: boolean;
+  jar?: boolean;
 }
