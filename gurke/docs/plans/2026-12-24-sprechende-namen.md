@@ -9,12 +9,12 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 - **Namenstabelle:** `gurke/tools/rename/names.json` ist die einzige Quelle für neue Namen. `types.<Typ>` = Feld alt → neu (nicht gelistete Felder bleiben), `fieldTypes` = welches Feld welchen Typ hat, `symbols` = Modul-Symbole und Parameter. Keine Namen selbst erfinden; fehlt ein Name, anhalten und melden.
 - **Typen:** `gurke/src/types.d.ts` deklariert globale Interfaces (`Game`, `Player`, `Boss` …) für JSDoc (`/** @param {Game} S */`). Kein Import nötig.
 - **Werkzeuge** (`gurke/tools/rename/`): `rename.mjs` benennt per TypeScript-Sprachdienst um (wie „Rename Symbol“), `verify-golden.mjs` beweist, dass neue Golden-Dateien gleich den alten bis auf die Umbenennung sind, `untyped.mjs` listet Zugriffe auf Felder aus der Tabelle, deren Objekt den Typ `any` hat.
-- **Golden-Dateien:** Nur in Umbenennungsaufgaben und nur so: `npm run test:update`, dann `node tools/rename/verify-golden.mjs` (muss „33/33 gleich bis auf Umbenennung, Bilder unverändert“ melden). Sonst `test/` nie ändern.
+- **Golden-Dateien:** Nur in Umbenennungsaufgaben und nur so: `npm run test:update`, dann `npm run rename:verify -- --types <Typen der Aufgabe, mit Komma>` (muss „33/33 gleich bis auf Umbenennung, Bilder unverändert“ melden). Sonst `test/` nie ändern.
 - Keine Laufzeitänderung außer Namen. Reihenfolge von `Math.random` bleibt. Kommentare deutsch, neue Bezeichner englisch, camelCase.
 - `window.play`, `window.levelByN`, `window.keys`, `window.__game` behalten ihre Namen. Felder von `keys` (`L`, `R`, `J`, `F`) bleiben.
 - Nicht committen (macht der Orchestrator). Bericht: geänderte Dateien, Ausgabe der Prüfungen, Zweifel.
 
-- [ ] **T1: Werkzeuge (Orchestrator)**
+- [x] **T1: Werkzeuge (Orchestrator)**
   - Modell: opus
   - Dateien: neu `gurke/tools/rename/rename.mjs`, `verify-golden.mjs`, `untyped.mjs`; `gurke/package.json` (Skripte `rename`, `rename:verify`, `rename:untyped`); `gurke/.github`-Deploy-Ausschluss gilt schon für `tools/`.
   - Schritte:
@@ -25,6 +25,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     5. `untyped.mjs`: listet `datei:zeile feld`, wo ein Feld aus `types` auf einem `any`-Objekt gelesen wird.
   - Prüfung: Trockenlauf mit `--type Knockout` auf einer Wegwerf-Kopie: Typecheck grün, `verify-golden` meldet gleich; danach verworfen.
   - Nicht anfassen: `src/`.
+  - Notiz: Kollisionen brauchen keine Zwischennamen: alle Stellen werden auf einem Stand berechnet und gemeinsam ersetzt. `verify-golden` bekam `--types <Typen der Aufgabe>` (sonst gilt die ganze Tabelle) und erkennt verschachtelte Objekte nur, wenn **alle** ihre Felder im Interface aus `src/types.d.ts` stehen (Abgleich über ein einziges Feld wie `t` hatte `CR[].after` fälschlich als Knockout erkannt). Trockenlauf mit `Knockout` und `Game.megaT` (Getter, Harness, Golden) in Wegwerf-Kopie grün.
 
 - [ ] **T2: Typen anlegen (alte Namen)**
   - Modell: sonnet
@@ -37,31 +38,31 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Modell: sonnet
   - Dateien: alle `gurke/src/engine/**/*.js`, `gurke/src/types.d.ts`
   - Schritte: Jede Funktion mit erstem Parameter `S` bekommt `@param {Game} S` (vorhandenes JSDoc ergänzen). Boss-Methoden (`init`, `upd`, `draw`, `hitBy`, `weak`, `deadFx`) und Funktionen mit Boss-Parameter `b` bekommen `@param {Boss} b`; `BOSS`-Einträge `@type {BossType}`. Andere Parameter, die Laufzeitobjekte sind (`p` Geschoss, `f` Boden …), ebenso. Neue Typfehler nur durch Ergänzen/Korrigieren von `types.d.ts` oder JSDoc-Casts beheben, nie durch Code-Änderung.
-  - Prüfung: global grün; `npm run rename:untyped` gibt keine Zeile aus (sonst weiter typisieren).
+  - Prüfung: global grün; `npm run rename:untyped` meldet „0 ungetypte Stellen“ (sonst weiter typisieren). Heute sind es über 100, v. a. Boss-Parameter `b`, Effekt-Objekte in `fx.js` und Objekt-Literale ohne Kontexttyp (z. B. `S.PT.push({...})` braucht typisiertes `S.PT`).
   - Nicht anfassen: Laufzeitcode, `test/`.
 
 - [ ] **T4: `Game` umbenennen**
   - Modell: haiku
-  - Schritte: `cd gurke && npm run rename -- --type Game`, `npm run typecheck`, `npm run test:update`, `npm run rename:verify`, `npm test`.
+  - Schritte: `cd gurke && npm run rename -- --type Game`, `npm run typecheck`, `npm run test:update`, `npm run rename:verify -- --types Game`, `npm test`.
   - Prüfung: verify meldet 33/33 gleich, Bilder unverändert; global grün.
   - Nicht anfassen: alles, was das Werkzeug nicht ändert. Schlägt etwas fehl: nicht von Hand nachbessern, anhalten und berichten.
 
 - [ ] **T5: `Player`, `Car`, `CheckpointState`, `Door` umbenennen**
   - Modell: haiku
-  - Schritte: wie T4, nacheinander `--type Player`, `--type Car`, `--type CheckpointState`, `--type Door`; nach jedem Typ `npm run typecheck`. Danach einmal `test:update`, `rename:verify`, `npm test`.
+  - Schritte: wie T4, nacheinander `--type Player`, `--type Car`, `--type CheckpointState`, `--type Door`; nach jedem Typ `npm run typecheck`. Danach einmal `test:update`, `npm run rename:verify -- --types Player,Car,CheckpointState,Door`, `npm test`.
   - Prüfung: wie T4.
 
 - [ ] **T6: `Boss`, `BossType`, `Projectile` umbenennen**
   - Modell: haiku
-  - Schritte und Prüfung: wie T5 mit diesen drei Typen.
+  - Schritte und Prüfung: wie T5 mit diesen drei Typen; `npm run rename:verify -- --types Boss,BossType,Projectile`.
 
 - [ ] **T7: Fallen, Gegner und Dinge umbenennen**
   - Modell: haiku
-  - Schritte und Prüfung: wie T5 mit `Bird`, `Board`, `Checkpoint`, `Crusher`, `Dropper`, `Floor`, `Flame`, `Foe`, `MovingPlatform`, `Saw`, `Spike`, `Tank`, `Thrower`, `Tire`, `Trampoline`, `Apple`, `Pickup`.
+  - Schritte und Prüfung: wie T5 mit `Bird`, `Board`, `Checkpoint`, `Crusher`, `Dropper`, `Floor`, `Flame`, `Foe`, `MovingPlatform`, `Saw`, `Spike`, `Tank`, `Thrower`, `Tire`, `Trampoline`, `Apple`, `Pickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
 
 - [ ] **T8: Effekte umbenennen**
   - Modell: haiku
-  - Schritte und Prüfung: wie T5 mit `Knockout`, `Particle`, `FloatText`, `Ring`, `Rocket`, `ScreenSplat`, `Splat`, `Star`, `Decoration`, `Confetto`, `BazookaPickup`.
+  - Schritte und Prüfung: wie T5 mit `Knockout`, `Particle`, `FloatText`, `Ring`, `Rocket`, `ScreenSplat`, `Splat`, `Star`, `Decoration`, `Confetto`, `BazookaPickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
 
 - [ ] **T9: Parameter und Modul-Symbole umbenennen**
   - Modell: sonnet

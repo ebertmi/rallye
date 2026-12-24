@@ -10,7 +10,10 @@
     "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
     "typecheck": "tsc -p jsconfig.json",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "rename": "node tools/rename/rename.mjs",
+    "rename:verify": "node tools/rename/verify-golden.mjs",
+    "rename:untyped": "node tools/rename/untyped.mjs"
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
