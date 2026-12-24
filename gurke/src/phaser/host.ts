@@ -2,6 +2,7 @@
 // Phase 2, Schritt „Leinwand-Schicht“: der bisherige Zeichencode malt in eine Canvas-Textur (layer),
 // Phaser zeigt sie 1:1 an. Die Spielschleife hängt an Phasers Szenen-Update; Tests rendern von Hand.
 import * as Phaser from "phaser";
+import { withPhaserRandom } from "./random.ts";
 
 type FrameCallback = (delta: number) => void;
 
@@ -59,13 +60,15 @@ export function bootPhaser(canvas: HTMLCanvasElement): Promise<void> {
 
 /* Leinwand-Schicht in Gerätepixeln anlegen bzw. anpassen; liefert den 2D-Kontext für den Zeichencode. */
 export function sizeLayer(width: number, height: number): CanvasRenderingContext2D {
-  phaserGame.scale.resize(width, height);
-  if (!layerTexture) {
-    layerTexture = phaserGame.textures.createCanvas("layer", width, height);
-    layerImage = levelScene.add.image(0, 0, "layer").setOrigin(0, 0);
-  } else layerTexture.setSize(width, height);
-  layerImage.setSize(width, height);
-  return layerTexture.getContext();
+  return withPhaserRandom(() => {
+    phaserGame.scale.resize(width, height);
+    if (!layerTexture) {
+      layerTexture = phaserGame.textures.createCanvas("layer", width, height);
+      layerImage = levelScene.add.image(0, 0, "layer").setOrigin(0, 0).setScrollFactor(0);
+    } else layerTexture.setSize(width, height);
+    layerImage.setSize(width, height);
+    return layerTexture.getContext();
+  });
 }
 
 /* Die Schleife: Phaser ruft pro Bildschirm-Frame mit der vergangenen Zeit in ms. null meldet ab. */
@@ -91,7 +94,9 @@ export function getLevelScene(): Phaser.Scene {
 /* Ein Bild von Hand rendern, ohne Szenen-Update (für Tests: keine Logik, kein zusätzliches Zeichnen). */
 export function renderNow() {
   const renderer = phaserGame.renderer;
-  renderer.preRender();
-  phaserGame.scene.render(renderer);
-  renderer.postRender();
+  withPhaserRandom(() => {
+    renderer.preRender();
+    phaserGame.scene.render(renderer);
+    renderer.postRender();
+  });
 }

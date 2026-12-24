@@ -19,7 +19,7 @@ export function createBackgroundView(scene: Phaser.Scene, game: Game): View {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, 1, viewHeight);
   });
-  const sky = scene.add.image(0, 0, skyKey).setOrigin(0, 0).setDepth(depth);
+  const sky = scene.add.image(0, 0, skyKey).setOrigin(0, 0).setDepth(depth).setScrollFactor(0);
 
   /* Sterne: weißes Quadrat 1,5 × 1,5, Helligkeit pro Bild */
   const starKey = makeTexture(scene, "star", 1.5, 1.5, dpr, (ctx) => {
@@ -33,7 +33,8 @@ export function createBackgroundView(scene: Phaser.Scene, game: Game): View {
           scene.add
             .image(Math.round(star.x * dpr), Math.round(star.y * dpr), starKey)
             .setOrigin(0, 0)
-            .setDepth(depth),
+            .setDepth(depth)
+            .setScrollFactor(0),
         );
 
   /* Hügel: Halbkreis je Deko-Element, gerade Elemente hinten (far), ungerade vorne (near) */
@@ -50,7 +51,8 @@ export function createBackgroundView(scene: Phaser.Scene, game: Game): View {
     return scene.add
       .image(0, Math.round((floorY + 10) * dpr), key)
       .setOrigin(0.5, 1)
-      .setDepth(depth + 1 + layer);
+      .setDepth(depth + 1 + layer)
+      .setScrollFactor(0);
   });
 
   return {

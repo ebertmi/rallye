@@ -2,7 +2,13 @@
 // Jede Ansicht liest nur den Zustand `game` (nie schreiben) und gleicht ihre Objekte pro Bild ab.
 // Probe Phase 2: nur in Welt 1 (Level-ID „1-…“); alle anderen Level bleiben ganz in der Leinwand-Schicht.
 import type * as Phaser from "phaser";
+import { getLevelScene } from "../host.ts";
+import { withPhaserRandom } from "../random.ts";
 import { createBackgroundView } from "./background.ts";
+import { createGroundView } from "./ground.ts";
+import { createSignsView } from "./signs.ts";
+import { createTreesView } from "./trees.ts";
+import { createPlatformsView } from "./platforms.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -10,7 +16,13 @@ export interface View {
 }
 
 /* Name → Fabrik. Der Name steht in game.nativeViews; die Leinwand-Schicht überspringt diesen Teil. */
-const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [["background", createBackgroundView]];
+const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
+  ["background", createBackgroundView],
+  ["ground", createGroundView],
+  ["signs", createSignsView],
+  ["trees", createTreesView],
+  ["platforms", createPlatformsView],
+];
 
 let openViews: View[] = [];
 
@@ -23,17 +35,30 @@ export function openLevelViews(scene: Phaser.Scene, game: Game) {
   closeLevelViews();
   game.nativeViews = new Set();
   if (!usesNativeViews(game)) return;
-  for (const [name, create] of factories) {
-    openViews.push(create(scene, game));
-    game.nativeViews.add(name);
-  }
+  withPhaserRandom(() => {
+    for (const [name, create] of factories) {
+      openViews.push(create(scene, game));
+      game.nativeViews.add(name);
+    }
+  });
 }
 
 export function syncLevelViews(game: Game) {
-  for (const view of openViews) view.sync(game);
+  /* Kamera: Welt-Objekte stehen bei (x * dpr, y * dpr); Scroll wie in der Leinwand-Schicht (gerundet, mit Wackeln) */
+  const scene = getLevelScene();
+  if (scene)
+    scene.cameras.main.setScroll(
+      Math.round(game.cameraX * game.dpr) - game.shakeX * game.dpr,
+      Math.round(game.cameraY * game.dpr) - game.shakeY * game.dpr,
+    );
+  withPhaserRandom(() => {
+    for (const view of openViews) view.sync(game);
+  });
 }
 
 export function closeLevelViews() {
-  for (const view of openViews) view.destroy();
+  withPhaserRandom(() => {
+    for (const view of openViews) view.destroy();
+  });
   openViews = [];
 }

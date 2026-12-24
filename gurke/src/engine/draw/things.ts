@@ -20,40 +20,41 @@ export function drawThings(game: Game) {
     }
   }
   /* Bäume */
-  game.trees.forEach((tr) => {
-    const x = tr.x;
-    game.ctx.fillStyle = "#6b3e1f";
-    game.ctx.fillRect(x - 6, 130, 12, 70);
-    game.ctx.fillRect(x - 14, 150, 10, 4);
-    game.ctx.fillStyle = "#2e8b3d";
-    game.ctx.beginPath();
-    game.ctx.arc(x, 118, 34, 0, 7);
-    game.ctx.arc(x - 22, 128, 20, 0, 7);
-    game.ctx.arc(x + 22, 128, 20, 0, 7);
-    game.ctx.fill();
-    game.ctx.fillStyle = "#3fae4f";
-    game.ctx.beginPath();
-    game.ctx.arc(x - 8, 108, 18, 0, 7);
-    game.ctx.fill();
-    tr.apples.forEach((a) => {
-      if (a.mode === 4 || a.mode === 5) return;
-      game.ctx.fillStyle = a.mode === 1 ? (game.frame % 6 < 3 ? "#ff6a6a" : "#e8323c") : "#e8323c";
+  if (!game.nativeViews.has("trees"))
+    game.trees.forEach((tr) => {
+      const x = tr.x;
+      game.ctx.fillStyle = "#6b3e1f";
+      game.ctx.fillRect(x - 6, 130, 12, 70);
+      game.ctx.fillRect(x - 14, 150, 10, 4);
+      game.ctx.fillStyle = "#2e8b3d";
       game.ctx.beginPath();
-      game.ctx.arc(a.x, a.y, 5, 0, 7);
+      game.ctx.arc(x, 118, 34, 0, 7);
+      game.ctx.arc(x - 22, 128, 20, 0, 7);
+      game.ctx.arc(x + 22, 128, 20, 0, 7);
       game.ctx.fill();
-      game.ctx.fillStyle = "#ffb0b0";
-      game.ctx.fillRect(a.x - 3, a.y - 3, 2, 2);
-      game.ctx.fillStyle = "#4a2a10";
-      game.ctx.fillRect(a.x - 0.5, a.y - 8, 1, 3);
-      if (a.mode === 2 && game.level.shadows !== false) {
-        game.ctx.fillStyle = "rgba(0,0,0,.3)";
-        const s = Math.max(2, 7 - (floorY - a.y) / 20);
+      game.ctx.fillStyle = "#3fae4f";
+      game.ctx.beginPath();
+      game.ctx.arc(x - 8, 108, 18, 0, 7);
+      game.ctx.fill();
+      tr.apples.forEach((a) => {
+        if (a.mode === 4 || a.mode === 5) return;
+        game.ctx.fillStyle = a.mode === 1 ? (game.frame % 6 < 3 ? "#ff6a6a" : "#e8323c") : "#e8323c";
         game.ctx.beginPath();
-        game.ctx.ellipse(a.x, floorY + 1, s, 2, 0, 0, 7);
+        game.ctx.arc(a.x, a.y, 5, 0, 7);
         game.ctx.fill();
-      }
+        game.ctx.fillStyle = "#ffb0b0";
+        game.ctx.fillRect(a.x - 3, a.y - 3, 2, 2);
+        game.ctx.fillStyle = "#4a2a10";
+        game.ctx.fillRect(a.x - 0.5, a.y - 8, 1, 3);
+        if (a.mode === 2 && game.level.shadows !== false) {
+          game.ctx.fillStyle = "rgba(0,0,0,.3)";
+          const s = Math.max(2, 7 - (floorY - a.y) / 20);
+          game.ctx.beginPath();
+          game.ctx.ellipse(a.x, floorY + 1, s, 2, 0, 0, 7);
+          game.ctx.fill();
+        }
+      });
     });
-  });
   game.saws.forEach((w) => {
     game.ctx.save();
     game.ctx.translate(w.x, w.y);
@@ -109,6 +110,7 @@ export function drawThings(game: Game) {
   });
   game.tanks.forEach((t) => drawTank(game, t.x, t.y, t.w, t.facing, 0, game.frame));
   game.movingPlatforms.forEach((m) => {
+    if (game.nativeViews.has("platforms") && !m.crumbles) return; /* die Ansicht „platforms“ zeigt nicht bröckelnde */
     if (m.goneTimer) {
       if (m.goneTimer > 60 && m.crumbles) {
         game.ctx.fillStyle = "#e8323c";

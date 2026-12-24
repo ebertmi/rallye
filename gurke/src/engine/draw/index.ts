@@ -44,7 +44,7 @@ export function draw(game: Game) {
     drawTrack(game);
     drawNitroBottles(game);
   } else drawGround(game);
-  drawSigns(game);
+  if (!game.nativeViews.has("signs")) drawSigns(game);
   drawThings(game);
   drawSpikes(game);
   drawDoor(game);

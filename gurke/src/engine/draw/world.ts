@@ -49,6 +49,8 @@ export function drawTramps(game: Game) {
 
 export function drawGround(game: Game) {
   game.floors.forEach((f) => {
+    if (game.nativeViews.has("ground") && f.trigger !== -1)
+      return; /* die Ansicht „ground“ zeigt alle außer Bröckel-Böden */
     if (f.x + f.w < game.cameraX - 10 || f.x > game.cameraX + game.viewWidth + 10) return;
     game.ctx.fillStyle = f.trigger === -1 ? "#c77dff" : game.theme.ground;
     game.ctx.fillRect(f.x, f.y, f.w, f.h);
