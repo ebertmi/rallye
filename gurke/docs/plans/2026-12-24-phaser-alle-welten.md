@@ -132,8 +132,47 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 2-4, 3-4, 4-4, 5-4, 7-4, 8-4 leer (6-4 bleibt wegen `mode`); `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen (Boss, Boss-Geschosse, Sprechblasen, Sterbe-Effekt).
   - Nicht anfassen: Logik, Boss-Malfunktionen in `src/engine/boss/`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
 
-- [ ] **T16: Modus Auto** (Strecke, Nitro, Hindernisse, Auto)
-- [ ] **T17: Modus Teppich** (Teppich, Vögel, Türme)
+- [ ] **T10a: Auto-Strecke** (Strecke, Hindernisse, Zielflagge, Nitro-Flaschen, Stacheln im Auto-Modus)
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/track.ts`; geändert `src/phaser/views/spikes.ts`, `src/phaser/views/index.ts`, `src/engine/draw/world.ts`, `src/engine/draw/index.ts` (nur Abfragen), Bilder: keine (der Modus bleibt in dieser Aufgabe Lücke)
+  - Schritte:
+    1. In `world.ts` aus `drawTrack` drei Funktionen herausziehen: `paintTrack(ctx, track, theme)` (nur die Strecken-Schleife: Fläche, Kante, gestrichelte Linie, Schanzen-Pfeile), `paintObstacle(ctx, kind)` (Fass bzw. Hütchen relativ zu (0, 0) = linke untere Ecke, also `o.x → 0`, `y → 0`), Flagge bleibt `drawFlag`. `drawTrack` ruft sie auf (Verhalten gleich). `drawTrack` und `drawNitroBottles` beginnen mit `if (game.nativeViews.has("track")) return;`.
+    2. Ansicht `track` (nur sinnvoll im Modus `car`, legt sonst nichts an):
+       - Strecke (Tiefe −7.9): statische Texturen in Streifen von 1024 Spiel-Einheiten Breite über die ganze Strecke (`game.track`: Abschnitte aus Punkten `[x, y]`, Fläche reicht bis y 260), je Streifen `makeTexture(scene, "track-<loadCount>-<i>", 1024, 260, dpr, ctx => { ctx.translate(-i * 1024, 0); paintTrack(ctx, game.track, game.theme); })` – gleicher Pfad in jedem Streifen, damit Strichmuster und Kanten an den Nahtstellen übereinstimmen. In `destroy` die Streifen-Texturen mit `scene.textures.remove` freigeben.
+       - Hindernisse (Tiefe −7.89): je Hindernis ein Bild aus einer Textur je Art (`paintObstacle`), Position `o.x`, `trackY(game, o.x + 7) ?? floorY` (statisch, einmal setzen).
+       - Zielflagge (Tiefe −7.88): `Graphics` pro Bild (`/* bewusst pro Frame */`) nach `drawFlag` an `game.level.finish`, `trackY(game, finish) ?? floorY`.
+       - Nitro-Flaschen (Tiefe −7.87): je Flasche ein Bild aus einer Textur (Flasche mit „N“, ohne Glühen), Position pro Bild mit Wippen `y = b.y + sin(frame * 0.1 + b.x) * 2`, unsichtbar wenn `b.collected`; Glühen (Kreis r 12, Deckkraft `0.18 + 0.1 * sin(frame * 0.2)`, Farbe `#7ef9ff`) als ein gemeinsames `Graphics` pro Bild.
+    3. `spikes.ts`: im Modus `car` nicht mehr verstecken, sondern `y0 = trackY(game, s.x + s.w / 2) ?? floorY` als Grundlinie nehmen (Bild unten an `y0`); `drawSpikes` überspringt dann bei `nativeViews.has("spikes")` in jedem Modus.
+    4. Die Lücke `mode` bleibt (Auto selbst fehlt noch): Prüfung über einen vorübergehenden Versuch: in `nativeViewGaps` lokal `mode` für `car` auslassen, `npm test` laufen lassen – der Gleichheitstest darf dann für 3-1, 5-1, 7-1 nur an der Gurke im Auto scheitern (das Auto zeichnet in diesem Zustand niemand), nicht an Strecke/Hindernissen/Flagge/Nitro/Stacheln (Paare in `test-results/parity/` ansehen) – danach den Versuch zurücknehmen.
+  - Prüfung: `npm test` grün ohne Bild-Änderungen; Bericht über den Versuch aus Schritt 4.
+  - Nicht anfassen: Logik, `trackY`, `src/levels`, `test/`.
+
+- [ ] **T10b: Auto** (Auto mit Gurke; Modus `car` freischalten)
+  - Modell: sonnet
+  - Dateien: `src/phaser/random.ts`, `src/phaser/views/canvas.ts`, `src/phaser/views/player.ts`, `src/phaser/views/index.ts`, `src/engine/draw/index.ts` (nur die `drawPlayer`-Bedingung), Bilder der freigeschalteten Level
+  - Hintergrund: `drawCar` (`src/engine/draw/actors.ts`) würfelt die Boost-Flammen mit `Math.random`. Die Ansichten laufen unter `withPhaserRandom`; damit Ansicht und Schicht dieselben Würfe sehen und die Zahl der Würfe pro Bild im Spielzufall gleich bleibt, muss die Welt-Leinwand für das Auto den Spielzufall benutzen.
+  - Schritte:
+    1. `random.ts`: `withPhaserRandom` merkt sich den äußeren Zufall in einer Modul-Variable; neue Funktion `withGameRandom(fn)` setzt `Math.random` für die Dauer von `fn` auf diesen äußeren Zufall zurück (außerhalb von `withPhaserRandom`: einfach `fn()`).
+    2. `canvas.ts`: Option `{ gameRandom: true }` → `paint` ruft `fn` innerhalb von `withGameRandom`.
+    3. Ansicht `player`: im Modus `car` eine Welt-Leinwand (Schlüssel `car-canvas`, Tiefe −6.0, `gameRandom: true`) anlegen und pro Bild `drawCar(game)` hineinzeichnen (nur wenn die Schicht es heute auch täte: gleiche Blink-Bedingung `!(game.invincibleTimer > 0 && game.frame % 6 < 3)` wie in `draw()`). In `draw()` (`src/engine/draw/index.ts`) die Bedingung für `drawPlayer` so ändern, dass im Modus `car` mit Ansicht `player` nicht mehr die Schicht zeichnet (Teppich `fly` bleibt bei der Schicht).
+    4. `nativeViewGaps`: `mode` nur noch für `fly` melden.
+  - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 3-1, 5-1, 7-1 leer; `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Golden-Zustand unverändert (wichtig: Zufall!); Bilder selbst ansehen (Auto, Boost-Flammen, Strecke, Ziel).
+  - Nicht anfassen: Logik, `drawCar`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+- [ ] **T11a: Teppich-Welt: Meer, Türme, Flagge**
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/sea.ts`; geändert `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfragen), Bilder: keine (der Modus bleibt in dieser Aufgabe Lücke)
+  - Schritte: Ansicht `sea` (nur im Modus `fly`), nach dem Block „Teppich-Welt“ am Ende von `drawThings`: Meer (Band in `level.seaColor || "#1f6fd1"` ab `level.sea || 216`, 40 hoch; Wellen als `TileSprite` mit 24-px-Kachel, Halbkreis r 7 `#7ef9ff`, Versatz `(frame * 0.6) % 24` nach rechts; Vorbild `src/phaser/views/water.ts`), fester Boden nach Boss-Sieg (grünes Band + gelbe Kante, sichtbar wenn `game.boss && game.boss.hp <= 0`), Türme (`game.towers`, statisch: je Turm eine Textur nach dem Malcode, hängend mit Zacken bzw. stehend mit Streifen, Farben aus `game.theme`), Flagge am Levelende (`!game.boss`: `Graphics` pro Bild nach `drawFlag` bei `levelWidth - 40`, `level.sea || 216`). Tiefen: Meer −7.75, Boden −7.74, Türme −7.6, Flagge −7.46. Im Malcode diese Teile bei `nativeViews.has("sea")` überspringen (Vögel bleiben). Lücke `towers` entfernen; `mode` bleibt.
+  - Prüfung: wie T10a Schritt 4 mit vorübergehendem Versuch (`mode` für `fly` auslassen; Gleichheitstest darf für 4-2, 6-1, 6-4, 8-1 nur an Teppich und Vögeln scheitern); `npm test` grün ohne Bild-Änderungen.
+  - Nicht anfassen: Logik, `src/levels`, `test/`.
+
+- [ ] **T11b: Teppich-Welt: Vögel und Teppich** (Modus `fly` freischalten)
+  - Modell: sonnet
+  - Dateien: `src/phaser/views/sea.ts` oder neu `src/phaser/views/birds.ts`, `src/phaser/views/player.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts`, `src/engine/draw/index.ts` (nur Abfragen), Bilder der freigeschalteten Level
+  - Schritte: Vögel (`game.birds`, aktiv und nicht tot) über eine Welt-Leinwand (Schlüssel `birds-canvas`, Tiefe −7.5) mit `drawBird` – vorher prüfen, ob `drawBird` würfelt (dann `gameRandom: true`). Teppich: in der Ansicht `player` im Modus `fly` eine Welt-Leinwand wie das Auto in T10b mit `drawCarpet` (gleiche Blink-Bedingung, `gameRandom: true` falls nötig). Lücken `birds` und `mode` entfernen.
+  - Prüfung: `npm test`; `__logViews` → alle Level leer; `npm run test:update`; nur Bilder von 4-2, 6-1, 6-4, 8-1 geändert; Gleichheitstest grün; Bilder selbst ansehen.
+  - Nicht anfassen: Logik, `drawBird`, `drawCarpet`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [ ] **T18: Abnahme** (Orchestrator): Lücken überall leer, Messung, `/code-review high`, Übersicht der Bilder für Michael.
 
-Aufgaben T2–T17 werden vor dem Delegieren einzeln ausformuliert (Dateien, Zeichenfunktionen, Tiefen), sobald die vorherige fertig ist.
+Aufgaben T2–T11b werden vor dem Delegieren einzeln ausformuliert (Dateien, Zeichenfunktionen, Tiefen), sobald die vorherige fertig ist.
