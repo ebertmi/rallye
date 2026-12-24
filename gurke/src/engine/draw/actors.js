@@ -7,13 +7,13 @@ import { drawCape } from "../../levels/capes.js";
  * @param {Bird} b
  */
 export function drawBird(S, b) {
-  const flap = Math.sin(S.fr * 0.4 + b.ph) > 0,
+  const flap = Math.sin(S.frame * 0.4 + b.ph) > 0,
     warn = b.kind === "d" && b.st === 1;
-  S.cx.save();
-  S.cx.translate(b.x, b.y);
-  if (b.kind === "d" && b.st === 2) S.cx.rotate(Math.atan2(b.vy, b.vx) + Math.PI);
-  S.cx.fillStyle = warn
-    ? S.fr % 4 < 2
+  S.ctx.save();
+  S.ctx.translate(b.x, b.y);
+  if (b.kind === "d" && b.st === 2) S.ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI);
+  S.ctx.fillStyle = warn
+    ? S.frame % 4 < 2
       ? "#ff4f2a"
       : "#ffd23f"
     : b.kind === "d"
@@ -23,29 +23,29 @@ export function drawBird(S, b) {
         : b.kind === "h"
           ? "#7a5a3a"
           : "#e8e8ff";
-  S.cx.beginPath();
-  S.cx.ellipse(0, 0, 9, 5, 0, 0, 7);
-  S.cx.fill();
-  S.cx.beginPath();
-  S.cx.moveTo(-2, -1);
-  S.cx.lineTo(4, flap ? -10 : 6);
-  S.cx.lineTo(7, -1);
-  S.cx.fill();
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.beginPath();
-  S.cx.moveTo(-9, -1);
-  S.cx.lineTo(-14, 1);
-  S.cx.lineTo(-9, 2);
-  S.cx.fill();
-  S.cx.fillStyle = "#fff";
-  S.cx.fillRect(-7, -3, 3, 3);
-  S.cx.fillStyle = "#1a0b2e";
-  S.cx.fillRect(-7, -2, 1.5, 2);
+  S.ctx.beginPath();
+  S.ctx.ellipse(0, 0, 9, 5, 0, 0, 7);
+  S.ctx.fill();
+  S.ctx.beginPath();
+  S.ctx.moveTo(-2, -1);
+  S.ctx.lineTo(4, flap ? -10 : 6);
+  S.ctx.lineTo(7, -1);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.beginPath();
+  S.ctx.moveTo(-9, -1);
+  S.ctx.lineTo(-14, 1);
+  S.ctx.lineTo(-9, 2);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#fff";
+  S.ctx.fillRect(-7, -3, 3, 3);
+  S.ctx.fillStyle = "#1a0b2e";
+  S.ctx.fillRect(-7, -2, 1.5, 2);
   if (b.kind === "d") {
-    S.cx.fillStyle = "#1a0b2e";
-    S.cx.fillRect(-8, -5, 5, 1.5);
+    S.ctx.fillStyle = "#1a0b2e";
+    S.ctx.fillRect(-8, -5, 5, 1.5);
   }
-  S.cx.restore();
+  S.ctx.restore();
 }
 
 /**
@@ -56,110 +56,110 @@ export function drawBird(S, b) {
 export function drawFoe(S, o, y) {
   const x = o.x,
     sq = o.dead ? Math.max(0.15, 1 - o.dead / 10) : 1;
-  S.cx.save();
-  S.cx.translate(x + o.w / 2, y + o.h);
-  S.cx.scale(o.dead ? 1 + o.dead / 20 : 1, sq);
-  S.cx.translate(-x - o.w / 2, -y - o.h);
+  S.ctx.save();
+  S.ctx.translate(x + o.w / 2, y + o.h);
+  S.ctx.scale(o.dead ? 1 + o.dead / 20 : 1, sq);
+  S.ctx.translate(-x - o.w / 2, -y - o.h);
   if (o.kind === "zwiebel" || o.kind === "knoblauch") {
     const kn = o.kind === "knoblauch",
-      w = Math.sin(S.fr * 0.3 + o.ph) * 1.5;
-    S.cx.fillStyle = kn ? "#f7f1e3" : "#e9d7ff";
-    S.cx.beginPath();
-    S.cx.ellipse(x + 9, y + 11, 9, 8, 0, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = kn ? "#e6d6b4" : "#c77dff";
-    S.cx.beginPath();
-    S.cx.moveTo(x + 4, y + 5);
-    S.cx.quadraticCurveTo(x + 9, y - 6, x + 14, y + 5);
-    S.cx.fill();
-    S.cx.fillStyle = kn ? "#cfe3a0" : "#7fd66b";
-    S.cx.fillRect(x + 8, y - 6, 2, 6);
+      w = Math.sin(S.frame * 0.3 + o.ph) * 1.5;
+    S.ctx.fillStyle = kn ? "#f7f1e3" : "#e9d7ff";
+    S.ctx.beginPath();
+    S.ctx.ellipse(x + 9, y + 11, 9, 8, 0, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = kn ? "#e6d6b4" : "#c77dff";
+    S.ctx.beginPath();
+    S.ctx.moveTo(x + 4, y + 5);
+    S.ctx.quadraticCurveTo(x + 9, y - 6, x + 14, y + 5);
+    S.ctx.fill();
+    S.ctx.fillStyle = kn ? "#cfe3a0" : "#7fd66b";
+    S.ctx.fillRect(x + 8, y - 6, 2, 6);
     if (kn) {
-      S.cx.strokeStyle = "rgba(170,140,100,.55)";
-      S.cx.beginPath();
-      S.cx.moveTo(x + 4, y + 6);
-      S.cx.quadraticCurveTo(x + 2, y + 14, x + 6, y + 18);
-      S.cx.moveTo(x + 14, y + 6);
-      S.cx.quadraticCurveTo(x + 16, y + 14, x + 12, y + 18);
-      S.cx.stroke();
+      S.ctx.strokeStyle = "rgba(170,140,100,.55)";
+      S.ctx.beginPath();
+      S.ctx.moveTo(x + 4, y + 6);
+      S.ctx.quadraticCurveTo(x + 2, y + 14, x + 6, y + 18);
+      S.ctx.moveTo(x + 14, y + 6);
+      S.ctx.quadraticCurveTo(x + 16, y + 14, x + 12, y + 18);
+      S.ctx.stroke();
     }
-    S.cx.strokeStyle = kn ? "rgba(170,140,100,.6)" : "rgba(160,100,220,.6)";
-    S.cx.beginPath();
-    S.cx.moveTo(x + 9, y + 3);
-    S.cx.lineTo(x + 9, y + 18);
-    S.cx.stroke();
-    S.cx.fillStyle = "#fff";
-    S.cx.fillRect(x + (o.dir < 0 ? 3 : 8), y + 8, 4, 4);
-    S.cx.fillRect(x + (o.dir < 0 ? 9 : 13), y + 8, 3, 4);
-    S.cx.fillStyle = "#1a0b2e";
-    S.cx.fillRect(x + (o.dir < 0 ? 3 : 10), y + 9, 2, 3);
-    S.cx.fillRect(x + (o.dir < 0 ? 9 : 14), y + 9, 2, 3);
-    S.cx.fillStyle = "#7ef9ff";
-    S.cx.fillRect(x + (o.dir < 0 ? 4 : 11), y + 13 + (S.fr % 20) / 5, 1, 2);
-    S.cx.fillStyle = "#8a5a2a";
-    S.cx.fillRect(x + 4 + w, y + 18, 3, 2);
-    S.cx.fillRect(x + 11 - w, y + 18, 3, 2);
+    S.ctx.strokeStyle = kn ? "rgba(170,140,100,.6)" : "rgba(160,100,220,.6)";
+    S.ctx.beginPath();
+    S.ctx.moveTo(x + 9, y + 3);
+    S.ctx.lineTo(x + 9, y + 18);
+    S.ctx.stroke();
+    S.ctx.fillStyle = "#fff";
+    S.ctx.fillRect(x + (o.dir < 0 ? 3 : 8), y + 8, 4, 4);
+    S.ctx.fillRect(x + (o.dir < 0 ? 9 : 13), y + 8, 3, 4);
+    S.ctx.fillStyle = "#1a0b2e";
+    S.ctx.fillRect(x + (o.dir < 0 ? 3 : 10), y + 9, 2, 3);
+    S.ctx.fillRect(x + (o.dir < 0 ? 9 : 14), y + 9, 2, 3);
+    S.ctx.fillStyle = "#7ef9ff";
+    S.ctx.fillRect(x + (o.dir < 0 ? 4 : 11), y + 13 + (S.frame % 20) / 5, 1, 2);
+    S.ctx.fillStyle = "#8a5a2a";
+    S.ctx.fillRect(x + 4 + w, y + 18, 3, 2);
+    S.ctx.fillRect(x + 11 - w, y + 18, 3, 2);
   } else if (o.kind === "igel") {
-    S.cx.fillStyle = "#5a3a2a";
-    S.cx.beginPath();
+    S.ctx.fillStyle = "#5a3a2a";
+    S.ctx.beginPath();
     for (let k = 0; k <= 8; k++) {
       const a = Math.PI + (k * Math.PI) / 8,
         r = k % 2 ? 6 : 12;
-      S.cx.lineTo(x + 9 + Math.cos(a) * r, y + 16 + Math.sin(a) * r);
+      S.ctx.lineTo(x + 9 + Math.cos(a) * r, y + 16 + Math.sin(a) * r);
     }
-    S.cx.fill();
-    S.cx.fillStyle = "#e8e8ff";
+    S.ctx.fill();
+    S.ctx.fillStyle = "#e8e8ff";
     for (let k = 1; k < 8; k += 2) {
       const a = Math.PI + (k * Math.PI) / 8;
-      S.cx.fillRect(x + 9 + Math.cos(a) * 11 - 1, y + 16 + Math.sin(a) * 11 - 1, 2, 2);
+      S.ctx.fillRect(x + 9 + Math.cos(a) * 11 - 1, y + 16 + Math.sin(a) * 11 - 1, 2, 2);
     }
-    S.cx.fillStyle = "#d9a070";
-    S.cx.beginPath();
-    S.cx.ellipse(x + (o.dir < 0 ? 3 : 15), y + 14, 5, 4, 0, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = "#1a0b2e";
-    S.cx.fillRect(x + (o.dir < 0 ? 0 : 17), y + 13, 2, 2);
-    S.cx.fillRect(x + (o.dir < 0 ? 3 : 14), y + 11, 2, 2);
+    S.ctx.fillStyle = "#d9a070";
+    S.ctx.beginPath();
+    S.ctx.ellipse(x + (o.dir < 0 ? 3 : 15), y + 14, 5, 4, 0, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = "#1a0b2e";
+    S.ctx.fillRect(x + (o.dir < 0 ? 0 : 17), y + 13, 2, 2);
+    S.ctx.fillRect(x + (o.dir < 0 ? 3 : 14), y + 11, 2, 2);
   } else if (o.kind === "tomatino") {
-    const b = Math.abs(Math.sin(S.fr * 0.25 + o.ph)) * 2; /* kleine laufende Tomate */
-    S.cx.fillStyle = "#e8323c";
-    S.cx.beginPath();
-    S.cx.ellipse(x + 7, y + 8 - b, 7, 6, 0, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = "#ff8a8a";
-    S.cx.fillRect(x + 3, y + 4 - b, 3, 2);
-    S.cx.fillStyle = "#3fae4f";
-    S.cx.fillRect(x + 5, y + 1 - b, 5, 2);
-    S.cx.fillRect(x + 7, y - 1 - b, 1, 2);
-    S.cx.fillStyle = "#fff";
-    S.cx.fillRect(x + (o.dir < 0 ? 2 : 7), y + 6 - b, 3, 3);
-    S.cx.fillStyle = "#1a0b2e";
-    S.cx.fillRect(x + (o.dir < 0 ? 2 : 8), y + 7 - b, 2, 2);
-    S.cx.fillStyle = "#8a1a1a";
-    S.cx.fillRect(x + 2 + (S.fr % 10 < 5 ? 0 : 2), y + 13, 3, 1);
-    S.cx.fillRect(x + 8 + (S.fr % 10 < 5 ? 2 : 0), y + 13, 3, 1);
+    const b = Math.abs(Math.sin(S.frame * 0.25 + o.ph)) * 2; /* kleine laufende Tomate */
+    S.ctx.fillStyle = "#e8323c";
+    S.ctx.beginPath();
+    S.ctx.ellipse(x + 7, y + 8 - b, 7, 6, 0, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = "#ff8a8a";
+    S.ctx.fillRect(x + 3, y + 4 - b, 3, 2);
+    S.ctx.fillStyle = "#3fae4f";
+    S.ctx.fillRect(x + 5, y + 1 - b, 5, 2);
+    S.ctx.fillRect(x + 7, y - 1 - b, 1, 2);
+    S.ctx.fillStyle = "#fff";
+    S.ctx.fillRect(x + (o.dir < 0 ? 2 : 7), y + 6 - b, 3, 3);
+    S.ctx.fillStyle = "#1a0b2e";
+    S.ctx.fillRect(x + (o.dir < 0 ? 2 : 8), y + 7 - b, 2, 2);
+    S.ctx.fillStyle = "#8a1a1a";
+    S.ctx.fillRect(x + 2 + (S.frame % 10 < 5 ? 0 : 2), y + 13, 3, 1);
+    S.ctx.fillRect(x + 8 + (S.frame % 10 < 5 ? 2 : 0), y + 13, 3, 1);
   } else if (o.kind === "biene") {
-    S.cx.fillStyle = "#ffd23f";
-    S.cx.beginPath();
-    S.cx.ellipse(x + 8, y + 8, 8, 6, 0, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = "#1a0b2e";
-    S.cx.fillRect(x + 6, y + 2, 2, 12);
-    S.cx.fillRect(x + 10, y + 2, 2, 12);
-    S.cx.fillStyle = "rgba(255,255,255,.7)";
-    S.cx.beginPath();
-    S.cx.ellipse(x + 6, y + (S.fr % 4 < 2 ? 0 : 2), 4, 3, 0, 0, 7);
-    S.cx.ellipse(x + 11, y + (S.fr % 4 < 2 ? 0 : 2), 4, 3, 0, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = "#1a0b2e";
-    S.cx.fillRect(x + (o.dir < 0 ? 1 : 13), y + 6, 2, 2);
-    S.cx.beginPath();
-    S.cx.moveTo(x + (o.dir < 0 ? 16 : 0), y + 8);
-    S.cx.lineTo(x + (o.dir < 0 ? 20 : -4), y + 9);
-    S.cx.lineTo(x + (o.dir < 0 ? 16 : 0), y + 10);
-    S.cx.fill();
+    S.ctx.fillStyle = "#ffd23f";
+    S.ctx.beginPath();
+    S.ctx.ellipse(x + 8, y + 8, 8, 6, 0, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = "#1a0b2e";
+    S.ctx.fillRect(x + 6, y + 2, 2, 12);
+    S.ctx.fillRect(x + 10, y + 2, 2, 12);
+    S.ctx.fillStyle = "rgba(255,255,255,.7)";
+    S.ctx.beginPath();
+    S.ctx.ellipse(x + 6, y + (S.frame % 4 < 2 ? 0 : 2), 4, 3, 0, 0, 7);
+    S.ctx.ellipse(x + 11, y + (S.frame % 4 < 2 ? 0 : 2), 4, 3, 0, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = "#1a0b2e";
+    S.ctx.fillRect(x + (o.dir < 0 ? 1 : 13), y + 6, 2, 2);
+    S.ctx.beginPath();
+    S.ctx.moveTo(x + (o.dir < 0 ? 16 : 0), y + 8);
+    S.ctx.lineTo(x + (o.dir < 0 ? 20 : -4), y + 9);
+    S.ctx.lineTo(x + (o.dir < 0 ? 16 : 0), y + 10);
+    S.ctx.fill();
   }
-  S.cx.restore();
+  S.ctx.restore();
 }
 
 /* Gurke, 16 x 24 */
@@ -172,10 +172,10 @@ export function drawFoe(S, o, y) {
  */
 export function gurke(S, x, y, f, o) {
   o = o || {};
-  if (S.CAPE) drawCape(S.cx, x, y, f, S.CAPE, S.fr, o.v == null ? 1 : o.v);
+  if (S.cape) drawCape(S.ctx, x, y, f, S.cape, S.frame, o.v == null ? 1 : o.v);
   const r = (c, a, b, w, h) => {
-    S.cx.fillStyle = c;
-    S.cx.fillRect(f > 0 ? x + a : x + 16 - a - w, y + b, w, h);
+    S.ctx.fillStyle = c;
+    S.ctx.fillRect(f > 0 ? x + a : x + 16 - a - w, y + b, w, h);
   };
   r("#2e8b3d", 5, 0, 6, 1);
   r("#2e8b3d", 4, 1, 8, 2);
@@ -214,174 +214,180 @@ export function gurke(S, x, y, f, o) {
 export function drawPlayer(S) {
   if (S.dead) {
     if (S.dead < 66) {
-      S.cx.save();
-      S.cx.translate(S.P.dx, S.P.dy);
-      S.cx.rotate(S.P.rot);
-      S.cx.translate(-8, -12);
+      S.ctx.save();
+      S.ctx.translate(S.player.dx, S.player.dy);
+      S.ctx.rotate(S.player.rot);
+      S.ctx.translate(-8, -12);
       gurke(S, 0, 0, 1, { dead: 1 });
-      S.cx.restore();
+      S.ctx.restore();
     }
     return;
   }
-  if (S.MODE === "car") return drawCar(S);
-  if (S.MODE === "fly") return drawCarpet(S);
-  if (S.fin && S.D) {
-    const t = Math.min(1, S.finT / 30);
-    S.cx.save();
-    S.cx.globalAlpha = 1 - t;
-    S.cx.translate(S.P.x + 8, S.P.y + 24);
-    S.cx.scale(1 - t * 0.6, 1 - t * 0.6);
-    S.cx.translate(-S.P.x - 8, -S.P.y - 24);
-    gurke(S, S.P.x, S.P.y, S.P.face, { happy: 1 });
-    S.cx.restore();
+  if (S.mode === "car") return drawCar(S);
+  if (S.mode === "fly") return drawCarpet(S);
+  if (S.finished && S.door) {
+    const t = Math.min(1, S.finishTimer / 30);
+    S.ctx.save();
+    S.ctx.globalAlpha = 1 - t;
+    S.ctx.translate(S.player.x + 8, S.player.y + 24);
+    S.ctx.scale(1 - t * 0.6, 1 - t * 0.6);
+    S.ctx.translate(-S.player.x - 8, -S.player.y - 24);
+    gurke(S, S.player.x, S.player.y, S.player.face, { happy: 1 });
+    S.ctx.restore();
     return;
   }
-  const sx = S.P.sq > 0 ? 1 + S.P.sq * 0.04 : S.P.sq < 0 ? 1 + S.P.sq * 0.025 : 1,
+  const sx = S.player.sq > 0 ? 1 + S.player.sq * 0.04 : S.player.sq < 0 ? 1 + S.player.sq * 0.025 : 1,
     sy = 1 / sx;
-  if (S.P.ground && Math.abs(S.P.vx) > 0.5) S.P.run += 0.35;
-  S.cx.save();
-  if (S.gs < 0) {
-    S.cx.translate(0, 2 * S.P.y + S.P.h);
-    S.cx.scale(1, -1);
+  if (S.player.ground && Math.abs(S.player.vx) > 0.5) S.player.run += 0.35;
+  S.ctx.save();
+  if (S.gravityDir < 0) {
+    S.ctx.translate(0, 2 * S.player.y + S.player.h);
+    S.ctx.scale(1, -1);
   }
-  S.cx.translate(S.P.x + 8, S.P.y + 24);
-  S.cx.scale(sx, sy);
-  S.cx.translate(-S.P.x - 8, -S.P.y - 24);
-  if (S.megaT > 0 && !(S.megaT < 120 && S.fr % 10 < 5)) {
-    S.cx.translate(S.P.x, S.P.y);
-    S.cx.scale(3, 3);
-    S.cx.translate(-S.P.x, -S.P.y);
+  S.ctx.translate(S.player.x + 8, S.player.y + 24);
+  S.ctx.scale(sx, sy);
+  S.ctx.translate(-S.player.x - 8, -S.player.y - 24);
+  if (S.megaTimer > 0 && !(S.megaTimer < 120 && S.frame % 10 < 5)) {
+    S.ctx.translate(S.player.x, S.player.y);
+    S.ctx.scale(3, 3);
+    S.ctx.translate(-S.player.x, -S.player.y);
   }
-  if (S.P.spin > 0) {
-    S.cx.translate(S.P.x + 8, S.P.y + 12);
-    S.cx.rotate(((S.P.face * (16 - S.P.spin)) / 16) * Math.PI * 2);
-    S.cx.translate(-S.P.x - 8, -S.P.y - 12);
+  if (S.player.spin > 0) {
+    S.ctx.translate(S.player.x + 8, S.player.y + 12);
+    S.ctx.rotate(((S.player.face * (16 - S.player.spin)) / 16) * Math.PI * 2);
+    S.ctx.translate(-S.player.x - 8, -S.player.y - 12);
   }
-  gurke(S, S.P.x, S.P.y + (S.P.ground && Math.abs(S.P.vx) > 0.5 ? -Math.abs(Math.sin(S.P.run)) * 1.5 : 0), S.P.face, {
-    run: S.P.ground && Math.abs(S.P.vx) > 0.5 ? S.P.run : 0,
-    v: S.P.glide ? 1.6 : Math.abs(S.P.vx) / 2.5 + (S.P.ground ? 0 : 0.5),
-  });
-  S.cx.restore();
+  gurke(
+    S,
+    S.player.x,
+    S.player.y + (S.player.ground && Math.abs(S.player.vx) > 0.5 ? -Math.abs(Math.sin(S.player.run)) * 1.5 : 0),
+    S.player.face,
+    {
+      run: S.player.ground && Math.abs(S.player.vx) > 0.5 ? S.player.run : 0,
+      v: S.player.glide ? 1.6 : Math.abs(S.player.vx) / 2.5 + (S.player.ground ? 0 : 0.5),
+    },
+  );
+  S.ctx.restore();
 }
 
 /** @param {Game} S */
 export function drawCar(S) {
-  S.cx.save();
-  S.cx.translate(S.C.x, S.C.y);
-  S.cx.rotate(S.C.ang);
-  if (S.C.boost) {
+  S.ctx.save();
+  S.ctx.translate(S.car.x, S.car.y);
+  S.ctx.rotate(S.car.ang);
+  if (S.car.boost) {
     for (let k = 0; k < 3; k++) {
-      S.cx.fillStyle = ["#7ef9ff", "#ffffff", "#ffd23f"][k];
-      S.cx.beginPath();
-      S.cx.moveTo(-17, -9);
-      S.cx.lineTo(-30 - k * 6 - Math.random() * 8, -6);
-      S.cx.lineTo(-17, -3);
-      S.cx.fill();
+      S.ctx.fillStyle = ["#7ef9ff", "#ffffff", "#ffd23f"][k];
+      S.ctx.beginPath();
+      S.ctx.moveTo(-17, -9);
+      S.ctx.lineTo(-30 - k * 6 - Math.random() * 8, -6);
+      S.ctx.lineTo(-17, -3);
+      S.ctx.fill();
     }
   }
   /* blaues, flaches Sport-Coupé der frühen 90er: lange Keilform, tiefe Nase, flache Glaskuppel, kurzes Heck mit Abrisskante */
-  S.cx.fillStyle = "#1f4fd8";
-  S.cx.beginPath();
-  S.cx.moveTo(-23, -5);
-  S.cx.lineTo(-23, -10.5);
-  S.cx.lineTo(-22, -12.5);
-  S.cx.lineTo(-15, -12.5);
-  S.cx.quadraticCurveTo(-11, -18.5, -2, -18.8);
-  S.cx.quadraticCurveTo(3, -18.8, 8, -13);
-  S.cx.lineTo(22, -10);
-  S.cx.quadraticCurveTo(25, -9.5, 25, -7);
-  S.cx.lineTo(24, -5);
-  S.cx.closePath();
-  S.cx.fill();
-  S.cx.fillStyle = "#4f7ff0";
-  S.cx.fillRect(-22, -11, 44, 1.2); /* Lichtkante */
-  S.cx.fillStyle = "#12308a";
-  S.cx.fillRect(-22, -6.5, 46, 2); /* Schweller */
-  S.cx.save();
-  S.cx.beginPath();
-  S.cx.moveTo(-14, -12.6);
-  S.cx.quadraticCurveTo(-10.5, -17.6, -2, -17.8);
-  S.cx.quadraticCurveTo(2.5, -17.8, 6.5, -12.8);
-  S.cx.closePath();
-  S.cx.clip();
-  S.cx.fillStyle = "#1a1640";
-  S.cx.fillRect(-15, -19, 22, 7);
-  S.cx.save();
-  S.cx.translate(-7, -20.5);
-  S.cx.scale(0.62, 0.62);
-  gurke(S, 0, 0, 1, { happy: S.C.boost });
-  S.cx.restore(); /* Gurke am Steuer */
-  S.cx.fillStyle = "rgba(126,249,255,.12)";
-  S.cx.fillRect(-15, -19, 22, 7);
-  S.cx.fillStyle = "rgba(255,255,255,.45)";
-  S.cx.beginPath();
-  S.cx.moveTo(1, -17.6);
-  S.cx.lineTo(3.5, -17.6);
-  S.cx.lineTo(-0.5, -12.8);
-  S.cx.lineTo(-3, -12.8);
-  S.cx.fill();
-  S.cx.fillStyle = "#1f4fd8";
-  S.cx.fillRect(-9.5, -18, 1.5, 6);
-  S.cx.restore(); /* B-Säule */
-  S.cx.fillStyle = "#0d2470";
-  S.cx.fillRect(-8.5, -12, 1, 6);
-  S.cx.fillRect(-12, -10.5, 3, 0.8); /* Türfuge, Griff */
-  S.cx.fillStyle = "#fff3b0";
-  S.cx.fillRect(19, -9.6, 5.5, 1.3);
-  S.cx.fillStyle = "#ff3a3a";
-  S.cx.fillRect(-23, -10.5, 1.8, 3);
-  S.cx.fillStyle = "#cfd6e6";
-  S.cx.fillRect(23, -5.8, 2, 0.8);
-  S.cx.fillRect(-23, -5.8, 2, 0.8);
+  S.ctx.fillStyle = "#1f4fd8";
+  S.ctx.beginPath();
+  S.ctx.moveTo(-23, -5);
+  S.ctx.lineTo(-23, -10.5);
+  S.ctx.lineTo(-22, -12.5);
+  S.ctx.lineTo(-15, -12.5);
+  S.ctx.quadraticCurveTo(-11, -18.5, -2, -18.8);
+  S.ctx.quadraticCurveTo(3, -18.8, 8, -13);
+  S.ctx.lineTo(22, -10);
+  S.ctx.quadraticCurveTo(25, -9.5, 25, -7);
+  S.ctx.lineTo(24, -5);
+  S.ctx.closePath();
+  S.ctx.fill();
+  S.ctx.fillStyle = "#4f7ff0";
+  S.ctx.fillRect(-22, -11, 44, 1.2); /* Lichtkante */
+  S.ctx.fillStyle = "#12308a";
+  S.ctx.fillRect(-22, -6.5, 46, 2); /* Schweller */
+  S.ctx.save();
+  S.ctx.beginPath();
+  S.ctx.moveTo(-14, -12.6);
+  S.ctx.quadraticCurveTo(-10.5, -17.6, -2, -17.8);
+  S.ctx.quadraticCurveTo(2.5, -17.8, 6.5, -12.8);
+  S.ctx.closePath();
+  S.ctx.clip();
+  S.ctx.fillStyle = "#1a1640";
+  S.ctx.fillRect(-15, -19, 22, 7);
+  S.ctx.save();
+  S.ctx.translate(-7, -20.5);
+  S.ctx.scale(0.62, 0.62);
+  gurke(S, 0, 0, 1, { happy: S.car.boost });
+  S.ctx.restore(); /* Gurke am Steuer */
+  S.ctx.fillStyle = "rgba(126,249,255,.12)";
+  S.ctx.fillRect(-15, -19, 22, 7);
+  S.ctx.fillStyle = "rgba(255,255,255,.45)";
+  S.ctx.beginPath();
+  S.ctx.moveTo(1, -17.6);
+  S.ctx.lineTo(3.5, -17.6);
+  S.ctx.lineTo(-0.5, -12.8);
+  S.ctx.lineTo(-3, -12.8);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#1f4fd8";
+  S.ctx.fillRect(-9.5, -18, 1.5, 6);
+  S.ctx.restore(); /* B-Säule */
+  S.ctx.fillStyle = "#0d2470";
+  S.ctx.fillRect(-8.5, -12, 1, 6);
+  S.ctx.fillRect(-12, -10.5, 3, 0.8); /* Türfuge, Griff */
+  S.ctx.fillStyle = "#fff3b0";
+  S.ctx.fillRect(19, -9.6, 5.5, 1.3);
+  S.ctx.fillStyle = "#ff3a3a";
+  S.ctx.fillRect(-23, -10.5, 1.8, 3);
+  S.ctx.fillStyle = "#cfd6e6";
+  S.ctx.fillRect(23, -5.8, 2, 0.8);
+  S.ctx.fillRect(-23, -5.8, 2, 0.8);
   [-14, 15].forEach((wx) => {
-    S.cx.save();
-    S.cx.translate(wx, -4);
-    S.cx.rotate(S.C.wheel);
-    S.cx.fillStyle = "#111";
-    S.cx.beginPath();
-    S.cx.arc(0, 0, 4.6, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = "#cfd6e6";
-    S.cx.beginPath();
-    S.cx.arc(0, 0, 3, 0, 7);
-    S.cx.fill();
-    S.cx.fillStyle = "#555";
+    S.ctx.save();
+    S.ctx.translate(wx, -4);
+    S.ctx.rotate(S.car.wheel);
+    S.ctx.fillStyle = "#111";
+    S.ctx.beginPath();
+    S.ctx.arc(0, 0, 4.6, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = "#cfd6e6";
+    S.ctx.beginPath();
+    S.ctx.arc(0, 0, 3, 0, 7);
+    S.ctx.fill();
+    S.ctx.fillStyle = "#555";
     for (let k = 0; k < 5; k++) {
       const a2 = k * 1.2566;
-      S.cx.fillRect(Math.cos(a2) * 1.8 - 0.6, Math.sin(a2) * 1.8 - 0.6, 1.2, 1.2);
+      S.ctx.fillRect(Math.cos(a2) * 1.8 - 0.6, Math.sin(a2) * 1.8 - 0.6, 1.2, 1.2);
     }
-    S.cx.restore();
+    S.ctx.restore();
   });
-  S.cx.restore();
+  S.ctx.restore();
 }
 
 /** @param {Game} S */
 export function drawCarpet(S) {
-  const x = S.P.x,
-    y = S.P.y;
-  S.cx.save();
-  S.cx.translate(x + 17, y + 20);
-  S.cx.rotate(S.P.tilt);
-  S.cx.translate(-x - 17, -y - 20);
-  S.cx.save();
-  S.cx.translate(x + 9, y - 4);
-  S.cx.scale(0.9, 0.9);
+  const x = S.player.x,
+    y = S.player.y;
+  S.ctx.save();
+  S.ctx.translate(x + 17, y + 20);
+  S.ctx.rotate(S.player.tilt);
+  S.ctx.translate(-x - 17, -y - 20);
+  S.ctx.save();
+  S.ctx.translate(x + 9, y - 4);
+  S.ctx.scale(0.9, 0.9);
   gurke(S, 0, 0, 1, { happy: S.keys.J });
-  S.cx.restore();
+  S.ctx.restore();
   for (let i = 0; i < 34; i += 2) {
-    const wy = Math.sin(S.fr * 0.25 - i * 0.3) * 2;
-    S.cx.fillStyle = (i / 2) % 2 ? "#c0392b" : "#e2574c";
-    S.cx.fillRect(x + i, y + 18 + wy, 2, 6);
-    S.cx.fillStyle = "#ffd23f";
-    S.cx.fillRect(x + i, y + 18 + wy, 2, 1);
-    S.cx.fillRect(x + i, y + 23 + wy, 2, 1);
+    const wy = Math.sin(S.frame * 0.25 - i * 0.3) * 2;
+    S.ctx.fillStyle = (i / 2) % 2 ? "#c0392b" : "#e2574c";
+    S.ctx.fillRect(x + i, y + 18 + wy, 2, 6);
+    S.ctx.fillStyle = "#ffd23f";
+    S.ctx.fillRect(x + i, y + 18 + wy, 2, 1);
+    S.ctx.fillRect(x + i, y + 23 + wy, 2, 1);
   }
-  S.cx.fillStyle = "#ffd23f";
-  const w0 = Math.sin(S.fr * 0.25) * 2,
-    w1 = Math.sin(S.fr * 0.25 - 10) * 2;
-  S.cx.fillRect(x - 3, y + 20 + w0, 3, 1);
-  S.cx.fillRect(x - 3, y + 22 + w0, 3, 1);
-  S.cx.fillRect(x + 34, y + 20 + w1, 3, 1);
-  S.cx.fillRect(x + 34, y + 22 + w1, 3, 1);
-  S.cx.restore();
+  S.ctx.fillStyle = "#ffd23f";
+  const w0 = Math.sin(S.frame * 0.25) * 2,
+    w1 = Math.sin(S.frame * 0.25 - 10) * 2;
+  S.ctx.fillRect(x - 3, y + 20 + w0, 3, 1);
+  S.ctx.fillRect(x - 3, y + 22 + w0, 3, 1);
+  S.ctx.fillRect(x + 34, y + 20 + w1, 3, 1);
+  S.ctx.fillRect(x + 34, y + 22 + w1, 3, 1);
+  S.ctx.restore();
 }

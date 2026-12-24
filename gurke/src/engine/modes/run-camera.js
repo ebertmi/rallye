@@ -7,37 +7,38 @@ import { clampCam } from "../util.js";
 /* Tür springt weg (door.hops) */
 /** @param {Game} S */
 export function stepRunDoor(S) {
-  if (S.D && !S.D.moving && S.D.hops.length) {
-    const h = S.D.hops[0];
+  if (S.door && !S.door.moving && S.door.hops.length) {
+    const h = S.door.hops[0];
     if (
       h[0] === ">"
-        ? S.P.x > h[1]
-        : Math.abs(S.P.x + S.P.w / 2 - S.D.x - 10) < h[1] && Math.abs(S.P.y + S.P.h - S.D.y) < 30
+        ? S.player.x > h[1]
+        : Math.abs(S.player.x + S.player.w / 2 - S.door.x - 10) < h[1] &&
+          Math.abs(S.player.y + S.player.h - S.door.y) < 30
     ) {
-      S.D.moving = true;
-      S.D.moved++;
-      S.D.tx = h[2];
-      S.D.ty = h[3];
-      S.D.hops.shift();
+      S.door.moving = true;
+      S.door.moved++;
+      S.door.tx = h[2];
+      S.door.ty = h[3];
+      S.door.hops.shift();
       S.sfx("laugh");
-      if ((S.L.door.cp || []).includes(S.D.moved)) {
-        S.cpt = { x: Math.round(S.P.x), y: FLOOR, dm: S.D.moved };
+      if ((S.level.door.cp || []).includes(S.door.moved)) {
+        S.checkpoint = { x: Math.round(S.player.x), y: FLOOR, dm: S.door.moved };
         setTimeout(() => S.sfx("ding"), 400);
-        float(S, S.P.x + 8, S.P.y - 14, "Checkpoint!", "#7ef9ff");
+        float(S, S.player.x + 8, S.player.y - 14, "Checkpoint!", "#7ef9ff");
       }
     }
   } /* Checkpoint auf dem Rückweg: Tür bleibt nach dem Tod, wo sie war */
-  if (S.D && S.D.moving) {
-    const dx = S.D.tx - S.D.x,
-      dy = S.D.ty - S.D.y,
+  if (S.door && S.door.moving) {
+    const dx = S.door.tx - S.door.x,
+      dy = S.door.ty - S.door.y,
       dd = Math.hypot(dx, dy);
     if (dd <= 7) {
-      S.D.x = S.D.tx;
-      S.D.y = S.D.ty;
-      S.D.moving = false;
+      S.door.x = S.door.tx;
+      S.door.y = S.door.ty;
+      S.door.moving = false;
     } else {
-      S.D.x += (dx / dd) * 7;
-      S.D.y += (dy / dd) * 7;
+      S.door.x += (dx / dd) * 7;
+      S.door.y += (dy / dd) * 7;
     }
   }
 }
@@ -46,13 +47,14 @@ export function stepRunDoor(S) {
 /** @param {Game} S */
 export function stepRunCamera(S) {
   /* Kamera */
-  if (S.L.chase) {
+  if (S.level.chase) {
     /* gleichmäßige Kamerafahrt: Tempo ändert sich weich, statt zwischen Autoscroll und Nachziehen zu springen */
-    const want = S.L.chase + Math.max(0, S.P.x + 8 - S.cam - 200) * 0.04;
-    S.camV += (want - S.camV) * 0.08;
-    S.cam = Math.min(S.W - S.VW, S.cam + S.camV);
-  } else S.cam += (clampCam(S, S.P.x + 8 - 170) - S.cam) * 0.15;
-  if (S.L.tower)
-    S.camY +=
-      (Math.max(S.L.tower, Math.min(0, S.P.y + 12 - 130)) - S.camY) * 0.12; /* Turm: Kamera fährt mit nach oben */
+    const want = S.level.chase + Math.max(0, S.player.x + 8 - S.cameraX - 200) * 0.04;
+    S.cameraSpeed += (want - S.cameraSpeed) * 0.08;
+    S.cameraX = Math.min(S.levelWidth - S.viewWidth, S.cameraX + S.cameraSpeed);
+  } else S.cameraX += (clampCam(S, S.player.x + 8 - 170) - S.cameraX) * 0.15;
+  if (S.level.tower)
+    S.cameraY +=
+      (Math.max(S.level.tower, Math.min(0, S.player.y + 12 - 130)) - S.cameraY) *
+      0.12; /* Turm: Kamera fährt mit nach oben */
 }

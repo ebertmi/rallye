@@ -8,10 +8,10 @@ export const rnd = (S) => (S.rng = (S.rng * 16807) % 2147483647) / 2147483647;
  * @param {Game} S
  * @param {number} c
  */
-export const clampCam = (S, c) => Math.max(0, Math.min(S.W - S.VW, c));
+export const clampCam = (S, c) => Math.max(0, Math.min(S.levelWidth - S.viewWidth, c));
 
 /** @param {Game} S */
-export const focusX = (S) => (S.MODE === "car" ? S.C.x : S.P.x + 8);
+export const focusX = (S) => (S.mode === "car" ? S.car.x : S.player.x + 8);
 
 /**
  * @param {Box} a
@@ -31,7 +31,7 @@ export const shrink = (b, m) => ({ x: b.x + m, y: b.y + m, w: b.w - 2 * m, h: b.
  * @param {Flame} f
  */
 export const flameState = (S, f) => {
-  const t = (S.fr + f.ph) % f.per,
+  const t = (S.frame + f.ph) % f.per,
     onT = f.per * f.on;
   return t < onT ? 2 : t > f.per - 22 ? 1 : 0;
 };

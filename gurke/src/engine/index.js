@@ -17,35 +17,35 @@ import { drawPause } from "./draw/hud.js";
 
 /** @param {Game} S */
 function fitView(S) {
-  const r = S.cv.getBoundingClientRect(),
+  const r = S.canvas.getBoundingClientRect(),
     asp = r.width > 50 && r.height > 50 ? r.width / r.height : 400 / 240;
-  const nv = S.ARENA ? 400 : Math.max(400, Math.min(680, Math.round(VH * asp)));
-  S.VW = nv;
-  S.cv.width = Math.round(S.VW * S.dpr);
-  S.cv.height = VH * S.dpr;
-  S.cx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
-  S.cx.imageSmoothingEnabled = false;
+  const nv = S.isArena ? 400 : Math.max(400, Math.min(680, Math.round(VH * asp)));
+  S.viewWidth = nv;
+  S.canvas.width = Math.round(S.viewWidth * S.dpr);
+  S.canvas.height = VH * S.dpr;
+  S.ctx.setTransform(S.dpr, 0, 0, S.dpr, 0, 0);
+  S.ctx.imageSmoothingEnabled = false;
 }
 
 /* ---------- Schleife ---------- */
 /** @param {Game} S */
 function step(S) {
-  if (S.shakeT > 0) S.shakeT--;
-  else S.shakeA = 0;
+  if (S.shakeTimer > 0) S.shakeTimer--;
+  else S.shakeAmount = 0;
   if (S.flash > 0) S.flash--;
-  if (S.banner > 0 && !S.dead) S.banner--;
+  if (S.bannerTimer > 0 && !S.dead) S.bannerTimer--;
   stepParticles(S);
   if (S.dead) {
     stepDead(S);
     return;
   }
-  if (S.fin) {
+  if (S.finished) {
     stepFin(S);
-    S.fr++;
+    S.frame++;
     return;
   }
-  if (S.MODE === "car") stepCar(S);
-  else if (S.MODE === "fly") stepFly(S);
+  if (S.mode === "car") stepCar(S);
+  else if (S.mode === "fly") stepFly(S);
   else stepRun(S);
 }
 
@@ -53,34 +53,36 @@ function step(S) {
 /** @param {Game} S */
 function frame(S, t) {
   if (S.stopped) return;
-  S.raf = requestAnimationFrame((t) => frame(S, t));
-  if (!S.last) S.last = t;
-  S.acc += Math.min(100, t - S.last);
-  S.last = t;
+  S.animationFrame = requestAnimationFrame((t) => frame(S, t));
+  if (!S.lastTime) S.lastTime = t;
+  S.frameAccumulator += Math.min(100, t - S.lastTime);
+  S.lastTime = t;
   if (S.paused) {
-    S.acc = 0;
+    S.frameAccumulator = 0;
     draw(S);
     drawPause(S);
     return;
   }
-  while (S.acc >= 1000 / 60) {
+  while (S.frameAccumulator >= 1000 / 60) {
     step(S);
-    S.acc -= 1000 / 60;
+    S.frameAccumulator -= 1000 / 60;
   }
   draw(S);
 }
 
 export function runLevel(cv, L, ui) {
   /** @type {Game} */
-  const S = /** @type {Game} */ (/** @type {Partial<Game>} */ ({ cv, L, ui })); /* wird gleich unten befüllt */
-  S.cx = S.cv.getContext("2d");
+  const S = /** @type {Game} */ (
+    /** @type {Partial<Game>} */ ({ canvas: cv, level: L, ui })
+  ); /* wird gleich unten befüllt */
+  S.ctx = S.canvas.getContext("2d");
   S.dpr = Math.min(
     2,
     window.devicePixelRatio || 1,
   ); /* Pixel-Art braucht nicht mehr, spart auf Handys viel Füllarbeit */
   /* Spielbild füllt die Fläche: bei breitem Bildschirm sieht man mehr von der Welt (Boss-Arenen bleiben 400 breit) */
-  S.ARENA = (S.L.w || 400) <= 400;
-  S.VW = 400;
+  S.isArena = (S.level.w || 400) <= 400;
+  S.viewWidth = 400;
   fitView(S);
   const onResize = () => {
     if (!S.stopped) fitView(S);
@@ -89,105 +91,105 @@ export function runLevel(cv, L, ui) {
   setTimeout(onResize, 60);
   S.keys = S.ui.keys;
   S.sfx = S.ui.sfx;
-  S.CAPE = S.ui.cape || 0;
-  S.T = THEMES[S.L.theme] || THEMES[0];
-  S.W = S.L.w || 400;
-  S.MODE = S.L.mode || "run";
+  S.cape = S.ui.cape || 0;
+  S.theme = THEMES[S.level.theme] || THEMES[0];
+  S.levelWidth = S.level.w || 400;
+  S.mode = S.level.mode || "run";
 
   /* Superkräfte: Doppelsprung (ab 1-4), Gleiter (mit Cape), Zeitlupe (Teppich), Einmachglas (Extra-Leben) */
-  S.PW = S.ui.powers || {};
-  S.JAR = null;
-  S.jarSt = 0;
-  S.inv = 0;
-  S.bt = 0;
-  S.btN = 3;
-  S.btCd = 0;
-  S.MEGA = null;
-  S.megaT = 0;
-  S.megaAt =
+  S.powers = S.ui.powers || {};
+  S.jar = null;
+  S.jarState = 0;
+  S.invincibleTimer = 0;
+  S.bulletTime = 0;
+  S.bulletTimeLeft = 3;
+  S.bulletTimeCooldown = 0;
+  S.megaPickup = null;
+  S.megaTimer = 0;
+  S.megaAfterDeaths =
     8 +
     Math.floor(
       Math.random() * 5,
     ); /* nach 8–12 Toden taucht die MEGA-GURKE als Hilfe auf */ /* MEGA-GURKE: 3x so groß für 15 s */
   S.deaths = 0;
-  S.fr = 0;
+  S.frame = 0;
   S.dead = 0;
-  S.fin = 0;
-  S.finT = 0;
-  S.raf = 0;
-  S.last = 0;
-  S.acc = 0;
+  S.finished = 0;
+  S.finishTimer = 0;
+  S.animationFrame = 0;
+  S.lastTime = 0;
+  S.frameAccumulator = 0;
   S.stopped = false;
-  S.TY = [];
-  S.tyT = 0;
-  S.NB = [];
-  S.camY = 0;
-  S.PK = (S.L.pickles || []).map(({ x, y }) => ({ x, y, got: false }));
-  S.pickles = 0;
-  S.TRA = (S.L.tramps || []).map(({ x, y }) => ({ x, y, sq: 0 }));
-  S.cam = 0;
-  S.camV = 0;
-  S.shakeT = 0;
-  S.shakeA = 0;
-  S.irisT = 0;
-  S.cpt = null;
+  S.tires = [];
+  S.tireTimer = 0;
+  S.nitroBottles = [];
+  S.cameraY = 0;
+  S.pickles = (S.level.pickles || []).map(({ x, y }) => ({ x, y, got: false }));
+  S.picklesCollected = 0;
+  S.trampolines = (S.level.tramps || []).map(({ x, y }) => ({ x, y, sq: 0 }));
+  S.cameraX = 0;
+  S.cameraSpeed = 0;
+  S.shakeTimer = 0;
+  S.shakeAmount = 0;
+  S.irisTimer = 0;
+  S.checkpoint = null;
   S.flash = 0;
-  S.banner = 40;
-  S.P = undefined;
-  S.F = undefined;
-  S.SP = undefined;
-  S.CR = undefined;
-  S.SW = undefined;
-  S.BD = undefined;
-  S.MP = undefined;
-  S.FL = undefined;
-  S.TH = undefined;
-  S.PR = undefined;
-  S.FO = undefined;
-  S.TRS = undefined;
-  S.BI = undefined;
-  S.TW = undefined;
-  S.TK = undefined;
-  S.BS = undefined;
-  S.D = undefined;
-  S.CPS = undefined;
-  S.DR = undefined;
-  S.TRK = undefined;
-  S.OB = undefined;
-  S.C = undefined;
-  S.G = undefined;
-  S.gs = undefined;
+  S.bannerTimer = 40;
+  S.player = undefined;
+  S.floors = undefined;
+  S.spikes = undefined;
+  S.crushers = undefined;
+  S.saws = undefined;
+  S.boards = undefined;
+  S.movingPlatforms = undefined;
+  S.flames = undefined;
+  S.throwers = undefined;
+  S.projectiles = undefined;
+  S.foes = undefined;
+  S.trees = undefined;
+  S.birds = undefined;
+  S.towers = undefined;
+  S.tanks = undefined;
+  S.boss = undefined;
+  S.door = undefined;
+  S.checkpoints = undefined;
+  S.droppers = undefined;
+  S.track = undefined;
+  S.obstacles = undefined;
+  S.car = undefined;
+  S.gravity = undefined;
+  S.gravityDir = undefined;
   S.wind = undefined;
   S.slow = undefined;
-  S.PT = [];
-  S.FX = [];
-  S.SPL = [];
-  S.SCR = [];
-  S.KO = null;
-  S.CF = [];
-  S.RING = [];
+  S.particles = [];
+  S.floatTexts = [];
+  S.splats = [];
+  S.screenSplats = [];
+  S.knockout = null;
+  S.confetti = [];
+  S.rings = [];
 
   S.rng = 1;
 
   initBackground(S);
   /* Bazooka: erscheint, wenn der Boss nur noch ein Leben hat. Aufheben, dann mit 💥 (Taste F) feuern. */
-  S.BZ = null;
-  S.ROCK = [];
-  S.TOUCH = matchMedia("(hover: none)").matches;
+  S.bazooka = null;
+  S.rockets = [];
+  S.isTouch = matchMedia("(hover: none)").matches;
 
   /* ---------- Zeichnen ---------- */
-  S.SKY = null;
-  S.progMax = 0;
-  S.HX = 0;
+  S.skyGradient = null;
+  S.maxProgress = 0;
+  S.hudX = 0;
   S.paused = false;
   load(S);
   placeJar(S);
-  S.raf = requestAnimationFrame((t) => frame(S, t));
+  S.animationFrame = requestAnimationFrame((t) => frame(S, t));
   S.api = {
     stop() {
       removeEventListener("resize", onResize);
       S.stopped = true;
-      cancelAnimationFrame(S.raf);
+      cancelAnimationFrame(S.animationFrame);
       AU.engineOff();
     },
     get paused() {
@@ -202,129 +204,129 @@ export function runLevel(cv, L, ui) {
       return S.deaths;
     },
     debug: {
-      get D() {
-        return S.D;
+      get door() {
+        return S.door;
       },
-      get SP() {
-        return S.SP;
+      get spikes() {
+        return S.spikes;
       },
-      get CR() {
-        return S.CR;
+      get crushers() {
+        return S.crushers;
       },
-      get TY() {
-        return S.TY;
+      get tires() {
+        return S.tires;
       },
-      get tyT() {
-        return S.tyT;
+      get tireTimer() {
+        return S.tireTimer;
       },
       trackY: (x) => trackY(S, x),
-      get SW() {
-        return S.SW;
+      get saws() {
+        return S.saws;
       },
-      get NB() {
-        return S.NB;
+      get nitroBottles() {
+        return S.nitroBottles;
       },
-      get MEGA() {
-        return S.MEGA;
+      get megaPickup() {
+        return S.megaPickup;
       },
       get deaths() {
         return S.deaths;
       },
-      get megaAt() {
-        return S.megaAt;
+      get megaAfterDeaths() {
+        return S.megaAfterDeaths;
       },
-      get FO() {
-        return S.FO;
+      get foes() {
+        return S.foes;
       },
-      get megaT() {
-        return S.megaT;
+      get megaTimer() {
+        return S.megaTimer;
       },
-      get BD() {
-        return S.BD;
+      get boards() {
+        return S.boards;
       },
-      get BZ() {
-        return S.BZ;
+      get bazooka() {
+        return S.bazooka;
       },
-      get JAR() {
-        return S.JAR;
+      get jar() {
+        return S.jar;
       },
-      get jarSt() {
-        return S.jarSt;
+      get jarState() {
+        return S.jarState;
       },
-      get bt() {
-        return S.bt;
+      get bulletTime() {
+        return S.bulletTime;
       },
-      get btN() {
-        return S.btN;
+      get bulletTimeLeft() {
+        return S.bulletTimeLeft;
       },
-      get P() {
-        return S.P;
+      get player() {
+        return S.player;
       },
-      get BI() {
-        return S.BI;
+      get birds() {
+        return S.birds;
       },
-      get C() {
-        return S.C;
+      get car() {
+        return S.car;
       },
-      get BS() {
-        return S.BS;
+      get boss() {
+        return S.boss;
       },
-      get cam() {
-        return S.cam;
+      get cameraX() {
+        return S.cameraX;
       },
-      get fr() {
-        return S.fr;
+      get frame() {
+        return S.frame;
       },
       get dead() {
         return S.dead;
       },
-      get fin() {
-        return S.fin;
+      get finished() {
+        return S.finished;
       },
-      get PR() {
-        return S.PR;
+      get projectiles() {
+        return S.projectiles;
       },
-      /* nur lesen, für den Golden-Test */ get F() {
-        return S.F;
+      /* nur lesen, für den Golden-Test */ get floors() {
+        return S.floors;
       },
-      get MP() {
-        return S.MP;
+      get movingPlatforms() {
+        return S.movingPlatforms;
       },
-      get FL() {
-        return S.FL;
+      get flames() {
+        return S.flames;
       },
-      get TH() {
-        return S.TH;
+      get throwers() {
+        return S.throwers;
       },
-      get TRS() {
-        return S.TRS;
+      get trees() {
+        return S.trees;
       },
-      get TW() {
-        return S.TW;
+      get towers() {
+        return S.towers;
       },
-      get TK() {
-        return S.TK;
+      get tanks() {
+        return S.tanks;
       },
-      get DR() {
-        return S.DR;
+      get droppers() {
+        return S.droppers;
       },
-      get OB() {
-        return S.OB;
+      get obstacles() {
+        return S.obstacles;
       },
-      get CPS() {
-        return S.CPS;
+      get checkpoints() {
+        return S.checkpoints;
       },
-      get PK() {
-        return S.PK;
+      get pickles() {
+        return S.pickles;
       },
-      get TRA() {
-        return S.TRA;
+      get trampolines() {
+        return S.trampolines;
       },
-      get gs() {
-        return S.gs;
+      get gravityDir() {
+        return S.gravityDir;
       },
-      get camY() {
-        return S.camY;
+      get cameraY() {
+        return S.cameraY;
       },
       get wind() {
         return S.wind;
@@ -337,7 +339,7 @@ export function runLevel(cv, L, ui) {
       die: (...a) => /** @type {any} */ (die)(S, ...a),
       finish: (...a) => /** @type {any} */ (finish)(S, ...a),
       setCp(x, y) {
-        S.cpt = { x, y: y || FLOOR };
+        S.checkpoint = { x, y: y || FLOOR };
         load(S);
       },
     },

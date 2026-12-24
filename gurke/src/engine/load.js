@@ -9,21 +9,21 @@ import { makeBoss } from "./boss/common.js";
 /* ---------- Laden / Neustart ---------- */
 /** @param {Game} S */
 export function load(S) {
-  S.fr = 0;
-  S.G = S.L.g || 0.5;
-  S.gs = 1;
+  S.frame = 0;
+  S.gravity = S.level.g || 0.5;
+  S.gravityDir = 1;
   S.wind = 0;
   S.slow = 0;
-  S.PR = [];
-  S.TY = [];
-  S.tyT = S.L.tires ? 120 : 0;
+  S.projectiles = [];
+  S.tires = [];
+  S.tireTimer = S.level.tires ? 120 : 0;
   S.flash = 0;
-  S.KO = null;
-  S.CF = [];
-  S.RING = [];
-  const sx = S.cpt ? S.cpt.x : S.L.spawn || 20,
-    sy = S.cpt ? S.cpt.y : S.L.spawnY || FLOOR;
-  S.P = {
+  S.knockout = null;
+  S.confetti = [];
+  S.rings = [];
+  const sx = S.checkpoint ? S.checkpoint.x : S.level.spawn || 20,
+    sy = S.checkpoint ? S.checkpoint.y : S.level.spawnY || FLOOR;
+  S.player = {
     x: sx,
     y: sy - 24,
     w: 16,
@@ -40,13 +40,13 @@ export function load(S) {
     run: 0,
     dj: 1,
   };
-  S.inv = 0;
-  S.bt = 0;
-  S.btN = S.L.boss ? 3 : 4;
-  S.btCd = 0;
-  S.megaT = 0;
-  if (S.L.mega) S.MEGA = { x: S.L.mega.x, y: FLOOR - 30, got: false };
-  S.F = (S.L.floor || []).map(({ from: a, to: b, fall: t, y }) => ({
+  S.invincibleTimer = 0;
+  S.bulletTime = 0;
+  S.bulletTimeLeft = S.level.boss ? 3 : 4;
+  S.bulletTimeCooldown = 0;
+  S.megaTimer = 0;
+  if (S.level.mega) S.megaPickup = { x: S.level.mega.x, y: FLOOR - 30, got: false };
+  S.floors = (S.level.floor || []).map(({ from: a, to: b, fall: t, y }) => ({
     x: a,
     w: b - a,
     y: y || FLOOR,
@@ -56,10 +56,10 @@ export function load(S) {
     vy: 0,
     st: 0,
   }));
-  (S.L.roof || []).forEach(({ from: a, to: b }) =>
-    S.F.push({ x: a, w: b - a, y: -20, h: (S.L.roofY || 40) + 20, t: 0, fall: false, vy: 0, st: 0, roof: 1 }),
+  (S.level.roof || []).forEach(({ from: a, to: b }) =>
+    S.floors.push({ x: a, w: b - a, y: -20, h: (S.level.roofY || 40) + 20, t: 0, fall: false, vy: 0, st: 0, roof: 1 }),
   );
-  S.SP = (S.L.spikes || []).map(({ from: a, to: b, trig: t, y, back }) => ({
+  S.spikes = (S.level.spikes || []).map(({ from: a, to: b, trig: t, y, back }) => ({
     x: a,
     w: b - a,
     t: t || 0,
@@ -67,13 +67,13 @@ export function load(S) {
     y: y || FLOOR,
     back: back || 0,
   })); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
-  S.CR = [];
-  (S.L.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
+  S.crushers = [];
+  (S.level.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
     /** @type {Crusher} */
     const c = { x: a, w: b - a, h: 25, y: -40, t, back: back || 0, on: false, vy: 0, done: false, gy: FLOOR - 25 };
-    S.CR.push(c);
+    S.crushers.push(c);
     if (stack)
-      S.CR.push({
+      S.crushers.push({
         x: a,
         w: b - a,
         h: 25,
@@ -87,7 +87,7 @@ export function load(S) {
         wait: stack,
       });
   }); /* stack: zweiter Block fällt kurz danach obendrauf */
-  S.SW = (S.L.saws || []).map(({ x, y, r, ax, ay, per, ph, kind }) => ({
+  S.saws = (S.level.saws || []).map(({ x, y, r, ax, ay, per, ph, kind }) => ({
     cx: x,
     cy: y,
     r,
@@ -99,8 +99,16 @@ export function load(S) {
     x,
     y,
   }));
-  S.BD = (S.L.boards || []).map(({ x, w, toX: x2, speed: sp }) => ({ x, w, x2, sp, go: false, y: FLOOR, h: 6 }));
-  S.MP = (S.L.mps || [])
+  S.boards = (S.level.boards || []).map(({ x, w, toX: x2, speed: sp }) => ({
+    x,
+    w,
+    x2,
+    sp,
+    go: false,
+    y: FLOOR,
+    h: 6,
+  }));
+  S.movingPlatforms = (S.level.mps || [])
     .map(({ x, y, w, ax, ay, per, ph }) => ({
       cx: x,
       cy: y,
@@ -117,7 +125,7 @@ export function load(S) {
       crumble: 1,
     }))
     .concat(
-      (S.L.plats || []).map(({ x, y, w, ax, ay, per, ph }) => ({
+      (S.level.plats || []).map(({ x, y, w, ax, ay, per, ph }) => ({
         cx: x,
         cy: y,
         x,
@@ -133,15 +141,23 @@ export function load(S) {
         crumble: 0,
       })),
     );
-  S.FL = (S.L.flames || []).map(({ x, dir, len, per, on, ph, y }) => ({ x, dir, len, per, on, ph, y: y || FLOOR }));
-  S.TH = (S.L.throwers || []).map(({ x, y, every, ph }) => ({
+  S.flames = (S.level.flames || []).map(({ x, dir, len, per, on, ph, y }) => ({
+    x,
+    dir,
+    len,
+    per,
+    on,
+    ph,
+    y: y || FLOOR,
+  }));
+  S.throwers = (S.level.throwers || []).map(({ x, y, every, ph }) => ({
     x,
     y,
-    every: Math.round((every * (S.L.throwSlow || 1)) / EASE),
+    every: Math.round((every * (S.level.throwSlow || 1)) / EASE),
     ph: ph || 0,
     arm: 0,
   }));
-  S.TK = (S.L.tanks || []).map(({ x, w, from: a, to: b, speed: sp, every }) => ({
+  S.tanks = (S.level.tanks || []).map(({ x, w, from: a, to: b, speed: sp, every }) => ({
     x,
     y: FLOOR - 24,
     w,
@@ -156,7 +172,7 @@ export function load(S) {
     face: -1,
     dx: 0,
   }));
-  S.FO = (S.L.foes || []).map(({ x, from: a, to: b, speed: sp, kind, y }) => ({
+  S.foes = (S.level.foes || []).map(({ x, from: a, to: b, speed: sp, kind, y }) => ({
     x,
     a,
     b,
@@ -169,8 +185,8 @@ export function load(S) {
     h: kind === "biene" ? 14 : kind === "tomatino" ? 14 : 18,
     ph: x * 0.1,
   }));
-  S.TRS = [];
-  (S.L.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
+  S.trees = [];
+  (S.level.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
     /** @type {Tree} */
     const tr = { x, apples: [] };
     for (let k = 0; k < n; k++) {
@@ -191,22 +207,26 @@ export function load(S) {
       a.x = a.hx;
       a.y = a.hy;
     });
-    S.TRS.push(tr);
+    S.trees.push(tr);
   });
-  S.DR = (S.L.drops || []).map(({ x, every, ph }) => ({
+  S.droppers = (S.level.drops || []).map(({ x, every, ph }) => ({
     x,
-    every: Math.round((every / EASE) * (S.MODE === "fly" ? 1.25 : 1)),
+    every: Math.round((every / EASE) * (S.mode === "fly" ? 1.25 : 1)),
     ph: ph || 0,
   }));
-  S.CPS = (S.L.cps || []).map(({ x, y }) => ({ x, y: y || FLOOR, on: S.cpt && S.cpt.x >= x }));
-  S.D = S.L.door
+  S.checkpoints = (S.level.cps || []).map(({ x, y }) => ({
+    x,
+    y: y || FLOOR,
+    on: S.checkpoint && S.checkpoint.x >= x,
+  }));
+  S.door = S.level.door
     ? {
-        x: S.L.door.x,
-        y: S.L.door.y,
-        hops: (S.L.door.hops
-          ? S.L.door.hops.map((h) => [h.when, h.at, h.x, h.y])
-          : S.L.door.run
-            ? [[">", S.L.door.run, S.L.door.to, S.L.door.y]]
+        x: S.level.door.x,
+        y: S.level.door.y,
+        hops: (S.level.door.hops
+          ? S.level.door.hops.map((h) => [h.when, h.at, h.x, h.y])
+          : S.level.door.run
+            ? [[">", S.level.door.run, S.level.door.to, S.level.door.y]]
             : []
         ).map((h) => h.slice()),
         moving: false,
@@ -215,38 +235,48 @@ export function load(S) {
         ty: 0,
       }
     : null;
-  if (S.D && S.cpt && S.cpt.dm)
-    for (let k = 0; k < S.cpt.dm && S.D.hops.length; k++) {
-      const h = S.D.hops.shift();
-      S.D.x = h[2];
-      S.D.y = h[3];
-      S.D.moved++;
+  if (S.door && S.checkpoint && S.checkpoint.dm)
+    for (let k = 0; k < S.checkpoint.dm && S.door.hops.length; k++) {
+      const h = S.door.hops.shift();
+      S.door.x = h[2];
+      S.door.y = h[3];
+      S.door.moved++;
     }
-  S.BS = S.L.boss ? makeBoss(S, S.L.boss) : null;
-  S.BZ = null;
-  S.ROCK = [];
-  if (S.P) S.P.baz = 0;
+  S.boss = S.level.boss ? makeBoss(S, S.level.boss) : null;
+  S.bazooka = null;
+  S.rockets = [];
+  if (S.player) S.player.baz = 0;
   if (S.ui.arm)
-    S.ui.arm(S.MODE === "fly" ? S.btN : S.L.tower ? 1 : 0, S.MODE === "fly" ? "⏳" : S.L.tower ? "⤓" : undefined);
-  if (S.MODE === "run" && !S.L.roof && !S.L.water && S.deaths >= S.megaAt && !(S.MEGA && S.L.mega)) {
+    S.ui.arm(
+      S.mode === "fly" ? S.bulletTimeLeft : S.level.tower ? 1 : 0,
+      S.mode === "fly" ? "⏳" : S.level.tower ? "⤓" : undefined,
+    );
+  if (
+    S.mode === "run" &&
+    !S.level.roof &&
+    !S.level.water &&
+    S.deaths >= S.megaAfterDeaths &&
+    !(S.megaPickup && S.level.mega)
+  ) {
     /* Hilfe nach vielen Toden: kurz vor der Gurke auf sicherem Boden */
-    S.MEGA = null;
+    S.megaPickup = null;
     for (const d of [60, 90, 40, 120, 30, 150]) {
-      const x = S.P.x + 8 + d;
-      const f = S.F.find((f) => !f.t && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
-      if (f && !(S.L.spikes || []).some(({ from: a, to: b }) => x > a - 16 && x < b + 16)) {
-        S.MEGA = { x, y: FLOOR - 30, got: false };
+      const x = S.player.x + 8 + d;
+      const f = S.floors.find((f) => !f.t && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
+      if (f && !(S.level.spikes || []).some(({ from: a, to: b }) => x > a - 16 && x < b + 16)) {
+        S.megaPickup = { x, y: FLOOR - 30, got: false };
         break;
       }
     }
-    if (S.MEGA && S.deaths === S.megaAt) float(S, S.MEGA.x, S.MEGA.y - 26, "HILFE IST DA!", "#7fd66b", true);
+    if (S.megaPickup && S.deaths === S.megaAfterDeaths)
+      float(S, S.megaPickup.x, S.megaPickup.y - 26, "HILFE IST DA!", "#7fd66b", true);
   }
   /* Auto */
-  S.TRK = S.L.track || null;
-  S.OB = (S.L.obst || []).map(({ x, kind }) => ({ x, kind: kind || "kegel" }));
-  if (S.MODE === "car") {
-    const x0 = S.cpt ? S.cpt.x : S.L.spawn || 40;
-    S.C = {
+  S.track = S.level.track || null;
+  S.obstacles = (S.level.obst || []).map(({ x, kind }) => ({ x, kind: kind || "kegel" }));
+  if (S.mode === "car") {
+    const x0 = S.checkpoint ? S.checkpoint.x : S.level.spawn || 40;
+    S.car = {
       x: x0,
       y: trackY(S, x0) ?? FLOOR,
       vx: 2,
@@ -259,9 +289,9 @@ export function load(S) {
       wheel: 0,
     };
     /* Nitro lädt sich nicht mehr auf: Flaschen kurz vor jeder Lücke und ab und zu dazwischen */
-    S.NB = [];
-    const segs = S.TRK || [],
-      end = S.L.finish || S.W;
+    S.nitroBottles = [];
+    const segs = S.track || [],
+      end = S.level.finish || S.levelWidth;
     const okNB = (x) => {
       const y = trackY(S, x);
       if (y == null) return false;
@@ -270,9 +300,9 @@ export function load(S) {
         if (yy == null || Math.abs(yy - y) > 6) return false;
       } /* nicht an Rampen und Kanten */
       return (
-        !S.OB.some((o) => Math.abs(o.x - x) < 60) &&
-        !(S.L.spikes || []).some(({ from: a, to: b }) => x > a - 60 && x < b + 60) &&
-        !(S.L.flames || []).some((f) => Math.abs(f.x - x) < 70)
+        !S.obstacles.some((o) => Math.abs(o.x - x) < 60) &&
+        !(S.level.spikes || []).some(({ from: a, to: b }) => x > a - 60 && x < b + 60) &&
+        !(S.level.flames || []).some((f) => Math.abs(f.x - x) < 70)
       );
     };
     for (let i = 0; i < segs.length - 1; i++) {
@@ -281,7 +311,7 @@ export function load(S) {
       if (nx - e > 40) {
         for (const d of [140, 180, 110, 220, 260, 300, 90]) {
           if (okNB(e - d)) {
-            S.NB.push({ x: e - d, got: false });
+            S.nitroBottles.push({ x: e - d, got: false });
             break;
           }
         }
@@ -289,13 +319,13 @@ export function load(S) {
     }
     for (let x = 350; x < end - 100; x += 20) {
       if (!okNB(x)) continue;
-      if (S.NB.some((b) => Math.abs(b.x - x) < 420)) continue;
-      S.NB.push({ x, got: false });
+      if (S.nitroBottles.some((b) => Math.abs(b.x - x) < 420)) continue;
+      S.nitroBottles.push({ x, got: false });
     }
-    S.NB.forEach((b) => (b.y = trackY(S, b.x) - 24));
+    S.nitroBottles.forEach((b) => (b.y = trackY(S, b.x) - 24));
   }
   /* Teppich */
-  S.BI = (S.L.birds || []).map(({ x, y, kind, speed: sp }) => ({
+  S.birds = (S.level.birds || []).map(({ x, y, kind, speed: sp }) => ({
     x,
     y,
     y0: y,
@@ -308,11 +338,11 @@ export function load(S) {
     dead: false,
     ph: x * 0.07,
   }));
-  S.TW = (S.L.towers || []).map(({ x, w, top, hang }) => ({ x, w, top, hang: !!hang }));
-  if (S.MODE === "fly") {
-    S.P = {
-      x: S.cpt ? S.cpt.x : S.L.spawn || 40,
-      y: S.cpt ? S.cpt.y : 100,
+  S.towers = (S.level.towers || []).map(({ x, w, top, hang }) => ({ x, w, top, hang: !!hang }));
+  if (S.mode === "fly") {
+    S.player = {
+      x: S.checkpoint ? S.checkpoint.x : S.level.spawn || 40,
+      y: S.checkpoint ? S.checkpoint.y : 100,
       w: 34,
       h: 26,
       vx: 0,
@@ -321,39 +351,39 @@ export function load(S) {
       tilt: 0,
     };
   }
-  S.cam = clampCam(S, S.MODE === "fly" ? (S.cpt ? S.cpt.x - 60 : 0) : focusX(S) - 170);
-  if (S.L.chase) {
-    S.cam = Math.max(0, S.P.x - 60);
-    S.camV = S.L.chase;
+  S.cameraX = clampCam(S, S.mode === "fly" ? (S.checkpoint ? S.checkpoint.x - 60 : 0) : focusX(S) - 170);
+  if (S.level.chase) {
+    S.cameraX = Math.max(0, S.player.x - 60);
+    S.cameraSpeed = S.level.chase;
   }
-  S.camY = S.L.tower ? Math.max(S.L.tower, Math.min(0, S.P.y + 12 - 130)) : 0;
-  S.ui.tip(S.deaths >= 3 && S.L.tip ? "Tipp: " + S.L.tip : S.L.hello || "Rette die Gurke!");
+  S.cameraY = S.level.tower ? Math.max(S.level.tower, Math.min(0, S.player.y + 12 - 130)) : 0;
+  S.ui.tip(S.deaths >= 3 && S.level.tip ? "Tipp: " + S.level.tip : S.level.hello || "Rette die Gurke!");
 }
 
 /* Einmachglas auf sicheren Boden um 35 % des Levels legen (nach load) */
 /** @param {Game} S */
 export function placeJar(S) {
   if (
-    S.PW.jar &&
-    S.MODE === "run" &&
-    !S.L.boss &&
-    !S.L.bonus &&
-    !S.L.roof &&
-    !S.L.water &&
-    !S.L.flip &&
-    (S.L.n || 0) >= 5
+    S.powers.jar &&
+    S.mode === "run" &&
+    !S.level.boss &&
+    !S.level.bonus &&
+    !S.level.roof &&
+    !S.level.water &&
+    !S.level.flip &&
+    (S.level.n || 0) >= 5
   ) {
     /* Einmachglas auf sicheren Boden um 35 % des Levels legen */
-    if (S.L.jarAt) S.JAR = { x: S.L.jarAt.x, y: S.L.jarAt.y - 26 };
+    if (S.level.jarAt) S.jar = { x: S.level.jarAt.x, y: S.level.jarAt.y - 26 };
     const bad = (x) =>
-      (S.L.spikes || []).some(({ from: a, to: b }) => x > a - 24 && x < b + 24) ||
-      (S.L.crush || []).some(({ from: a, to: b }) => x > a - 20 && x < b + 20) ||
-      (S.L.trees || []).some(({ x: t }) => Math.abs(x - t) < 40);
-    for (let d = 0; d < 400 && !S.JAR; d += 10)
-      for (const x of [S.W * 0.35 + d, S.W * 0.35 - d]) {
-        const f = S.F.find((f) => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12);
+      (S.level.spikes || []).some(({ from: a, to: b }) => x > a - 24 && x < b + 24) ||
+      (S.level.crush || []).some(({ from: a, to: b }) => x > a - 20 && x < b + 20) ||
+      (S.level.trees || []).some(({ x: t }) => Math.abs(x - t) < 40);
+    for (let d = 0; d < 400 && !S.jar; d += 10)
+      for (const x of [S.levelWidth * 0.35 + d, S.levelWidth * 0.35 - d]) {
+        const f = S.floors.find((f) => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12);
         if (f && !bad(x) && x > 80) {
-          S.JAR = { x, y: FLOOR - 26 };
+          S.jar = { x, y: FLOOR - 26 };
           break;
         }
       }

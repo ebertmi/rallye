@@ -10,22 +10,22 @@ import { die } from "../death.js";
 /** @param {Game} S */
 export function stepRunObjects(S) {
   /* bewegte Dinge */
-  S.SW.forEach((w) => {
-    const a = Math.sin((S.fr * 2 * Math.PI) / w.per + w.ph);
+  S.saws.forEach((w) => {
+    const a = Math.sin((S.frame * 2 * Math.PI) / w.per + w.ph);
     w.x = w.cx + w.ax * a;
     w.y = w.cy + w.ay * a;
   });
-  S.BD.forEach((b) => {
-    if (!b.go && S.P.on === b && S.P.x + 8 > b.x && S.P.x + 8 < b.x + b.w) b.go = true;
+  S.boards.forEach((b) => {
+    if (!b.go && S.player.on === b && S.player.x + 8 > b.x && S.player.x + 8 < b.x + b.w) b.go = true;
     /* erst losfahren, wenn die Gurke richtig draufsteht */ if (b.go && b.x < b.x2) {
       const nx = Math.min(b.x2, b.x + b.sp),
         dx = nx - b.x;
       b.x = nx;
-      if (S.P.on === b) S.P.x += dx;
+      if (S.player.on === b) S.player.x += dx;
     }
   });
-  S.TK.forEach((t) => {
-    t.face = S.P.x + 8 < t.x + t.w / 2 ? -1 : 1;
+  S.tanks.forEach((t) => {
+    t.face = S.player.x + 8 < t.x + t.w / 2 ? -1 : 1;
     if (t.pause > 0) {
       t.pause--;
       t.dx = 0;
@@ -43,8 +43,8 @@ export function stepRunObjects(S) {
         t.pause = 30;
       }
     }
-    if (S.P.on === t) S.P.x += t.dx;
-    if (Math.abs(t.x - S.P.x) < 420 && S.fr % t.every === 0) {
+    if (S.player.on === t) S.player.x += t.dx;
+    if (Math.abs(t.x - S.player.x) < 420 && S.frame % t.every === 0) {
       const hi = ++t.n % 3 === 0,
         mx = t.face < 0 ? t.x - 12 : t.x + t.w + 2;
       /** @param {Game} S */
@@ -58,48 +58,48 @@ export function stepRunObjects(S) {
         gnd: "none",
         life: 240,
       });
-      if (Math.abs(t.x - S.P.x) < 300) S.sfx("shoot");
+      if (Math.abs(t.x - S.player.x) < 300) S.sfx("shoot");
     }
   });
-  S.MP.forEach((m) => {
+  S.movingPlatforms.forEach((m) => {
     if (m.gone) {
       if (--m.gone === 0) m.st = 0;
       return;
     }
-    const a = Math.sin((S.fr * 2 * Math.PI) / m.per + m.ph),
+    const a = Math.sin((S.frame * 2 * Math.PI) / m.per + m.ph),
       nx = m.cx + m.ax * a,
       ny = m.cy + m.ay * a,
       dx = nx - m.x,
       dy = ny - m.y;
     m.x = nx;
     m.y = ny;
-    if (S.P.on === m) {
-      S.P.x += dx;
-      S.P.y += dy;
+    if (S.player.on === m) {
+      S.player.x += dx;
+      S.player.y += dy;
       if (m.crumble && ++m.st > 38) {
         m.gone = 80;
-        S.P.on = null;
-        S.P.ground = false;
+        S.player.on = null;
+        S.player.ground = false;
         S.sfx("splat");
         emit(S, m.x + m.w / 2, m.y + 6, 12, ["#e8323c", "#ff8a8a"], 2, 0.2, 25);
       }
     }
   });
-  S.TH.forEach((t) => {
+  S.throwers.forEach((t) => {
     if (t.arm) t.arm--;
     if (
-      (S.fr + t.ph) % t.every === 0 &&
-      S.fr > 20 &&
-      t.x > S.cam + 4 &&
-      t.x < S.cam + S.VW - 4 &&
-      Math.abs(S.P.x + 8 - t.x) < (S.L.throwRange || 9999)
+      (S.frame + t.ph) % t.every === 0 &&
+      S.frame > 20 &&
+      t.x > S.cameraX + 4 &&
+      t.x < S.cameraX + S.viewWidth - 4 &&
+      Math.abs(S.player.x + 8 - t.x) < (S.level.throwRange || 9999)
     ) {
       /* nur wenn der Werfer im Bild ist (und, falls begrenzt, nah genug) */ t.arm = 12;
       const tt = 40 + Math.floor(Math.random() * 20),
         sx = t.x - 2,
         sy = t.y - 20;
-      const rg = S.L.throwRange || 9999,
-        tx = Math.max(t.x - rg, Math.min(t.x + rg, S.P.x + 8 + S.P.vx * tt * 0.85)),
+      const rg = S.level.throwRange || 9999,
+        tx = Math.max(t.x - rg, Math.min(t.x + rg, S.player.x + 8 + S.player.vx * tt * 0.85)),
         ty = FLOOR - 10,
         g = 0.2;
       /** @param {Game} S */
@@ -117,12 +117,12 @@ export function stepRunObjects(S) {
       S.sfx("throw");
     }
   });
-  S.DR.forEach((d) => {
-    if ((S.fr + d.ph) % d.every === 0 && d.x > S.cam - 20 && d.x < S.cam + S.VW + 20)
-      proj(S, { x: d.x - 9, y: -30, g: 0, w: 18, h: 14, kind: S.L.dropKind || "topf", gnd: "die", warn: 36 });
+  S.droppers.forEach((d) => {
+    if ((S.frame + d.ph) % d.every === 0 && d.x > S.cameraX - 20 && d.x < S.cameraX + S.viewWidth + 20)
+      proj(S, { x: d.x - 9, y: -30, g: 0, w: 18, h: 14, kind: S.level.dropKind || "topf", gnd: "die", warn: 36 });
   });
-  const solidAt = (x, y) => S.F.some((f) => !f.fall && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
-  S.FO.forEach((o) => {
+  const solidAt = (x, y) => S.floors.some((f) => !f.fall && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
+  S.foes.forEach((o) => {
     if (o.dead) {
       o.dead++;
       return;
@@ -150,14 +150,14 @@ export function stepRunObjects(S) {
       o.x = o.b - o.w;
       o.dir = -1;
     }
-    if (o.kind === "biene") o.yy = o.y - 40 + Math.sin(S.fr * 0.06 + o.ph) * 26;
+    if (o.kind === "biene") o.yy = o.y - 40 + Math.sin(S.frame * 0.06 + o.ph) * 26;
   });
-  S.TRS.forEach((tr) =>
+  S.trees.forEach((tr) =>
     tr.apples.forEach((a) => {
       if (a.st === 0) {
-        const dx = a.hx - (S.P.x + 8) * 1;
+        const dx = a.hx - (S.player.x + 8) * 1;
         if (
-          (dx > 0 && dx < a.ahead && S.P.x > S.cam - 10) ||
+          (dx > 0 && dx < a.ahead && S.player.x > S.cameraX - 10) ||
           (a.regrow && a.wait-- <= 0 && Math.abs(dx) < 220 && Math.random() < 0.01)
         ) {
           a.st = 1;
@@ -165,7 +165,7 @@ export function stepRunObjects(S) {
           S.sfx("shake");
         }
       } else if (a.st === 1) {
-        a.x = a.hx + Math.sin(S.fr * 1.3) * 1.6;
+        a.x = a.hx + Math.sin(S.frame * 1.3) * 1.6;
         if (--a.t <= 0) {
           a.st = 2;
           a.vy = 0;
@@ -198,8 +198,8 @@ export function stepRunObjects(S) {
   );
   stepProj(S);
 
-  const front = S.P.x + S.P.w;
-  S.F.forEach((f) => {
+  const front = S.player.x + S.player.w;
+  S.floors.forEach((f) => {
     if (f.t > 0 && !f.fall && front > f.t) {
       f.fall = true;
       S.sfx("shake");
@@ -210,22 +210,22 @@ export function stepRunObjects(S) {
       f.y += f.vy;
     }
   });
-  S.SP.forEach((s) => {
-    if (s.t && s.h < 10 && (s.back ? S.D && S.D.moved >= s.back && S.P.x < s.t : front > s.t)) {
+  S.spikes.forEach((s) => {
+    if (s.t && s.h < 10 && (s.back ? S.door && S.door.moved >= s.back && S.player.x < s.t : front > s.t)) {
       if (s.h === 0) S.sfx("pop");
       s.h = Math.min(10, s.h + 2.5);
     }
   });
-  S.CR.forEach((c) => {
+  S.crushers.forEach((c) => {
     if (
       !c.on &&
       !c.done &&
       (c.after
         ? c.after.done && --c.wait <= 0
         : c.back < 0
-          ? S.D && S.D.moved >= -c.back && S.P.x > c.t
+          ? S.door && S.door.moved >= -c.back && S.player.x > c.t
           : c.back
-            ? S.D && S.D.moved >= c.back && S.P.x < c.t
+            ? S.door && S.door.moved >= c.back && S.player.x < c.t
             : front > c.t)
     )
       c.on = true;
@@ -240,7 +240,7 @@ export function stepRunObjects(S) {
         S.sfx("land");
         emit(S, c.x + c.w / 2, c.gy + c.h, 8, ["#7ef9ff", "#fff"], 2, 0.1, 16);
       }
-      if (hit(S.P, c)) die(S);
+      if (hit(S.player, c)) die(S);
     }
   });
 }

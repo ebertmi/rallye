@@ -15,13 +15,13 @@ export const wurst = {
     if (b.arm) b.arm--;
     /* Erster Boss: gemütlich. Wirft langsam, zielt nicht voraus, springt selten */
     if (b.ground) {
-      const want = S.P.x < 200 ? 330 : 60;
+      const want = S.player.x < 200 ? 330 : 60;
       b.dir = Math.sign(want - b.x) || 1;
       b.x += b.dir * (0.4 + fast * 0.15);
       /* Nur werfen, wenn die Gurke weit genug weg ist – wer auf ihn zuspringt, wird nie beworfen */
-      const far = Math.abs(S.P.x + 8 - (b.x + 15)) > 110;
-      if (--b.cool <= 0 && far && S.fr - (b.lastT || -999) >= 120) {
-        b.lastT = S.fr;
+      const far = Math.abs(S.player.x + 8 - (b.x + 15)) > 110;
+      if (--b.cool <= 0 && far && S.frame - (b.lastT || -999) >= 120) {
+        b.lastT = S.frame;
         b.cool = 130 - fast * 12;
         b.n++;
         b.arm = 14;
@@ -54,23 +54,23 @@ export const wurst = {
 
 /** @param {Game} S */
 export function drawWilli(S, x, y, arm, s) {
-  S.cx.fillStyle = "#ffffff";
-  S.cx.fillRect(x + 2, y - 30, 14, 5);
-  S.cx.fillRect(x + 4, y - 34, 10, 4);
-  S.cx.fillStyle = "#ffc9a8";
-  S.cx.fillRect(x + 3, y - 25, 12, 7);
-  S.cx.fillStyle = "#1a0b2e";
-  S.cx.fillRect(x + 5, y - 23, 2, 2);
-  S.cx.fillRect(x + 6, y - 20, 5, 1);
-  S.cx.fillStyle = "#3a7bd5";
-  S.cx.fillRect(x + 2, y - 18, 14, 12);
-  S.cx.fillStyle = "#ffffff";
-  S.cx.fillRect(x + 4, y - 16, 10, 10);
-  S.cx.fillStyle = "#ffc9a8";
-  S.cx.fillRect(arm ? x - 6 : x - 1, arm ? y - 24 : y - 16, 5, 3);
-  S.cx.fillStyle = "#3a3a5a";
-  S.cx.fillRect(x + 3, y - 6, 4, 6);
-  S.cx.fillRect(x + 11, y - 6, 4, 6);
+  S.ctx.fillStyle = "#ffffff";
+  S.ctx.fillRect(x + 2, y - 30, 14, 5);
+  S.ctx.fillRect(x + 4, y - 34, 10, 4);
+  S.ctx.fillStyle = "#ffc9a8";
+  S.ctx.fillRect(x + 3, y - 25, 12, 7);
+  S.ctx.fillStyle = "#1a0b2e";
+  S.ctx.fillRect(x + 5, y - 23, 2, 2);
+  S.ctx.fillRect(x + 6, y - 20, 5, 1);
+  S.ctx.fillStyle = "#3a7bd5";
+  S.ctx.fillRect(x + 2, y - 18, 14, 12);
+  S.ctx.fillStyle = "#ffffff";
+  S.ctx.fillRect(x + 4, y - 16, 10, 10);
+  S.ctx.fillStyle = "#ffc9a8";
+  S.ctx.fillRect(arm ? x - 6 : x - 1, arm ? y - 24 : y - 16, 5, 3);
+  S.ctx.fillStyle = "#3a3a5a";
+  S.ctx.fillRect(x + 3, y - 6, 4, 6);
+  S.ctx.fillRect(x + 11, y - 6, 4, 6);
 }
 
 /**
@@ -79,14 +79,14 @@ export function drawWilli(S, x, y, arm, s) {
  */
 function drawWurst(S, b) {
   if (blink(S, b)) return;
-  S.cx.save();
+  S.ctx.save();
   deadFx(S, b);
-  S.cx.translate(b.x - 15, b.y + 46);
-  S.cx.scale(2, 2);
+  S.ctx.translate(b.x - 15, b.y + 46);
+  S.ctx.scale(2, 2);
   drawWilli(S, 0, 0, b.arm, 1);
-  S.cx.restore();
-  S.cx.fillStyle = "#a0522d";
-  S.cx.beginPath();
-  S.cx.ellipse(b.x + 26, b.y + 30, 8, 3, 0.6, 0, 7);
-  S.cx.fill();
+  S.ctx.restore();
+  S.ctx.fillStyle = "#a0522d";
+  S.ctx.beginPath();
+  S.ctx.ellipse(b.x + 26, b.y + 30, 8, 3, 0.6, 0, 7);
+  S.ctx.fill();
 }

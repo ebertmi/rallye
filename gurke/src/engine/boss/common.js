@@ -56,7 +56,7 @@ export function proj(S, o) {
   p.vy *= EASE;
   p.g *= EASE * EASE;
   p.life = Math.round(p.life / EASE);
-  S.PR.push(p);
+  S.projectiles.push(p);
 }
 
 /* alles 10 % langsamer, gleiche Flugbahn */
@@ -70,7 +70,7 @@ export function proj(S, o) {
  * @param {number} [lead]
  */
 export function aimed(S, sx, sy, t, kind, extra, lead) {
-  const tx = S.P.x + 8 + S.P.vx * t * (lead ?? 0.8),
+  const tx = S.player.x + 8 + S.player.vx * t * (lead ?? 0.8),
     ty = FLOOR - 10,
     g = 0.2;
   proj(
@@ -90,14 +90,14 @@ export function lob(S, sx, sy, kind) {
     vy = -5.2,
     ty = FLOOR - 10,
     t = (-vy + Math.sqrt(vy * vy + 2 * g * (ty - sy))) / g;
-  const vx = Math.max(-2.2, Math.min(2.2, (S.P.x + 8 - sx) / t));
+  const vx = Math.max(-2.2, Math.min(2.2, (S.player.x + 8 - sx) / t));
   proj(S, { x: sx, y: sy, vx, vy, g, kind, vr: 0.25, w: 12, h: 7 });
   S.sfx("throw");
 }
 
 /** @param {Game} S */
 export function stepBossCommon(S) {
-  const b = S.BS;
+  const b = S.boss;
   stepBazooka(S);
   if (b.sayT) b.sayT--;
   if (b.hp > 0) {
@@ -106,56 +106,56 @@ export function stepBossCommon(S) {
     /** @type {Box} */
     const bb = { x: b.x + 3, y: b.y, w: b.w - 6, h: b.h };
     /** @type {Box} */
-    const pb = S.MODE === "fly" ? { x: S.P.x + 6, y: S.P.y + 2, w: 22, h: 22 } : S.P;
+    const pb = S.mode === "fly" ? { x: S.player.x + 6, y: S.player.y + 2, w: 22, h: 22 } : S.player;
     if (hit(pb, bb)) {
       const feet = pb.y + pb.h,
         above =
           b.side === 2
-            ? b.y + b.h - pb.y < 16 && S.P.vy < -1
-            : feet - b.y < 16 && S.P.vy > (S.MODE === "fly" ? 0.2 : 1);
+            ? b.y + b.h - pb.y < 16 && S.player.vy < -1
+            : feet - b.y < 16 && S.player.vy > (S.mode === "fly" ? 0.2 : 1);
       const B = BOSS[b.kind];
       if (above && B.weak(S, b) && !b.inv) {
-        S.P.vy = S.MODE === "fly" ? -4 : -8;
-        S.P.bnc = 14;
+        S.player.vy = S.mode === "fly" ? -4 : -8;
+        S.player.bnc = 14;
         if (b.side === 2) {
-          S.P.y = b.y + b.h;
-          S.P.vy = 3;
-          S.P.bnc = 0;
-        } else if (S.MODE !== "fly") S.P.y = b.y - S.P.h;
-        emit(S, S.P.x + 8, b.y, 20, ["#ffd23f", "#ffffff", "#ff4f9a"], 3, 0.15, 30);
+          S.player.y = b.y + b.h;
+          S.player.vy = 3;
+          S.player.bnc = 0;
+        } else if (S.mode !== "fly") S.player.y = b.y - S.player.h;
+        emit(S, S.player.x + 8, b.y, 20, ["#ffd23f", "#ffffff", "#ff4f9a"], 3, 0.15, 30);
         bossDown(S, b);
       } else if (
         above &&
-        (b.inv || (B.bouncy && B.bouncy(S, b)) || (!B.weak(S, b) && !(B.spiky && B.spiky(S, b)) && S.MODE !== "fly"))
+        (b.inv || (B.bouncy && B.bouncy(S, b)) || (!B.weak(S, b) && !(B.spiky && B.spiky(S, b)) && S.mode !== "fly"))
       ) {
-        S.P.vy = S.MODE === "fly" ? -3 : -6;
-        S.P.bnc = 10;
-        S.P.ground = false;
-        S.P.carry = S.P.x + 8 < b.x + b.w / 2 ? -3 : 3;
+        S.player.vy = S.mode === "fly" ? -3 : -6;
+        S.player.bnc = 10;
+        S.player.ground = false;
+        S.player.carry = S.player.x + 8 < b.x + b.w / 2 ? -3 : 3;
         S.sfx("stomp");
       } else if (!b.inv && !(B.weak(S, b) && B.soft))
         die(S, b.kind === "prinzessin" ? "Totgeknuddelt!" : b.kind === "saege" ? "Zersägt!" : undefined);
     }
   } else if (b.dead) {
     b.dead--;
-    if (S.KO) {
-      const t = ++S.KO.t;
+    if (S.knockout) {
+      const t = ++S.knockout.t;
       if (t === 18 || t === 36) {
-        S.RING.push({ x: S.KO.x, y: S.KO.y, r: 4, max: 300, c: RAINBOW[t % 7], w: 5 });
+        S.rings.push({ x: S.knockout.x, y: S.knockout.y, r: 4, max: 300, c: RAINBOW[t % 7], w: 5 });
         shake(S, 10, 24);
         S.flash = 6;
         S.sfx("boom");
-        emit(S, S.KO.x, S.KO.y, 40, S.KO.c.concat(RAINBOW), 7, 0.15, 70, 4);
+        emit(S, S.knockout.x, S.knockout.y, 40, S.knockout.c.concat(RAINBOW), 7, 0.15, 70, 4);
       }
       if (t % 13 === 0 && t < 180) {
-        const fx = S.cam + 40 + Math.random() * (S.VW - 80),
+        const fx = S.cameraX + 40 + Math.random() * (S.viewWidth - 80),
           fy = 50 + Math.random() * 90,
           c1 = RAINBOW[Math.floor(Math.random() * 7)],
           c2 = RAINBOW[Math.floor(Math.random() * 7)];
         for (let k = 0; k < 40; k++) {
           const a = (k / 40) * Math.PI * 2,
             v = 2.6 + (k % 2) * 1.1;
-          S.PT.push({
+          S.particles.push({
             x: fx,
             y: fy,
             vx: Math.cos(a) * v,
@@ -167,13 +167,13 @@ export function stepBossCommon(S) {
             s: 3,
           });
         }
-        S.RING.push({ x: fx, y: fy, r: 2, max: 46, c: c1, w: 2 });
+        S.rings.push({ x: fx, y: fy, r: 2, max: 46, c: c1, w: 2 });
         S.sfx(t % 26 ? "pop" : "boom");
       }
       if (t < 170)
         for (let k = 0; k < 3; k++)
-          S.CF.push({
-            x: S.cam + Math.random() * S.VW,
+          S.confetti.push({
+            x: S.cameraX + Math.random() * S.viewWidth,
             y: -8 - Math.random() * 20,
             vx: (Math.random() - 0.5) * 0.8,
             vy: 1 + Math.random() * 1.6,
@@ -200,7 +200,7 @@ export function stepBossCommon(S) {
     }
     if (b.dead === 0) {
       S.sfx("door");
-      if (S.D) emit(S, S.D.x + 10, S.D.y - 14, 24, ["#ffd23f", "#ffffff"], 3, 0.05, 40);
+      if (S.door) emit(S, S.door.x + 10, S.door.y - 14, 24, ["#ffd23f", "#ffffff"], 3, 0.05, 40);
     }
   }
 }
@@ -208,8 +208,8 @@ export function stepBossCommon(S) {
 /* Wurfgeschosse und Kugeln */
 /** @param {Game} S */
 export function stepProj(S) {
-  const ground = S.MODE === "fly" ? 250 : FLOOR;
-  S.PR.forEach((p) => {
+  const ground = S.mode === "fly" ? 250 : FLOOR;
+  S.projectiles.forEach((p) => {
     if (p.warn > 0) {
       p.warn--;
       return;
@@ -220,17 +220,17 @@ export function stepProj(S) {
     p.y += p.vy;
     p.rot += p.vr;
     p.life--;
-    if (p.bob) p.y = FLOOR - 12 - Math.abs(Math.sin(S.fr * 0.12)) * 26;
+    if (p.bob) p.y = FLOOR - 12 - Math.abs(Math.sin(S.frame * 0.12)) * 26;
     if (p.boom && Math.sign(p.vx) !== Math.sign(p.vx - p.ax) && !p.back) {
       p.back = 1;
       p.y = p.y < FLOOR - 30 ? FLOOR - 14 : FLOOR - 44;
     }
     /* Plattformen schützen: fallende Geschosse zerschellen oben auf Plattformen statt durchzufallen */
-    if (p.gnd !== "none" && p.vy > 0 && S.MODE !== "fly") {
+    if (p.gnd !== "none" && p.vy > 0 && S.mode !== "fly") {
       const ctr = p.kind === "wurst" || p.kind === "loeffel" || p.kind === "nudelholz",
         px = ctr ? p.x : p.x + p.w / 2,
         bot = ctr ? p.y + 3 : p.y + p.h;
-      for (const m of S.MP) {
+      for (const m of S.movingPlatforms) {
         if (m.gone || px < m.x - 2 || px > m.x + m.w + 2) continue;
         if (bot >= m.y && bot - p.vy <= m.y + 2) {
           p.life = 0;
@@ -269,7 +269,9 @@ export function stepProj(S) {
       }
     }
   });
-  S.PR = S.PR.filter((p) => p.life > 0 && p.x > S.cam - 80 && p.x < S.cam + S.VW + 80 && p.y < 300);
+  S.projectiles = S.projectiles.filter(
+    (p) => p.life > 0 && p.x > S.cameraX - 80 && p.x < S.cameraX + S.viewWidth + 80 && p.y < 300,
+  );
 }
 
 /**
@@ -278,7 +280,7 @@ export function stepProj(S) {
  */
 export function hitProj(S, pb) {
   pb = { x: pb.x + 1, y: pb.y + 1, w: pb.w - 2, h: pb.h - 2 };
-  S.PR.forEach((p) => {
+  S.projectiles.forEach((p) => {
     if (p.warn > 0) return;
     /** @type {Box} */
     const box =
@@ -321,7 +323,7 @@ export function hitProj(S, pb) {
  * @param {Boss} b
  */
 export function blink(S, b) {
-  return b.inv && S.fr % 6 < 3;
+  return b.inv && S.frame % 6 < 3;
 }
 
 /**
@@ -331,10 +333,10 @@ export function blink(S, b) {
 export function deadFx(S, b) {
   if (b.hp <= 0) {
     const t = b.dead / 90;
-    S.cx.globalAlpha = Math.max(0, t);
-    S.cx.translate(b.x + b.w / 2, b.y + b.h);
-    S.cx.rotate((1 - t) * 0.6);
-    S.cx.scale(1 + (1 - t) * 0.4, Math.max(0.05, t));
-    S.cx.translate(-b.x - b.w / 2, -b.y - b.h);
+    S.ctx.globalAlpha = Math.max(0, t);
+    S.ctx.translate(b.x + b.w / 2, b.y + b.h);
+    S.ctx.rotate((1 - t) * 0.6);
+    S.ctx.scale(1 + (1 - t) * 0.4, Math.max(0.05, t));
+    S.ctx.translate(-b.x - b.w / 2, -b.y - b.h);
   }
 }

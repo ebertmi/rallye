@@ -15,7 +15,7 @@ export function princessAttacks(S, b) {
   b.phase = ph;
   if (b.arm) b.arm--;
   const E = b.pr ? 1 : 0; /* Evelyn ist etwas gnädiger: weniger Würfe, längere Nagelpause */
-  b.face = S.P.x + 8 < b.x + b.w / 2 ? -1 : 1;
+  b.face = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
   const hand = () => ({ x: b.x + (b.face < 0 ? 0 : b.w), y: b.y + 26 });
   if (!b.ground) {
     b.vy += 0.4;
@@ -45,7 +45,7 @@ export function princessAttacks(S, b) {
       }
     }
   }
-  b.x = Math.max(0, Math.min(S.VW - b.w, b.x));
+  b.x = Math.max(0, Math.min(S.viewWidth - b.w, b.x));
   b.t--;
   if (b.st === "intro") {
     if (b.t === 80) say(b, b.pr ? "Knuddel mich! Hihihi!" : "Wer klaut meine Gurke?!", 90);
@@ -147,7 +147,7 @@ export function princessAttacks(S, b) {
     if (tt > 10 && tt % iv === 0 && b.k < cnt) {
       b.k++;
       b.arm = 6;
-      const x = Math.max(10, Math.min(380, S.P.x + 8 + (Math.random() - 0.5) * 120));
+      const x = Math.max(10, Math.min(380, S.player.x + 8 + (Math.random() - 0.5) * 120));
       /** @param {Game} S */
       proj(S, {
         x: x - 9,
@@ -229,7 +229,7 @@ export function princessAttacks(S, b) {
     }
     if (tt === 20) {
       b.vy = -9.5;
-      b.vx = (S.P.x + 8 - b.x - b.w / 2) / 48;
+      b.vx = (S.player.x + 8 - b.x - b.w / 2) / 48;
       b.ground = false;
       b.shock = 1;
     }

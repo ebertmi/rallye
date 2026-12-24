@@ -24,21 +24,21 @@ import { drawTires } from "../tires.js";
 
 /** @param {Game} S */
 export function draw(S) {
-  S.cx.save();
+  S.ctx.save();
   let sx = 0,
     sy = 0;
-  if (S.shakeT > 0) {
-    sx = (Math.random() - 0.5) * S.shakeA * 2;
-    sy = (Math.random() - 0.5) * S.shakeA * 2;
+  if (S.shakeTimer > 0) {
+    sx = (Math.random() - 0.5) * S.shakeAmount * 2;
+    sy = (Math.random() - 0.5) * S.shakeAmount * 2;
   }
-  S.cx.translate(sx, sy);
+  S.ctx.translate(sx, sy);
   drawBG(S);
-  S.cx.save();
-  S.cx.translate(
-    -Math.round(S.cam * S.dpr) / S.dpr,
-    -Math.round(S.camY * S.dpr) / S.dpr,
+  S.ctx.save();
+  S.ctx.translate(
+    -Math.round(S.cameraX * S.dpr) / S.dpr,
+    -Math.round(S.cameraY * S.dpr) / S.dpr,
   ); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
-  if (S.MODE === "car") {
+  if (S.mode === "car") {
     drawTrack(S);
     drawNitroBottles(S);
   } else drawGround(S);
@@ -48,34 +48,34 @@ export function draw(S) {
   drawDoor(S);
   drawPickles(S);
   drawTramps(S);
-  if (S.KO && S.KO.t < 200) drawKORays(S);
-  if (S.BS && (S.BS.hp > 0 || S.BS.dead)) BOSS[S.BS.kind].draw(S, S.BS);
+  if (S.knockout && S.knockout.t < 200) drawKORays(S);
+  if (S.boss && (S.boss.hp > 0 || S.boss.dead)) BOSS[S.boss.kind].draw(S, S.boss);
   drawSplats(S);
   drawMega(S);
   drawJar(S);
   drawProj(S);
   drawTires(S);
-  if (!(S.inv > 0 && S.fr % 6 < 3)) drawPlayer(S);
-  if (S.BS) drawBazooka(S);
+  if (!(S.invincibleTimer > 0 && S.frame % 6 < 3)) drawPlayer(S);
+  if (S.boss) drawBazooka(S);
   drawParticles(S);
   drawFX(S);
   drawKOFx(S);
-  S.cx.restore();
+  S.ctx.restore();
   drawHUD(S);
   if (S.flash > 0) {
-    S.cx.fillStyle = `rgba(255,255,255,${S.flash * 0.08})`;
-    S.cx.fillRect(0, 0, S.VW, VH);
+    S.ctx.fillStyle = `rgba(255,255,255,${S.flash * 0.08})`;
+    S.ctx.fillRect(0, 0, S.viewWidth, VH);
   }
-  if (S.L.chase) {
-    const g = S.cx.createLinearGradient(0, 0, 40, 0);
+  if (S.level.chase) {
+    const g = S.ctx.createLinearGradient(0, 0, 40, 0);
     g.addColorStop(0, "rgba(255,79,42,.7)");
     g.addColorStop(1, "rgba(255,79,42,0)");
-    S.cx.fillStyle = g;
-    S.cx.fillRect(0, 0, 40, VH);
-    (S.L.chaser === "evelyn"
+    S.ctx.fillStyle = g;
+    S.ctx.fillRect(0, 0, 40, VH);
+    (S.level.chaser === "evelyn"
       ? (...a) => /** @type {any} */ (drawPrinzFace)(S, ...a)
-      : (...a) => /** @type {any} */ (drawKochFace)(S, ...a))(6, 90 + Math.sin(S.fr * 0.05) * 30);
+      : (...a) => /** @type {any} */ (drawKochFace)(S, ...a))(6, 90 + Math.sin(S.frame * 0.05) * 30);
   }
   drawIris(S);
-  S.cx.restore();
+  S.ctx.restore();
 }

@@ -13,47 +13,47 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
   const kind = L.boss ? "boss" : L.mode || "run";
 
   const KEYS = [
-    "P",
-    "C",
-    "cam",
-    "camY",
-    "fr",
+    "player",
+    "car",
+    "cameraX",
+    "cameraY",
+    "frame",
     "dead",
-    "fin",
+    "finished",
     "deaths",
-    "gs",
+    "gravityDir",
     "wind",
     "slow",
-    "D",
-    "BS",
-    "PR",
-    "FO",
-    "CR",
-    "SP",
-    "SW",
-    "BI",
-    "TY",
-    "NB",
-    "MEGA",
-    "megaT",
-    "JAR",
-    "jarSt",
-    "bt",
-    "btN",
-    "BZ",
-    "BD",
-    "F",
-    "MP",
-    "FL",
-    "TH",
-    "TRS",
-    "TW",
-    "TK",
-    "DR",
-    "OB",
-    "CPS",
-    "PK",
-    "TRA",
+    "door",
+    "boss",
+    "projectiles",
+    "foes",
+    "crushers",
+    "spikes",
+    "saws",
+    "birds",
+    "tires",
+    "nitroBottles",
+    "megaPickup",
+    "megaTimer",
+    "jar",
+    "jarState",
+    "bulletTime",
+    "bulletTimeLeft",
+    "bazooka",
+    "boards",
+    "floors",
+    "movingPlatforms",
+    "flames",
+    "throwers",
+    "trees",
+    "towers",
+    "tanks",
+    "droppers",
+    "obstacles",
+    "checkpoints",
+    "pickles",
+    "trampolines",
   ];
   /* Zahlen auf 3 Nachkommastellen; Funktionen weg; Tiefe begrenzt (fängt Zyklen ab) */
   const ser = (v, depth) => {
@@ -82,7 +82,7 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
   let rescues = 0,
     maxX = -Infinity,
     frames = 0;
-  const bossHp0 = d.BS ? d.BS.hp : null;
+  const bossHp0 = d.boss ? d.boss.hp : null;
 
   /* Sonder-Eingaben für einzelne Level (n → Funktion, die keys setzt) */
   const SPECIAL = {
@@ -97,7 +97,7 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
 
   for (let f = 1; f <= FRAMES; f++) {
     frames = f;
-    const B = d.BS,
+    const B = d.boss,
       alive = B && B.hp > 0;
     if (SPECIAL[n]) SPECIAL[n](f);
     else if (kind === "run") {
@@ -108,14 +108,14 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
       if (L.flip) [keys.L, keys.R] = [keys.R, keys.L]; /* Verkehrte Welt: Spiel tauscht links/rechts */
     } else if (kind === "boss" && L.mode === "fly" && alive) {
       /* Teppich-Boss: über den Boss steigen, darüber loslassen und draufsinken */
-      const dx = B.x + B.w / 2 - (d.P.x + 8);
+      const dx = B.x + B.w / 2 - (d.player.x + 8);
       keys.R = dx > 4;
       keys.L = dx < -4;
-      keys.J = Math.abs(dx) < 14 ? false : d.P.y + 24 > B.y - 30;
+      keys.J = Math.abs(dx) < 14 ? false : d.player.y + 24 > B.y - 30;
       keys.F = f % 300 < 2;
     } else if (kind === "boss" && L.mode !== "fly") {
       /* Boss-Arena: zum Boss laufen und draufspringen, nach dem K.O. zur Tür */
-      const dx = (alive ? B.x + B.w / 2 : d.D.x + 10) - (d.P.x + 8);
+      const dx = (alive ? B.x + B.w / 2 : d.door.x + 10) - (d.player.x + 8);
       keys.R = dx > 6;
       keys.L = dx < -6;
       keys.J = alive ? Math.abs(dx) < 60 && f % 40 < 14 : f % 50 < 12;
@@ -134,28 +134,28 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
     }
     d.step();
 
-    if (!d.fin) {
+    if (!d.finished) {
       if ((!L.mode || L.mode === "run") && !L.tower) {
-        if (d.P.y > 320 || d.P.y < -120) {
-          d.P.x += 80;
-          d.P.y = 60;
-          d.P.vy = 0;
+        if (d.player.y > 320 || d.player.y < -120) {
+          d.player.x += 80;
+          d.player.y = 60;
+          d.player.vy = 0;
           rescues++;
         }
       } else if (L.mode === "car") {
-        if (d.C.y > 320) {
-          d.C.x += 120;
-          d.C.y = 60;
-          d.C.vy = 0;
+        if (d.car.y > 320) {
+          d.car.x += 120;
+          d.car.y = 60;
+          d.car.vy = 0;
           rescues++;
         }
       }
     }
 
-    const x = kind === "car" ? d.C.x : d.P.x;
+    const x = kind === "car" ? d.car.x : d.player.x;
     if (x > maxX) maxX = x;
 
-    const last = f === FRAMES || !!d.fin;
+    const last = f === FRAMES || !!d.finished;
     if (f % SNAP_EVERY === 0 || last) snaps.push(snap(f));
     /* wie im echten Spiel jedes Frame zeichnen (findet Fehler im Zeichencode), Bild nur zu festen Frames */
     __drawRng(true);
@@ -164,7 +164,7 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
     if (SHOT_FRAMES.includes(f) || last) {
       shots.push({ f, png: document.getElementById("cv").toDataURL("image/png") });
     }
-    if (d.fin) break;
+    if (d.finished) break;
   }
 
   return {
@@ -175,8 +175,8 @@ export function runInPage({ n, FRAMES, SNAP_EVERY, SHOT_FRAMES }) {
     cover: {
       maxX: Math.round(maxX * 1000) / 1000,
       bossHp0,
-      bossHp1: d.BS ? d.BS.hp : null,
-      fin: d.fin,
+      bossHp1: d.boss ? d.boss.hp : null,
+      fin: d.finished,
       deaths: d.deaths,
       frames,
       rescues,

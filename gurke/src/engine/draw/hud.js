@@ -8,281 +8,287 @@ import { gurke } from "./actors.js";
 /** @param {Game} S */
 export function progBar(S, p) {
   /* Ladebalken oben rechts mit Prozentzahl */
-  S.progMax = S.fin ? 1 : Math.max(p, S.dead ? S.progMax : p);
-  const v = S.progMax,
-    x = Math.round(S.VW / 2 - 17),
+  S.maxProgress = S.finished ? 1 : Math.max(p, S.dead ? S.maxProgress : p);
+  const v = S.maxProgress,
+    x = Math.round(S.viewWidth / 2 - 17),
     y = 9,
     /* oben mittig: rechts liegen am Handy die Knöpfe */ w = 62,
     h = 6;
-  S.cx.fillStyle = "rgba(26,11,46,.75)";
-  S.cx.fillRect(x - 31, y - 4, w + 35, h + 8);
-  S.cx.fillStyle = "#3a2a5a";
-  S.cx.fillRect(x, y, w, h);
+  S.ctx.fillStyle = "rgba(26,11,46,.75)";
+  S.ctx.fillRect(x - 31, y - 4, w + 35, h + 8);
+  S.ctx.fillStyle = "#3a2a5a";
+  S.ctx.fillRect(x, y, w, h);
   const fw = Math.round((w - 2) * v);
-  S.cx.fillStyle = "#7ef9ff";
-  S.cx.fillRect(x + 1, y + 1, fw, h - 2);
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.fillRect(x + 1 + Math.max(0, fw - 3), y + 1, Math.min(3, fw), h - 2);
-  S.cx.fillStyle = "rgba(255,255,255,.35)";
-  S.cx.fillRect(x + 1, y + 1, fw, 1);
-  S.cx.fillStyle = "rgba(26,11,46,.55)";
-  for (let k = 1; k < 10; k++) S.cx.fillRect(x + Math.round((k * w) / 10), y + 1, 1, h - 2);
-  (S.L.cps || []).forEach((c) => {
-    const cpx = x + Math.round(w * Math.min(1, c.x / (S.MODE === "car" ? S.L.finish : S.W)));
-    S.cx.fillStyle = "#3fae4f";
-    S.cx.fillRect(cpx, y - 2, 1, h + 4);
+  S.ctx.fillStyle = "#7ef9ff";
+  S.ctx.fillRect(x + 1, y + 1, fw, h - 2);
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.fillRect(x + 1 + Math.max(0, fw - 3), y + 1, Math.min(3, fw), h - 2);
+  S.ctx.fillStyle = "rgba(255,255,255,.35)";
+  S.ctx.fillRect(x + 1, y + 1, fw, 1);
+  S.ctx.fillStyle = "rgba(26,11,46,.55)";
+  for (let k = 1; k < 10; k++) S.ctx.fillRect(x + Math.round((k * w) / 10), y + 1, 1, h - 2);
+  (S.level.cps || []).forEach((c) => {
+    const cpx = x + Math.round(w * Math.min(1, c.x / (S.mode === "car" ? S.level.finish : S.levelWidth)));
+    S.ctx.fillStyle = "#3fae4f";
+    S.ctx.fillRect(cpx, y - 2, 1, h + 4);
   });
-  S.cx.font = "10px 'Lilita One', sans-serif";
-  S.cx.textAlign = "right";
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.fillText(Math.floor(v * 100) + "%", x - 3, y + 7);
-  S.cx.textAlign = "left";
+  S.ctx.font = "10px 'Lilita One', sans-serif";
+  S.ctx.textAlign = "right";
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.fillText(Math.floor(v * 100) + "%", x - 3, y + 7);
+  S.ctx.textAlign = "left";
 }
 
 /** @param {Game} S */
 export function drawMega(S) {
-  if (!S.MEGA || S.MEGA.got) return;
-  const x = S.MEGA.x,
-    y = S.MEGA.y + Math.sin(S.fr * 0.08) * 3;
-  S.cx.fillStyle = `rgba(127,214,107,${0.25 + 0.15 * Math.sin(S.fr * 0.2)})`;
-  S.cx.beginPath();
-  S.cx.arc(x, y, 16, 0, 7);
-  S.cx.fill();
-  S.cx.save();
-  S.cx.translate(x - 8, y - 12);
+  if (!S.megaPickup || S.megaPickup.got) return;
+  const x = S.megaPickup.x,
+    y = S.megaPickup.y + Math.sin(S.frame * 0.08) * 3;
+  S.ctx.fillStyle = `rgba(127,214,107,${0.25 + 0.15 * Math.sin(S.frame * 0.2)})`;
+  S.ctx.beginPath();
+  S.ctx.arc(x, y, 16, 0, 7);
+  S.ctx.fill();
+  S.ctx.save();
+  S.ctx.translate(x - 8, y - 12);
   gurke(S, 0, 0, 1, { happy: 1 });
-  S.cx.restore();
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.font = "bold 9px 'Lilita One', sans-serif";
-  S.cx.textAlign = "center";
-  S.cx.fillText("MEGA", x, y - 16);
-  S.cx.textAlign = "left";
+  S.ctx.restore();
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.font = "bold 9px 'Lilita One', sans-serif";
+  S.ctx.textAlign = "center";
+  S.ctx.fillText("MEGA", x, y - 16);
+  S.ctx.textAlign = "left";
 }
 
 /** @param {Game} S */
 export function drawJar(S) {
-  if (!S.JAR || S.jarSt !== 0) return;
-  const x = S.JAR.x - 6,
-    y = S.JAR.y - 8 + Math.round(Math.sin(S.fr * 0.08) * 2);
-  S.cx.fillStyle = "rgba(126,249,255,.25)";
-  S.cx.beginPath();
-  S.cx.arc(x + 6, y + 8, 12 + Math.sin(S.fr * 0.1) * 1.5, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.fillRect(x + 1, y, 10, 3);
-  S.cx.fillStyle = "#c79a1a";
-  S.cx.fillRect(x + 1, y + 2, 10, 1);
-  S.cx.fillStyle = "rgba(191,239,255,.85)";
-  S.cx.fillRect(x, y + 3, 12, 13);
-  S.cx.fillStyle = "#3fae4f";
-  S.cx.fillRect(x + 4, y + 5, 4, 9);
-  S.cx.fillStyle = "#7fd66b";
-  S.cx.fillRect(x + 5, y + 6, 1, 6);
-  S.cx.fillStyle = "rgba(255,255,255,.9)";
-  S.cx.fillRect(x + 1, y + 4, 1, 9);
+  if (!S.jar || S.jarState !== 0) return;
+  const x = S.jar.x - 6,
+    y = S.jar.y - 8 + Math.round(Math.sin(S.frame * 0.08) * 2);
+  S.ctx.fillStyle = "rgba(126,249,255,.25)";
+  S.ctx.beginPath();
+  S.ctx.arc(x + 6, y + 8, 12 + Math.sin(S.frame * 0.1) * 1.5, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.fillRect(x + 1, y, 10, 3);
+  S.ctx.fillStyle = "#c79a1a";
+  S.ctx.fillRect(x + 1, y + 2, 10, 1);
+  S.ctx.fillStyle = "rgba(191,239,255,.85)";
+  S.ctx.fillRect(x, y + 3, 12, 13);
+  S.ctx.fillStyle = "#3fae4f";
+  S.ctx.fillRect(x + 4, y + 5, 4, 9);
+  S.ctx.fillStyle = "#7fd66b";
+  S.ctx.fillRect(x + 5, y + 6, 1, 6);
+  S.ctx.fillStyle = "rgba(255,255,255,.9)";
+  S.ctx.fillRect(x + 1, y + 4, 1, 9);
 }
 
 /** @param {Game} S */
 export function drawPowHUD(S) {
   let x = 6;
   const y = 24;
-  if (S.megaT > 0) {
+  if (S.megaTimer > 0) {
     const w = 120;
-    S.cx.fillStyle = "rgba(26,11,46,.8)";
-    S.cx.fillRect(S.HX + 140, 30, w + 4, 14);
-    S.cx.fillStyle = "#3fae4f";
-    S.cx.fillRect(S.HX + 142, 32, (w * S.megaT) / 300, 10);
-    S.cx.fillStyle = "#fff";
-    S.cx.font = "bold 9px Nunito, sans-serif";
-    S.cx.textAlign = "center";
-    S.cx.fillText("MEGA-GURKE " + Math.ceil(S.megaT / 60) + " s", S.HX + 202, 40);
-    S.cx.textAlign = "left";
+    S.ctx.fillStyle = "rgba(26,11,46,.8)";
+    S.ctx.fillRect(S.hudX + 140, 30, w + 4, 14);
+    S.ctx.fillStyle = "#3fae4f";
+    S.ctx.fillRect(S.hudX + 142, 32, (w * S.megaTimer) / 300, 10);
+    S.ctx.fillStyle = "#fff";
+    S.ctx.font = "bold 9px Nunito, sans-serif";
+    S.ctx.textAlign = "center";
+    S.ctx.fillText("MEGA-GURKE " + Math.ceil(S.megaTimer / 60) + " s", S.hudX + 202, 40);
+    S.ctx.textAlign = "left";
   }
-  if (S.jarSt === 1) {
-    S.cx.fillStyle = "rgba(26,11,46,.7)";
-    S.cx.fillRect(x - 2, y - 2, 16, 18);
-    S.cx.fillStyle = "#ffd23f";
-    S.cx.fillRect(x + 2, y, 8, 2);
-    S.cx.fillStyle = "rgba(191,239,255,.9)";
-    S.cx.fillRect(x + 1, y + 2, 10, 11);
-    S.cx.fillStyle = "#3fae4f";
-    S.cx.fillRect(x + 4, y + 4, 4, 7);
+  if (S.jarState === 1) {
+    S.ctx.fillStyle = "rgba(26,11,46,.7)";
+    S.ctx.fillRect(x - 2, y - 2, 16, 18);
+    S.ctx.fillStyle = "#ffd23f";
+    S.ctx.fillRect(x + 2, y, 8, 2);
+    S.ctx.fillStyle = "rgba(191,239,255,.9)";
+    S.ctx.fillRect(x + 1, y + 2, 10, 11);
+    S.ctx.fillStyle = "#3fae4f";
+    S.ctx.fillRect(x + 4, y + 4, 4, 7);
     x += 18;
   }
-  if ((S.MODE === "fly" && !S.BS) || (S.MODE === "fly" && S.BS)) {
-    S.cx.fillStyle = "rgba(26,11,46,.7)";
-    S.cx.fillRect(x - 2, y - 2, 34, 18);
-    S.cx.font = "bold 10px Nunito, sans-serif";
-    S.cx.fillStyle = S.btN ? "#7ef9ff" : "#6a5a8a";
-    S.cx.textAlign = "left";
-    S.cx.fillText("⏳×" + S.btN, x, y + 11);
+  if ((S.mode === "fly" && !S.boss) || (S.mode === "fly" && S.boss)) {
+    S.ctx.fillStyle = "rgba(26,11,46,.7)";
+    S.ctx.fillRect(x - 2, y - 2, 34, 18);
+    S.ctx.font = "bold 10px Nunito, sans-serif";
+    S.ctx.fillStyle = S.bulletTimeLeft ? "#7ef9ff" : "#6a5a8a";
+    S.ctx.textAlign = "left";
+    S.ctx.fillText("⏳×" + S.bulletTimeLeft, x, y + 11);
   }
-  if (S.bt > 0) {
-    S.cx.fillStyle = `rgba(126,249,255,${0.1 + 0.05 * Math.sin(S.fr * 0.3)})`;
-    S.cx.fillRect(0, 0, S.VW, VH);
-    S.cx.strokeStyle = "rgba(126,249,255,.6)";
-    S.cx.lineWidth = 3;
-    S.cx.strokeRect(1.5, 1.5, S.VW - 3, VH - 3);
+  if (S.bulletTime > 0) {
+    S.ctx.fillStyle = `rgba(126,249,255,${0.1 + 0.05 * Math.sin(S.frame * 0.3)})`;
+    S.ctx.fillRect(0, 0, S.viewWidth, VH);
+    S.ctx.strokeStyle = "rgba(126,249,255,.6)";
+    S.ctx.lineWidth = 3;
+    S.ctx.strokeRect(1.5, 1.5, S.viewWidth - 3, VH - 3);
   }
 }
 
 /** @param {Game} S */
 export function drawKORays(S) {
-  const t = S.KO.t,
+  const t = S.knockout.t,
     al = Math.min(1, t / 10) * Math.max(0, 1 - (t - 140) / 60) * 0.35;
   if (al <= 0) return;
-  S.cx.save();
-  S.cx.translate(S.KO.x, S.KO.y);
-  S.cx.rotate(t * 0.025);
-  S.cx.globalAlpha = al;
+  S.ctx.save();
+  S.ctx.translate(S.knockout.x, S.knockout.y);
+  S.ctx.rotate(t * 0.025);
+  S.ctx.globalAlpha = al;
   for (let k = 0; k < 16; k++) {
-    S.cx.fillStyle = RAINBOW[k % 7];
-    S.cx.beginPath();
-    S.cx.moveTo(0, 0);
+    S.ctx.fillStyle = RAINBOW[k % 7];
+    S.ctx.beginPath();
+    S.ctx.moveTo(0, 0);
     const a = (k / 16) * Math.PI * 2;
-    S.cx.lineTo(Math.cos(a - 0.09) * 500, Math.sin(a - 0.09) * 500);
-    S.cx.lineTo(Math.cos(a + 0.09) * 500, Math.sin(a + 0.09) * 500);
-    S.cx.fill();
+    S.ctx.lineTo(Math.cos(a - 0.09) * 500, Math.sin(a - 0.09) * 500);
+    S.ctx.lineTo(Math.cos(a + 0.09) * 500, Math.sin(a + 0.09) * 500);
+    S.ctx.fill();
   }
-  S.cx.restore();
+  S.ctx.restore();
 }
 
 /** @param {Game} S */
 export function drawKOFx(S) {
-  S.RING.forEach((r) => {
-    S.cx.globalAlpha = Math.max(0, 1 - r.r / r.max);
-    S.cx.strokeStyle = r.c;
-    S.cx.lineWidth = r.w;
-    S.cx.beginPath();
-    S.cx.arc(r.x, r.y, r.r, 0, 7);
-    S.cx.stroke();
+  S.rings.forEach((r) => {
+    S.ctx.globalAlpha = Math.max(0, 1 - r.r / r.max);
+    S.ctx.strokeStyle = r.c;
+    S.ctx.lineWidth = r.w;
+    S.ctx.beginPath();
+    S.ctx.arc(r.x, r.y, r.r, 0, 7);
+    S.ctx.stroke();
   });
-  S.cx.globalAlpha = 1;
-  S.CF.forEach((f) => {
-    S.cx.save();
-    S.cx.translate(f.x, f.y);
-    S.cx.rotate(f.a);
-    S.cx.fillStyle = f.c;
-    S.cx.fillRect(-3, -1.5 * Math.abs(Math.cos(f.a * 1.7)) - 0.5, 6, 3 * Math.abs(Math.cos(f.a * 1.7)) + 1);
-    S.cx.restore();
+  S.ctx.globalAlpha = 1;
+  S.confetti.forEach((f) => {
+    S.ctx.save();
+    S.ctx.translate(f.x, f.y);
+    S.ctx.rotate(f.a);
+    S.ctx.fillStyle = f.c;
+    S.ctx.fillRect(-3, -1.5 * Math.abs(Math.cos(f.a * 1.7)) - 0.5, 6, 3 * Math.abs(Math.cos(f.a * 1.7)) + 1);
+    S.ctx.restore();
   });
 }
 
 /** @param {Game} S */
 export function drawKOText(S) {
-  if (!S.KO || S.KO.t > 215) return;
-  const t = S.KO.t;
+  if (!S.knockout || S.knockout.t > 215) return;
+  const t = S.knockout.t;
   const al = t > 185 ? Math.max(0, 1 - (t - 185) / 30) : 1,
     sc = t < 14 ? 4 - 3 * (t / 14) : 1 + 0.06 * Math.sin(t * 0.35);
-  S.cx.save();
-  S.cx.globalAlpha = al;
-  S.cx.translate(S.VW / 2 + (t < 30 ? (Math.random() - 0.5) * 6 : 0), 92);
-  S.cx.rotate(Math.sin(t * 0.12) * 0.06);
-  S.cx.scale(sc, sc);
-  S.cx.font = "bold 54px 'Lilita One', sans-serif";
-  S.cx.textAlign = "center";
-  S.cx.textBaseline = "middle";
-  S.cx.lineJoin = "round";
-  S.cx.lineWidth = 10;
-  S.cx.strokeStyle = "#1a0b2e";
-  S.cx.strokeText("K.O.!", 0, 0);
-  const g = S.cx.createLinearGradient(-90, -30, 90, 30);
+  S.ctx.save();
+  S.ctx.globalAlpha = al;
+  S.ctx.translate(S.viewWidth / 2 + (t < 30 ? (Math.random() - 0.5) * 6 : 0), 92);
+  S.ctx.rotate(Math.sin(t * 0.12) * 0.06);
+  S.ctx.scale(sc, sc);
+  S.ctx.font = "bold 54px 'Lilita One', sans-serif";
+  S.ctx.textAlign = "center";
+  S.ctx.textBaseline = "middle";
+  S.ctx.lineJoin = "round";
+  S.ctx.lineWidth = 10;
+  S.ctx.strokeStyle = "#1a0b2e";
+  S.ctx.strokeText("K.O.!", 0, 0);
+  const g = S.ctx.createLinearGradient(-90, -30, 90, 30);
   for (let k = 0; k < 7; k++) g.addColorStop(k / 6, RAINBOW[(k + Math.floor(t / 4)) % 7]);
-  S.cx.fillStyle = g;
-  S.cx.fillText("K.O.!", 0, 0);
-  S.cx.restore();
+  S.ctx.fillStyle = g;
+  S.ctx.fillText("K.O.!", 0, 0);
+  S.ctx.restore();
   if (t > 22) {
     const s2 = Math.min(1, (t - 22) / 10);
-    S.cx.save();
-    S.cx.globalAlpha = al;
-    S.cx.translate(S.VW / 2, 132);
-    S.cx.scale(s2, s2);
-    S.cx.font = "bold 16px 'Lilita One', sans-serif";
-    S.cx.textAlign = "center";
-    S.cx.textBaseline = "middle";
-    S.cx.lineWidth = 5;
-    S.cx.strokeStyle = "#1a0b2e";
-    const txt = S.KO.name + " BESIEGT!";
-    S.cx.strokeText(txt, 0, 0);
-    S.cx.fillStyle = S.fr % 10 < 5 ? "#ffd23f" : "#ffffff";
-    S.cx.fillText(txt, 0, 0);
-    S.cx.restore();
+    S.ctx.save();
+    S.ctx.globalAlpha = al;
+    S.ctx.translate(S.viewWidth / 2, 132);
+    S.ctx.scale(s2, s2);
+    S.ctx.font = "bold 16px 'Lilita One', sans-serif";
+    S.ctx.textAlign = "center";
+    S.ctx.textBaseline = "middle";
+    S.ctx.lineWidth = 5;
+    S.ctx.strokeStyle = "#1a0b2e";
+    const txt = S.knockout.name + " BESIEGT!";
+    S.ctx.strokeText(txt, 0, 0);
+    S.ctx.fillStyle = S.frame % 10 < 5 ? "#ffd23f" : "#ffffff";
+    S.ctx.fillText(txt, 0, 0);
+    S.ctx.restore();
   }
-  S.cx.textBaseline = "alphabetic";
-  S.cx.globalAlpha = 1;
+  S.ctx.textBaseline = "alphabetic";
+  S.ctx.globalAlpha = 1;
 }
 
 /** @param {Game} S */
 export function drawHUD(S) {
-  S.HX = (S.VW - 400) / 2;
+  S.hudX = (S.viewWidth - 400) / 2;
   drawKOText(S);
   drawScreenSplats(S);
   drawPowHUD(S);
   drawBazHint(S);
-  if (S.BS && S.BS.hp > 0) {
-    const b = S.BS;
-    S.cx.fillStyle = "rgba(26,11,46,.8)";
-    S.cx.fillRect(S.HX + 110, 6, 180, 22);
-    S.cx.fillStyle = "#3a2a5a";
-    S.cx.fillRect(S.HX + 116, 18, 168, 6);
-    S.cx.fillStyle = b.inv && S.fr % 6 < 3 ? "#ffffff" : "#ff4f2a";
-    S.cx.fillRect(S.HX + 116, 18, (168 * b.hp) / b.max, 6);
-    S.cx.fillStyle = "#fff";
-    S.cx.font = "11px 'Lilita One', sans-serif";
-    S.cx.textAlign = "center";
-    S.cx.fillText(b.name, S.HX + 200, 16);
+  if (S.boss && S.boss.hp > 0) {
+    const b = S.boss;
+    S.ctx.fillStyle = "rgba(26,11,46,.8)";
+    S.ctx.fillRect(S.hudX + 110, 6, 180, 22);
+    S.ctx.fillStyle = "#3a2a5a";
+    S.ctx.fillRect(S.hudX + 116, 18, 168, 6);
+    S.ctx.fillStyle = b.inv && S.frame % 6 < 3 ? "#ffffff" : "#ff4f2a";
+    S.ctx.fillRect(S.hudX + 116, 18, (168 * b.hp) / b.max, 6);
+    S.ctx.fillStyle = "#fff";
+    S.ctx.font = "11px 'Lilita One', sans-serif";
+    S.ctx.textAlign = "center";
+    S.ctx.fillText(b.name, S.hudX + 200, 16);
     if (b.sayT) {
       const bx = Math.max(60, Math.min(340, b.x + b.w / 2)),
         by = Math.max(46, b.y - 14);
-      S.cx.font = "bold 10px Nunito, sans-serif";
-      const w = S.cx.measureText(b.say).width + 12;
-      S.cx.fillStyle = "#ffffff";
-      S.cx.fillRect(bx - w / 2, by - 14, w, 16);
-      S.cx.beginPath();
-      S.cx.moveTo(bx - 4, by + 2);
-      S.cx.lineTo(bx, by + 7);
-      S.cx.lineTo(bx + 4, by + 2);
-      S.cx.fill();
-      S.cx.fillStyle = "#1a0b2e";
-      S.cx.fillText(b.say, bx, by - 3);
+      S.ctx.font = "bold 10px Nunito, sans-serif";
+      const w = S.ctx.measureText(b.say).width + 12;
+      S.ctx.fillStyle = "#ffffff";
+      S.ctx.fillRect(bx - w / 2, by - 14, w, 16);
+      S.ctx.beginPath();
+      S.ctx.moveTo(bx - 4, by + 2);
+      S.ctx.lineTo(bx, by + 7);
+      S.ctx.lineTo(bx + 4, by + 2);
+      S.ctx.fill();
+      S.ctx.fillStyle = "#1a0b2e";
+      S.ctx.fillText(b.say, bx, by - 3);
     }
   }
-  if (S.BS && S.BS.hp <= 0 && !S.BS.dead && !S.fin) {
-    S.cx.fillStyle = "#ffd23f";
-    S.cx.font = "20px 'Lilita One', sans-serif";
-    S.cx.textAlign = "center";
-    S.cx.lineWidth = 4;
-    S.cx.strokeStyle = "#1a0b2e";
-    const t = S.MODE === "fly" ? "BESIEGT! Flieg zur Tür!" : "BESIEGT! Ab zur Tür!";
-    S.cx.strokeText(t, S.VW / 2, 70);
-    S.cx.fillText(t, S.VW / 2, 70);
+  if (S.boss && S.boss.hp <= 0 && !S.boss.dead && !S.finished) {
+    S.ctx.fillStyle = "#ffd23f";
+    S.ctx.font = "20px 'Lilita One', sans-serif";
+    S.ctx.textAlign = "center";
+    S.ctx.lineWidth = 4;
+    S.ctx.strokeStyle = "#1a0b2e";
+    const t = S.mode === "fly" ? "BESIEGT! Flieg zur Tür!" : "BESIEGT! Ab zur Tür!";
+    S.ctx.strokeText(t, S.viewWidth / 2, 70);
+    S.ctx.fillText(t, S.viewWidth / 2, 70);
   }
-  if (S.MODE === "car") {
-    S.cx.fillStyle = "rgba(26,11,46,.7)";
-    S.cx.fillRect(8, 8, 74, 14);
-    S.cx.fillStyle = "#3a2a5a";
-    S.cx.fillRect(28, 12, 50, 6);
-    S.cx.fillStyle = S.C.nitro > 25 ? "#7ef9ff" : "#ff4f2a";
-    S.cx.fillRect(28, 12, (50 * S.C.nitro) / 100, 6);
-    S.cx.fillStyle = "#fff";
-    S.cx.font = "bold 8px Nunito, sans-serif";
-    S.cx.textAlign = "left";
-    S.cx.fillText("N₂O", 11, 19);
-    progBar(S, Math.min(1, S.C.x / S.L.finish));
+  if (S.mode === "car") {
+    S.ctx.fillStyle = "rgba(26,11,46,.7)";
+    S.ctx.fillRect(8, 8, 74, 14);
+    S.ctx.fillStyle = "#3a2a5a";
+    S.ctx.fillRect(28, 12, 50, 6);
+    S.ctx.fillStyle = S.car.nitro > 25 ? "#7ef9ff" : "#ff4f2a";
+    S.ctx.fillRect(28, 12, (50 * S.car.nitro) / 100, 6);
+    S.ctx.fillStyle = "#fff";
+    S.ctx.font = "bold 8px Nunito, sans-serif";
+    S.ctx.textAlign = "left";
+    S.ctx.fillText("N₂O", 11, 19);
+    progBar(S, Math.min(1, S.car.x / S.level.finish));
   }
-  if ((S.MODE === "fly" && !S.BS) || (S.MODE === "run" && S.W > S.VW && !S.BS)) {
-    progBar(S, S.MODE === "fly" ? Math.min(1, S.cam / (S.W - S.VW)) : Math.min(1, S.P.x / (S.W - 40)));
+  if ((S.mode === "fly" && !S.boss) || (S.mode === "run" && S.levelWidth > S.viewWidth && !S.boss)) {
+    progBar(
+      S,
+      S.mode === "fly"
+        ? Math.min(1, S.cameraX / (S.levelWidth - S.viewWidth))
+        : Math.min(1, S.player.x / (S.levelWidth - 40)),
+    );
   }
-  if (S.L.tower && !S.BS) progBar(S, Math.max(0, Math.min(1, (FLOOR - S.P.y - 24) / (FLOOR - S.L.tower - 130))));
-  if (S.banner > 0 && !S.dead) {
-    S.cx.globalAlpha = Math.min(1, S.banner / 10);
-    S.cx.fillStyle = "rgba(26,11,46,.75)";
-    S.cx.fillRect(0, 92, S.VW, 44);
-    S.cx.fillStyle = "#ffd23f";
-    S.cx.font = "22px 'Lilita One', sans-serif";
-    S.cx.textAlign = "center";
-    S.cx.fillText(S.L.id + "  " + S.L.name, S.VW / 2, 120);
-    S.cx.globalAlpha = 1;
+  if (S.level.tower && !S.boss)
+    progBar(S, Math.max(0, Math.min(1, (FLOOR - S.player.y - 24) / (FLOOR - S.level.tower - 130))));
+  if (S.bannerTimer > 0 && !S.dead) {
+    S.ctx.globalAlpha = Math.min(1, S.bannerTimer / 10);
+    S.ctx.fillStyle = "rgba(26,11,46,.75)";
+    S.ctx.fillRect(0, 92, S.viewWidth, 44);
+    S.ctx.fillStyle = "#ffd23f";
+    S.ctx.font = "22px 'Lilita One', sans-serif";
+    S.ctx.textAlign = "center";
+    S.ctx.fillText(S.level.id + "  " + S.level.name, S.viewWidth / 2, 120);
+    S.ctx.globalAlpha = 1;
   }
 }
 
@@ -292,35 +298,40 @@ export function drawIris(S) {
   if (S.dead >= 50 && S.dead < 66) r = 260 * (1 - (S.dead - 50) / 16);
   else if (S.dead >= 66) r = 260 * ((S.dead - 66) / 20);
   if (r === null) return;
-  const px = S.MODE === "car" ? S.C.x - S.cam : S.MODE === "fly" ? S.P.x + 17 - S.cam : S.P.x + 8 - S.cam,
-    py = S.MODE === "car" ? S.C.y - 10 : S.P.y + 12;
-  const ox = S.dead < 66 ? S.P.dx - S.cam : px,
-    oy = S.dead < 66 ? S.P.dy : py;
-  S.cx.fillStyle = "#0d0520";
-  S.cx.beginPath();
-  S.cx.rect(0, 0, S.VW, VH);
-  S.cx.arc(
-    Math.max(20, Math.min(S.VW - 20, ox)),
+  const px =
+      S.mode === "car"
+        ? S.car.x - S.cameraX
+        : S.mode === "fly"
+          ? S.player.x + 17 - S.cameraX
+          : S.player.x + 8 - S.cameraX,
+    py = S.mode === "car" ? S.car.y - 10 : S.player.y + 12;
+  const ox = S.dead < 66 ? S.player.dx - S.cameraX : px,
+    oy = S.dead < 66 ? S.player.dy : py;
+  S.ctx.fillStyle = "#0d0520";
+  S.ctx.beginPath();
+  S.ctx.rect(0, 0, S.viewWidth, VH);
+  S.ctx.arc(
+    Math.max(20, Math.min(S.viewWidth - 20, ox)),
     Math.max(20, Math.min(220, oy)),
     Math.max(0.1, r),
     0,
     Math.PI * 2,
     true,
   );
-  S.cx.fill("evenodd");
+  S.ctx.fill("evenodd");
 }
 
 /** @param {Game} S */
 export function drawPause(S) {
-  S.cx.save();
-  S.cx.fillStyle = "rgba(13,5,32,.86)";
-  S.cx.fillRect(0, 0, S.VW, VH);
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.textAlign = "center";
-  S.cx.font = "bold 28px Nunito, sans-serif";
-  S.cx.fillText("PAUSE", S.VW / 2, VH / 2 - 6);
-  S.cx.fillStyle = "#fff";
-  S.cx.font = "bold 11px Nunito, sans-serif";
-  S.cx.fillText("Tippen oder ▶ drücken zum Weiterspielen", S.VW / 2, VH / 2 + 18);
-  S.cx.restore();
+  S.ctx.save();
+  S.ctx.fillStyle = "rgba(13,5,32,.86)";
+  S.ctx.fillRect(0, 0, S.viewWidth, VH);
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.textAlign = "center";
+  S.ctx.font = "bold 28px Nunito, sans-serif";
+  S.ctx.fillText("PAUSE", S.viewWidth / 2, VH / 2 - 6);
+  S.ctx.fillStyle = "#fff";
+  S.ctx.font = "bold 11px Nunito, sans-serif";
+  S.ctx.fillText("Tippen oder ▶ drücken zum Weiterspielen", S.viewWidth / 2, VH / 2 + 18);
+  S.ctx.restore();
 }

@@ -9,103 +9,121 @@ import { solids } from "./run.js";
 /* Bewegung + Kollision (inkl. Klettern, Panzer überrollt) */
 /** @param {Game} S */
 export function stepRunMove(S) {
-  const flip = S.L.flip ? -1 : 1;
+  const flip = S.level.flip ? -1 : 1;
   /* Bewegung + Kollision */
-  if (S.P.drop > 0) S.P.drop--;
+  if (S.player.drop > 0) S.player.drop--;
   if (
-    S.L.tower &&
+    S.level.tower &&
     S.keys.F &&
-    S.P.ground &&
-    S.gs > 0 &&
-    S.F.some((f) => f.h === 10 && Math.abs(f.y - S.P.y - S.P.h) < 1.5 && S.P.x + S.P.w > f.x && S.P.x < f.x + f.w)
+    S.player.ground &&
+    S.gravityDir > 0 &&
+    S.floors.some(
+      (f) =>
+        f.h === 10 &&
+        Math.abs(f.y - S.player.y - S.player.h) < 1.5 &&
+        S.player.x + S.player.w > f.x &&
+        S.player.x < f.x + f.w,
+    )
   ) {
-    S.P.drop = 12;
-    S.P.ground = false;
-    S.P.y += 2;
-    S.P.vy = 1;
+    S.player.drop = 12;
+    S.player.ground = false;
+    S.player.y += 2;
+    S.player.vy = 1;
   }
   const S2 = solids(S),
-    wasGround = S.P.ground,
-    vyBefore = S.P.vy;
-  S.P.x += S.P.vx;
-  S.P.x = Math.max(S.L.chase ? S.cam - 30 : 0, Math.min(S.W - S.P.w, S.P.x));
-  if (S.BS) S.P.x = Math.max(0, Math.min(S.VW - S.P.w, S.P.x));
-  if (S.L.climb) {
+    wasGround = S.player.ground,
+    vyBefore = S.player.vy;
+  S.player.x += S.player.vx;
+  S.player.x = Math.max(S.level.chase ? S.cameraX - 30 : 0, Math.min(S.levelWidth - S.player.w, S.player.x));
+  if (S.boss) S.player.x = Math.max(0, Math.min(S.viewWidth - S.player.w, S.player.x));
+  if (S.level.climb) {
     /* an den Seiten hochklettern: gegen die Wand drücken; oben geht es kopfüber an der Decke weiter */
-    const push = (S.P.x <= 0.5 && S.keys.L) || (S.P.x >= S.VW - S.P.w - 0.5 && S.keys.R);
-    if (!push) S.P.clk = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
-    S.P.climb = push && !S.P.clk;
-    if (S.P.climb) {
-      S.P.vy = -2.2 * S.gs;
-      S.P.dj = 1;
-      S.P.bnc = 0;
-      if (S.fr % 10 === 0)
-        emit(S, S.P.x < 10 ? S.P.x + 2 : S.P.x + S.P.w - 2, S.P.y + 12, 2, ["#ffffff", "#e8e8ff"], 0.6, 0, 12, 2);
-      if (S.gs > 0 && S.P.y <= (S.L.roofY || 40) + 1) {
-        S.gs = -1;
-        S.P.y = S.L.roofY || 40;
-        S.P.vy = 0;
-        S.P.clk = 1;
+    const push = (S.player.x <= 0.5 && S.keys.L) || (S.player.x >= S.viewWidth - S.player.w - 0.5 && S.keys.R);
+    if (!push) S.player.clk = 0; /* nach dem Umklappen erst Taste loslassen, sonst klettert man gleich wieder zurück */
+    S.player.climb = push && !S.player.clk;
+    if (S.player.climb) {
+      S.player.vy = -2.2 * S.gravityDir;
+      S.player.dj = 1;
+      S.player.bnc = 0;
+      if (S.frame % 10 === 0)
+        emit(
+          S,
+          S.player.x < 10 ? S.player.x + 2 : S.player.x + S.player.w - 2,
+          S.player.y + 12,
+          2,
+          ["#ffffff", "#e8e8ff"],
+          0.6,
+          0,
+          12,
+          2,
+        );
+      if (S.gravityDir > 0 && S.player.y <= (S.level.roofY || 40) + 1) {
+        S.gravityDir = -1;
+        S.player.y = S.level.roofY || 40;
+        S.player.vy = 0;
+        S.player.clk = 1;
         S.sfx("flip");
-      } else if (S.gs < 0 && S.P.y + S.P.h >= FLOOR - 1) {
-        S.gs = 1;
-        S.P.y = FLOOR - S.P.h;
-        S.P.vy = 0;
-        S.P.clk = 1;
+      } else if (S.gravityDir < 0 && S.player.y + S.player.h >= FLOOR - 1) {
+        S.gravityDir = 1;
+        S.player.y = FLOOR - S.player.h;
+        S.player.vy = 0;
+        S.player.clk = 1;
         S.sfx("flip");
       }
     }
   }
   S2.forEach((s) => {
-    if (!s.mp && hit(S.P, s)) {
-      if (S.P.x + S.P.w / 2 < s.x + s.w / 2) S.P.x = s.x - S.P.w;
-      else S.P.x = s.x + s.w;
+    if (!s.mp && hit(S.player, s)) {
+      if (S.player.x + S.player.w / 2 < s.x + s.w / 2) S.player.x = s.x - S.player.w;
+      else S.player.x = s.x + s.w;
     }
   });
-  S.P.y += S.P.vy;
-  S.P.ground = false;
-  S.P.on = null;
+  S.player.y += S.player.vy;
+  S.player.ground = false;
+  S.player.on = null;
   S2.forEach((s) => {
     if (s.mp) {
-      if (s.f && S.P.drop > 0)
+      if (s.f && S.player.drop > 0)
         return; /* Turm: mit ↓ durch die Plattform fallen */ /* Tomaten-Plattformen: nur von oben betretbar, schieben nie zur Seite */
-      if (!hit(S.P, s)) return;
+      if (!hit(S.player, s)) return;
       const ok =
-        S.gs > 0 ? S.P.vy >= 0 && S.P.y + S.P.h - S.P.vy <= s.y + 8 : S.P.vy <= 0 && S.P.y - S.P.vy >= s.y + s.h - 8;
+        S.gravityDir > 0
+          ? S.player.vy >= 0 && S.player.y + S.player.h - S.player.vy <= s.y + 8
+          : S.player.vy <= 0 && S.player.y - S.player.vy >= s.y + s.h - 8;
       if (!ok) return;
     }
-    if (hit(S.P, s)) {
-      if (S.P.vy * S.gs > 0 || (S.gs > 0 ? S.P.vy > 0 : S.P.vy < 0)) {
-        if (S.gs > 0) {
-          S.P.y = s.y - S.P.h;
+    if (hit(S.player, s)) {
+      if (S.player.vy * S.gravityDir > 0 || (S.gravityDir > 0 ? S.player.vy > 0 : S.player.vy < 0)) {
+        if (S.gravityDir > 0) {
+          S.player.y = s.y - S.player.h;
         } else {
-          S.P.y = s.y + s.h;
+          S.player.y = s.y + s.h;
         }
-        S.P.vy = 0;
-        S.P.ground = true;
-        S.P.carry = 0;
-        S.P.on = s.b || null;
+        S.player.vy = 0;
+        S.player.ground = true;
+        S.player.carry = 0;
+        S.player.on = s.b || null;
         if (s.f && s.f.t === -1 && !s.f.st) {
           s.f.st = 1;
           S.sfx("shake");
         }
       } else {
-        if (S.gs > 0) S.P.y = s.y + s.h;
-        else S.P.y = s.y - S.P.h;
-        S.P.vy = 0;
+        if (S.gravityDir > 0) S.player.y = s.y + s.h;
+        else S.player.y = s.y - S.player.h;
+        S.player.vy = 0;
       }
     }
   });
-  if (S.P.ground && !wasGround && Math.abs(vyBefore) > 3) {
-    S.P.sq = 6;
+  if (S.player.ground && !wasGround && Math.abs(vyBefore) > 3) {
+    S.player.sq = 6;
     S.sfx("land");
-    emit(S, S.P.x + 8, S.gs > 0 ? S.P.y + 24 : S.P.y, 5, ["#ffffff", "#e8e8ff"], 1, 0.05, 12, 2);
+    emit(S, S.player.x + 8, S.gravityDir > 0 ? S.player.y + 24 : S.player.y, 5, ["#ffffff", "#e8e8ff"], 1, 0.05, 12, 2);
   }
-  if (S.P.ground && Math.abs(S.P.vx) > 1 && S.fr % 8 === 0)
+  if (S.player.ground && Math.abs(S.player.vx) > 1 && S.frame % 8 === 0)
     emit(
       S,
-      S.P.x + 8 - S.P.face * 6,
-      S.gs > 0 ? S.P.y + 23 : S.P.y + 1,
+      S.player.x + 8 - S.player.face * 6,
+      S.gravityDir > 0 ? S.player.y + 23 : S.player.y + 1,
       1,
       ["rgba(255,255,255,.6)"],
       0.5,
@@ -114,12 +132,12 @@ export function stepRunMove(S) {
       2,
     );
   /* Panzer überrollt */
-  S.TK.forEach((t) => {
-    if (t.dx && S.P.y + S.P.h > t.y + 6 && S.P.y < t.y + t.h) {
+  S.tanks.forEach((t) => {
+    if (t.dx && S.player.y + S.player.h > t.y + 6 && S.player.y < t.y + t.h) {
       const side =
         t.dx > 0
-          ? S.P.x >= t.x + t.w - 1 && S.P.x <= t.x + t.w + 2
-          : S.P.x + S.P.w <= t.x + 1 && S.P.x + S.P.w >= t.x - 2;
+          ? S.player.x >= t.x + t.w - 1 && S.player.x <= t.x + t.w + 2
+          : S.player.x + S.player.w <= t.x + 1 && S.player.x + S.player.w >= t.x - 2;
       if (side) die(S, "Überrollt!");
     }
   });

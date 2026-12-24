@@ -46,7 +46,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     - [x] T3b (427 → 16): `src/engine/boss/**`.
     - [x] T3c (16 → 0): `src/engine/modes/**` und `src/engine/draw/**`; danach muss `rename:untyped` 0 melden.
 
-- [ ] **T4: `Game` umbenennen**
+- [x] **T4: `Game` umbenennen**
   - Modell: haiku
   - Schritte: `cd gurke && npm run rename -- --type Game`, `npm run typecheck`, `npm run test:update`, `npm run rename:verify -- --types Game`, `npm test`.
   - Prüfung: verify meldet 33/33 gleich, Bilder unverändert; global grün.

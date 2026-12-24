@@ -13,7 +13,7 @@ export const saege = {
     const fast = b.max - b.hp;
     b.t--;
     if (b.st === "aim") {
-      b.face = S.P.x + 8 < b.x + b.w / 2 ? -1 : 1;
+      b.face = S.player.x + 8 < b.x + b.w / 2 ? -1 : 1;
       if (b.t % 8 === 0) S.sfx("saw");
       if (b.t % 4 === 0) emit(S, b.x + b.w / 2, b.y, 2, ["#ffd23f", "#fff"], 2, 0.1, 12);
       if (fast >= 1 && b.t === 20)
@@ -38,10 +38,10 @@ export const saege = {
       }
     } else if (b.st === "charge") {
       b.x += b.vx;
-      if (S.fr % 6 === 0) S.sfx("saw");
+      if (S.frame % 6 === 0) S.sfx("saw");
       emit(S, b.x + (b.vx > 0 ? 0 : b.w), FLOOR - 2, 1, ["#ffd23f", "#ff9a3c"], 1.5, 0.1, 10);
-      if (b.x <= 4 || b.x >= S.VW - b.w - 4) {
-        b.x = Math.max(4, Math.min(S.VW - b.w - 4, b.x));
+      if (b.x <= 4 || b.x >= S.viewWidth - b.w - 4) {
+        b.x = Math.max(4, Math.min(S.viewWidth - b.w - 4, b.x));
         b.st = "dizzy";
         b.t = 110 - fast * 15;
         shake(S, 5, 12);
@@ -73,47 +73,48 @@ export const saege = {
  */
 function drawSaege(S, b) {
   if (blink(S, b)) return;
-  S.cx.save();
+  S.ctx.save();
   deadFx(S, b);
   const x = b.x,
     y = b.y;
   if (b.st !== "dizzy") {
-    S.cx.save();
-    S.cx.translate(x + b.w / 2, y - 2);
-    S.cx.rotate(S.fr * (b.st === "charge" ? 0.6 : 0.3));
-    S.cx.fillStyle = "#cfd6e6";
-    S.cx.beginPath();
+    S.ctx.save();
+    S.ctx.translate(x + b.w / 2, y - 2);
+    S.ctx.rotate(S.frame * (b.st === "charge" ? 0.6 : 0.3));
+    S.ctx.fillStyle = "#cfd6e6";
+    S.ctx.beginPath();
     for (let k = 0; k < 16; k++) {
       const a = (k * Math.PI) / 8,
         rr = k % 2 ? 9 : 13;
-      S.cx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      S.ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
     }
-    S.cx.fill();
-    S.cx.fillStyle = "#6b6f80";
-    S.cx.beginPath();
-    S.cx.arc(0, 0, 4, 0, 7);
-    S.cx.fill();
-    S.cx.restore();
+    S.ctx.fill();
+    S.ctx.fillStyle = "#6b6f80";
+    S.ctx.beginPath();
+    S.ctx.arc(0, 0, 4, 0, 7);
+    S.ctx.fill();
+    S.ctx.restore();
   }
-  S.cx.fillStyle = "#6b6f80";
-  S.cx.fillRect(x, y + 4, b.w, 20);
-  S.cx.fillStyle = "#9aa3b8";
-  S.cx.fillRect(x + 2, y + 6, b.w - 4, 4);
-  S.cx.fillStyle = b.st === "aim" ? (S.fr % 8 < 4 ? "#ff4f2a" : "#ffd23f") : b.st === "dizzy" ? "#7ef9ff" : "#ff4f2a";
-  S.cx.fillRect(x + (b.face < 0 ? 4 : b.w - 16), y + 12, 12, 5);
-  S.cx.fillStyle = "#1a0b2e";
+  S.ctx.fillStyle = "#6b6f80";
+  S.ctx.fillRect(x, y + 4, b.w, 20);
+  S.ctx.fillStyle = "#9aa3b8";
+  S.ctx.fillRect(x + 2, y + 6, b.w - 4, 4);
+  S.ctx.fillStyle =
+    b.st === "aim" ? (S.frame % 8 < 4 ? "#ff4f2a" : "#ffd23f") : b.st === "dizzy" ? "#7ef9ff" : "#ff4f2a";
+  S.ctx.fillRect(x + (b.face < 0 ? 4 : b.w - 16), y + 12, 12, 5);
+  S.ctx.fillStyle = "#1a0b2e";
   for (let k = 0; k < 4; k++) {
-    S.cx.beginPath();
-    S.cx.arc(x + 6 + k * 9.5, y + 26, 4, 0, 7);
-    S.cx.fill();
+    S.ctx.beginPath();
+    S.ctx.arc(x + 6 + k * 9.5, y + 26, 4, 0, 7);
+    S.ctx.fill();
   }
   if (b.st === "dizzy") {
     for (let k = 0; k < 3; k++) {
-      const a = S.fr * 0.12 + k * 2.1;
-      S.cx.fillStyle = "#ffd23f";
-      S.cx.font = "10px sans-serif";
-      S.cx.fillText("★", x + b.w / 2 + Math.cos(a) * 16 - 4, y - 6 + Math.sin(a) * 4);
+      const a = S.frame * 0.12 + k * 2.1;
+      S.ctx.fillStyle = "#ffd23f";
+      S.ctx.font = "10px sans-serif";
+      S.ctx.fillText("★", x + b.w / 2 + Math.cos(a) * 16 - 4, y - 6 + Math.sin(a) * 4);
     }
   }
-  S.cx.restore();
+  S.ctx.restore();
 }

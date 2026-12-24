@@ -7,64 +7,70 @@ import { hit } from "../util.js";
 /* Eingabe, Sprung, Doppelsprung, Gleiten, Extras */
 /** @param {Game} S */
 export function stepRunPlayer(S) {
-  S.fr++;
-  const flip = S.L.flip ? -1 : 1,
+  S.frame++;
+  const flip = S.level.flip ? -1 : 1,
     dir = ((S.keys.R ? 1 : 0) - (S.keys.L ? 1 : 0)) * flip;
-  S.P.vx += (dir * SPD - S.P.vx) * 0.55;
-  if (Math.abs(S.P.vx) < 0.05) S.P.vx = 0;
-  if (dir) S.P.face = dir;
-  if (S.wind) S.P.vx += S.wind;
-  if (S.P.ground) S.P.coy = 6;
-  else if (S.P.coy > 0) S.P.coy--;
-  if (S.L.gpad && S.gs > 0 && S.P.ground && S.P.x + S.P.w > S.L.gpad.from + 4 && S.P.x < S.L.gpad.to) {
-    S.gs = -1;
-    S.P.ground = false;
-    S.P.vy = -2;
+  S.player.vx += (dir * SPD - S.player.vx) * 0.55;
+  if (Math.abs(S.player.vx) < 0.05) S.player.vx = 0;
+  if (dir) S.player.face = dir;
+  if (S.wind) S.player.vx += S.wind;
+  if (S.player.ground) S.player.coy = 6;
+  else if (S.player.coy > 0) S.player.coy--;
+  if (
+    S.level.gpad &&
+    S.gravityDir > 0 &&
+    S.player.ground &&
+    S.player.x + S.player.w > S.level.gpad.from + 4 &&
+    S.player.x < S.level.gpad.to
+  ) {
+    S.gravityDir = -1;
+    S.player.ground = false;
+    S.player.vy = -2;
     S.sfx("flip");
-    emit(S, S.P.x + 8, S.P.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
+    emit(S, S.player.x + 8, S.player.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
   }
-  (S.L.rpads || []).forEach(({ from: a, to: b }) => {
-    if (S.gs < 0 && S.P.ground && S.P.x + S.P.w > a + 4 && S.P.x < b) {
-      S.gs = 1;
-      S.P.ground = false;
-      S.P.vy = 2;
+  (S.level.rpads || []).forEach(({ from: a, to: b }) => {
+    if (S.gravityDir < 0 && S.player.ground && S.player.x + S.player.w > a + 4 && S.player.x < b) {
+      S.gravityDir = 1;
+      S.player.ground = false;
+      S.player.vy = 2;
       S.sfx("flip");
-      emit(S, S.P.x + 8, S.P.y, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
+      emit(S, S.player.x + 8, S.player.y, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
     }
   });
-  (S.L.gpads || []).forEach(({ from: a, to: b }) => {
-    if (S.gs > 0 && S.P.ground && S.P.x + S.P.w > a + 4 && S.P.x < b) {
-      S.gs = -1;
-      S.P.ground = false;
-      S.P.vy = -2;
+  (S.level.gpads || []).forEach(({ from: a, to: b }) => {
+    if (S.gravityDir > 0 && S.player.ground && S.player.x + S.player.w > a + 4 && S.player.x < b) {
+      S.gravityDir = -1;
+      S.player.ground = false;
+      S.player.vy = -2;
       S.sfx("flip");
-      emit(S, S.P.x + 8, S.P.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
+      emit(S, S.player.x + 8, S.player.y + 24, 10, ["#7ef9ff", "#fff"], 2, 0, 20);
     }
   });
-  if (S.keys.J && (S.P.ground || S.P.coy > 0) && !S.P.jl) {
-    S.P.vy = JV * S.gs;
-    S.P.ground = false;
-    S.P.coy = 0;
-    S.P.carry =
-      S.P.on && /** @type {Board} */ (S.P.on).go && S.P.on.x < /** @type {Board} */ (S.P.on).x2
-        ? /** @type {Board} */ (S.P.on).sp
-        : S.P.on && S.TK.includes(/** @type {Tank} */ (S.P.on))
-          ? /** @type {Tank} */ (S.P.on).dx
+  if (S.keys.J && (S.player.ground || S.player.coy > 0) && !S.player.jl) {
+    S.player.vy = JV * S.gravityDir;
+    S.player.ground = false;
+    S.player.coy = 0;
+    S.player.carry =
+      S.player.on && /** @type {Board} */ (S.player.on).go && S.player.on.x < /** @type {Board} */ (S.player.on).x2
+        ? /** @type {Board} */ (S.player.on).sp
+        : S.player.on && S.tanks.includes(/** @type {Tank} */ (S.player.on))
+          ? /** @type {Tank} */ (S.player.on).dx
           : 0;
-    S.P.on = null;
-    S.P.sq = -6;
+    S.player.on = null;
+    S.player.sq = -6;
     S.sfx("jump");
-    S.P.jl = 1;
-    if (S.fr - (S.P.pupsT ?? -9999) > 600 && Math.random() < 0.07) {
-      S.P.pupsT = S.fr;
+    S.player.jl = 1;
+    if (S.frame - (S.player.pupsT ?? -9999) > 600 && Math.random() < 0.07) {
+      S.player.pupsT = S.frame;
       S.sfx("pups"); /* ab und zu ein kleiner Pups beim Springen */
       for (let k = 0; k < 14; k++)
-        S.PT.push({
-          x: S.P.x + 8 - S.P.face * 7 + (Math.random() - 0.5) * 6,
-          y: (S.gs > 0 ? S.P.y + 21 : S.P.y + 3) + (Math.random() - 0.5) * 4,
-          vx: -S.P.face * (0.2 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.4,
-          vy: (Math.random() - 0.5) * 0.4 + 0.2 * S.gs,
-          g: -0.01 * S.gs,
+        S.particles.push({
+          x: S.player.x + 8 - S.player.face * 7 + (Math.random() - 0.5) * 6,
+          y: (S.gravityDir > 0 ? S.player.y + 21 : S.player.y + 3) + (Math.random() - 0.5) * 4,
+          vx: -S.player.face * (0.2 + Math.random() * 0.6) + (Math.random() - 0.5) * 0.4,
+          vy: (Math.random() - 0.5) * 0.4 + 0.2 * S.gravityDir,
+          g: -0.01 * S.gravityDir,
           life: 50 + Math.random() * 30,
           max: 80,
           c: ["#b8e07a", "#9acd5a", "#d8f0a0", "#c8e890"][k % 4],
@@ -72,41 +78,50 @@ export function stepRunPlayer(S) {
         });
       float(
         S,
-        Math.max(S.cam + 75, Math.min(S.cam + S.VW - 75, S.P.x + 8)),
-        S.P.y - 16,
+        Math.max(S.cameraX + 75, Math.min(S.cameraX + S.viewWidth - 75, S.player.x + 8)),
+        S.player.y - 16,
         "Upsi! Gurkenduft für euch",
         "#c8f08a",
       );
     }
-  } else if (S.PW.dj && S.keys.J && !S.P.jl && !S.P.ground && S.P.dj) {
-    S.P.dj = 0;
-    S.P.vy = S.gs * Math.max(-15, Math.min(JV * 0.88, S.P.vy * S.gs + JV * 0.45));
-    /* schnell nach oben (z. B. vom Trampolin): Doppelsprung legt noch etwas drauf statt zu bremsen */ S.P.sq = -6;
-    S.P.bnc = S.P.vy * S.gs < -10 ? 12 : 0;
+  } else if (S.powers.dj && S.keys.J && !S.player.jl && !S.player.ground && S.player.dj) {
+    S.player.dj = 0;
+    S.player.vy = S.gravityDir * Math.max(-15, Math.min(JV * 0.88, S.player.vy * S.gravityDir + JV * 0.45));
+    /* schnell nach oben (z. B. vom Trampolin): Doppelsprung legt noch etwas drauf statt zu bremsen */ S.player.sq = -6;
+    S.player.bnc = S.player.vy * S.gravityDir < -10 ? 12 : 0;
     S.sfx("jump");
-    S.P.jl = 1;
-    S.P.spin = 16;
-    emit(S, S.P.x + 8, S.gs > 0 ? S.P.y + 24 : S.P.y, 10, ["#ffffff", "#7ef9ff", "#ffd23f"], 2, 0.05, 18);
+    S.player.jl = 1;
+    S.player.spin = 16;
+    emit(
+      S,
+      S.player.x + 8,
+      S.gravityDir > 0 ? S.player.y + 24 : S.player.y,
+      10,
+      ["#ffffff", "#7ef9ff", "#ffd23f"],
+      2,
+      0.05,
+      18,
+    );
   }
-  if (S.P.ground) S.P.dj = 1;
-  if (!S.keys.J) S.P.jl = 0;
-  if (S.keys.J && S.P.ground) S.P.jl = 0;
-  if (!S.P.ground && S.P.carry) S.P.x += S.P.carry;
-  if (S.P.bnc) S.P.bnc--;
-  else if (!S.keys.J && S.P.vy * S.gs < -3) S.P.vy = -3 * S.gs;
-  S.P.vy = Math.max(
+  if (S.player.ground) S.player.dj = 1;
+  if (!S.keys.J) S.player.jl = 0;
+  if (S.keys.J && S.player.ground) S.player.jl = 0;
+  if (!S.player.ground && S.player.carry) S.player.x += S.player.carry;
+  if (S.player.bnc) S.player.bnc--;
+  else if (!S.keys.J && S.player.vy * S.gravityDir < -3) S.player.vy = -3 * S.gravityDir;
+  S.player.vy = Math.max(
     -16,
-    Math.min(S.P.vy + S.G * S.gs, 10),
+    Math.min(S.player.vy + S.gravity * S.gravityDir, 10),
   ); /* nach oben bis 16 (Trampolin + Doppelsprung), nach unten höchstens 10 */
-  S.P.glide = S.PW.glide && S.keys.J && !S.P.ground && S.P.vy * S.gs > 1.1 && !S.P.bnc;
-  if (S.P.glide) {
-    S.P.vy = 1.1 * S.gs;
-    if (S.fr % 4 === 0)
-      S.PT.push({
-        x: S.P.x + 8 - S.P.face * 6,
-        y: S.P.y + (S.gs > 0 ? 4 : 20),
-        vx: -S.P.face * 0.4,
-        vy: -0.3 * S.gs,
+  S.player.glide = S.powers.glide && S.keys.J && !S.player.ground && S.player.vy * S.gravityDir > 1.1 && !S.player.bnc;
+  if (S.player.glide) {
+    S.player.vy = 1.1 * S.gravityDir;
+    if (S.frame % 4 === 0)
+      S.particles.push({
+        x: S.player.x + 8 - S.player.face * 6,
+        y: S.player.y + (S.gravityDir > 0 ? 4 : 20),
+        vx: -S.player.face * 0.4,
+        vy: -0.3 * S.gravityDir,
         g: 0,
         life: 16,
         max: 16,
@@ -114,37 +129,41 @@ export function stepRunPlayer(S) {
         s: 2,
       });
   }
-  if (S.inv > 0) S.inv--;
-  if (S.P.spin > 0) S.P.spin--;
-  if (S.MEGA && !S.MEGA.got && hit(S.P, { x: S.MEGA.x - 10, y: S.MEGA.y - 12, w: 20, h: 24 })) {
-    S.MEGA.got = true;
-    S.megaT = 300;
-    S.P.y -= 48;
-    S.P.w = 48;
-    S.P.h = 72;
-    S.P.vy = -4;
-    S.P.ground = false;
+  if (S.invincibleTimer > 0) S.invincibleTimer--;
+  if (S.player.spin > 0) S.player.spin--;
+  if (
+    S.megaPickup &&
+    !S.megaPickup.got &&
+    hit(S.player, { x: S.megaPickup.x - 10, y: S.megaPickup.y - 12, w: 20, h: 24 })
+  ) {
+    S.megaPickup.got = true;
+    S.megaTimer = 300;
+    S.player.y -= 48;
+    S.player.w = 48;
+    S.player.h = 72;
+    S.player.vy = -4;
+    S.player.ground = false;
     S.sfx("win");
     shake(S, 6, 20);
     S.flash = 8;
-    emit(S, S.P.x + 24, S.P.y + 36, 40, ["#3fae4f", "#7fd66b", "#ffd23f", "#ffffff"], 4, 0.1, 40);
-    float(S, S.P.x + 24, S.P.y - 10, "MEGA-GURKE!", "#7fd66b", true);
+    emit(S, S.player.x + 24, S.player.y + 36, 40, ["#3fae4f", "#7fd66b", "#ffd23f", "#ffffff"], 4, 0.1, 40);
+    float(S, S.player.x + 24, S.player.y - 10, "MEGA-GURKE!", "#7fd66b", true);
   }
-  if (S.megaT > 0 && --S.megaT === 0) {
-    S.P.w = 16;
-    S.P.h = 24;
-    S.P.y += 48;
+  if (S.megaTimer > 0 && --S.megaTimer === 0) {
+    S.player.w = 16;
+    S.player.h = 24;
+    S.player.y += 48;
     S.sfx("flip");
-    emit(S, S.P.x + 8, S.P.y + 12, 20, ["#3fae4f", "#ffffff"], 2.5, 0.05, 24);
-    float(S, S.P.x + 8, S.P.y - 10, "Wieder klein!", "#fff");
+    emit(S, S.player.x + 8, S.player.y + 12, 20, ["#3fae4f", "#ffffff"], 2.5, 0.05, 24);
+    float(S, S.player.x + 8, S.player.y - 10, "Wieder klein!", "#fff");
   }
-  if (S.JAR && S.jarSt === 0 && hit(S.P, { x: S.JAR.x - 7, y: S.JAR.y - 9, w: 14, h: 18 })) {
-    S.jarSt = 1;
+  if (S.jar && S.jarState === 0 && hit(S.player, { x: S.jar.x - 7, y: S.jar.y - 9, w: 14, h: 18 })) {
+    S.jarState = 1;
     S.sfx("jar");
-    float(S, S.JAR.x, S.JAR.y - 14, "EINMACHGLAS!", "#7ef9ff", true);
-    emit(S, S.JAR.x, S.JAR.y, 12, ["#bfefff", "#ffffff"], 2, 0.05, 24);
+    float(S, S.jar.x, S.jar.y - 14, "EINMACHGLAS!", "#7ef9ff", true);
+    emit(S, S.jar.x, S.jar.y, 12, ["#bfefff", "#ffffff"], 2, 0.05, 24);
     if (S.ui.jar) S.ui.jar(1);
   }
-  if (S.P.sq < 0) S.P.sq++;
-  else if (S.P.sq > 0) S.P.sq--;
+  if (S.player.sq < 0) S.player.sq++;
+  else if (S.player.sq > 0) S.player.sq--;
 }

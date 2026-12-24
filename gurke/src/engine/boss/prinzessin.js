@@ -64,192 +64,192 @@ export const prinzessin = {
  */
 function drawPrinz(S, b) {
   if (blink(S, b)) return;
-  S.cx.save();
+  S.ctx.save();
   deadFx(S, b);
   const x = b.x,
     f = b.face,
     tired = b.st === "tired",
     angry = b.st === "angry" || b.phase === 3,
     y = FLOOR - 74 + (b.y - (FLOOR - b.h));
-  S.cx.save();
+  S.ctx.save();
   if (f > 0) {
-    S.cx.translate(2 * x + b.w, 0);
-    S.cx.scale(-1, 1);
+    S.ctx.translate(2 * x + b.w, 0);
+    S.ctx.scale(-1, 1);
   }
   if (tired) {
-    S.cx.translate(0, FLOOR);
-    S.cx.scale(1, 50 / 74);
-    S.cx.translate(0, -FLOOR);
+    S.ctx.translate(0, FLOOR);
+    S.ctx.scale(1, 50 / 74);
+    S.ctx.translate(0, -FLOOR);
   }
-  const bob = tired ? Math.sin(S.fr * 0.1) * 1.5 : Math.sin(S.fr * 0.08) * 1;
+  const bob = tired ? Math.sin(S.frame * 0.1) * 1.5 : Math.sin(S.frame * 0.08) * 1;
   const HAIR = "#6b3e1f",
     SKIN = "#f1c7a0";
   /* Haare hinten (lang) */
-  S.cx.fillStyle = HAIR;
-  S.cx.beginPath();
-  S.cx.ellipse(x + 24, y + 30 + bob, 16, 22, 0, 0, 7);
-  S.cx.fill();
-  S.cx.fillRect(x + 9, y + 26 + bob, 30, 22);
+  S.ctx.fillStyle = HAIR;
+  S.ctx.beginPath();
+  S.ctx.ellipse(x + 24, y + 30 + bob, 16, 22, 0, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillRect(x + 9, y + 26 + bob, 30, 22);
   /* Beine + Schuhe */
-  S.cx.fillStyle = SKIN;
-  S.cx.fillRect(x + 16, y + 62, 5, 9);
-  S.cx.fillRect(x + 27, y + 62, 5, 9);
-  S.cx.fillStyle = "#ff4f9a";
-  S.cx.fillRect(x + 13, y + 69, 10, 5);
-  S.cx.fillRect(x + 26, y + 69, 10, 5);
+  S.ctx.fillStyle = SKIN;
+  S.ctx.fillRect(x + 16, y + 62, 5, 9);
+  S.ctx.fillRect(x + 27, y + 62, 5, 9);
+  S.ctx.fillStyle = "#ff4f9a";
+  S.ctx.fillRect(x + 13, y + 69, 10, 5);
+  S.ctx.fillRect(x + 26, y + 69, 10, 5);
   /* Kleid */
-  S.cx.fillStyle = "#ff4f9a";
-  S.cx.beginPath();
-  S.cx.moveTo(x + 15, y + 36 + bob);
-  S.cx.lineTo(x + 33, y + 36 + bob);
-  S.cx.lineTo(x + 44, y + 64);
-  S.cx.lineTo(x + 4, y + 64);
-  S.cx.fill();
-  S.cx.fillStyle = "#ff9ac8";
-  S.cx.fillRect(x + 6, y + 60, 36, 4);
-  S.cx.fillStyle = "#ffd23f";
-  [12, 24, 36].forEach((xx) => S.cx.fillRect(x + xx - 1, y + 52, 2, 2));
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.fillRect(x + 15, y + 42 + bob, 18, 2);
+  S.ctx.fillStyle = "#ff4f9a";
+  S.ctx.beginPath();
+  S.ctx.moveTo(x + 15, y + 36 + bob);
+  S.ctx.lineTo(x + 33, y + 36 + bob);
+  S.ctx.lineTo(x + 44, y + 64);
+  S.ctx.lineTo(x + 4, y + 64);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ff9ac8";
+  S.ctx.fillRect(x + 6, y + 60, 36, 4);
+  S.ctx.fillStyle = "#ffd23f";
+  [12, 24, 36].forEach((xx) => S.ctx.fillRect(x + xx - 1, y + 52, 2, 2));
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.fillRect(x + 15, y + 42 + bob, 18, 2);
   /* Arme */
   const arm = b.arm > 0;
-  S.cx.fillStyle = SKIN;
-  S.cx.fillRect(arm ? x - 6 : x + 8, arm ? y + 26 : y + 38 + bob, 6, arm ? 12 : 14);
-  S.cx.fillRect(x + 34, y + 38 + bob, 6, 14);
-  S.cx.fillStyle = "#c0397b";
-  S.cx.fillRect(x + 36, y + 50 + bob, 9, 8);
-  S.cx.strokeStyle = "#ffd23f";
-  S.cx.lineWidth = 1;
-  S.cx.beginPath();
-  S.cx.arc(x + 40.5, y + 50 + bob, 3, Math.PI, 0);
-  S.cx.stroke(); /* Handtasche */
+  S.ctx.fillStyle = SKIN;
+  S.ctx.fillRect(arm ? x - 6 : x + 8, arm ? y + 26 : y + 38 + bob, 6, arm ? 12 : 14);
+  S.ctx.fillRect(x + 34, y + 38 + bob, 6, 14);
+  S.ctx.fillStyle = "#c0397b";
+  S.ctx.fillRect(x + 36, y + 50 + bob, 9, 8);
+  S.ctx.strokeStyle = "#ffd23f";
+  S.ctx.lineWidth = 1;
+  S.ctx.beginPath();
+  S.ctx.arc(x + 40.5, y + 50 + bob, 3, Math.PI, 0);
+  S.ctx.stroke(); /* Handtasche */
   /* Kopf */
-  S.cx.fillStyle = SKIN;
-  S.cx.beginPath();
-  S.cx.arc(x + 24, y + 22 + bob, 11, 0, 7);
-  S.cx.fill();
+  S.ctx.fillStyle = SKIN;
+  S.ctx.beginPath();
+  S.ctx.arc(x + 24, y + 22 + bob, 11, 0, 7);
+  S.ctx.fill();
   /* Pony + Seitenhaare */
-  S.cx.fillStyle = HAIR;
-  S.cx.beginPath();
-  S.cx.arc(x + 24, y + 17 + bob, 12, Math.PI, 0);
-  S.cx.fill();
-  S.cx.fillRect(x + 11, y + 15 + bob, 5, 20);
-  S.cx.fillRect(x + 32, y + 15 + bob, 5, 20);
+  S.ctx.fillStyle = HAIR;
+  S.ctx.beginPath();
+  S.ctx.arc(x + 24, y + 17 + bob, 12, Math.PI, 0);
+  S.ctx.fill();
+  S.ctx.fillRect(x + 11, y + 15 + bob, 5, 20);
+  S.ctx.fillRect(x + 32, y + 15 + bob, 5, 20);
   /* Sonnenbrille im Haar */
-  S.cx.fillStyle = "#1a0b2e";
-  S.cx.fillRect(x + 15, y + 8 + bob, 7, 4);
-  S.cx.fillRect(x + 26, y + 8 + bob, 7, 4);
-  S.cx.fillRect(x + 22, y + 9 + bob, 4, 1);
+  S.ctx.fillStyle = "#1a0b2e";
+  S.ctx.fillRect(x + 15, y + 8 + bob, 7, 4);
+  S.ctx.fillRect(x + 26, y + 8 + bob, 7, 4);
+  S.ctx.fillRect(x + 22, y + 9 + bob, 4, 1);
   /* Krönchen */
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.beginPath();
-  S.cx.moveTo(x + 16, y + 6 + bob);
-  S.cx.lineTo(x + 18, y - 2 + bob);
-  S.cx.lineTo(x + 21, y + 3 + bob);
-  S.cx.lineTo(x + 24, y - 4 + bob);
-  S.cx.lineTo(x + 27, y + 3 + bob);
-  S.cx.lineTo(x + 30, y - 2 + bob);
-  S.cx.lineTo(x + 32, y + 6 + bob);
-  S.cx.fill();
-  S.cx.fillStyle = "#ff4f9a";
-  S.cx.fillRect(x + 23, y - 1 + bob, 2, 2);
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.beginPath();
+  S.ctx.moveTo(x + 16, y + 6 + bob);
+  S.ctx.lineTo(x + 18, y - 2 + bob);
+  S.ctx.lineTo(x + 21, y + 3 + bob);
+  S.ctx.lineTo(x + 24, y - 4 + bob);
+  S.ctx.lineTo(x + 27, y + 3 + bob);
+  S.ctx.lineTo(x + 30, y - 2 + bob);
+  S.ctx.lineTo(x + 32, y + 6 + bob);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ff4f9a";
+  S.ctx.fillRect(x + 23, y - 1 + bob, 2, 2);
   /* Gesicht */
-  S.cx.fillStyle = "#fff";
-  S.cx.fillRect(x + 17, y + 19 + bob, 5, 4);
-  S.cx.fillRect(x + 26, y + 19 + bob, 5, 4);
-  S.cx.fillStyle = "#4a2a10";
-  S.cx.fillRect(x + 18, y + 20 + bob, 3, 3);
-  S.cx.fillRect(x + 27, y + 20 + bob, 3, 3);
-  S.cx.fillStyle = "#1a0b2e";
+  S.ctx.fillStyle = "#fff";
+  S.ctx.fillRect(x + 17, y + 19 + bob, 5, 4);
+  S.ctx.fillRect(x + 26, y + 19 + bob, 5, 4);
+  S.ctx.fillStyle = "#4a2a10";
+  S.ctx.fillRect(x + 18, y + 20 + bob, 3, 3);
+  S.ctx.fillRect(x + 27, y + 20 + bob, 3, 3);
+  S.ctx.fillStyle = "#1a0b2e";
   if (angry) {
-    S.cx.fillRect(x + 16, y + 16 + bob, 6, 1.5);
-    S.cx.fillRect(x + 26, y + 17 + bob, 6, 1.5);
+    S.ctx.fillRect(x + 16, y + 16 + bob, 6, 1.5);
+    S.ctx.fillRect(x + 26, y + 17 + bob, 6, 1.5);
   } else {
-    S.cx.fillRect(x + 16, y + 18 + bob, 1, 2);
-    S.cx.fillRect(x + 31, y + 18 + bob, 1, 2);
+    S.ctx.fillRect(x + 16, y + 18 + bob, 1, 2);
+    S.ctx.fillRect(x + 31, y + 18 + bob, 1, 2);
   } /* Wimpern */
-  S.cx.fillStyle = "rgba(255,79,154,.45)";
-  S.cx.fillRect(x + 15, y + 25 + bob, 4, 2);
-  S.cx.fillRect(x + 29, y + 25 + bob, 4, 2);
-  S.cx.fillStyle = "#e8323c";
+  S.ctx.fillStyle = "rgba(255,79,154,.45)";
+  S.ctx.fillRect(x + 15, y + 25 + bob, 4, 2);
+  S.ctx.fillRect(x + 29, y + 25 + bob, 4, 2);
+  S.ctx.fillStyle = "#e8323c";
   if (tired) {
-    S.cx.beginPath();
-    S.cx.ellipse(x + 24, y + 29 + bob, 2.5, 2, 0, 0, 7);
-    S.cx.fill();
+    S.ctx.beginPath();
+    S.ctx.ellipse(x + 24, y + 29 + bob, 2.5, 2, 0, 0, 7);
+    S.ctx.fill();
   } else {
-    S.cx.beginPath();
-    S.cx.arc(x + 24, y + 27 + bob, 3.5, 0, Math.PI);
-    S.cx.fill();
+    S.ctx.beginPath();
+    S.ctx.arc(x + 24, y + 27 + bob, 3.5, 0, Math.PI);
+    S.ctx.fill();
   }
   if (tired) {
-    S.cx.fillStyle = "#7ef9ff";
+    S.ctx.fillStyle = "#7ef9ff";
     const s = b.sweat % 30;
-    S.cx.beginPath();
-    S.cx.arc(x + 36, y + 14 + s * 0.6 + bob, 2, 0, 7);
-    S.cx.fill();
+    S.ctx.beginPath();
+    S.ctx.arc(x + 36, y + 14 + s * 0.6 + bob, 2, 0, 7);
+    S.ctx.fill();
   }
-  S.cx.restore();
+  S.ctx.restore();
   if (tired) {
-    S.cx.fillStyle = "#ffd23f";
-    S.cx.font = "11px 'Lilita One', sans-serif";
-    S.cx.textAlign = "center";
-    S.cx.fillText("▼ JETZT! ▼", x + b.w / 2, b.y - 18 + Math.sin(S.fr * 0.2) * 2);
+    S.ctx.fillStyle = "#ffd23f";
+    S.ctx.font = "11px 'Lilita One', sans-serif";
+    S.ctx.textAlign = "center";
+    S.ctx.fillText("▼ JETZT! ▼", x + b.w / 2, b.y - 18 + Math.sin(S.frame * 0.2) * 2);
   }
-  S.cx.restore();
+  S.ctx.restore();
 }
 
 /** @param {Game} S */
 export function drawPrinzFace(S, x, y) {
-  S.cx.fillStyle = "#6b3e1f";
-  S.cx.beginPath();
-  S.cx.ellipse(x + 10, y + 12, 13, 15, 0, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#f1c7a0";
-  S.cx.beginPath();
-  S.cx.arc(x + 10, y + 11, 8, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#6b3e1f";
-  S.cx.beginPath();
-  S.cx.arc(x + 10, y + 7, 9, Math.PI, 0);
-  S.cx.fill();
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.beginPath();
-  S.cx.moveTo(x + 4, y - 1);
-  S.cx.lineTo(x + 6, y - 6);
-  S.cx.lineTo(x + 10, y - 2);
-  S.cx.lineTo(x + 14, y - 6);
-  S.cx.lineTo(x + 16, y - 1);
-  S.cx.fill();
-  S.cx.fillStyle = "#4a2a10";
-  S.cx.fillRect(x + 6, y + 9, 2, 2);
-  S.cx.fillRect(x + 12, y + 9, 2, 2);
-  S.cx.fillStyle = "#e8323c";
-  S.cx.beginPath();
-  S.cx.arc(x + 10, y + 14, 2.5, 0, Math.PI);
-  S.cx.fill();
-  if (S.fr % 160 < 50) {
-    S.cx.fillStyle = "#fff";
-    S.cx.font = "bold 8px Nunito, sans-serif";
-    S.cx.fillText("Knuddel mich! Hihi!", x + 24, y + 4);
+  S.ctx.fillStyle = "#6b3e1f";
+  S.ctx.beginPath();
+  S.ctx.ellipse(x + 10, y + 12, 13, 15, 0, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#f1c7a0";
+  S.ctx.beginPath();
+  S.ctx.arc(x + 10, y + 11, 8, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#6b3e1f";
+  S.ctx.beginPath();
+  S.ctx.arc(x + 10, y + 7, 9, Math.PI, 0);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.beginPath();
+  S.ctx.moveTo(x + 4, y - 1);
+  S.ctx.lineTo(x + 6, y - 6);
+  S.ctx.lineTo(x + 10, y - 2);
+  S.ctx.lineTo(x + 14, y - 6);
+  S.ctx.lineTo(x + 16, y - 1);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#4a2a10";
+  S.ctx.fillRect(x + 6, y + 9, 2, 2);
+  S.ctx.fillRect(x + 12, y + 9, 2, 2);
+  S.ctx.fillStyle = "#e8323c";
+  S.ctx.beginPath();
+  S.ctx.arc(x + 10, y + 14, 2.5, 0, Math.PI);
+  S.ctx.fill();
+  if (S.frame % 160 < 50) {
+    S.ctx.fillStyle = "#fff";
+    S.ctx.font = "bold 8px Nunito, sans-serif";
+    S.ctx.fillText("Knuddel mich! Hihi!", x + 24, y + 4);
   }
 }
 
 /** @param {Game} S */
 export function drawKochFace(S, x, y) {
-  S.cx.fillStyle = "#8a5a3a";
-  S.cx.beginPath();
-  S.cx.arc(x + 10, y + 10, 10, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#fff";
-  S.cx.beginPath();
-  S.cx.arc(x + 6, y - 4, 6, 0, 7);
-  S.cx.arc(x + 14, y - 6, 7, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#fff";
-  S.cx.fillRect(x + 11, y + 6, 4, 4);
-  S.cx.fillStyle = "#1a0b2e";
-  S.cx.fillRect(x + 13, y + 7, 2, 2);
-  S.cx.fillRect(x + 10, y + 4, 6, 1);
-  S.cx.fillStyle = "#2a1a1a";
-  S.cx.fillRect(x + 8, y + 13, 10, 3);
+  S.ctx.fillStyle = "#8a5a3a";
+  S.ctx.beginPath();
+  S.ctx.arc(x + 10, y + 10, 10, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#fff";
+  S.ctx.beginPath();
+  S.ctx.arc(x + 6, y - 4, 6, 0, 7);
+  S.ctx.arc(x + 14, y - 6, 7, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#fff";
+  S.ctx.fillRect(x + 11, y + 6, 4, 4);
+  S.ctx.fillStyle = "#1a0b2e";
+  S.ctx.fillRect(x + 13, y + 7, 2, 2);
+  S.ctx.fillRect(x + 10, y + 4, 6, 1);
+  S.ctx.fillStyle = "#2a1a1a";
+  S.ctx.fillRect(x + 8, y + 13, 10, 3);
 }

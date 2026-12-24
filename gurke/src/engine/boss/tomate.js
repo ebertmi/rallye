@@ -16,8 +16,8 @@ export const tomate = {
     if (b.ground) {
       if (--b.wait <= 0) {
         const t = 56,
-          side = b.x + 22 > S.P.x + 8 ? 1 : -1,
-          tx = Math.max(10, Math.min(S.VW - 54, S.P.x + 8 - 22 + side * 75));
+          side = b.x + 22 > S.player.x + 8 ? 1 : -1,
+          tx = Math.max(10, Math.min(S.viewWidth - 54, S.player.x + 8 - 22 + side * 75));
         b.vx = (tx - b.x) / t;
         b.vy = -0.5 * 0.35 * t;
         b.ground = false;
@@ -51,7 +51,7 @@ export const tomate = {
         );
       }
     }
-    b.x = Math.max(0, Math.min(S.VW - b.w, b.x));
+    b.x = Math.max(0, Math.min(S.viewWidth - b.w, b.x));
   },
   weak: (S) => true,
   /** @param {Game} S */
@@ -68,49 +68,49 @@ export const tomate = {
  */
 function drawTomate(S, b) {
   if (blink(S, b)) return;
-  S.cx.save();
+  S.ctx.save();
   deadFx(S, b);
   const x = b.x,
     y = b.y,
     sq = b.sq ? 1 + b.sq / 30 : b.ground ? 1 : 0.9;
-  S.cx.translate(x + 22, y + 40);
-  S.cx.scale(sq, 1 / sq);
-  S.cx.translate(-x - 22, -y - 40);
-  S.cx.fillStyle = "#e8323c";
-  S.cx.beginPath();
-  S.cx.ellipse(x + 22, y + 22, 22, 18, 0, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#ff8a8a";
-  S.cx.beginPath();
-  S.cx.ellipse(x + 12, y + 14, 5, 4, -0.5, 0, 7);
-  S.cx.fill();
-  S.cx.fillStyle = "#2e8b3d";
-  S.cx.beginPath();
+  S.ctx.translate(x + 22, y + 40);
+  S.ctx.scale(sq, 1 / sq);
+  S.ctx.translate(-x - 22, -y - 40);
+  S.ctx.fillStyle = "#e8323c";
+  S.ctx.beginPath();
+  S.ctx.ellipse(x + 22, y + 22, 22, 18, 0, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ff8a8a";
+  S.ctx.beginPath();
+  S.ctx.ellipse(x + 12, y + 14, 5, 4, -0.5, 0, 7);
+  S.ctx.fill();
+  S.ctx.fillStyle = "#2e8b3d";
+  S.ctx.beginPath();
   for (let k = 0; k < 10; k++) {
     const a = (k * Math.PI) / 5,
       r = k % 2 ? 4 : 12;
-    S.cx.lineTo(x + 22 + Math.cos(a) * r, y + 5 + Math.sin(a) * r * 0.4);
+    S.ctx.lineTo(x + 22 + Math.cos(a) * r, y + 5 + Math.sin(a) * r * 0.4);
   }
-  S.cx.fill();
-  S.cx.fillStyle = "#ffd23f";
-  S.cx.beginPath();
-  S.cx.moveTo(x + 10, y + 2);
-  S.cx.lineTo(x + 12, y - 10);
-  S.cx.lineTo(x + 17, y - 3);
-  S.cx.lineTo(x + 22, y - 12);
-  S.cx.lineTo(x + 27, y - 3);
-  S.cx.lineTo(x + 32, y - 10);
-  S.cx.lineTo(x + 34, y + 2);
-  S.cx.fill();
-  const lx = S.P.x + 8 > x + 22 ? 1 : -1;
-  S.cx.fillStyle = "#fff";
-  S.cx.fillRect(x + 12, y + 18, 7, 7);
-  S.cx.fillRect(x + 25, y + 18, 7, 7);
-  S.cx.fillStyle = "#1a0b2e";
-  S.cx.fillRect(x + 14 + lx * 2, y + 20, 3, 4);
-  S.cx.fillRect(x + 27 + lx * 2, y + 20, 3, 4);
-  S.cx.fillRect(x + 11, y + 15, 8, 2);
-  S.cx.fillRect(x + 25, y + 15, 8, 2);
-  S.cx.fillRect(x + 16, y + 30, 12, 2);
-  S.cx.restore();
+  S.ctx.fill();
+  S.ctx.fillStyle = "#ffd23f";
+  S.ctx.beginPath();
+  S.ctx.moveTo(x + 10, y + 2);
+  S.ctx.lineTo(x + 12, y - 10);
+  S.ctx.lineTo(x + 17, y - 3);
+  S.ctx.lineTo(x + 22, y - 12);
+  S.ctx.lineTo(x + 27, y - 3);
+  S.ctx.lineTo(x + 32, y - 10);
+  S.ctx.lineTo(x + 34, y + 2);
+  S.ctx.fill();
+  const lx = S.player.x + 8 > x + 22 ? 1 : -1;
+  S.ctx.fillStyle = "#fff";
+  S.ctx.fillRect(x + 12, y + 18, 7, 7);
+  S.ctx.fillRect(x + 25, y + 18, 7, 7);
+  S.ctx.fillStyle = "#1a0b2e";
+  S.ctx.fillRect(x + 14 + lx * 2, y + 20, 3, 4);
+  S.ctx.fillRect(x + 27 + lx * 2, y + 20, 3, 4);
+  S.ctx.fillRect(x + 11, y + 15, 8, 2);
+  S.ctx.fillRect(x + 25, y + 15, 8, 2);
+  S.ctx.fillRect(x + 16, y + 30, 12, 2);
+  S.ctx.restore();
 }
