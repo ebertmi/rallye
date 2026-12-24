@@ -5,7 +5,7 @@ import type * as Phaser from "phaser";
 import { floorY } from "../../engine/constants.ts";
 import { trackY } from "../../engine/modes/car.ts";
 import { paintObstacle, paintTrack } from "../../engine/draw/world.ts";
-import { makeTexture } from "../textures.ts";
+import { keepForLevel, makeTexture } from "../textures.ts";
 import type { View } from "./index.ts";
 
 const stripWidth = 1024;
@@ -16,7 +16,6 @@ const nitroDepth = -7.87;
 
 export function createTrackView(scene: Phaser.Scene, game: Game): View {
   const dpr = game.dpr;
-  const keys: string[] = [];
   const images: Phaser.GameObjects.Image[] = [];
   if (game.mode !== "car") return { sync() {}, destroy() {} };
 
@@ -25,11 +24,13 @@ export function createTrackView(scene: Phaser.Scene, game: Game): View {
   game.track.forEach((s) => s.forEach((p) => (endX = Math.max(endX, p[0]))));
   const strips = Math.max(1, Math.ceil((endX + 4) / stripWidth));
   for (let i = 0; i < strips; i++) {
-    const key = makeTexture(scene, `track-${game.loadCount}-${i}`, stripWidth, 260, dpr, (ctx) => {
-      ctx.translate(-i * stripWidth, 0);
-      paintTrack(ctx, game.track, game.theme);
-    });
-    keys.push(key);
+    /* Schlüssel je Level: nach einem Tod sind die Streifen schon da (Neurendern kostete ~40 ms auf dem Handy) */
+    const key = keepForLevel(
+      makeTexture(scene, `track-${game.level.id}-${i}`, stripWidth, 260, dpr, (ctx) => {
+        ctx.translate(-i * stripWidth, 0);
+        paintTrack(ctx, game.track, game.theme);
+      }),
+    );
     images.push(
       scene.add
         .image(i * stripWidth * dpr, 0, key)
@@ -122,7 +123,6 @@ export function createTrackView(scene: Phaser.Scene, game: Game): View {
       glow.destroy();
       bottles.forEach((image) => image.destroy());
       images.forEach((image) => image.destroy());
-      keys.forEach((key) => scene.textures.remove(key));
     },
   };
 }

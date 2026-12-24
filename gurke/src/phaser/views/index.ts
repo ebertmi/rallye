@@ -4,6 +4,8 @@
 import type * as Phaser from "phaser";
 import { getLevelScene, setLayerOnTop } from "../host.ts";
 import { withPhaserRandom } from "../random.ts";
+import { releaseLevelTextures } from "../textures.ts";
+import { releaseWorldCanvases } from "./canvas.ts";
 import { createBackgroundView } from "./background.ts";
 import { createGroundView } from "./ground.ts";
 import { createSignsView } from "./signs.ts";
@@ -75,6 +77,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
 
 let openViews: View[] = [];
 let openedLoad = -1; /* game.loadCount beim letzten Aufbau */
+let openedLevel: Level | undefined; /* Level des letzten Aufbaus: gleich = Wiederbeleben */
 
 /* Namen aller Level-Inhalte, die keine Ansicht abdeckt (nach loadLevel auszuwerten). Leer = Level ganz in Phaser. */
 export function nativeViewGaps(game: Game): string[] {
@@ -91,7 +94,8 @@ export function usesNativeViews(game: Game): boolean {
 
 /* Legt die Ansichten für ein Level an und trägt sie in game.nativeViews ein. */
 export function openLevelViews(scene: Phaser.Scene, game: Game) {
-  closeLevelViews();
+  closeLevelViews(openedLevel !== game.level); /* gleiches Level (Wiederbeleben): Texturen und Leinwände behalten */
+  openedLevel = game.level;
   openedLoad = game.loadCount;
   game.nativeViews = new Set();
   if ((window as any).__logViews) console.log("views", game.level.id, JSON.stringify(nativeViewGaps(game)));
@@ -120,9 +124,16 @@ export function syncLevelViews(game: Game) {
   });
 }
 
-export function closeLevelViews() {
+/* final: das Level endet bzw. wechselt; dann auch Level-Texturen und Welt-Leinwände freigeben */
+export function closeLevelViews(final = true) {
   withPhaserRandom(() => {
     for (const view of openViews) view.destroy();
+    const scene = getLevelScene();
+    if (final && scene) {
+      releaseLevelTextures(scene);
+      releaseWorldCanvases(scene);
+    }
   });
   openViews = [];
+  if (final) openedLevel = undefined;
 }

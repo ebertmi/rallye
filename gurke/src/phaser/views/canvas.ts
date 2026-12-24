@@ -10,6 +10,15 @@ export interface WorldCanvas {
   destroy(): void;
 }
 
+/* Leinwände bleiben beim Wiederbeleben erhalten (Neuanlegen kostet auf dem Handy mehrere ms);
+   freigegeben werden sie erst beim Levelwechsel (releaseWorldCanvases). */
+const pool = new Map<string, { canvas: HTMLCanvasElement; texture: Phaser.Textures.CanvasTexture }>();
+
+export function releaseWorldCanvases(scene: Phaser.Scene) {
+  pool.forEach((_, key) => scene.textures.remove(key));
+  pool.clear();
+}
+
 export function createWorldCanvas(
   scene: Phaser.Scene,
   game: Game,
@@ -17,26 +26,36 @@ export function createWorldCanvas(
   depth: number,
   options: { gameRandom?: boolean } = {},
 ): WorldCanvas {
-  /* eigener Canvas wie in sizeLayer (host.ts): zuerst der Kontext, damit der Canvas nicht auf der CPU gehalten wird */
-  const canvas = document.createElement("canvas");
-  let width = Math.ceil(game.viewWidth * game.dpr);
-  canvas.width = width;
-  canvas.height = Math.ceil(viewHeight * game.dpr);
-  canvas.getContext("2d");
   const fullKey = `${key}@${game.dpr}`;
-  const texture = scene.textures.addCanvas(fullKey, canvas);
-  const image = scene.add.image(0, 0, fullKey).setOrigin(0, 0).setScrollFactor(0).setDepth(depth);
+  let entry: { canvas: HTMLCanvasElement; texture: Phaser.Textures.CanvasTexture } | undefined;
+  let image: Phaser.GameObjects.Image | undefined;
   let dirty = false; /* Merker: im letzten Bild wurde etwas gezeichnet */
+
+  /* erst beim ersten Zeichnen anlegen: viele Level brauchen manche Leinwände nie */
+  const ensure = () => {
+    entry = pool.get(fullKey);
+    if (!entry) {
+      /* eigener Canvas wie in sizeLayer (host.ts): zuerst der Kontext, damit der Canvas nicht auf der CPU gehalten wird */
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.ceil(game.viewWidth * game.dpr);
+      canvas.height = Math.ceil(viewHeight * game.dpr);
+      canvas.getContext("2d");
+      entry = { canvas, texture: scene.textures.addCanvas(fullKey, canvas) };
+      pool.set(fullKey, entry);
+    }
+    image = scene.add.image(0, 0, fullKey).setOrigin(0, 0).setScrollFactor(0).setDepth(depth);
+  };
 
   return {
     paint(fn) {
       if (!fn && !dirty) return; /* im letzten und in diesem Bild nichts: weder Löschen noch Hochladen */
+      if (!image) ensure();
+      const { canvas, texture } = entry!;
       const dpr = game.dpr;
       const wanted = Math.ceil(game.viewWidth * dpr);
-      if (wanted !== width) {
-        width = wanted;
-        texture.setSize(width, canvas.height);
-        image.setSize(width, canvas.height);
+      if (wanted !== canvas.width) {
+        texture.setSize(wanted, canvas.height);
+        image!.setSize(wanted, canvas.height);
       }
       const ctx = texture.getContext();
       ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -58,8 +77,7 @@ export function createWorldCanvas(
       texture.refresh();
     },
     destroy() {
-      image.destroy();
-      scene.textures.remove(fullKey);
+      image?.destroy(); /* die Leinwand selbst bleibt im Vorrat bis zum Levelwechsel */
     },
   };
 }

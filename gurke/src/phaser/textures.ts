@@ -28,3 +28,17 @@ export function makeTexture(
   texture.refresh();
   return key;
 }
+
+/* Texturen, die nur für ein Level gelten (z. B. Auto-Strecke): überleben das Wiederbeleben,
+   werden beim Levelwechsel freigegeben (releaseLevelTextures). */
+const levelKeys = new Set<string>();
+
+export function keepForLevel(key: string): string {
+  levelKeys.add(key);
+  return key;
+}
+
+export function releaseLevelTextures(scene: Phaser.Scene) {
+  levelKeys.forEach((key) => scene.textures.remove(key));
+  levelKeys.clear();
+}
