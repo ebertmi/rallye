@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "playwright test",
+    "test:werkstatt": "playwright test -c playwright.werkstatt.config.mjs",
+    "werkstatt:check": "vite build && ! grep -rq gurke-werkstatt dist",
     "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
     "typecheck": "tsc -p tsconfig.json",
     "format": "prettier --write .",

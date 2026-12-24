@@ -4,6 +4,7 @@ const PORT = Number(process.env.PORT) || 4317;
 export default defineConfig({
   testDir: "./test",
   testMatch: /.*\.spec\.mjs/,
+  testIgnore: ["**/werkstatt/**"],
   fullyParallel: true,
   reporter: "list",
   timeout: 60_000,

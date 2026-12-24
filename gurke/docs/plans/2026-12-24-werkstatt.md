@@ -94,7 +94,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: globaler Prüfbefehl grün. Von Hand mit Playwright gegen den Dev-Server (Port 4318): Bildschirmfoto von `?werkstatt=2-3` (Stampfer, Fall-Böden, Gegner) und `?werkstatt=3-2` (Sägen) ins Scratchpad legen, selbst ansehen, Pfade im Bericht nennen; Taste `W` blendet aus.
   - Nicht anfassen: Spiellogik, Zeichencode des Spiels.
 
-- [ ] **T5: Tests und Build-Prüfung**
+- [x] **T5: Tests und Build-Prüfung**
   - Modell: sonnet
   - Dateien: neu `playwright.werkstatt.config.mjs`, neu `test/werkstatt/werkstatt.spec.mjs`; geändert `package.json`, `playwright.config.mjs` (nur `testIgnore` für `test/werkstatt/**`)
   - Schritte:
@@ -108,6 +108,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     3. `package.json`: Skripte `"test:werkstatt": "playwright test -c playwright.werkstatt.config.mjs"` und `"werkstatt:check": "vite build && ! grep -rq gurke-werkstatt dist"` (Build darf das Kennwort nicht enthalten).
   - Prüfung: `npm run test:werkstatt` grün, `npm run werkstatt:check` Exit 0, globaler Prüfbefehl grün (`npm test` läuft die Werkstatt-Tests nicht mit).
   - Nicht anfassen: bestehende Tests und Golden-Dateien.
+
+  - Notiz: Gegenprobe – mit Werkstatt im Build (DEV-Wächter entfernt) schlägt `werkstatt:check` an (Exit 1).
 
 - [ ] **T6: Abnahme und Doku** (Orchestrator)
   - Modell: opus
