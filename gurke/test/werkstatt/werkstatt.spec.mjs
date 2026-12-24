@@ -62,9 +62,9 @@ test("Neu laden an gleicher Stelle", async ({ page }) => {
   await waitRunning(page);
   const before = await page.evaluate(() => window.__game.debug.player.x);
   const box = await page.locator("#cv").boundingBox();
-  await page.keyboard.down("Shift");
+  await page.keyboard.down("Alt");
   await page.mouse.click(box.x + box.width * 0.9, box.y + box.height / 2);
-  await page.keyboard.up("Shift");
+  await page.keyboard.up("Alt");
   const after = await page.evaluate(() => window.__game.debug.player.x);
   expect(after).not.toBe(before);
   /* Neu laden: Bildzähler beginnt von vorn */
@@ -80,5 +80,30 @@ test("Neu laden an gleicher Stelle", async ({ page }) => {
 test("Unbekanntes Level", async ({ page }) => {
   const { errors } = await openWerkstatt(page, "9-9");
   await expect(page.locator("#werkstatt")).toContainText("Unbekanntes Level");
+  expect(errors).toEqual([]);
+});
+
+test("Koordinaten mit Balken (Boss-Arena)", async ({ page }) => {
+  /* niedriges Fenster: max-height begrenzt den Canvas, die 400 breite Arena bekommt Balken links und rechts */
+  await page.setViewportSize({ width: 1280, height: 500 });
+  const { errors } = await openWerkstatt(page, "1-4");
+  await waitRunning(page);
+  const geo = await page.evaluate(() => {
+    const cv = document.getElementById("cv");
+    const r = cv.getBoundingClientRect();
+    return {
+      cx: r.left + cv.clientLeft + cv.clientWidth / 2,
+      cy: r.top + cv.clientTop + cv.clientHeight / 2,
+      cw: cv.clientWidth,
+      ch: cv.clientHeight,
+    };
+  });
+  expect(geo.cw / geo.ch).toBeGreaterThan(400 / 240 + 0.1); /* es gibt wirklich Balken */
+  const scale = Math.min(geo.cw / 400, geo.ch / 240);
+  await page.mouse.move(geo.cx + 100 * scale, geo.cy + 60 * scale);
+  await page.waitForTimeout(200);
+  const s = await state(page);
+  expect(Math.abs(s.mouseX - 300)).toBeLessThanOrEqual(1);
+  expect(Math.abs(s.mouseY - 180)).toBeLessThanOrEqual(1);
   expect(errors).toEqual([]);
 });

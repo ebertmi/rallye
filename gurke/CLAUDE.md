@@ -11,6 +11,7 @@ Wichtigste Regeln:
 - Bosse sollen eher leicht sein. Fiese Überraschungen in normalen Leveln sind erwünscht, müssen aber beim zweiten Versuch schaffbar sein.
 - `sound.sfx(name)` bleibt bei unbekanntem Namen stumm: neue Töne in `soundEffects` in `src/audio/sfx.ts` anlegen.
 - Neue Felder zuerst in `src/types.d.ts` eintragen, mit sprechenden englischen Namen (camelCase, mindestens 3 Zeichen, Regeln in README 3.7); `npm run names:check` prüft das.
+- Leveldesign lokal mit der Level-Werkstatt (`npm run dev`, `?werkstatt=<id>`, README Abschnitt 4).
 - Geänderte Level mit einem Bot durchspielen (`window.__god = 1` nur zum Testen).
 - Michael möchte Änderungen direkt nach `main` gemergt haben.
 
@@ -18,4 +19,4 @@ Wichtigste Regeln:
 
 Ablauf und Rollen: [docs/WORKFLOW.md](docs/WORKFLOW.md): `/spec` → `/tasks` → `/implement` → `/code-review`.
 - Eigener Branch, Commits heißen `Gurke Refactor: …` (eine Aufgabe = ein Commit). Die Version wird erst beim Merge nach `main` erhöht.
-- Nächster Schritt: Phaser (Phase 2).
+- Stand: Phaser (Phase 2) und Level-Werkstatt (Stufe 1) auf Branch `gurke-phaser`; Merge nach `main` erst nach Michaels Handytest.

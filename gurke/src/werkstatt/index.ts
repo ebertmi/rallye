@@ -4,6 +4,7 @@ import { play, setDevHooks } from "../app/game.ts";
 import { onLevelsChanged } from "../levels/hot.ts";
 import { drawOverlay } from "./overlay.ts";
 
+let levelId = ""; /* gemerkt wird die ID, nicht die Nummer: Live-Neuladen kann neu nummerieren */
 let levelN = 0;
 let game: Game | null = null;
 let paused = false;
@@ -15,10 +16,39 @@ let message = "";
 let messageIsError = false;
 let mouseX = 0;
 let mouseY = 0;
+let mouseClient: { x: number; y: number } | null = null; /* letzte Mausposition auf dem Bildschirm */
 let barFrames = 0;
 let barText = "";
 let bar: HTMLDivElement | null = null;
 let textLine: HTMLDivElement | null = null;
+
+const hooks: Partial<GameUi> = {
+  adjustDelta: (delta, g) => {
+    game = g;
+    if (stepRequested) {
+      stepRequested = false;
+      return 1000 / 60;
+    }
+    if (paused) return 0;
+    return delta * speed;
+  },
+  afterDraw: (g) => {
+    game = g;
+    /* Maus jedes Bild neu umrechnen: die Kamera bewegt sich auch, wenn die Maus stillsteht */
+    if (mouseClient) ({ x: mouseX, y: mouseY } = gamePoint(mouseClient.x, mouseClient.y));
+    if (overlayOn) drawOverlay(g, mouseClient ? { x: mouseX, y: mouseY } : null);
+    if (pendingX !== null) {
+      placePlayerAt(pendingX);
+      pendingX = null;
+    }
+    if (++barFrames >= 10) {
+      barFrames = 0;
+      updateBar();
+    }
+  },
+  /* erst nach dem laufenden Bild neu starten: won wird mitten im Frame des alten Spiels gerufen */
+  won: () => setTimeout(() => restart(null)),
+};
 
 /* Gurke an eine x-Position setzen (nur im Lauf-Modus), auf den obersten Boden darunter */
 function placePlayerAt(x: number) {
@@ -35,15 +65,29 @@ function placePlayerAt(x: number) {
   player.vx = player.vy = 0;
 }
 
+/* Nummer zur gemerkten ID (null, wenn es das Level nicht mehr gibt) */
+function findLevelN(): number | null {
+  const index = [...LEVELS, BONUS].findIndex((level) => level.id === levelId);
+  if (index < 0) return null;
+  return index === LEVELS.length ? 33 : index + 1;
+}
+
 function restart(x: number | null) {
+  const n = findLevelN();
+  if (n === null) {
+    setMessage(`Level ${levelId} gibt es nicht mehr`, true);
+    return;
+  }
+  levelN = n;
   pendingX = x;
+  setDevHooks(hooks, levelN); /* Haken nur für das Werkstatt-Level, nicht für andere Level von der Karte */
   play(levelN);
 }
 
 function updateBar() {
   if (!textLine) return;
   const parts = [
-    `Werkstatt ${levelId()}`,
+    `Werkstatt ${levelId}`,
     `Frame ${game?.frame ?? 0}`,
     `Tempo ${speed}`,
     `Godmode ${window.__god ? "an" : "aus"}`,
@@ -55,11 +99,6 @@ function updateBar() {
   barText = text;
   textLine.textContent = text;
   textLine.style.color = messageIsError ? "#f66" : "#fff";
-}
-
-function levelId() {
-  const level = [...LEVELS, BONUS][levelN - 1];
-  return level ? level.id : "?";
 }
 
 function setMessage(text: string, isError = false) {
@@ -77,7 +116,7 @@ function buildBar() {
   textLine = document.createElement("div");
   const keysLine = document.createElement("div");
   keysLine.textContent =
-    "W Einblendung · P Pause · . Einzelbild · 1/2/3 Tempo ½/¼/1 · G Godmode · R neu · Klick kopiert x,y · Umschalt+Klick setzt Gurke";
+    "O Einblendung · P Pause · . Einzelbild · 1/2/3 Tempo ½/¼/1 · G Godmode · R neu · Klick kopiert x,y · Alt+Klick setzt Gurke";
   bar.append(textLine, keysLine);
   document.body.appendChild(bar);
 }
@@ -95,7 +134,7 @@ function onKey(e: KeyboardEvent) {
   else if (key === "3") speed = 1;
   else if (key === "g" || key === "G") window.__god = window.__god ? 0 : 1;
   else if (key === "r" || key === "R") restart(null);
-  else if (key === "w" || key === "W") overlayOn = !overlayOn;
+  else if (key === "o" || key === "O") overlayOn = !overlayOn; /* nicht W: W ist Springen */
   else handled = false;
   if (!handled) return;
   e.preventDefault();
@@ -103,15 +142,17 @@ function onKey(e: KeyboardEvent) {
   updateBar();
 }
 
-function gamePoint(e: MouseEvent) {
+/* Bildschirm → Spielkoordinaten. Das Bild sitzt per object-fit: contain im Canvas (Rand, ggf. Balken links/rechts oder oben/unten). */
+function gamePoint(clientX: number, clientY: number) {
   const canvas = document.getElementById("cv") as HTMLCanvasElement;
   const rect = canvas.getBoundingClientRect();
-  const cameraX = game ? game.cameraX : 0;
-  const cameraY = game ? game.cameraY : 0;
-  const viewWidth = game ? game.viewWidth : rect.width;
+  const viewWidth = game ? game.viewWidth : 400;
+  const scale = Math.min(canvas.clientWidth / viewWidth, canvas.clientHeight / 240);
+  const left = rect.left + canvas.clientLeft + (canvas.clientWidth - viewWidth * scale) / 2;
+  const top = rect.top + canvas.clientTop + (canvas.clientHeight - 240 * scale) / 2;
   return {
-    x: Math.round(cameraX + ((e.clientX - rect.left) / rect.width) * viewWidth),
-    y: Math.round(cameraY + ((e.clientY - rect.top) / rect.height) * 240),
+    x: Math.round((game ? game.cameraX : 0) + (clientX - left) / scale),
+    y: Math.round((game ? game.cameraY : 0) + (clientY - top) / scale),
   };
 }
 
@@ -122,7 +163,7 @@ export function startWerkstatt(levelIdText: string) {
     setMessage(`Unbekanntes Level: ${levelIdText}`, true);
     return;
   }
-  levelN = index + 1;
+  levelId = levelIdText;
   window.__god = 1;
   addEventListener("keydown", onKey, true);
 
@@ -130,13 +171,14 @@ export function startWerkstatt(levelIdText: string) {
   /* Klicks gehören der Werkstatt: das Spiel soll dabei weder Bazooka feuern noch die Pause beenden */
   canvas.addEventListener("pointerdown", (e) => e.stopImmediatePropagation(), true);
   canvas.addEventListener("mousemove", (e) => {
-    const point = gamePoint(e);
-    mouseX = point.x;
-    mouseY = point.y;
+    mouseClient = { x: e.clientX, y: e.clientY };
+  });
+  canvas.addEventListener("mouseleave", () => {
+    mouseClient = null;
   });
   canvas.addEventListener("click", (e) => {
-    const point = gamePoint(e);
-    if (e.shiftKey) placePlayerAt(point.x);
+    const point = gamePoint(e.clientX, e.clientY);
+    if (e.altKey) placePlayerAt(point.x); /* nicht Umschalt: Umschalt ist im Spiel F (Bazooka, Durchfallen) */
     else {
       navigator.clipboard?.writeText(`${point.x}, ${point.y}`);
       setMessage("kopiert");
@@ -154,34 +196,10 @@ export function startWerkstatt(levelIdText: string) {
 
   window.__werkstatt = {
     get state() {
-      return { levelN, paused, speed, overlayOn, frame: game?.frame ?? 0, message };
+      return { levelId, levelN, paused, speed, overlayOn, frame: game?.frame ?? 0, message, mouseX, mouseY };
     },
   };
 
-  setDevHooks({
-    adjustDelta: (delta, g) => {
-      game = g;
-      if (stepRequested) {
-        stepRequested = false;
-        return 1000 / 60;
-      }
-      if (paused) return 0;
-      return delta * speed;
-    },
-    afterDraw: (g) => {
-      game = g;
-      if (overlayOn) drawOverlay(g, { x: mouseX, y: mouseY });
-      if (pendingX !== null) {
-        placePlayerAt(pendingX);
-        pendingX = null;
-      }
-      if (++barFrames >= 10) {
-        barFrames = 0;
-        updateBar();
-      }
-    },
-    won: () => restart(null),
-  });
   updateBar();
-  play(levelN);
+  restart(null);
 }

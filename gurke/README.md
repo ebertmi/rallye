@@ -214,6 +214,15 @@ Koordinaten: Welt-Pixel, x von links, y von oben. Der Bildschirm ist 240 hoch, d
 
 Jedes Level hat **benannte Felder**. Die erlaubten Schlüssel und Felder stehen in `src/levels/schema.ts`; `src/levels/validate.ts` prüft jedes Level beim Laden. Ein unbekannter Schlüssel oder ein unbekanntes oder fehlendes Feld ergibt eine klare Fehlermeldung mit Level-ID und Name. Im Folgenden bedeutet `?` optional. Listen sind Arrays von Objekten, z. B. `floor: [{ from: 0, to: 420 }, …]`. Neue Parameter müssen zuerst ins Schema.
 
+### Level-Werkstatt (nur lokal)
+
+Zum Bauen und Abstimmen: `npm run dev`, dann `http://localhost:5173/?werkstatt=2-3` (Level-ID, Bonus `★`). Das Level startet direkt mit Godmode, einer Leiste oben links und einer Einblendung.
+
+- **Live-Neuladen:** Level-Datei unter `src/levels/` ändern und speichern. Das Spiel übernimmt die neuen Daten sofort, ohne die Seite neu zu laden, und startet das Level neu. Die Gurke steht dann wieder an ihrer letzten x-Position (nur im Lauf-Modus; Auto und Teppich starten von vorn). Die Spielzeit beginnt bei 0, Takte und Auslöser verhalten sich also wie beim echten Start. Fehlerhafte Daten (z. B. ein unbekannter Feldname) zeigen eine rote Meldung, das alte Level läuft weiter.
+- **Einblendung** (`O`): Raster alle 50, Mauskoordinaten, Böden mit `from`–`to` und `y`, Fall- und Bröckel-Böden, Auslöse-Linien von Stacheln und Stampfern, Bahnen von Sägen und bewegten Plattformen mit Takt, Laufbereiche der Gegner, Takte von Flammen und Fall-Gegenständen, Checkpoints und Sprungziele der Tür.
+- **Tasten:** `P` Pause, `.` Einzelbild, `1`/`2`/`3` Tempo ½/¼/normal, `G` Godmode an/aus, `R` Level neu. Klick aufs Bild kopiert `x, y` in die Zwischenablage, Alt + Klick setzt die Gurke dorthin. (Nicht `W` bzw. Umschalt: die steuern im Spiel Springen bzw. F.)
+- Der Code liegt in `src/werkstatt/` und kommt nicht in den Build (`npm run werkstatt:check`). Tests: `npm run test:werkstatt` (gegen den Dev-Server).
+
 ### 4.1 Allgemein
 
 | Schlüssel | Typ | Bedeutung |
@@ -330,7 +339,7 @@ Ein gültiges Run-Level im neuen Format (wird von `validateLevel` ohne Fehler ak
 
 Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `game` statt Closure, Level mit benannten Feldern und Schema-Prüfung, Typen per JSDoc überall, Golden-Test.
 
-- **Phaser (Phase 2):** erst eine Welt als Probe, dann der Rest. Dazu ein Level-Editor bzw. Tiled fürs Leveldesign.
+- **Phaser (Phase 2):** alle Welten laufen über Phaser. Level-Werkstatt (Stufe 1) ist da; Stufe 2 (Objekte anklicken, ziehen und in die Level-Datei zurückschreiben) kommt bei Bedarf.
 - **Schwierigkeit zentralisieren:** `ease`, `throwSlow`, `E` bei Evelyn … sind an mehreren Stellen verteilt.
 - **Typen schärfen:** Die wenigen `any` in `src/types.d.ts` (je mit Kommentar) durch genaue Typen ersetzen.
 - **Golden-Test:** deckt den Turm in 5-3 kaum ab, und er hängt am bisherigen Verhalten; bei einem Phaser-Umbau muss er neu bewertet werden.
@@ -342,6 +351,7 @@ Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `
 - Einmalig: `cd gurke && npm install && npx playwright install chromium`.
 - `npm test` prüft alle 33 Level × 1500 Frames mit festen Eingaben gegen `test/golden/`: Zustand und Bilder exakt. Dazu kommt ein Smoke-Test (`test/smoke.spec.mjs`). Deterministisch durch `test/harness/init.ts` (festes `Math.random`). **Die Reihenfolge der `Math.random`-Aufrufe ist Teil des Verhaltens.**
 - Die Eingaben sind synthetisch (`test/harness/run.mjs`): Godmode plus Sonder-Eingaben pro Level. Der Turm in 5-3 ist damit kaum abgedeckt.
+- `npm run test:werkstatt` prüft die Level-Werkstatt gegen den Dev-Server (nicht Teil von `npm test`), `npm run werkstatt:check`, dass sie nicht im Build steckt.
 - `npm run test:update` nur, wenn eine Verhaltensänderung gewollt ist. Das im Commit nennen.
 - Ausprobieren: Server vorher mit `npm run build && npx vite preview --port 4317 --host localhost` starten, dann `node test/harness/try-level.mjs <n…>`.
 

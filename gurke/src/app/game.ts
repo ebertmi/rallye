@@ -193,8 +193,10 @@ addEventListener("blur", () => {
 
 /* nur Werkstatt (Entwickler-Werkzeug): zusätzliche Haken für runLevel */
 let devHooks: Partial<GameUi> = {};
-export function setDevHooks(hooks: Partial<GameUi>) {
+let devLevel = 0; /* die Haken gelten nur für dieses Level */
+export function setDevHooks(hooks: Partial<GameUi>, level: number) {
   devHooks = hooks;
+  devLevel = level;
 }
 let currentGame: GameApi | null = null,
   currentLevel = null;
@@ -265,7 +267,7 @@ function startLevel(n) {
       setTimeout(() => el.classList.remove("bump"), 160);
     },
     won: (d, pk) => win(L, d, pk || 0),
-    ...devHooks,
+    ...(n === devLevel ? devHooks : {}),
   });
   window.__game = currentGame;
 }

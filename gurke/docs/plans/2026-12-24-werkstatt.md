@@ -111,8 +111,9 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: Gegenprobe – mit Werkstatt im Build (DEV-Wächter entfernt) schlägt `werkstatt:check` an (Exit 1).
 
-- [ ] **T6: Abnahme und Doku** (Orchestrator)
+- [x] **T6: Abnahme und Doku** (Orchestrator)
   - Modell: opus
   - Dateien: `README.md` (neuer Abschnitt „Level-Werkstatt“), `docs/WORKFLOW.md` (Hinweis), `CLAUDE.md` (eine Zeile), Plan abhaken
   - Schritte: Live-Neuladen von Hand prüfen (Dev-Server, `?werkstatt=2-3`, in `world2.ts` einen Stampfer verschieben, speichern → innerhalb 1 s neues Level, Gurke an alter Stelle, kein Seiten-Neuladen; Fehler einbauen → Meldung; zurücknehmen); README-Abschnitt mit Aufruf, Tasten, Grenzen (Neuladen setzt die Gurke nur im Modus `run`; Zeit beginnt bei 0); `/code-review high` über die Werkstatt-Commits; Übergabe an Michael zum Ausprobieren.
   - Prüfung: globaler Prüfbefehl inkl. `test:werkstatt` und `werkstatt:check` grün.
+  - Notiz: `/code-review high dcf3bd5..HEAD` fand 6 Fehler, alle behoben: Neustart nach Sieg mitten im alten Frame (jetzt verzögert); `W` war Springen → Einblendung auf `O`; Umschalt ist im Spiel F → Gurke setzen mit Alt + Klick; Mauskoordinaten bei Balken (object-fit) falsch → umgerechnet, neuer Test; Maus beim Scrollen veraltet → jedes Bild neu umgerechnet; Neuladen merkte Nummer statt ID; Haken galten auch für andere Level → nur für das Werkstatt-Level. Live-Neuladen von Hand in T3 geprüft. Handabnahme durch Michael offen.
