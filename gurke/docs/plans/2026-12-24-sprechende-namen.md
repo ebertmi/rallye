@@ -51,6 +51,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Schritte: `cd gurke && npm run rename -- --type Game`, `npm run typecheck`, `npm run test:update`, `npm run rename:verify -- --types Game`, `npm test`.
   - Prüfung: verify meldet 33/33 gleich, Bilder unverändert; global grün.
   - Nicht anfassen: alles, was das Werkzeug nicht ändert. Schlägt etwas fehl: nicht von Hand nachbessern, anhalten und berichten.
+  - Notiz: 1. Versuch (haiku) korrekt angehalten: `{ cv, L, ui }` war über `unknown` gecastet (kein Kontexttyp, Kurzschreibweise nicht umbenannt) und `GameDebug` war ein `Pick<Game, "P" | …>` (String-Literale werden nicht umbenannt). Orchestrator: Cast über `Partial<Game>`, `GameDebug` mit expliziten Feldern, `untyped.mjs` meldet auch Literale mit Kontexttyp `unknown`. Kein Modellfehler.
 
 - [ ] **T5: `Player`, `Car`, `CheckpointState`, `Door` umbenennen**
   - Modell: haiku

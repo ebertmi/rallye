@@ -26,6 +26,8 @@ const cfg = ts.parseJsonConfigFileContent(
 const program = ts.createProgram(cfg.fileNames, cfg.options);
 const checker = program.getTypeChecker();
 const isAny = (t) => !!t && (t.flags & ts.TypeFlags.Any) !== 0;
+/* Literal ohne brauchbaren Kontexttyp: keiner, any oder unknown (z. B. nach Cast über unknown) */
+const noContext = (t) => !t || (t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0;
 
 const hits = [];
 for (const src of program.getSourceFiles()) {
@@ -46,7 +48,7 @@ for (const src of program.getSourceFiles()) {
       n.properties.some((p) => p.name && fields.has(p.name.getText(src)))
     ) {
       const ct = checker.getContextualType(n);
-      if (!ct || isAny(ct)) {
+      if (noContext(ct)) {
         const names = n.properties
           .filter((p) => p.name && fields.has(p.name.getText(src)))
           .map((p) => p.name.getText(src));

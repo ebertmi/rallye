@@ -718,54 +718,52 @@ interface GameApi {
 }
 
 /** Nur lesbare Sicht auf den Zustand plus Schritt-Funktionen (die Namen sind der Vertrag mit test/) */
-interface GameDebug extends Readonly<
-  Pick<
-    Game,
-    | "D"
-    | "SP"
-    | "CR"
-    | "TY"
-    | "tyT"
-    | "SW"
-    | "NB"
-    | "MEGA"
-    | "deaths"
-    | "megaAt"
-    | "FO"
-    | "megaT"
-    | "BD"
-    | "BZ"
-    | "JAR"
-    | "jarSt"
-    | "bt"
-    | "btN"
-    | "P"
-    | "BI"
-    | "C"
-    | "BS"
-    | "cam"
-    | "fr"
-    | "dead"
-    | "fin"
-    | "PR"
-    | "F"
-    | "MP"
-    | "FL"
-    | "TH"
-    | "TRS"
-    | "TW"
-    | "TK"
-    | "DR"
-    | "OB"
-    | "CPS"
-    | "PK"
-    | "TRA"
-    | "gs"
-    | "camY"
-    | "wind"
-    | "slow"
-  >
-> {
+interface GameDebug {
+  /* nur lesbare Getter auf gleichnamige Felder von Game */
+  readonly D: Door | null;
+  readonly SP: Spike[];
+  readonly CR: Crusher[];
+  readonly TY: Tire[];
+  readonly tyT: number;
+  readonly SW: Saw[];
+  readonly NB: Pickup[];
+  readonly MEGA: Pickup | null;
+  readonly deaths: number;
+  readonly megaAt: number;
+  readonly FO: Foe[];
+  readonly megaT: number;
+  readonly BD: Board[];
+  readonly BZ: BazookaPickup | null;
+  readonly JAR: Jar | null;
+  readonly jarSt: number;
+  readonly bt: number;
+  readonly btN: number;
+  readonly P: Player;
+  readonly BI: Bird[];
+  readonly C: Car;
+  readonly BS: Boss | null;
+  readonly cam: number;
+  readonly fr: number;
+  readonly dead: number;
+  readonly fin: number;
+  readonly PR: Projectile[];
+  readonly F: Floor[];
+  readonly MP: MovingPlatform[];
+  readonly FL: Flame[];
+  readonly TH: Thrower[];
+  readonly TRS: Tree[];
+  readonly TW: Tower[];
+  readonly TK: Tank[];
+  readonly DR: Dropper[];
+  readonly OB: Obstacle[];
+  readonly CPS: Checkpoint[];
+  readonly PK: Pickup[];
+  readonly TRA: Trampoline[];
+  readonly gs: number;
+  readonly camY: number;
+  readonly wind: number;
+  readonly slow: number;
+
   trackY(x: number): number | null;
   step(...a: any[]): any;
   draw(...a: any[]): any;

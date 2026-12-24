@@ -72,7 +72,7 @@ function frame(S, t) {
 
 export function runLevel(cv, L, ui) {
   /** @type {Game} */
-  const S = /** @type {Game} */ (/** @type {unknown} */ ({ cv, L, ui })); /* wird gleich unten befüllt */
+  const S = /** @type {Game} */ (/** @type {Partial<Game>} */ ({ cv, L, ui })); /* wird gleich unten befüllt */
   S.cx = S.cv.getContext("2d");
   S.dpr = Math.min(
     2,
