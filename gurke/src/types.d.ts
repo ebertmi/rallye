@@ -857,13 +857,11 @@ interface Game {
   irisTimer: number;
   jarState: number;
   keys: Keys;
-  lastTime: number;
   megaAfterDeaths: number;
   megaTimer: number;
   paused: boolean;
   picklesCollected: number;
   maxProgress: number;
-  animationFrame: number;
   rng: number;
   sfx: (name: string) => void;
   shakeAmount: number;

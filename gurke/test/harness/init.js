@@ -33,4 +33,5 @@
     localStorage.setItem("gurke-mute", "1");
   } catch (e) {}
   window.__god = 1;
+  window.__phaserCanvas = 1; /* Phaser mit Canvas-Renderer: gleiche Bilder auf jeder Maschine */
 })();

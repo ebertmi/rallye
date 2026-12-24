@@ -13,14 +13,15 @@ import { stepRun } from "./modes/run.ts";
 import { initBackground } from "./draw/background.ts";
 import { draw } from "./draw/index.ts";
 import { drawPause } from "./draw/hud.ts";
+import { sizeLayer, setFrameCallback, presentLayer, renderNow } from "../phaser/host.ts";
 
 function fitView(game: Game) {
   const r = game.canvas.getBoundingClientRect(),
     asp = r.width > 50 && r.height > 50 ? r.width / r.height : 400 / 240;
   const nv = game.isArena ? 400 : Math.max(400, Math.min(680, Math.round(viewHeight * asp)));
   game.viewWidth = nv;
-  game.canvas.width = Math.round(game.viewWidth * game.dpr);
-  game.canvas.height = viewHeight * game.dpr;
+  /* gezeichnet wird in die Leinwand-Schicht (Gerätepixel); Phaser zeigt sie auf game.canvas an */
+  game.ctx = sizeLayer(Math.round(game.viewWidth * game.dpr), viewHeight * game.dpr);
   game.ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
   game.ctx.imageSmoothingEnabled = false;
 }
@@ -46,17 +47,15 @@ function step(game: Game) {
   else stepRun(game);
 }
 
-/* ein Bildschirm-Frame: feste 60-Hz-Schritte, dann zeichnen */
-function frame(game: Game, t) {
+/* ein Bildschirm-Frame (von Phaser gerufen, delta in ms): feste 60-Hz-Schritte, dann zeichnen */
+function frame(game: Game, delta: number) {
   if (game.stopped) return;
-  game.animationFrame = requestAnimationFrame((t) => frame(game, t));
-  if (!game.lastTime) game.lastTime = t;
-  game.frameAccumulator += Math.min(100, t - game.lastTime);
-  game.lastTime = t;
+  game.frameAccumulator += Math.min(100, delta);
   if (game.paused) {
     game.frameAccumulator = 0;
     draw(game);
     drawPause(game);
+    presentLayer();
     return;
   }
   while (game.frameAccumulator >= 1000 / 60) {
@@ -64,11 +63,11 @@ function frame(game: Game, t) {
     game.frameAccumulator -= 1000 / 60;
   }
   draw(game);
+  presentLayer();
 }
 
 export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
   const game: Game = { canvas: cv, level: level, ui } as Partial<Game> as Game; /* wird gleich unten befüllt */
-  game.ctx = game.canvas.getContext("2d");
   game.dpr = Math.min(
     2,
     window.devicePixelRatio || 1,
@@ -109,8 +108,6 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
   game.dead = 0;
   game.finished = 0;
   game.finishTimer = 0;
-  game.animationFrame = 0;
-  game.lastTime = 0;
   game.frameAccumulator = 0;
   game.stopped = false;
   game.tires = [];
@@ -177,12 +174,12 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
   game.paused = false;
   loadLevel(game);
   placeJar(game);
-  game.animationFrame = requestAnimationFrame((t) => frame(game, t));
+  setFrameCallback((delta) => frame(game, delta));
   game.api = {
     stop() {
       removeEventListener("resize", onResize);
       game.stopped = true;
-      cancelAnimationFrame(game.animationFrame);
+      setFrameCallback(null);
       sound.engineOff();
     },
     get paused() {
@@ -328,7 +325,11 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
         return game.slow;
       },
       step: (...a) => (step as any)(game, ...a),
-      draw: (...a) => (draw as any)(game, ...a),
+      draw: () => {
+        draw(game);
+        presentLayer();
+        renderNow();
+      },
       die: (...a) => (die as any)(game, ...a),
       finish: (...a) => (finish as any)(game, ...a),
       setCp(x, y) {

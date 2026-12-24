@@ -4,6 +4,7 @@ import { VERSION } from "./version.ts";
 import { $, toTitle, toMap, renderMap, syncMute } from "./app/screens.ts";
 import { setSaveData, save, levelByN, unlocked } from "./app/progress.ts";
 import { play, keys, quit } from "./app/game.ts";
+import { bootPhaser } from "./phaser/host.ts";
 
 /* ---------- Knöpfe ---------- */
 $("play").onclick = () => {
@@ -26,14 +27,17 @@ $("mute").onclick = $("gMute").onclick = () => {
 };
 syncMute();
 toTitle();
-if (/[?&]level=(\d+)/.test(location.search)) {
-  const n = Number(/[?&]level=(\d+)/.exec(location.search)[1]);
-  if (n >= 1 && n <= 33 && unlocked(n)) play(n);
-}
 
 document.querySelectorAll(".vno").forEach((e) => {
   e.textContent = VERSION;
 });
 
-/* Schnittstelle für Tests und Konsole */
-Object.assign(window, { play, levelByN, keys });
+/* Phaser starten; erst danach können Level laufen */
+bootPhaser($("cv") as HTMLCanvasElement).then(() => {
+  if (/[?&]level=(\d+)/.test(location.search)) {
+    const n = Number(/[?&]level=(\d+)/.exec(location.search)[1]);
+    if (n >= 1 && n <= 33 && unlocked(n)) play(n);
+  }
+  /* Schnittstelle für Tests und Konsole */
+  Object.assign(window, { play, levelByN, keys });
+});
