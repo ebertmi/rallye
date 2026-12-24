@@ -82,7 +82,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 - [ ] **T10: Regeln prüfbar machen, Doku**
   - Modell: sonnet
   - Dateien: neu `gurke/tools/rename/check-names.mjs`, `package.json` (Skript `names:check`), `gurke/README.md` (Abschnitt 3 und Namensregeln), `gurke/CLAUDE.md`, `gurke/docs/WORKFLOW.md` (Prüfbefehl ergänzen)
-  - Schritte: `check-names.mjs` liest `src/types.d.ts` und meldet jedes Feld unter 3 Zeichen, das nicht in `keepShort.fields` steht, jedes `any` ohne Kommentar in derselben Zeile, und jede exportierte Funktion/Konstante in GROSSBUCHSTABEN außer echten Konstantentabellen (keine übrig nach T9). README Abschnitt 3: Zustand `game` und wichtigste Felder; Namensregeln (englisch, camelCase, erlaubte Kürzel, Typen in `src/types.d.ts`). `CLAUDE.md`: Regel „neue Felder zuerst in `src/types.d.ts`, sprechende englische Namen“.
+  - Vorab (vom Orchestrator ergänzt, Felder fehlten in der Tabelle): `npm run rename -- --type Foe` und `--type Solid` (`Foe.yy` → `hoverY`, `Solid.f/b/mp/tank` → `floor/platform/oneWay/isTank`), danach `npm run typecheck`, `npm run test:update`, `npm run rename:verify -- --types Foe,Solid` (33/33), `npm test`.
+  - Schritte: `check-names.mjs` liest `src/types.d.ts` und meldet jedes Feld unter 3 Zeichen, das nicht in `keepShort.fields` steht (ausgenommen Interfaces `Level*` = Level-Datenformat, bleibt laut Spec, und `Keys`), jedes `any` ohne Kommentar in derselben Zeile, und jede exportierte Funktion/Konstante in GROSSBUCHSTABEN außer echten Konstantentabellen (keine übrig nach T9). README Abschnitt 3: Zustand `game` und wichtigste Felder; Namensregeln (englisch, camelCase, erlaubte Kürzel, Typen in `src/types.d.ts`). `CLAUDE.md`: Regel „neue Felder zuerst in `src/types.d.ts`, sprechende englische Namen“.
   - Prüfung: `npm run names:check` ohne Befund; global grün.
 
 - [ ] **T11: Abnahme (Orchestrator)**

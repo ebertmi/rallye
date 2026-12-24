@@ -204,7 +204,8 @@
       "a": "fromX",
       "b": "toX",
       "sp": "speed",
-      "ph": "phase"
+      "ph": "phase",
+      "yy": "hoverY"
     },
     "MovingPlatform": {
       "cx": "centerX",
@@ -312,6 +313,12 @@
     },
     "BazookaPickup": {
       "t": "timer"
+    },
+    "Solid": {
+      "f": "floor",
+      "b": "platform",
+      "mp": "oneWay",
+      "tank": "isTank"
     }
   },
   "fieldTypes": {
