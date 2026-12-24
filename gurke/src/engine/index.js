@@ -47,6 +47,26 @@ function step(S) {
   else stepRun(S);
 }
 
+/* ein Bildschirm-Frame: feste 60-Hz-Schritte, dann zeichnen */
+function frame(S, t) {
+  if (S.stopped) return;
+  S.raf = requestAnimationFrame((t) => frame(S, t));
+  if (!S.last) S.last = t;
+  S.acc += Math.min(100, t - S.last);
+  S.last = t;
+  if (S.paused) {
+    S.acc = 0;
+    draw(S);
+    drawPause(S);
+    return;
+  }
+  while (S.acc >= 1000 / 60) {
+    step(S);
+    S.acc -= 1000 / 60;
+  }
+  draw(S);
+}
+
 export function runLevel(cv, L, ui) {
   /** @type {import("./types.js").State} */
   const S = /** @type {import("./types.js").State} */ ({ cv, L, ui });
@@ -157,27 +177,9 @@ export function runLevel(cv, L, ui) {
   S.progMax = 0;
   S.HX = 0;
   S.paused = false;
-  function loop(t) {
-    if (S.stopped) return;
-    S.raf = requestAnimationFrame(loop);
-    if (!S.last) S.last = t;
-    S.acc += Math.min(100, t - S.last);
-    S.last = t;
-    if (S.paused) {
-      S.acc = 0;
-      draw(S);
-      drawPause(S);
-      return;
-    }
-    while (S.acc >= 1000 / 60) {
-      step(S);
-      S.acc -= 1000 / 60;
-    }
-    draw(S);
-  }
   load(S);
   placeJar(S);
-  S.raf = requestAnimationFrame(loop);
+  S.raf = requestAnimationFrame((t) => frame(S, t));
   S.api = {
     stop() {
       removeEventListener("resize", onResize);
