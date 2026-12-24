@@ -128,12 +128,22 @@ export function stepRunObjects(game: Game) {
       });
   });
   const solidAt = (x, y) => game.floors.some((f) => !f.falling && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
-  /* Stampfer, die fallen oder gelandet sind, sind für Läufer Wände wie für die Gurke.
-     Steckt ein Läufer schon drin (Stampfer fiel auf ihn), darf er herauslaufen. */
-  const blockedByCrusher = (o: Foe, nx: number) => {
-    const now: Box = { x: o.x, y: o.y - o.h, w: o.w, h: o.h },
-      next: Box = { x: nx, y: o.y - o.h, w: o.w, h: o.h };
-    return game.crushers.some((c) => (c.falling || c.landed) && overlaps(next, c) && !overlaps(now, c));
+  /* Stampfer, die fallen oder gelandet sind, sind für Läufer Wände wie für die Gurke. */
+  const activeCrushers = game.crushers.filter((c) => c.falling || c.landed);
+  const foeBox = (o: Foe, x = o.x): Box => ({ x, y: o.y - o.h, w: o.w, h: o.h });
+  const blockedByCrusher = (o: Foe, nx: number) => activeCrushers.some((c) => overlaps(foeBox(o, nx), c));
+  /* Fällt ein Stampfer auf einen Läufer, schiebt er ihn zur näheren Seite weg (innerhalb seines Laufbereichs,
+     sonst zur anderen Seite); der Läufer läuft dann vom Stampfer weg. */
+  const pushAside = (o: Foe) => {
+    const c = activeCrushers.find((c) => overlaps(foeBox(o), c));
+    if (!c) return;
+    const leftX = c.x - o.w,
+      rightX = c.x + c.w,
+      fits = (x: number) => x >= o.fromX && x + o.w <= o.toX;
+    let toLeft = o.x + o.w / 2 < c.x + c.w / 2;
+    if (!fits(toLeft ? leftX : rightX) && fits(toLeft ? rightX : leftX)) toLeft = !toLeft;
+    o.x = toLeft ? leftX : rightX;
+    o.dir = toLeft ? -1 : 1;
   };
   game.foes.forEach((o) => {
     if (o.dead) {
@@ -141,6 +151,7 @@ export function stepRunObjects(game: Game) {
       return;
     }
     if (o.kind !== "biene") {
+      pushAside(o);
       /* Läufer: nicht über Abgründe laufen, und mitfallen, wenn der Boden wegbricht */
       if (o.vy || !solidAt(o.x + o.w / 2, o.y)) {
         o.vy = (o.vy || 0) + 0.5;
