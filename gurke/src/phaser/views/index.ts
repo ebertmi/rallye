@@ -25,6 +25,7 @@ import { createEffectsView } from "./effects.ts";
 import { createHazardsView } from "./hazards.ts";
 import { createWaterView } from "./water.ts";
 import { createBoardsView } from "./boards.ts";
+import { createThrowersView } from "./throwers.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -57,6 +58,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["hazards", createHazardsView],
   ["water", createWaterView],
   ["boards", createBoardsView],
+  ["throwers", createThrowersView],
 ];
 
 let openViews: View[] = [];
@@ -73,7 +75,6 @@ export function nativeViewGaps(game: Game): string[] {
     ["tires", game.tires],
     ["tanks", game.tanks],
     ["flames", game.flames],
-    ["throwers", game.throwers],
     ["birds", game.birds],
     ["towers", game.towers],
   ];

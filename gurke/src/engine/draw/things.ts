@@ -173,7 +173,7 @@ export function drawThings(game: Game) {
         size: 2,
       });
   });
-  game.throwers.forEach((t) => drawWilli(game, t.x, t.y, t.armTimer, 1));
+  if (!game.nativeViews.has("throwers")) game.throwers.forEach((t) => drawWilli(game, t.x, t.y, t.armTimer, 1));
   if (!game.nativeViews.has("foes"))
     game.foes.forEach((o) => {
       if (o.dead > 20) return;

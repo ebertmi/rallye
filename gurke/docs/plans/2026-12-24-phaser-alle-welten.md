@@ -76,7 +76,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 4-1; Fische damit erstmals im Gleichheitstest (grün). Gleichheitstest fand fehlende Fall-Äpfel (`drops`, `dropKind: "apfel"`) und Warnhinweise → Subagent hat `views/projectiles.ts` erweitert (außerhalb der Aufgabe, nötig). Orchestrator: Lücke `drops:<art>` für Fall-Arten außer `apfel` ergänzt (Topf, Becher kommen in Welt 8). Offen fürs Aufräumen: Apfel-Malcode in `views/projectiles.ts` doppelt zu `drawProj`.
 
-- [ ] **T6a: Werfer** (`throwers`; ihre Geschosse sind Würste, die zeigt `projectiles` schon)
+- [x] **T6a: Werfer** (`throwers`; ihre Geschosse sind Würste, die zeigt `projectiles` schon)
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/throwers.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfrage `nativeViews.has("throwers")`), Bilder der freigeschalteten Level
   - Schritte: Ansicht `throwers` (Tiefe −7.57): zwei Texturen aus `drawWilli({ ctx } as Game, …, arm, 1)` (`src/engine/boss/wurst.ts`), mit und ohne erhobenen Arm (`arm` truthy/falsy; Vorbild: `src/phaser/views/boss.ts`, dort dieselbe Funktion). `drawWilli` zeichnet relativ zu (x, y) im Bereich x − 6 … x + 16, y − 34 … y: Textur 24 × 36 mit Ursprung so, dass der Punkt (x, y) des Malcodes auf `t.x/t.y` liegt. Je Werfer ein Bild; pro Bild Textur nach `t.armTimer` wählen, Position `t.x * dpr`, `t.y * dpr`. Lücke `throwers` entfernen.
