@@ -310,6 +310,7 @@ interface Boss {
   /* Krähe */
   angle?: number;
   targetX?: number;
+  ty?: number; // nur gesetzt (Krähe), nie gelesen
   /* Lebkuchen */
   jumpTimer?: number;
   knockback?: number;
