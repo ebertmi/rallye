@@ -2,7 +2,7 @@
 // Jede Ansicht liest nur den Zustand `game` (nie schreiben) und gleicht ihre Objekte pro Bild ab.
 // Probe Phase 2: nur in Welt 1 (Level-ID „1-…“); alle anderen Level bleiben ganz in der Leinwand-Schicht.
 import type * as Phaser from "phaser";
-import { getLevelScene } from "../host.ts";
+import { getLevelScene, setLayerOnTop } from "../host.ts";
 import { withPhaserRandom } from "../random.ts";
 import { createBackgroundView } from "./background.ts";
 import { createGroundView } from "./ground.ts";
@@ -50,14 +50,46 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
 
 let openViews: View[] = [];
 
+/* Namen aller Level-Inhalte, die keine Ansicht abdeckt (nach loadLevel auszuwerten). Leer = Level ganz in Phaser. */
+export function nativeViewGaps(game: Game): string[] {
+  const gaps: string[] = [];
+  const level = game.level;
+  if (game.mode !== "run") gaps.push("mode");
+  if (game.movingPlatforms.some((m) => m.crumbles)) gaps.push("crumbleMovingPlatforms");
+  const lists: [string, unknown[] | undefined][] = [
+    ["trampolines", game.trampolines],
+    ["tires", game.tires],
+    ["saws", game.saws],
+    ["boards", game.boards],
+    ["tanks", game.tanks],
+    ["flames", game.flames],
+    ["throwers", game.throwers],
+    ["birds", game.birds],
+    ["towers", game.towers],
+    ["rspikes", level.rspikes],
+    ["gpads", level.gpads],
+    ["rpads", level.rpads],
+  ];
+  for (const [name, list] of lists) if (list && list.length) gaps.push(name);
+  if (level.tires) gaps.push("tires");
+  if (level.water) gaps.push("water");
+  if (level.gpad) gaps.push("gpad");
+  if (level.ceil) gaps.push("ceil");
+  if (level.chase) gaps.push("chase");
+  if (game.boss && game.boss.kind !== "wurst") gaps.push("boss:" + game.boss.kind);
+  return [...new Set(gaps)];
+}
+
 export function usesNativeViews(game: Game): boolean {
-  return /^1-/.test(game.level.id || "");
+  return /^1-/.test(game.level.id || "") && nativeViewGaps(game).length === 0;
 }
 
 /* Legt die Ansichten für ein Level an und trägt sie in game.nativeViews ein. */
 export function openLevelViews(scene: Phaser.Scene, game: Game) {
   closeLevelViews();
   game.nativeViews = new Set();
+  if ((window as any).__logViews) console.log("views", game.level.id, JSON.stringify(nativeViewGaps(game)));
+  setLayerOnTop(usesNativeViews(game)); /* HUD-Schicht über den Ansichten, sonst wie bisher darunter */
   if (!usesNativeViews(game)) return;
   withPhaserRandom(() => {
     for (const [name, create] of factories) {

@@ -71,6 +71,11 @@ export function sizeLayer(width: number, height: number): CanvasRenderingContext
   });
 }
 
+/* Leinwand-Schicht über (HUD) oder unter den Ansichten: Tiefe 10 bzw. 0 (Ansichten haben negative Tiefen). */
+export function setLayerOnTop(onTop: boolean) {
+  if (layerImage) layerImage.setDepth(onTop ? 10 : 0);
+}
+
 /* Die Schleife: Phaser ruft pro Bildschirm-Frame mit der vergangenen Zeit in ms. null meldet ab. */
 export function setFrameCallback(callback: FrameCallback | null) {
   frameCallback = callback;
