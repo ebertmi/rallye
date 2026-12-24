@@ -23,11 +23,26 @@ const cfg = ts.parseJsonConfigFileContent(
   ts.sys,
   ROOT,
 );
-const program = ts.createProgram(cfg.fileNames, cfg.options);
+const texts = new Map(cfg.fileNames.map((f) => [path.resolve(f), fs.readFileSync(f, "utf8")]));
+const ls = ts.createLanguageService(
+  {
+    getScriptFileNames: () => [...texts.keys()],
+    getScriptVersion: () => "0",
+    getScriptSnapshot: (f) => {
+      const t = texts.get(path.resolve(f)) ?? (fs.existsSync(f) ? fs.readFileSync(f, "utf8") : undefined);
+      return t === undefined ? undefined : ts.ScriptSnapshot.fromString(t);
+    },
+    getCurrentDirectory: () => ROOT,
+    getCompilationSettings: () => cfg.options,
+    getDefaultLibFileName: (o) => ts.getDefaultLibFilePath(o),
+    fileExists: ts.sys.fileExists,
+    readFile: ts.sys.readFile,
+  },
+  ts.createDocumentRegistry(),
+);
+const program = ls.getProgram();
 const checker = program.getTypeChecker();
 const isAny = (t) => !!t && (t.flags & ts.TypeFlags.Any) !== 0;
-/* Literal ohne brauchbaren Kontexttyp: keiner, any oder unknown (z. B. nach Cast über unknown) */
-const noContext = (t) => !t || (t.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)) !== 0;
 
 const hits = [];
 for (const src of program.getSourceFiles()) {
@@ -47,13 +62,18 @@ for (const src of program.getSourceFiles()) {
       ts.isObjectLiteralExpression(n) &&
       n.properties.some((p) => p.name && fields.has(p.name.getText(src)))
     ) {
-      const ct = checker.getContextualType(n);
-      if (noContext(ct)) {
-        const names = n.properties
-          .filter((p) => p.name && fields.has(p.name.getText(src)))
-          .map((p) => p.name.getText(src));
-        hits.push(`${at(n)} {${names.join(", ")}} (Literal ohne Typ)`);
-      }
+      /* Jedes Feld muss per „Gehe zur Definition“ auf eine Typ-Deklaration zeigen (nicht nur auf sich selbst),
+         sonst erreicht die Umbenennung es nicht (z. B. Object.assign({ … }, o), {Object}, unknown) */
+      const missing = n.properties
+        .filter((p) => p.name && fields.has(p.name.getText(src)))
+        .filter((p) => {
+          const defs = ls.getDefinitionAtPosition(src.fileName, p.name.getStart(src)) || [];
+          const self = (d) =>
+            path.resolve(d.fileName) === path.resolve(src.fileName) && d.textSpan.start === p.name.getStart(src);
+          return !defs.some((d) => !self(d));
+        })
+        .map((p) => p.name.getText(src));
+      if (missing.length) hits.push(`${at(n)} {${missing.join(", ")}} (Literal-Feld ohne Typ-Deklaration)`);
     }
     n.forEachChild(visit);
   };

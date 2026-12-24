@@ -45,6 +45,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     - [x] T3a (4580 → 427 Stellen): alle `S`-Parameter in `src/engine/**` (Skript erlaubt, nur JSDoc einfügen) und die Kern-Dateien `index.js`, `load.js`, `util.js`, `fx.js`, `death.js`, `tires.js`, `themes.js`, `bazooka.js`, `draw/index.js`; `GameApi.debug` bekommt ein Interface `GameDebug` mit den Gettern, `G` in `src/app/game.js` den Typ `GameApi`.
     - [x] T3b (427 → 16): `src/engine/boss/**`.
     - [x] T3c (16 → 0): `src/engine/modes/**` und `src/engine/draw/**`; danach muss `rename:untyped` 0 melden.
+    - [ ] T3d (nach T6-Fehlversuch ergänzt): `untyped.mjs` prüft jetzt per „Gehe zur Definition“, dass jedes Feld in Objekt-Literalen eine Typ-Deklaration hat; 21 Lücken (Literale in `.map(...)`-Callbacks in `load.js`, `index.js`, `modes/run.js`, die Standardwerte in `proj()`/`boss/common.js`) per JSDoc-Cast schließen, bis 0.
 
 - [x] **T4: `Game` umbenennen**
   - Modell: haiku
@@ -62,6 +63,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Modell: haiku
   - Schritte und Prüfung: wie T5 mit diesen drei Typen; `npm run rename:verify -- --types Boss,BossType,Projectile`.
 
+  - Notiz: 1. Versuch (haiku) korrekt angehalten: verify fand `projectiles[].g: nur neu` und 3 geänderte Bilder. Ursache: Standardwerte in `Object.assign({ g: 0, rot: 0, … }, o)` hatten keinen deklarierten Typ, Werkzeug und `untyped` sahen sie nicht. Lücke im Werkzeug, kein Modellfehler; siehe T3d.
 - [ ] **T7: Fallen, Gegner und Dinge umbenennen**
   - Modell: haiku
   - Schritte und Prüfung: wie T5 mit `Bird`, `Board`, `Checkpoint`, `Crusher`, `Dropper`, `Floor`, `Flame`, `Foe`, `MovingPlatform`, `Saw`, `Spike`, `Tank`, `Thrower`, `Tire`, `Trampoline`, `Apple`, `Pickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
