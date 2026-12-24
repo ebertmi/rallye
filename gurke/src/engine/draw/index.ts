@@ -67,10 +67,12 @@ export function draw(game: Game) {
     /* Auto und Teppich zeichnet weiter die Schicht; die Ansicht „player“ zeigt nur die Gurke */
     if (!game.nativeViews.has("player") || game.mode === "car" || game.mode === "fly") drawPlayer(game);
   }
-  if (game.boss) drawBazooka(game);
-  drawParticles(game);
-  drawFX(game);
-  drawKOFx(game);
+  if (!game.nativeViews.has("effects")) {
+    if (game.boss) drawBazooka(game);
+    drawParticles(game);
+    drawFX(game);
+    drawKOFx(game);
+  }
   game.ctx.restore();
   drawHUD(game);
   if (game.flash > 0) {

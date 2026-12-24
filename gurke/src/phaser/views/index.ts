@@ -20,6 +20,7 @@ import { createSplatsView } from "./splats.ts";
 import { createJarView } from "./jar.ts";
 import { createProjectilesView } from "./projectiles.ts";
 import { createPlayerView } from "./player.ts";
+import { createEffectsView } from "./effects.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -44,6 +45,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["jar", createJarView],
   ["projectiles", createProjectilesView],
   ["player", createPlayerView],
+  ["effects", createEffectsView],
 ];
 
 let openViews: View[] = [];
