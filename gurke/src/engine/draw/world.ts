@@ -70,6 +70,7 @@ export function drawGround(game: Game) {
 }
 
 export function drawNitroBottles(game: Game) {
+  if (game.nativeViews.has("track")) return;
   game.nitroBottles.forEach((b) => {
     if (b.collected || b.x < game.cameraX - 20 || b.x > game.cameraX + game.viewWidth + 20) return;
     const y = b.y + Math.sin(game.frame * 0.1 + b.x) * 2;
@@ -93,66 +94,80 @@ export function drawNitroBottles(game: Game) {
   });
 }
 
-export function drawTrack(game: Game) {
-  game.track.forEach((s) => {
-    game.ctx.fillStyle = game.theme.ground;
-    game.ctx.beginPath();
-    game.ctx.moveTo(s[0][0], 260);
-    s.forEach((p) => game.ctx.lineTo(p[0], p[1]));
-    game.ctx.lineTo(s[s.length - 1][0], 260);
-    game.ctx.closePath();
-    game.ctx.fill();
-    game.ctx.strokeStyle = game.theme.edge;
-    game.ctx.lineWidth = 4;
-    game.ctx.beginPath();
-    s.forEach((p, i) => (i ? game.ctx.lineTo(p[0], p[1] + 2) : game.ctx.moveTo(p[0], p[1] + 2)));
-    game.ctx.stroke();
-    game.ctx.strokeStyle = "rgba(255,255,255,.35)";
-    game.ctx.lineWidth = 1;
-    game.ctx.setLineDash([8, 10]);
-    game.ctx.beginPath();
-    s.forEach((p, i) => (i ? game.ctx.lineTo(p[0], p[1] + 12) : game.ctx.moveTo(p[0], p[1] + 12)));
-    game.ctx.stroke();
-    game.ctx.setLineDash([]);
+/* Strecke: Fläche, Kante, gestrichelte Linie, Schanzen-Pfeile (nur ctx, auch für die Ansicht „track“) */
+export function paintTrack(ctx: CanvasRenderingContext2D, track: Game["track"], theme: Game["theme"]) {
+  track.forEach((s) => {
+    ctx.fillStyle = theme.ground;
+    ctx.beginPath();
+    ctx.moveTo(s[0][0], 260);
+    s.forEach((p) => ctx.lineTo(p[0], p[1]));
+    ctx.lineTo(s[s.length - 1][0], 260);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = theme.edge;
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    s.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1] + 2) : ctx.moveTo(p[0], p[1] + 2)));
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,.35)";
+    ctx.lineWidth = 1;
+    ctx.setLineDash([8, 10]);
+    ctx.beginPath();
+    s.forEach((p, i) => (i ? ctx.lineTo(p[0], p[1] + 12) : ctx.moveTo(p[0], p[1] + 12)));
+    ctx.stroke();
+    ctx.setLineDash([]);
     for (let i = 0; i < s.length - 1; i++) {
       const a = s[i],
         b = s[i + 1];
       if (b[1] < a[1] - 10 && b[0] > a[0]) {
-        /* Schanze */ game.ctx.fillStyle = "#ffd23f";
+        /* Schanze */ ctx.fillStyle = "#ffd23f";
         for (let k = 0; k < 3; k++) {
           const t = (k + 0.5) / 3,
             x = a[0] + (b[0] - a[0]) * t,
             y = a[1] + (b[1] - a[1]) * t;
-          game.ctx.beginPath();
-          game.ctx.moveTo(x - 4, y + 12);
-          game.ctx.lineTo(x + 2, y + 7);
-          game.ctx.lineTo(x - 4, y + 2);
-          game.ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(x - 4, y + 12);
+          ctx.lineTo(x + 2, y + 7);
+          ctx.lineTo(x - 4, y + 2);
+          ctx.fill();
         }
       }
     }
   });
+}
+
+/* Hindernis relativ zur linken unteren Ecke (0, 0): Fass oder Hütchen */
+export function paintObstacle(ctx: CanvasRenderingContext2D, kind: string) {
+  if (kind === "fass") {
+    ctx.fillStyle = "#c0392b";
+    ctx.fillRect(0, -16, 14, 16);
+    ctx.fillStyle = "#ffd23f";
+    ctx.fillRect(0, -12, 14, 2);
+    ctx.fillRect(0, -6, 14, 2);
+    ctx.fillStyle = "#1a0b2e";
+    ctx.font = "bold 7px sans-serif";
+    ctx.fillText("☠", 3, -7);
+  } else {
+    ctx.fillStyle = "#ff7a1a";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(7, -16);
+    ctx.lineTo(14, 0);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(4, -9, 6, 3);
+  }
+}
+
+export function drawTrack(game: Game) {
+  if (game.nativeViews.has("track")) return; /* die Ansicht „track“ zeigt Strecke, Hindernisse und Flagge */
+  paintTrack(game.ctx, game.track, game.theme);
   game.obstacles.forEach((o) => {
     const y = trackY(game, o.x + 7) ?? floorY;
-    if (o.kind === "fass") {
-      game.ctx.fillStyle = "#c0392b";
-      game.ctx.fillRect(o.x, y - 16, 14, 16);
-      game.ctx.fillStyle = "#ffd23f";
-      game.ctx.fillRect(o.x, y - 12, 14, 2);
-      game.ctx.fillRect(o.x, y - 6, 14, 2);
-      game.ctx.fillStyle = "#1a0b2e";
-      game.ctx.font = "bold 7px sans-serif";
-      game.ctx.fillText("☠", o.x + 3, y - 7);
-    } else {
-      game.ctx.fillStyle = "#ff7a1a";
-      game.ctx.beginPath();
-      game.ctx.moveTo(o.x, y);
-      game.ctx.lineTo(o.x + 7, y - 16);
-      game.ctx.lineTo(o.x + 14, y);
-      game.ctx.fill();
-      game.ctx.fillStyle = "#fff";
-      game.ctx.fillRect(o.x + 4, y - 9, 6, 3);
-    }
+    game.ctx.save();
+    game.ctx.translate(o.x, y);
+    paintObstacle(game.ctx, o.kind);
+    game.ctx.restore();
   });
   if (game.level.finish) {
     const fy = trackY(game, game.level.finish) ?? floorY;
@@ -171,7 +186,7 @@ export function drawFlag(game: Game, x, y) {
 }
 
 export function drawSpikes(game: Game) {
-  if (game.nativeViews.has("spikes") && game.mode === "run") return; /* die Ansicht „spikes“ zeigt sie im Modus „run“ */
+  if (game.nativeViews.has("spikes")) return; /* die Ansicht „spikes“ zeigt sie in jedem Modus */
   game.spikes.forEach((s) => {
     if (s.h <= 0) return;
     const y0 = game.mode === "car" ? (trackY(game, s.x + s.w / 2) ?? floorY) : s.y;

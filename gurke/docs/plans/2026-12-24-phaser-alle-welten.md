@@ -132,7 +132,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 2-4, 3-4, 4-4, 5-4, 7-4, 8-4 leer (6-4 bleibt wegen `mode`); `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen (Boss, Boss-Geschosse, Sprechblasen, Sterbe-Effekt).
   - Nicht anfassen: Logik, Boss-Malfunktionen in `src/engine/boss/`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
 
-- [ ] **T10a: Auto-Strecke** (Strecke, Hindernisse, Zielflagge, Nitro-Flaschen, Stacheln im Auto-Modus)
+- [x] **T10a: Auto-Strecke** (Strecke, Hindernisse, Zielflagge, Nitro-Flaschen, Stacheln im Auto-Modus)
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/track.ts`; geändert `src/phaser/views/spikes.ts`, `src/phaser/views/index.ts`, `src/engine/draw/world.ts`, `src/engine/draw/index.ts` (nur Abfragen), Bilder: keine (der Modus bleibt in dieser Aufgabe Lücke)
   - Schritte:
