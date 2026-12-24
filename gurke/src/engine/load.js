@@ -43,7 +43,7 @@ export function load(S) {
   S.btN = S.L.boss ? 3 : 4;
   S.btCd = 0;
   S.megaT = 0;
-  if (S.L.mega) S.MEGA = { x: S.L.mega[0], y: FLOOR - 30, got: false };
+  if (S.L.mega) S.MEGA = { x: S.L.mega.x, y: FLOOR - 30, got: false };
   S.F = (S.L.floor || []).map(({ from: a, to: b, fall: t, y }) => ({
     x: a,
     w: b - a,
@@ -84,7 +84,7 @@ export function load(S) {
         wait: stack,
       });
   }); /* stack: zweiter Block fällt kurz danach obendrauf */
-  S.SW = (S.L.saws || []).map(([x, y, r, ax, ay, per, ph, kind]) => ({
+  S.SW = (S.L.saws || []).map(({ x, y, r, ax, ay, per, ph, kind }) => ({
     cx: x,
     cy: y,
     r,
@@ -96,7 +96,7 @@ export function load(S) {
     x,
     y,
   }));
-  S.BD = (S.L.boards || []).map(([x, w, x2, sp]) => ({ x, w, x2, sp, go: false, y: FLOOR, h: 6 }));
+  S.BD = (S.L.boards || []).map(({ x, w, toX: x2, speed: sp }) => ({ x, w, x2, sp, go: false, y: FLOOR, h: 6 }));
   S.MP = (S.L.mps || [])
     .map(({ x, y, w, ax, ay, per, ph }) => ({
       cx: x,
@@ -130,8 +130,8 @@ export function load(S) {
         crumble: 0,
       })),
     );
-  S.FL = (S.L.flames || []).map(([x, dir, len, per, on, ph, y]) => ({ x, dir, len, per, on, ph, y: y || FLOOR }));
-  S.TH = (S.L.throwers || []).map(([x, y, every, ph]) => ({
+  S.FL = (S.L.flames || []).map(({ x, dir, len, per, on, ph, y }) => ({ x, dir, len, per, on, ph, y: y || FLOOR }));
+  S.TH = (S.L.throwers || []).map(({ x, y, every, ph }) => ({
     x,
     y,
     every: Math.round((every * (S.L.throwSlow || 1)) / EASE),
@@ -153,7 +153,7 @@ export function load(S) {
     face: -1,
     dx: 0,
   }));
-  S.FO = (S.L.foes || []).map(([x, a, b, sp, kind, y]) => ({
+  S.FO = (S.L.foes || []).map(({ x, from: a, to: b, speed: sp, kind, y }) => ({
     x,
     a,
     b,
@@ -167,7 +167,7 @@ export function load(S) {
     ph: x * 0.1,
   }));
   S.TRS = [];
-  (S.L.trees || []).forEach(([x, n, regrow, ahead]) => {
+  (S.L.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
     const tr = { x, apples: [] };
     for (let k = 0; k < n; k++) {
       const ang = -Math.PI * 0.9 + ((k + 0.5) / n) * Math.PI * 0.8;
@@ -189,19 +189,22 @@ export function load(S) {
     });
     S.TRS.push(tr);
   });
-  S.DR = (S.L.drops || []).map(([x, every, ph]) => ({
+  S.DR = (S.L.drops || []).map(({ x, every, ph }) => ({
     x,
     every: Math.round((every / EASE) * (S.MODE === "fly" ? 1.25 : 1)),
     ph: ph || 0,
   }));
-  S.CPS = (S.L.cps || []).map(([x, y]) => ({ x, y: y || FLOOR, on: S.cpt && S.cpt.x >= x }));
+  S.CPS = (S.L.cps || []).map(({ x, y }) => ({ x, y: y || FLOOR, on: S.cpt && S.cpt.x >= x }));
   S.D = S.L.door
     ? {
         x: S.L.door.x,
         y: S.L.door.y,
-        hops: (S.L.door.hops || (S.L.door.run ? [[">", S.L.door.run, S.L.door.to, S.L.door.y]] : [])).map((h) =>
-          h.slice(),
-        ),
+        hops: (S.L.door.hops
+          ? S.L.door.hops.map((h) => [h.when, h.at, h.x, h.y])
+          : S.L.door.run
+            ? [[">", S.L.door.run, S.L.door.to, S.L.door.y]]
+            : []
+        ).map((h) => h.slice()),
         moving: false,
         moved: 0,
         tx: 0,
@@ -236,7 +239,7 @@ export function load(S) {
   }
   /* Auto */
   S.TRK = S.L.track || null;
-  S.OB = (S.L.obst || []).map(([x, kind]) => ({ x, kind: kind || "kegel" }));
+  S.OB = (S.L.obst || []).map(({ x, kind }) => ({ x, kind: kind || "kegel" }));
   if (S.MODE === "car") {
     const x0 = S.cpt ? S.cpt.x : S.L.spawn || 40;
     S.C = {
@@ -265,7 +268,7 @@ export function load(S) {
       return (
         !S.OB.some((o) => Math.abs(o.x - x) < 60) &&
         !(S.L.spikes || []).some(({ from: a, to: b }) => x > a - 60 && x < b + 60) &&
-        !(S.L.flames || []).some((f) => Math.abs(f[0] - x) < 70)
+        !(S.L.flames || []).some((f) => Math.abs(f.x - x) < 70)
       );
     };
     for (let i = 0; i < segs.length - 1; i++) {
@@ -288,7 +291,7 @@ export function load(S) {
     S.NB.forEach((b) => (b.y = trackY(S, b.x) - 24));
   }
   /* Teppich */
-  S.BI = (S.L.birds || []).map(([x, y, kind, sp]) => ({
+  S.BI = (S.L.birds || []).map(({ x, y, kind, speed: sp }) => ({
     x,
     y,
     y0: y,
@@ -301,7 +304,7 @@ export function load(S) {
     dead: false,
     ph: x * 0.07,
   }));
-  S.TW = (S.L.towers || []).map(([x, w, top, hang]) => ({ x, w, top, hang: !!hang }));
+  S.TW = (S.L.towers || []).map(({ x, w, top, hang }) => ({ x, w, top, hang: !!hang }));
   if (S.MODE === "fly") {
     S.P = {
       x: S.cpt ? S.cpt.x : S.L.spawn || 40,
@@ -336,11 +339,11 @@ export function placeJar(S) {
     (S.L.n || 0) >= 5
   ) {
     /* Einmachglas auf sicheren Boden um 35 % des Levels legen */
-    if (S.L.jarAt) S.JAR = { x: S.L.jarAt[0], y: S.L.jarAt[1] - 26 };
+    if (S.L.jarAt) S.JAR = { x: S.L.jarAt.x, y: S.L.jarAt.y - 26 };
     const bad = (x) =>
       (S.L.spikes || []).some(({ from: a, to: b }) => x > a - 24 && x < b + 24) ||
       (S.L.crush || []).some(({ from: a, to: b }) => x > a - 20 && x < b + 20) ||
-      (S.L.trees || []).some(([t]) => Math.abs(x - t) < 40);
+      (S.L.trees || []).some(({ x: t }) => Math.abs(x - t) < 40);
     for (let d = 0; d < 400 && !S.JAR; d += 10)
       for (const x of [S.W * 0.35 + d, S.W * 0.35 - d]) {
         const f = S.F.find((f) => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12);

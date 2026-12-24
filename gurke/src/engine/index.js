@@ -12,7 +12,6 @@ import { stepFly } from "./modes/fly.js";
 import { stepRun } from "./modes/run.js";
 import { initBackground } from "./draw/background.js";
 import { draw } from "./draw/index.js";
-import { toLegacy } from "../levels/legacy.js";
 import { drawPause } from "./draw/hud.js";
 
 function fitView(S) {
@@ -48,25 +47,6 @@ function step(S) {
 }
 
 export function runLevel(cv, L, ui) {
-  L = toLegacy(L, [
-    "saws",
-    "foes",
-    "trees",
-    "drops",
-    "throwers",
-    "flames",
-    "boards",
-    "signs",
-    "cps",
-    "obst",
-    "birds",
-    "towers",
-    "tramps",
-    "pickles",
-    "mega",
-    "jarAt",
-    "door.hops",
-  ]); /* Übergang: Engine liest die übrigen Schlüssel noch im alten Array-Format */
   /** @type {import("./types.js").State} */
   const S = { cv, L, ui };
   S.cx = S.cv.getContext("2d");
@@ -118,9 +98,9 @@ export function runLevel(cv, L, ui) {
   S.tyT = 0;
   S.NB = [];
   S.camY = 0;
-  S.PK = (S.L.pickles || []).map(([x, y]) => ({ x, y, got: false }));
+  S.PK = (S.L.pickles || []).map(({ x, y }) => ({ x, y, got: false }));
   S.pickles = 0;
-  S.TRA = (S.L.tramps || []).map(([x, y]) => ({ x, y, sq: 0 }));
+  S.TRA = (S.L.tramps || []).map(({ x, y }) => ({ x, y, sq: 0 }));
   S.cam = 0;
   S.camV = 0;
   S.shakeT = 0;

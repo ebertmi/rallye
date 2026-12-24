@@ -26,7 +26,7 @@ export function progBar(S, p) {
   S.cx.fillStyle = "rgba(26,11,46,.55)";
   for (let k = 1; k < 10; k++) S.cx.fillRect(x + Math.round((k * w) / 10), y + 1, 1, h - 2);
   (S.L.cps || []).forEach((c) => {
-    const cpx = x + Math.round(w * Math.min(1, c[0] / (S.MODE === "car" ? S.L.finish : S.W)));
+    const cpx = x + Math.round(w * Math.min(1, c.x / (S.MODE === "car" ? S.L.finish : S.W)));
     S.cx.fillStyle = "#3fae4f";
     S.cx.fillRect(cpx, y - 2, 1, h + 4);
   });

@@ -185,7 +185,7 @@ export function drawSpikes(S) {
 
 /* Hinweisschilder (Anleitung): [x, "Text"] – Holzschild auf einem Pfosten */
 export function drawSigns(S) {
-  (S.L.signs || []).forEach(([x, t]) => {
+  (S.L.signs || []).forEach(({ x, text: t }) => {
     if (x < S.cam - 120 || x > S.cam + S.VW + 40) return;
     S.cx.save();
     S.cx.font = "bold 8px Nunito, sans-serif";
