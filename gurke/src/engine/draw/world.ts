@@ -33,6 +33,7 @@ export function drawPickles(game: Game) {
 }
 
 export function drawTramps(game: Game) {
+  if (game.nativeViews.has("trampolines")) return; /* die Ansicht „trampolines“ zeigt alle */
   game.trampolines.forEach((t) => {
     const q = t.squash > 0 ? Math.sin((t.squash / 12) * Math.PI) * 4 : 0,
       x = t.x - 13,

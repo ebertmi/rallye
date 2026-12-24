@@ -96,7 +96,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich ★ leer (7-1 und 8-2 bleiben wegen anderer Lücken); `npm run test:update`; nur Bilder dieses Levels geändert (Level 33); Gleichheitstest grün; Bilder selbst ansehen.
   - Nicht anfassen: Logik (`src/engine/modes`), `flameState`, `flameBox`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
 
-- [ ] **T7: Trampoline, bröckelnde Plattformen, Reifen**
+- [x] **T7: Trampoline, bröckelnde Plattformen, Reifen**
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/trampolines.ts`, `src/phaser/views/tires.ts`; geändert `src/phaser/views/platforms.ts`, `src/phaser/views/index.ts`, `src/engine/draw/world.ts` (`drawTramps`), `src/engine/draw/things.ts` (Plattform-Schleife), `src/engine/tires.ts` (`drawTires`), Bilder der freigeschalteten Level
   - Schritte:
@@ -106,6 +106,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     4. Lücken `trampolines`, `crumbleMovingPlatforms`, `tires` (beide Stellen: Liste und `level.tires`) entfernen.
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 5-3 und 8-2 leer (7-1 bleibt wegen `mode`); `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen.
   - Nicht anfassen: Logik (`src/engine/modes`, Reifen-Logik in `tires.ts` außer `drawTires`/`paintTire`), `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 5-3, 8-2. Gleichheitstest fand Fehler in `views/foes.ts` (Tomatino-Auge per `flipX` statt wie im Malcode versetzt) → Subagent hat die Blickrichtung in die Textur-Phase genommen (außerhalb der Aufgabe, richtig).
 
 - [ ] **T8: Verfolger** (`chase`)
 - [ ] **T9–T15: Bosse** je einer: panzer, lebkuchen, tomate, saege, kraehe, mixer, prinzessin (mit Geschossen und Gesichtern)

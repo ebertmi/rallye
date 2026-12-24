@@ -124,7 +124,7 @@ export function drawThings(game: Game) {
     });
   game.tanks.forEach((t) => drawTank(game, t.x, t.y, t.w, t.facing, 0, game.frame));
   game.movingPlatforms.forEach((m) => {
-    if (game.nativeViews.has("platforms") && !m.crumbles) return; /* die Ansicht „platforms“ zeigt nicht bröckelnde */
+    if (game.nativeViews.has("platforms")) return; /* die Ansicht „platforms“ zeigt alle */
     if (m.goneTimer) {
       if (m.goneTimer > 60 && m.crumbles) {
         game.ctx.fillStyle = "#e8323c";

@@ -79,7 +79,31 @@ export function stepTires(game: Game, pb) {
   game.tires = game.tires.filter((t) => !t.dead);
 }
 
+/* Malt einen Reifen um den Ursprung (Mitte), schon gedreht; Schicht und Phaser-Ansicht nutzen es gemeinsam */
+export function paintTire(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = "#1b1b1f";
+  ctx.beginPath();
+  ctx.arc(0, 0, 8, 0, 7);
+  ctx.fill();
+  ctx.strokeStyle = "#3a3a44";
+  ctx.lineWidth = 1;
+  for (let i = 0; i < 8; i++) {
+    const a = (i * Math.PI) / 4;
+    ctx.beginPath();
+    ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
+    ctx.lineTo(Math.cos(a) * 8, Math.sin(a) * 8);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#8a8f99";
+  ctx.beginPath();
+  ctx.arc(0, 0, 3.5, 0, 7);
+  ctx.fill();
+  ctx.fillStyle = "#1b1b1f";
+  ctx.fillRect(-1, -1, 2, 2);
+}
+
 export function drawTires(game: Game) {
+  if (game.nativeViews.has("tires")) return; /* die Ansicht „tires“ zeigt alle */
   game.tires.forEach((t) => {
     if (t.warnTimer > 0) {
       const ex = t.side > 0 ? game.cameraX + game.viewWidth - 10 : game.cameraX + 10;
@@ -97,25 +121,7 @@ export function drawTires(game: Game) {
     game.ctx.save();
     game.ctx.translate(t.x, t.y);
     game.ctx.rotate(t.rotation);
-    game.ctx.fillStyle = "#1b1b1f";
-    game.ctx.beginPath();
-    game.ctx.arc(0, 0, 8, 0, 7);
-    game.ctx.fill();
-    game.ctx.strokeStyle = "#3a3a44";
-    game.ctx.lineWidth = 1;
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      game.ctx.beginPath();
-      game.ctx.moveTo(Math.cos(a) * 6, Math.sin(a) * 6);
-      game.ctx.lineTo(Math.cos(a) * 8, Math.sin(a) * 8);
-      game.ctx.stroke();
-    }
-    game.ctx.fillStyle = "#8a8f99";
-    game.ctx.beginPath();
-    game.ctx.arc(0, 0, 3.5, 0, 7);
-    game.ctx.fill();
-    game.ctx.fillStyle = "#1b1b1f";
-    game.ctx.fillRect(-1, -1, 2, 2);
+    paintTire(game.ctx);
     game.ctx.restore();
   });
 }

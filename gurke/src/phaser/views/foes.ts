@@ -13,7 +13,11 @@ function phaseOf(game: Game, o: Foe): number[] {
   if (o.kind === "zwiebel" || o.kind === "knoblauch")
     return [Math.round(Math.sin(game.frame * 0.3 + o.phase) * 2), Math.floor((game.frame % 20) / 5)];
   if (o.kind === "tomatino")
-    return [Math.round(Math.abs(Math.sin(game.frame * 0.25 + o.phase)) * 4), game.frame % 10 < 5 ? 0 : 1];
+    return [
+      Math.round(Math.abs(Math.sin(game.frame * 0.25 + o.phase)) * 4),
+      game.frame % 10 < 5 ? 0 : 1,
+      o.dir < 0 ? 0 : 1,
+    ];
   if (o.kind === "biene") return [game.frame % 4 < 2 ? 0 : 1];
   return [];
 }
@@ -94,9 +98,9 @@ function paintFoe(ctx: CanvasRenderingContext2D, kind: string, phase: number[]) 
     ctx.fillRect(x + 5, y + 1 - b, 5, 2);
     ctx.fillRect(x + 7, y - 1 - b, 1, 2);
     ctx.fillStyle = "#fff";
-    ctx.fillRect(x + 2, y + 6 - b, 3, 3);
+    ctx.fillRect(x + (phase[2] ? 7 : 2), y + 6 - b, 3, 3);
     ctx.fillStyle = "#1a0b2e";
-    ctx.fillRect(x + 2, y + 7 - b, 2, 2);
+    ctx.fillRect(x + (phase[2] ? 8 : 2), y + 7 - b, 2, 2);
     ctx.fillStyle = "#8a1a1a";
     ctx.fillRect(x + 2 + (phase[1] ? 2 : 0), y + 13, 3, 1);
     ctx.fillRect(x + 8 + (phase[1] ? 0 : 2), y + 13, 3, 1);
@@ -145,7 +149,7 @@ export function createFoesView(scene: Phaser.Scene, game: Game): View {
         image
           .setVisible(true)
           .setTexture(key)
-          .setFlipX(o.dir >= 0)
+          .setFlipX(o.kind !== "tomatino" && o.dir >= 0) /* Tomatino malt die Blickrichtung selbst */
           .setPosition(Math.round((o.x + o.w / 2) * dpr), Math.round((y + o.h) * dpr))
           .setScale(o.dead ? 1 + o.dead / 20 : 1, o.dead ? Math.max(0.15, 1 - o.dead / 10) : 1);
       });
