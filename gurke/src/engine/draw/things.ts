@@ -203,11 +203,12 @@ export function drawThings(game: Game) {
       });
   });
   game.throwers.forEach((t) => drawWilli(game, t.x, t.y, t.armTimer, 1));
-  game.foes.forEach((o) => {
-    if (o.dead > 20) return;
-    const y = o.kind === "biene" ? o.hoverY : o.y - o.h;
-    drawFoe(game, o, y);
-  });
+  if (!game.nativeViews.has("foes"))
+    game.foes.forEach((o) => {
+      if (o.dead > 20) return;
+      const y = o.kind === "biene" ? o.hoverY : o.y - o.h;
+      drawFoe(game, o, y);
+    });
   (game.level.rspikes || []).forEach(({ from: a, to: b }) => {
     game.ctx.fillStyle = "#e8e8ff";
     for (let x = a; x < b - 1; x += 8) {
@@ -249,29 +250,31 @@ export function drawThings(game: Game) {
       game.ctx.fill();
     }
   }
-  game.crushers.forEach((c) => {
-    game.ctx.fillStyle = "#7ef9ff";
-    game.ctx.fillRect(c.x, c.y, c.w, c.h);
-    game.ctx.fillStyle = "#1a0b2e";
-    game.ctx.fillRect(c.x + 8, c.y + 8, 6, 4);
-    game.ctx.fillRect(c.x + c.w - 14, c.y + 8, 6, 4);
-    game.ctx.fillRect(c.x + 10, c.y + 17, c.w - 20, 3);
-  });
-  game.checkpoints.forEach((c) => {
-    game.ctx.fillStyle = "#cfd6e6";
-    game.ctx.fillRect(c.x, c.y - 40, 2, 40);
-    game.ctx.fillStyle = c.active ? "#7fd66b" : "#ff4f9a";
-    game.ctx.beginPath();
-    game.ctx.moveTo(c.x + 2, c.y - 40);
-    game.ctx.lineTo(c.x + 18 + Math.sin(game.frame * 0.2) * 2, c.y - 34);
-    game.ctx.lineTo(c.x + 2, c.y - 28);
-    game.ctx.fill();
-    if (c.active) {
-      game.ctx.fillStyle = "#fff";
-      game.ctx.font = "bold 7px sans-serif";
-      game.ctx.fillText("✓", c.x + 4, c.y - 31);
-    }
-  });
+  if (!game.nativeViews.has("crushers"))
+    game.crushers.forEach((c) => {
+      game.ctx.fillStyle = "#7ef9ff";
+      game.ctx.fillRect(c.x, c.y, c.w, c.h);
+      game.ctx.fillStyle = "#1a0b2e";
+      game.ctx.fillRect(c.x + 8, c.y + 8, 6, 4);
+      game.ctx.fillRect(c.x + c.w - 14, c.y + 8, 6, 4);
+      game.ctx.fillRect(c.x + 10, c.y + 17, c.w - 20, 3);
+    });
+  if (!game.nativeViews.has("checkpoints"))
+    game.checkpoints.forEach((c) => {
+      game.ctx.fillStyle = "#cfd6e6";
+      game.ctx.fillRect(c.x, c.y - 40, 2, 40);
+      game.ctx.fillStyle = c.active ? "#7fd66b" : "#ff4f9a";
+      game.ctx.beginPath();
+      game.ctx.moveTo(c.x + 2, c.y - 40);
+      game.ctx.lineTo(c.x + 18 + Math.sin(game.frame * 0.2) * 2, c.y - 34);
+      game.ctx.lineTo(c.x + 2, c.y - 28);
+      game.ctx.fill();
+      if (c.active) {
+        game.ctx.fillStyle = "#fff";
+        game.ctx.font = "bold 7px sans-serif";
+        game.ctx.fillText("✓", c.x + 4, c.y - 31);
+      }
+    });
   /* Teppich-Welt */
   if (game.mode === "fly") {
     game.ctx.fillStyle = game.level.seaColor || "#1f6fd1";

@@ -9,6 +9,12 @@ import { createGroundView } from "./ground.ts";
 import { createSignsView } from "./signs.ts";
 import { createTreesView } from "./trees.ts";
 import { createPlatformsView } from "./platforms.ts";
+import { createFoesView } from "./foes.ts";
+import { createCrushersView } from "./crushers.ts";
+import { createCheckpointsView } from "./checkpoints.ts";
+import { createSpikesView } from "./spikes.ts";
+import { createDoorView } from "./door.ts";
+import { createPicklesView } from "./pickles.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -22,6 +28,12 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["signs", createSignsView],
   ["trees", createTreesView],
   ["platforms", createPlatformsView],
+  ["foes", createFoesView],
+  ["crushers", createCrushersView],
+  ["checkpoints", createCheckpointsView],
+  ["spikes", createSpikesView],
+  ["door", createDoorView],
+  ["pickles", createPicklesView],
 ];
 
 let openViews: View[] = [];

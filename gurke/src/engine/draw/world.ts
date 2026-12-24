@@ -3,6 +3,7 @@ import { floorY } from "../constants.ts";
 import { trackY } from "../modes/car.ts";
 
 export function drawPickles(game: Game) {
+  if (game.nativeViews.has("pickles")) return;
   game.pickles.forEach((k) => {
     if (k.collected) return;
     const y = k.y + Math.sin(game.frame * 0.08 + k.x) * 2;
@@ -170,6 +171,7 @@ export function drawFlag(game: Game, x, y) {
 }
 
 export function drawSpikes(game: Game) {
+  if (game.nativeViews.has("spikes") && game.mode === "run") return; /* die Ansicht „spikes“ zeigt sie im Modus „run“ */
   game.spikes.forEach((s) => {
     if (s.h <= 0) return;
     const y0 = game.mode === "car" ? (trackY(game, s.x + s.w / 2) ?? floorY) : s.y;
@@ -208,6 +210,7 @@ export function drawSigns(game: Game) {
 }
 
 export function drawDoor(game: Game) {
+  if (game.nativeViews.has("door")) return;
   if (!game.door || game.mode === "car") return;
   if (game.boss && (game.boss.hp > 0 || game.boss.dead)) return;
   const glow = 0.4 + 0.3 * Math.sin(game.frame * 0.1);
