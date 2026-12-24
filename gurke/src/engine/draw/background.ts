@@ -13,6 +13,7 @@ export function paintDecoration(
   base: number,
   frame: number,
   theme: Theme,
+  withMotion = true /* false: bewegte Teile weglassen (Rauch, Windrad-Flügel, Feuer), die zeichnet die Phaser-Ansicht */,
 ) {
   switch (deco) {
     case "hills":
@@ -80,11 +81,13 @@ export function paintDecoration(
       ctx.fillRect(x, base - h, 40, h);
       ctx.fillRect(x + 8, base - h - 30, 8, 30);
       if (layer) {
-        ctx.fillStyle = "rgba(200,200,220,.25)";
-        const sy = base - h - 34 - ((frame * 0.5 + decoration.depth * 60) % 60);
-        ctx.beginPath();
-        ctx.arc(x + 12 + Math.sin(sy * 0.1) * 4, sy, 6 + (base - h - 34 - sy) * 0.1, 0, 7);
-        ctx.fill();
+        if (withMotion) {
+          ctx.fillStyle = "rgba(200,200,220,.25)";
+          const sy = base - h - 34 - ((frame * 0.5 + decoration.depth * 60) % 60);
+          ctx.beginPath();
+          ctx.arc(x + 12 + Math.sin(sy * 0.1) * 4, sy, 6 + (base - h - 34 - sy) * 0.1, 0, 7);
+          ctx.fill();
+        }
         ctx.fillStyle = "#ff9a3c";
         ctx.fillRect(x + 6, base - h + 10, 6, 6);
         ctx.fillRect(x + 24, base - h + 10, 6, 6);
@@ -146,14 +149,16 @@ export function paintDecoration(
           ctx.fillStyle = theme.far;
         } else if (decoration.depth < 0.4) {
           ctx.fillRect(x - 1, base - 60, 3, 60);
-          ctx.save();
-          ctx.translate(x, base - 60);
-          ctx.rotate(frame * 0.01 + index);
-          for (let k = 0; k < 3; k++) {
-            ctx.rotate(2.094);
-            ctx.fillRect(-1, 0, 2, 20);
+          if (withMotion) {
+            ctx.save();
+            ctx.translate(x, base - 60);
+            ctx.rotate(frame * 0.01 + index);
+            for (let k = 0; k < 3; k++) {
+              ctx.rotate(2.094);
+              ctx.fillRect(-1, 0, 2, 20);
+            }
+            ctx.restore();
           }
-          ctx.restore();
         } else {
           const w = 22 + decoration.size * 18,
             h = 16 + decoration.size * 14;
@@ -172,6 +177,7 @@ export function paintDecoration(
       }
       break;
     case "fire":
+      if (!withMotion) break;
       ctx.globalAlpha = 0.25 + 0.15 * Math.sin(frame * 0.1 + index);
       ctx.fillStyle = layer ? "#ff4f2a" : "#7a1a0a";
       ctx.beginPath();

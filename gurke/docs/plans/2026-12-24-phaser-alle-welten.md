@@ -32,7 +32,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 2-1, 2-2, 2-3, 5-2 (Bilder angesehen, gleichwertig; Übersicht `/private/tmp/claude-501/s/975239753964/scratchpad/t2a/vergleich.png`). Welt-1-Bilder mit geändert (Hügel jetzt über `paintDecoration`, ≤ 326 Kantenpixel). Regel „nur `1-`“ entfällt: Level mit `[]` laufen über Phaser.
 
-- [ ] **T2b: Bewegte Hintergründe** (`clouds`, `factory`, `village`, `fire`)
+- [x] **T2b: Bewegte Hintergründe** (`clouds`, `factory`, `village`, `fire`)
   - Modell: sonnet
   - Dateien: `src/engine/draw/background.ts`, `src/phaser/views/background.ts`, `src/phaser/views/index.ts`, Bilder der freigeschalteten Level
   - Schritte:
@@ -42,6 +42,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     4. `supportedDecos` um die vier Arten erweitern.
   - Prüfung: wie T2a (a) nach Schritt 1 allein keine Bildänderung, (b) danach `__logViews`-Liste (erwartet zusätzlich 6-2), `npm run test:update`, nur Bilder freigeschalteter Level geändert, Gleichheitstest grün. Zusätzlich, weil Fabrik/Dorf/Feuer noch in keinem freigeschalteten Level vorkommen: ein Skript unter dem Scratchpad, das für je ein Level jeder dieser Arten (Welt 7, 8, Bonus ★ = Level 33) vorübergehend `nativeViewGaps` umgeht (z. B. `window.__forceViews = 1`, nur im Skript-Lauf, nicht committen) und ein Bildpaar Ansichten/Schicht für Frame 1 und 200 speichert; Paare selbst ansehen, im Bericht beschreiben. Den Umgehungs-Schalter danach wieder entfernen.
   - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 6-2 (Bilder gleich). Fabrik/Dorf/Feuer per vorübergehend erzwungenen Ansichten verglichen (`/private/tmp/claude-501/s/975239753964/scratchpad/t2b-cmp.png`): Hintergründe stimmen. Bewusste Abweichung: Fabrikrauch liegt als ein `Graphics` je Ebene über allen Elementen der Ebene statt direkt nach seinem Schornstein (25 % Deckkraft, kaum sichtbar).
 
 - [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)
 - [ ] **T4: Sägen** (inkl. Art `fish`)

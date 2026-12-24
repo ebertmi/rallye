@@ -28,7 +28,7 @@ export interface View {
 }
 
 /* Deko-Arten, die die Hintergrund-Ansicht malen kann */
-const supportedDecos = ["hills", "trees", "city", "sea", "dunes"];
+const supportedDecos = ["hills", "trees", "city", "sea", "dunes", "clouds", "factory", "village", "fire"];
 
 /* Name → Fabrik. Der Name steht in game.nativeViews; die Leinwand-Schicht überspringt diesen Teil. */
 const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
