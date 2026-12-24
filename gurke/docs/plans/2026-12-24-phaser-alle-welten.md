@@ -18,7 +18,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - `debug.drawLayerOnly`, `debug.nativeViewCount`, `debug.viewWidth`; `PARITY`-Modus in `test/harness/run.mjs`; `test/parity.spec.mjs`.
   - Kalibriert an Welt 1: Rauschen ohne Gurke ≤ 15 % je Feld. Gegenprobe: unsichtbare Baumkronen → 100 %, unsichtbare Äpfel (6 px) → 26–38 % → erkannt.
   - Notiz: Erste Gegenprobe mit Sammel-Gurken war ungültig (gibt es nur in Welt 5).
-- [ ] **T2a: Ruhende Hintergründe** (`trees`, `city`, `sea`, `dunes`) und Freischalten nach Lücken
+- [x] **T2a: Ruhende Hintergründe** (`trees`, `city`, `sea`, `dunes`) und Freischalten nach Lücken
   - Modell: sonnet
   - Dateien: `src/engine/draw/background.ts`, `src/phaser/views/background.ts`, `src/phaser/views/index.ts`, Bilder der freigeschalteten Level
   - Schritte:
@@ -29,6 +29,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     5. Sterne wie bisher (nicht bei `clouds`).
   - Prüfung: (a) Nach Schritt 1 allein: `npm test` grün ohne Bildänderung (`git status --short test/golden` leer). (b) Nach allem: `npm test` zunächst; `window.__logViews`-Liste (Skript `/private/tmp/claude-501/s/975239753964/scratchpad/t13b/logviews.mjs`, Server auf Port 4396 starten und danach beenden) → welche Level jetzt `[]` haben (erwartet 2-1, 2-2, 2-3, 5-2 zusätzlich zu Welt 1); dann `npm run test:update`; `git status --short test/golden` zeigt nur Bilder dieser Level; Gleichheitstest (`npx playwright test test/parity.spec.mjs`) grün für alle freigeschalteten Level. Schlägt der Gleichheitstest fehl: Bildpaare in `test-results/parity/` ansehen; liegt es an einem Inhalt, den keine Ansicht abdeckt, diesen als Lücke in `nativeViewGaps` eintragen (nicht die Grenzen ändern) und im Bericht nennen.
   - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 2-1, 2-2, 2-3, 5-2 (Bilder angesehen, gleichwertig; Übersicht `/private/tmp/claude-501/s/975239753964/scratchpad/t2a/vergleich.png`). Welt-1-Bilder mit geändert (Hügel jetzt über `paintDecoration`, ≤ 326 Kantenpixel). Regel „nur `1-`“ entfällt: Level mit `[]` laufen über Phaser.
 
 - [ ] **T2b: Bewegte Hintergründe** (`clouds`, `factory`, `village`, `fire`): wie T2a; Rauch (factory), Windrad-Flügel (village, Drehung per `setRotation`), Flammen (fire) und Mond/Hügel (village) gesondert; Wolken-Deckkraft.
 - [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)

@@ -1,6 +1,6 @@
 // Phaser-Ansichten: Teile des Bildes, die Phaser statt der Leinwand-Schicht zeigt.
 // Jede Ansicht liest nur den Zustand `game` (nie schreiben) und gleicht ihre Objekte pro Bild ab.
-// Probe Phase 2: nur in Welt 1 (Level-ID „1-…“); alle anderen Level bleiben ganz in der Leinwand-Schicht.
+// Ein Level nutzt die Ansichten nur, wenn nativeViewGaps leer ist; sonst bleibt es ganz in der Leinwand-Schicht.
 import type * as Phaser from "phaser";
 import { getLevelScene, setLayerOnTop } from "../host.ts";
 import { withPhaserRandom } from "../random.ts";
@@ -26,6 +26,9 @@ export interface View {
   sync(game: Game): void;
   destroy(): void;
 }
+
+/* Deko-Arten, die die Hintergrund-Ansicht malen kann */
+const supportedDecos = ["hills", "trees", "city", "sea", "dunes"];
 
 /* Name → Fabrik. Der Name steht in game.nativeViews; die Leinwand-Schicht überspringt diesen Teil. */
 const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
@@ -77,12 +80,13 @@ export function nativeViewGaps(game: Game): string[] {
   if (level.gpad) gaps.push("gpad");
   if (level.ceil) gaps.push("ceil");
   if (level.chase) gaps.push("chase");
+  if (!supportedDecos.includes(game.theme.deco)) gaps.push("deco:" + game.theme.deco);
   if (game.boss && game.boss.kind !== "wurst") gaps.push("boss:" + game.boss.kind);
   return [...new Set(gaps)];
 }
 
 export function usesNativeViews(game: Game): boolean {
-  return /^1-/.test(game.level.id || "") && nativeViewGaps(game).length === 0;
+  return nativeViewGaps(game).length === 0;
 }
 
 /* Legt die Ansichten für ein Level an und trägt sie in game.nativeViews ein. */
