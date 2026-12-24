@@ -5,10 +5,12 @@ import { LIST_FIELDS, TUPLE_FIELDS, HOP_FIELDS, SCALARS, OBJECT_KEYS, DERIVED_KE
 function checkFields(L, k, i, o, fields) {
   const names = fields.map((f) => f.replace("?", ""));
   for (const f of fields) {
-    if (!f.endsWith("?") && !(f in o)) throw new Error(`Level ${L.id ? L.id + " " : ""}${L.name}: Feld "${f}" fehlt in ${k}[${i}]`);
+    if (!f.endsWith("?") && !(f in o))
+      throw new Error(`Level ${L.id ? L.id + " " : ""}${L.name}: Feld "${f}" fehlt in ${k}[${i}]`);
   }
   for (const f of Object.keys(o)) {
-    if (!names.includes(f)) throw new Error(`Level ${L.id ? L.id + " " : ""}${L.name}: unbekanntes Feld "${f}" in ${k}[${i}]`);
+    if (!names.includes(f))
+      throw new Error(`Level ${L.id ? L.id + " " : ""}${L.name}: unbekanntes Feld "${f}" in ${k}[${i}]`);
   }
 }
 
