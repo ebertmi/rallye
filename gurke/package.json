@@ -1,0 +1,24 @@
+{
+  "name": "rette-die-gurke",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bump": "node tools/bump.mjs",
+    "importmap": "node tools/bump.mjs --same",
+    "importmap:check": "node tools/bump.mjs --check",
+    "test": "playwright test",
+    "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
+    "typecheck": "tsc -p jsconfig.json",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "rename": "node tools/rename/rename.mjs",
+    "rename:verify": "node tools/rename/verify-golden.mjs",
+    "rename:untyped": "node tools/rename/untyped.mjs",
+    "names:check": "node tools/rename/check-names.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3"
+  }
+}

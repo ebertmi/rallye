@@ -1,0 +1,9 @@
+node_modules/
+test/golden/
+test-results/
+playwright-report/
+tracker.js
+index.html
+docs/
+package-lock.json
+*.md

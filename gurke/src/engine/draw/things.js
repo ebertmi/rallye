@@ -1,0 +1,325 @@
+// @ts-check
+// Zeichnen: Gegenstände und Gegner der Welt
+import { floorY, viewHeight } from "../constants.js";
+import { drawBird, drawFoe } from "./actors.js";
+import { drawFlag } from "./world.js";
+import { drawTank } from "../boss/panzer.js";
+import { drawWilli } from "../boss/wurst.js";
+import { flameBox, flameState } from "../util.js";
+import { trackY } from "../modes/car.js";
+
+/** @param {Game} game */
+export function drawThings(game) {
+  if (game.level.water) {
+    game.ctx.fillStyle = "#1f6fd1";
+    game.ctx.fillRect(game.cameraX, floorY + 4, game.viewWidth, 40);
+    game.ctx.fillStyle = "#7ef9ff";
+    for (let x = Math.floor(game.cameraX / 20) * 20 - 20; x < game.cameraX + game.viewWidth + 20; x += 20) {
+      const o = (game.frame * 0.8) % 20;
+      game.ctx.beginPath();
+      game.ctx.arc(x + o, floorY + 6, 6, Math.PI, 0);
+      game.ctx.fill();
+    }
+  }
+  /* Bäume */
+  game.trees.forEach((tr) => {
+    const x = tr.x;
+    game.ctx.fillStyle = "#6b3e1f";
+    game.ctx.fillRect(x - 6, 130, 12, 70);
+    game.ctx.fillRect(x - 14, 150, 10, 4);
+    game.ctx.fillStyle = "#2e8b3d";
+    game.ctx.beginPath();
+    game.ctx.arc(x, 118, 34, 0, 7);
+    game.ctx.arc(x - 22, 128, 20, 0, 7);
+    game.ctx.arc(x + 22, 128, 20, 0, 7);
+    game.ctx.fill();
+    game.ctx.fillStyle = "#3fae4f";
+    game.ctx.beginPath();
+    game.ctx.arc(x - 8, 108, 18, 0, 7);
+    game.ctx.fill();
+    tr.apples.forEach((a) => {
+      if (a.mode === 4 || a.mode === 5) return;
+      game.ctx.fillStyle = a.mode === 1 ? (game.frame % 6 < 3 ? "#ff6a6a" : "#e8323c") : "#e8323c";
+      game.ctx.beginPath();
+      game.ctx.arc(a.x, a.y, 5, 0, 7);
+      game.ctx.fill();
+      game.ctx.fillStyle = "#ffb0b0";
+      game.ctx.fillRect(a.x - 3, a.y - 3, 2, 2);
+      game.ctx.fillStyle = "#4a2a10";
+      game.ctx.fillRect(a.x - 0.5, a.y - 8, 1, 3);
+      if (a.mode === 2 && game.level.shadows !== false) {
+        game.ctx.fillStyle = "rgba(0,0,0,.3)";
+        const s = Math.max(2, 7 - (floorY - a.y) / 20);
+        game.ctx.beginPath();
+        game.ctx.ellipse(a.x, floorY + 1, s, 2, 0, 0, 7);
+        game.ctx.fill();
+      }
+    });
+  });
+  game.saws.forEach((w) => {
+    game.ctx.save();
+    game.ctx.translate(w.x, w.y);
+    if (w.kind === "fish") {
+      const up = Math.cos((game.frame * 2 * Math.PI) / w.period + w.phase) < 0;
+      game.ctx.scale(1, up ? 1 : -1);
+      game.ctx.fillStyle = "#ff9a3c";
+      game.ctx.beginPath();
+      game.ctx.ellipse(0, 0, 7, w.radius, 0, 0, 7);
+      game.ctx.fill();
+      game.ctx.beginPath();
+      game.ctx.moveTo(-6, w.radius - 2);
+      game.ctx.lineTo(0, w.radius - 6);
+      game.ctx.lineTo(6, w.radius - 2);
+      game.ctx.lineTo(0, w.radius + 6);
+      game.ctx.fill();
+      game.ctx.fillStyle = "#fff";
+      game.ctx.fillRect(-4, -5, 3, 3);
+      game.ctx.fillRect(1, -5, 3, 3);
+      game.ctx.fillStyle = "#1a0b2e";
+      game.ctx.fillRect(-3, -4, 1, 2);
+      game.ctx.fillRect(2, -4, 1, 2);
+    } else {
+      game.ctx.rotate(game.frame * 0.25);
+      game.ctx.fillStyle = "#cfd6e6";
+      game.ctx.beginPath();
+      for (let k = 0; k < 16; k++) {
+        const a = (k * Math.PI) / 8,
+          rr = k % 2 ? w.radius - 3 : w.radius + 1;
+        game.ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+      }
+      game.ctx.fill();
+      game.ctx.fillStyle = "#6b6f80";
+      game.ctx.beginPath();
+      game.ctx.arc(0, 0, w.radius * 0.35, 0, 7);
+      game.ctx.fill();
+      game.ctx.fillStyle = "#ff4f2a";
+      game.ctx.fillRect(-1, -w.radius * 0.35, 2, 3);
+    }
+    game.ctx.restore();
+  });
+  game.boards.forEach((b) => {
+    game.ctx.fillStyle = "#ffd23f";
+    game.ctx.beginPath();
+    game.ctx.ellipse(b.x + b.w / 2, b.y + 4, b.w / 2, 4, 0, 0, 7);
+    game.ctx.fill();
+    game.ctx.fillStyle = "#ff4f9a";
+    game.ctx.fillRect(b.x + 6, b.y + 3, b.w - 12, 2);
+    if (b.moving && b.x < b.toX) {
+      game.ctx.fillStyle = "#fff";
+      game.ctx.fillRect(b.x - 6 - (game.frame % 4), b.y + 4, 4, 2);
+    }
+  });
+  game.tanks.forEach((t) => drawTank(game, t.x, t.y, t.w, t.facing, 0, game.frame));
+  game.movingPlatforms.forEach((m) => {
+    if (m.goneTimer) {
+      if (m.goneTimer > 60 && m.crumbles) {
+        game.ctx.fillStyle = "#e8323c";
+        for (let k = 0; k < 6; k++)
+          game.ctx.fillRect(
+            m.x + 12 + Math.cos(k) * (80 - m.goneTimer) * 0.8,
+            m.y + 6 + Math.sin(k * 2) * (80 - m.goneTimer) * 0.5,
+            4,
+            4,
+          );
+      }
+      return;
+    }
+    if (!m.crumbles) {
+      game.ctx.fillStyle = "#c77dff";
+      game.ctx.fillRect(m.x, m.y, m.w, m.h);
+      game.ctx.fillStyle = game.theme.edge;
+      game.ctx.fillRect(m.x, m.y, m.w, 3);
+      game.ctx.fillStyle = "rgba(0,0,0,.2)";
+      game.ctx.fillRect(m.x + 2, m.y + m.h - 2, m.w - 4, 2);
+      return;
+    }
+    const sq = m.crumbleTimer > 22 ? 1 + (m.crumbleTimer - 22) / 20 : 1;
+    game.ctx.fillStyle = "#e8323c";
+    game.ctx.beginPath();
+    game.ctx.ellipse(m.x + m.w / 2, m.y + 9, (m.w / 2) * sq, 11 / sq, 0, 0, 7);
+    game.ctx.fill();
+    game.ctx.fillStyle = "#ff8a8a";
+    game.ctx.fillRect(m.x + 5, m.y + 4, 4, 3);
+    game.ctx.fillStyle = "#2e8b3d";
+    game.ctx.beginPath();
+    game.ctx.moveTo(m.x + m.w / 2 - 8, m.y);
+    game.ctx.lineTo(m.x + m.w / 2, m.y + 5);
+    game.ctx.lineTo(m.x + m.w / 2 + 8, m.y);
+    game.ctx.lineTo(m.x + m.w / 2, m.y - 3);
+    game.ctx.fill();
+    game.ctx.fillStyle = "#1a0b2e";
+    game.ctx.fillRect(m.x + 7, m.y + 9, 2, 3);
+    game.ctx.fillRect(m.x + m.w - 9, m.y + 9, 2, 3);
+  });
+  game.flames.forEach((f) => {
+    const st = flameState(game, f),
+      y0 = game.mode === "car" ? (trackY(game, f.x + 8) ?? floorY) : f.y;
+    if (f.dir === "up") {
+      game.ctx.fillStyle = st === 1 ? "#ff4f2a" : "#5a5a7a";
+      game.ctx.fillRect(f.x, y0 - 6, 16, 6);
+      if (st === 1) {
+        game.ctx.fillStyle = "rgba(255,79,42,.35)";
+        game.ctx.fillRect(f.x - 2, y0 - 10, 20, 4);
+      }
+    } else if (f.dir === "down") {
+      game.ctx.fillStyle = st === 1 ? "#ff4f2a" : "#5a5a7a";
+      game.ctx.fillRect(f.x, y0 - 6, 16, 6);
+    } else {
+      game.ctx.fillStyle = "#5a5a7a";
+      game.ctx.fillRect(f.x, y0 - 30, 14, 30);
+      game.ctx.fillStyle = st === 1 ? "#ff4f2a" : "#3a3a5a";
+      game.ctx.fillRect(f.x - 4, y0 - 21, 6, 10);
+    }
+    if (st !== 2) return;
+    /** @type {Box} */
+    const b = f.dir === "up" ? { x: f.x, y: y0 - f.len, w: 16, h: f.len } : flameBox(f);
+    for (let k = 0; k < 16; k++) {
+      const r = Math.random();
+      game.ctx.fillStyle = ["#ffd23f", "#ff9a3c", "#ff4f2a", "#fff3b0"][k % 4];
+      if (f.dir === "up") {
+        const yy = y0 - 6 - r * b.h,
+          ww = 16 * (1 - r * 0.6);
+        game.ctx.fillRect(f.x + 8 - ww / 2 + (Math.random() - 0.5) * 4, yy, ww, 6);
+      } else if (f.dir === "down") {
+        const yy = y0 + r * b.h,
+          ww = 16 * (1 - r * 0.6);
+        game.ctx.fillRect(f.x + 8 - ww / 2 + (Math.random() - 0.5) * 4, yy, ww, 6);
+      } else {
+        const xx = f.x - 4 - r * b.w,
+          hh = 12 * (1 - r * 0.5);
+        game.ctx.fillRect(xx, y0 - 16 - hh / 2 + (Math.random() - 0.5) * 3, 7, hh);
+      }
+    }
+    if (game.frame % 2 === 0)
+      game.particles.push({
+        x: b.x + Math.random() * b.w,
+        y: b.y + Math.random() * 8,
+        vx: 0,
+        vy: -1,
+        gravity: -0.02,
+        life: 16,
+        maxLife: 16,
+        color: "rgba(255,200,80,.7)",
+        size: 2,
+      });
+  });
+  game.throwers.forEach((t) => drawWilli(game, t.x, t.y, t.armTimer, 1));
+  game.foes.forEach((o) => {
+    if (o.dead > 20) return;
+    const y = o.kind === "biene" ? o.hoverY : o.y - o.h;
+    drawFoe(game, o, y);
+  });
+  (game.level.rspikes || []).forEach(({ from: a, to: b }) => {
+    game.ctx.fillStyle = "#e8e8ff";
+    for (let x = a; x < b - 1; x += 8) {
+      game.ctx.beginPath();
+      game.ctx.moveTo(x, 40);
+      game.ctx.lineTo(x + 4, 50);
+      game.ctx.lineTo(x + 8, 40);
+      game.ctx.fill();
+    }
+  });
+  const pad = (a, b, up) => {
+    game.ctx.fillStyle = (up ? game.gravityDir > 0 : game.gravityDir < 0) ? "#7ef9ff" : "#3a6a7a";
+    const y = up ? floorY : 40;
+    game.ctx.fillRect(a, up ? y - 3 : y, b - a, 3);
+    game.ctx.beginPath();
+    if (up) {
+      game.ctx.moveTo(a + 2, y - 6);
+      game.ctx.lineTo((a + b) / 2, y - 16 - Math.sin(game.frame * 0.15) * 2);
+      game.ctx.lineTo(b - 2, y - 6);
+    } else {
+      game.ctx.moveTo(a + 2, y + 6);
+      game.ctx.lineTo((a + b) / 2, y + 16 + Math.sin(game.frame * 0.15) * 2);
+      game.ctx.lineTo(b - 2, y + 6);
+    }
+    game.ctx.fill();
+  };
+  if (game.level.gpad) pad(game.level.gpad.from, game.level.gpad.to, 1);
+  (game.level.gpads || []).forEach(({ from: a, to: b }) => pad(a, b, 1));
+  (game.level.rpads || []).forEach(({ from: a, to: b }) => pad(a, b, 0));
+  if (game.level.ceil) {
+    game.ctx.fillStyle = "#3a2a5a";
+    game.ctx.fillRect(game.cameraX, 0, game.viewWidth, game.level.ceil - 14);
+    game.ctx.fillStyle = "#e8e8ff";
+    for (let x = Math.floor(game.cameraX / 10) * 10; x < game.cameraX + game.viewWidth; x += 10) {
+      game.ctx.beginPath();
+      game.ctx.moveTo(x, game.level.ceil - 14);
+      game.ctx.lineTo(x + 5, game.level.ceil - 2);
+      game.ctx.lineTo(x + 10, game.level.ceil - 14);
+      game.ctx.fill();
+    }
+  }
+  game.crushers.forEach((c) => {
+    game.ctx.fillStyle = "#7ef9ff";
+    game.ctx.fillRect(c.x, c.y, c.w, c.h);
+    game.ctx.fillStyle = "#1a0b2e";
+    game.ctx.fillRect(c.x + 8, c.y + 8, 6, 4);
+    game.ctx.fillRect(c.x + c.w - 14, c.y + 8, 6, 4);
+    game.ctx.fillRect(c.x + 10, c.y + 17, c.w - 20, 3);
+  });
+  game.checkpoints.forEach((c) => {
+    game.ctx.fillStyle = "#cfd6e6";
+    game.ctx.fillRect(c.x, c.y - 40, 2, 40);
+    game.ctx.fillStyle = c.active ? "#7fd66b" : "#ff4f9a";
+    game.ctx.beginPath();
+    game.ctx.moveTo(c.x + 2, c.y - 40);
+    game.ctx.lineTo(c.x + 18 + Math.sin(game.frame * 0.2) * 2, c.y - 34);
+    game.ctx.lineTo(c.x + 2, c.y - 28);
+    game.ctx.fill();
+    if (c.active) {
+      game.ctx.fillStyle = "#fff";
+      game.ctx.font = "bold 7px sans-serif";
+      game.ctx.fillText("✓", c.x + 4, c.y - 31);
+    }
+  });
+  /* Teppich-Welt */
+  if (game.mode === "fly") {
+    game.ctx.fillStyle = game.level.seaColor || "#1f6fd1";
+    game.ctx.fillRect(game.cameraX, game.level.sea || 216, game.viewWidth, 40);
+    game.ctx.fillStyle = "#7ef9ff";
+    for (let x = Math.floor(game.cameraX / 24) * 24 - 24; x < game.cameraX + game.viewWidth + 24; x += 24) {
+      const o = (game.frame * 0.6) % 24;
+      game.ctx.beginPath();
+      game.ctx.arc(x + o, (game.level.sea || 216) + 2, 7, Math.PI, 0);
+      game.ctx.fill();
+    }
+    if (game.boss && game.boss.hp <= 0) {
+      const sy = (game.level.sea || 216) - 6;
+      game.ctx.fillStyle = "#4fae5a";
+      game.ctx.fillRect(game.cameraX, sy, game.viewWidth, 46);
+      game.ctx.fillStyle = "#ffd23f";
+      game.ctx.fillRect(game.cameraX, sy, game.viewWidth, 3);
+    } /* Boss besiegt: Wasser wird zu festem Boden */
+    game.towers.forEach((t) => {
+      if (t.x + t.w < game.cameraX - 10 || t.x > game.cameraX + game.viewWidth + 10) return;
+      game.ctx.fillStyle = game.theme.ground;
+      if (t.hang) {
+        game.ctx.fillRect(t.x, 0, t.w, t.top);
+        game.ctx.fillStyle = game.theme.edge;
+        game.ctx.fillRect(t.x, t.top - 4, t.w, 4);
+        game.ctx.fillStyle = "#e8e8ff";
+        for (let x = t.x; x < t.x + t.w - 1; x += 8) {
+          game.ctx.beginPath();
+          game.ctx.moveTo(x, t.top);
+          game.ctx.lineTo(x + 4, t.top + 7);
+          game.ctx.lineTo(x + 8, t.top);
+          game.ctx.fill();
+        }
+      } else {
+        game.ctx.fillRect(t.x, t.top, t.w, viewHeight - t.top);
+        game.ctx.fillStyle = game.theme.edge;
+        game.ctx.fillRect(t.x - 3, t.top, t.w + 6, 5);
+        game.ctx.fillStyle = "rgba(0,0,0,.2)";
+        for (let y = t.top + 12; y < viewHeight; y += 14) game.ctx.fillRect(t.x + 4, y, t.w - 8, 4);
+      }
+    });
+    game.birds.forEach((b) => {
+      if (!b.active || b.dead) return;
+      drawBird(game, b);
+    });
+    if (!game.boss) {
+      drawFlag(game, game.levelWidth - 40, game.level.sea || 216);
+    }
+  }
+}

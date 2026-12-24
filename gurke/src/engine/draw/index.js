@@ -1,0 +1,81 @@
+// @ts-check
+// Zeichnen: Einstiegspunkt, ruft alle Zeichenfunktionen in der richtigen Reihenfolge auf
+import { bossTypes } from "../boss/index.js";
+import { viewHeight } from "../constants.js";
+import { drawBG } from "./background.js";
+import { drawBazooka } from "../bazooka.js";
+import {
+  drawDoor,
+  drawGround,
+  drawNitroBottles,
+  drawPickles,
+  drawSigns,
+  drawSpikes,
+  drawTrack,
+  drawTramps,
+} from "./world.js";
+import { drawFX, drawParticles, drawSplats } from "../fx.js";
+import { drawHUD, drawIris, drawJar, drawKOFx, drawKORays, drawMega } from "./hud.js";
+import { drawKochFace, drawPrinzFace } from "../boss/prinzessin.js";
+import { drawPlayer } from "./actors.js";
+import { drawProj } from "./projectiles.js";
+import { drawThings } from "./things.js";
+import { drawTires } from "../tires.js";
+
+/** @param {Game} game */
+export function draw(game) {
+  game.ctx.save();
+  let sx = 0,
+    sy = 0;
+  if (game.shakeTimer > 0) {
+    sx = (Math.random() - 0.5) * game.shakeAmount * 2;
+    sy = (Math.random() - 0.5) * game.shakeAmount * 2;
+  }
+  game.ctx.translate(sx, sy);
+  drawBG(game);
+  game.ctx.save();
+  game.ctx.translate(
+    -Math.round(game.cameraX * game.dpr) / game.dpr,
+    -Math.round(game.cameraY * game.dpr) / game.dpr,
+  ); /* auf Gerätepixel runden: flüssiges Scrollen ohne Ruckeln */
+  if (game.mode === "car") {
+    drawTrack(game);
+    drawNitroBottles(game);
+  } else drawGround(game);
+  drawSigns(game);
+  drawThings(game);
+  drawSpikes(game);
+  drawDoor(game);
+  drawPickles(game);
+  drawTramps(game);
+  if (game.knockout && game.knockout.timer < 200) drawKORays(game);
+  if (game.boss && (game.boss.hp > 0 || game.boss.dead)) bossTypes[game.boss.kind].draw(game, game.boss);
+  drawSplats(game);
+  drawMega(game);
+  drawJar(game);
+  drawProj(game);
+  drawTires(game);
+  if (!(game.invincibleTimer > 0 && game.frame % 6 < 3)) drawPlayer(game);
+  if (game.boss) drawBazooka(game);
+  drawParticles(game);
+  drawFX(game);
+  drawKOFx(game);
+  game.ctx.restore();
+  drawHUD(game);
+  if (game.flash > 0) {
+    game.ctx.fillStyle = `rgba(255,255,255,${game.flash * 0.08})`;
+    game.ctx.fillRect(0, 0, game.viewWidth, viewHeight);
+  }
+  if (game.level.chase) {
+    const g = game.ctx.createLinearGradient(0, 0, 40, 0);
+    g.addColorStop(0, "rgba(255,79,42,.7)");
+    g.addColorStop(1, "rgba(255,79,42,0)");
+    game.ctx.fillStyle = g;
+    game.ctx.fillRect(0, 0, 40, viewHeight);
+    (game.level.chaser === "evelyn"
+      ? (...a) => /** @type {any} */ (drawPrinzFace)(game, ...a)
+      : (...a) => /** @type {any} */ (drawKochFace)(game, ...a))(6, 90 + Math.sin(game.frame * 0.05) * 30);
+  }
+  drawIris(game);
+  game.ctx.restore();
+}
