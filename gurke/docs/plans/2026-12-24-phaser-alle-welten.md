@@ -67,12 +67,14 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 3-2, 7-2 (Bilder gleichwertig). Fisch (`fish`) noch ungeprüft: kommt erst mit 4-1 (T5) in den Gleichheitstest.
 
-- [ ] **T5: Wasser und Bretter**
+- [x] **T5: Wasser und Bretter**
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/water.ts`, `src/phaser/views/boards.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfragen), Bilder der freigeschalteten Level
   - Schritte: (1) `water` (Tiefe −7.75, nur wenn `level.water`): blaues Band `#1f6fd1` ab `floorY + 4`, 40 hoch, über die Bildbreite (mit `scrollFactor` 1 und Position pro Bild an `cameraX`, oder über die Levelbreite), Wellen als `TileSprite` mit 20-px-Kachel (Halbkreis r 6 `#7ef9ff` bei `floorY + 6`), Versatz `(frame * 0.8) % 20` über `tilePositionX` (Vorzeichen so, dass die Wellen wie im Malcode nach rechts laufen). (2) `boards` (Tiefe −7.68): je Brett eine Textur je Breite (gelbe Ellipse + rosa Streifen), Position pro Bild; Fahrtstreifen (weißes 4 × 2-Rechteck bei `b.x - 6 - frame % 4`, nur wenn `b.moving && b.x < b.toX`) als kleines Rechteck-Objekt. Lücken `water`, `boards` entfernen.
   - Prüfung: wie T3; erwartet zusätzlich 4-1 (und 4-3, falls T3 schon erledigt) leer; der Gleichheitstest prüft damit auch zum ersten Mal die Fische aus T4.
   - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 4-1; Fische damit erstmals im Gleichheitstest (grün). Gleichheitstest fand fehlende Fall-Äpfel (`drops`, `dropKind: "apfel"`) und Warnhinweise → Subagent hat `views/projectiles.ts` erweitert (außerhalb der Aufgabe, nötig). Orchestrator: Lücke `drops:<art>` für Fall-Arten außer `apfel` ergänzt (Topf, Becher kommen in Welt 8). Offen fürs Aufräumen: Apfel-Malcode in `views/projectiles.ts` doppelt zu `drawProj`.
 
 - [ ] **T6: Flammen und Werfer** (inkl. ihrer Geschosse). Achtung: der Flammen-Malcode in `drawThings` legt nebenbei Partikel an (`game.particles.push`, mit `Math.random`) → das ist Zustand im Zeichencode und muss wie `advanceRunPhase` herausgelöst werden, gleiche Bedingungen und Reihenfolge der `Math.random`-Aufrufe.
 - [ ] **T7: Trampoline, bröckelnde Plattformen, Reifen**

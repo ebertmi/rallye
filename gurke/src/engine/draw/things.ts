@@ -8,7 +8,7 @@ import { flameBox, flameState } from "../util.ts";
 import { trackY } from "../modes/car.ts";
 
 export function drawThings(game: Game) {
-  if (game.level.water) {
+  if (game.level.water && !game.nativeViews.has("water")) {
     game.ctx.fillStyle = "#1f6fd1";
     game.ctx.fillRect(game.cameraX, floorY + 4, game.viewWidth, 40);
     game.ctx.fillStyle = "#7ef9ff";
@@ -66,18 +66,19 @@ export function drawThings(game: Game) {
       paintSaw(game.ctx, w);
       game.ctx.restore();
     });
-  game.boards.forEach((b) => {
-    game.ctx.fillStyle = "#ffd23f";
-    game.ctx.beginPath();
-    game.ctx.ellipse(b.x + b.w / 2, b.y + 4, b.w / 2, 4, 0, 0, 7);
-    game.ctx.fill();
-    game.ctx.fillStyle = "#ff4f9a";
-    game.ctx.fillRect(b.x + 6, b.y + 3, b.w - 12, 2);
-    if (b.moving && b.x < b.toX) {
-      game.ctx.fillStyle = "#fff";
-      game.ctx.fillRect(b.x - 6 - (game.frame % 4), b.y + 4, 4, 2);
-    }
-  });
+  if (!game.nativeViews.has("boards"))
+    game.boards.forEach((b) => {
+      game.ctx.fillStyle = "#ffd23f";
+      game.ctx.beginPath();
+      game.ctx.ellipse(b.x + b.w / 2, b.y + 4, b.w / 2, 4, 0, 0, 7);
+      game.ctx.fill();
+      game.ctx.fillStyle = "#ff4f9a";
+      game.ctx.fillRect(b.x + 6, b.y + 3, b.w - 12, 2);
+      if (b.moving && b.x < b.toX) {
+        game.ctx.fillStyle = "#fff";
+        game.ctx.fillRect(b.x - 6 - (game.frame % 4), b.y + 4, 4, 2);
+      }
+    });
   game.tanks.forEach((t) => drawTank(game, t.x, t.y, t.w, t.facing, 0, game.frame));
   game.movingPlatforms.forEach((m) => {
     if (game.nativeViews.has("platforms") && !m.crumbles) return; /* die Ansicht „platforms“ zeigt nicht bröckelnde */

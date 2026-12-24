@@ -1,7 +1,8 @@
-// Ansicht Geschosse (Probe Welt 1): Würste als Textur, Drehung per setRotation.
-// Entspricht dem Fall „wurst“ in drawProj (src/engine/draw/projectiles.ts); Warnhinweise und andere Arten
-// zeichnet weiter die Leinwand-Schicht.
+// Ansicht Geschosse: Würste und Äpfel als Textur, Drehung per setRotation, dazu der Warnhinweis vor Fallobjekten.
+// Entspricht den Fällen „wurst“, „apfel“ und warnTimer in drawProj (src/engine/draw/projectiles.ts);
+// andere Arten zeichnet weiter die Leinwand-Schicht.
 import type * as Phaser from "phaser";
+import { floorY } from "../../engine/constants.ts";
 import { makeTexture } from "../textures.ts";
 import type { View } from "./index.ts";
 
@@ -18,22 +19,64 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
     ctx.fillStyle = "#d9824a";
     ctx.fillRect(-5, -2, 7, 1);
   });
+  const appleKey = makeTexture(scene, "proj-apfel", 20, 20, dpr, (ctx) => {
+    ctx.translate(10, 10);
+    ctx.fillStyle = "#7fd66b";
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = "#2e8b3d";
+    ctx.fillRect(-3, -7, 6, 2);
+    ctx.fillStyle = "rgba(255,255,255,.5)";
+    ctx.fillRect(-3, -3, 2, 2);
+  });
+  /* Warnhinweis: „!“ als Textur (Grundlinie bei y = 12), der Schatten am Boden pro Bild als Graphics */
+  const markKey = makeTexture(scene, "proj-warn", 12, 16, dpr, (ctx) => {
+    ctx.fillStyle = "#ffd23f";
+    ctx.font = "bold 12px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("!", 6, 12);
+  });
+  const warnGraphics = scene.add.graphics().setDepth(depth);
+  const marks: Phaser.GameObjects.Image[] = [];
   const images = new Map<Projectile, Phaser.GameObjects.Image>();
 
   return {
     sync(game) {
       const dpr = game.dpr;
       const seen = new Set<Projectile>();
+      /* bewusst pro Frame */
+      warnGraphics.clear();
+      let markCount = 0;
       game.projectiles.forEach((p) => {
-        if (p.kind !== "wurst" || p.warnTimer > 0) return;
+        if (p.warnTimer > 0) {
+          const gy = game.mode === "fly" ? game.level.sea || 216 : floorY,
+            cx = p.x + p.w / 2;
+          warnGraphics.fillStyle(0xff4f2a, 0.25 + 0.35 * (game.frame % 8 < 4 ? 1 : 0));
+          warnGraphics.fillEllipse(cx * dpr, (gy + 1) * dpr, 2 * (11 - p.warnTimer * 0.1) * dpr, 6 * dpr);
+          let mark = marks[markCount];
+          if (!mark) {
+            mark = scene.add
+              .image(0, 0, markKey)
+              .setOrigin(0.5, 12 / 16)
+              .setDepth(depth);
+            marks.push(mark);
+          }
+          mark.setVisible(true).setPosition(cx * dpr, (gy - 6) * dpr);
+          markCount++;
+          return;
+        }
+        if (p.kind !== "wurst" && p.kind !== "apfel") return;
         seen.add(p);
         let image = images.get(p);
         if (!image) {
-          image = scene.add.image(0, 0, key).setDepth(depth);
+          image = scene.add.image(0, 0, p.kind === "wurst" ? key : appleKey).setDepth(depth);
           images.set(p, image);
         }
-        image.setPosition(p.x * dpr, p.y * dpr).setRotation(p.rotation);
+        if (p.kind === "wurst") image.setPosition(p.x * dpr, p.y * dpr).setRotation(p.rotation);
+        else image.setPosition((p.x + p.w / 2) * dpr, (p.y + p.h / 2) * dpr).setRotation(p.rotation);
       });
+      marks.forEach((mark, index) => mark.setVisible(index < markCount));
       images.forEach((image, p) => {
         if (seen.has(p)) return;
         image.destroy();
@@ -43,6 +86,8 @@ export function createProjectilesView(scene: Phaser.Scene, game: Game): View {
     destroy() {
       images.forEach((image) => image.destroy());
       images.clear();
+      marks.forEach((mark) => mark.destroy());
+      warnGraphics.destroy();
     },
   };
 }

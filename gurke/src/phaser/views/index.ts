@@ -23,6 +23,8 @@ import { createPlayerView } from "./player.ts";
 import { createSawsView } from "./saws.ts";
 import { createEffectsView } from "./effects.ts";
 import { createHazardsView } from "./hazards.ts";
+import { createWaterView } from "./water.ts";
+import { createBoardsView } from "./boards.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -53,6 +55,8 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["saws", createSawsView],
   ["effects", createEffectsView],
   ["hazards", createHazardsView],
+  ["water", createWaterView],
+  ["boards", createBoardsView],
 ];
 
 let openViews: View[] = [];
@@ -67,7 +71,6 @@ export function nativeViewGaps(game: Game): string[] {
   const lists: [string, unknown[] | undefined][] = [
     ["trampolines", game.trampolines],
     ["tires", game.tires],
-    ["boards", game.boards],
     ["tanks", game.tanks],
     ["flames", game.flames],
     ["throwers", game.throwers],
@@ -76,8 +79,10 @@ export function nativeViewGaps(game: Game): string[] {
   ];
   for (const [name, list] of lists) if (list && list.length) gaps.push(name);
   if (level.tires) gaps.push("tires");
-  if (level.water) gaps.push("water");
   if (level.chase) gaps.push("chase");
+  /* herabfallende Gegenstände: die Ansicht „projectiles“ kennt bisher nur Äpfel (und Würste der Bosse) */
+  const dropKind = level.dropKind || "topf";
+  if (game.droppers.length && !["apfel"].includes(dropKind)) gaps.push("drops:" + dropKind);
   if (!supportedDecos.includes(game.theme.deco)) gaps.push("deco:" + game.theme.deco);
   if (game.boss && game.boss.kind !== "wurst") gaps.push("boss:" + game.boss.kind);
   return [...new Set(gaps)];

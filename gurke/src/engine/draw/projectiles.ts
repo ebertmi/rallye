@@ -3,8 +3,8 @@ import { floorY } from "../constants.ts";
 
 export function drawProj(game: Game) {
   game.projectiles.forEach((p) => {
-    if (game.nativeViews.has("projectiles") && p.kind === "wurst" && !(p.warnTimer > 0))
-      return; /* die Ansicht „projectiles“ zeigt Würste */
+    if (game.nativeViews.has("projectiles") && (p.kind === "wurst" || p.kind === "apfel" || p.warnTimer > 0))
+      return; /* die Ansicht „projectiles“ zeigt Würste, Äpfel und Warnhinweise */
     if (p.warnTimer > 0) {
       const gy = game.mode === "fly" ? game.level.sea || 216 : floorY;
       game.ctx.fillStyle = `rgba(255,79,42,${0.25 + 0.35 * ((game.frame % 8 < 4) as any)})`;
