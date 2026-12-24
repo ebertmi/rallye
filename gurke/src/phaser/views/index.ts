@@ -20,6 +20,7 @@ import { createSplatsView } from "./splats.ts";
 import { createJarView } from "./jar.ts";
 import { createProjectilesView } from "./projectiles.ts";
 import { createPlayerView } from "./player.ts";
+import { createSawsView } from "./saws.ts";
 import { createEffectsView } from "./effects.ts";
 
 export interface View {
@@ -48,6 +49,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["jar", createJarView],
   ["projectiles", createProjectilesView],
   ["player", createPlayerView],
+  ["saws", createSawsView],
   ["effects", createEffectsView],
 ];
 
@@ -63,7 +65,6 @@ export function nativeViewGaps(game: Game): string[] {
   const lists: [string, unknown[] | undefined][] = [
     ["trampolines", game.trampolines],
     ["tires", game.tires],
-    ["saws", game.saws],
     ["boards", game.boards],
     ["tanks", game.tanks],
     ["flames", game.flames],

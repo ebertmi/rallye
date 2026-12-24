@@ -55,47 +55,17 @@ export function drawThings(game: Game) {
         }
       });
     });
-  game.saws.forEach((w) => {
-    game.ctx.save();
-    game.ctx.translate(w.x, w.y);
-    if (w.kind === "fish") {
-      const up = Math.cos((game.frame * 2 * Math.PI) / w.period + w.phase) < 0;
-      game.ctx.scale(1, up ? 1 : -1);
-      game.ctx.fillStyle = "#ff9a3c";
-      game.ctx.beginPath();
-      game.ctx.ellipse(0, 0, 7, w.radius, 0, 0, 7);
-      game.ctx.fill();
-      game.ctx.beginPath();
-      game.ctx.moveTo(-6, w.radius - 2);
-      game.ctx.lineTo(0, w.radius - 6);
-      game.ctx.lineTo(6, w.radius - 2);
-      game.ctx.lineTo(0, w.radius + 6);
-      game.ctx.fill();
-      game.ctx.fillStyle = "#fff";
-      game.ctx.fillRect(-4, -5, 3, 3);
-      game.ctx.fillRect(1, -5, 3, 3);
-      game.ctx.fillStyle = "#1a0b2e";
-      game.ctx.fillRect(-3, -4, 1, 2);
-      game.ctx.fillRect(2, -4, 1, 2);
-    } else {
-      game.ctx.rotate(game.frame * 0.25);
-      game.ctx.fillStyle = "#cfd6e6";
-      game.ctx.beginPath();
-      for (let k = 0; k < 16; k++) {
-        const a = (k * Math.PI) / 8,
-          rr = k % 2 ? w.radius - 3 : w.radius + 1;
-        game.ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-      }
-      game.ctx.fill();
-      game.ctx.fillStyle = "#6b6f80";
-      game.ctx.beginPath();
-      game.ctx.arc(0, 0, w.radius * 0.35, 0, 7);
-      game.ctx.fill();
-      game.ctx.fillStyle = "#ff4f2a";
-      game.ctx.fillRect(-1, -w.radius * 0.35, 2, 3);
-    }
-    game.ctx.restore();
-  });
+  if (!game.nativeViews.has("saws"))
+    game.saws.forEach((w) => {
+      game.ctx.save();
+      game.ctx.translate(w.x, w.y);
+      if (w.kind === "fish") {
+        const up = Math.cos((game.frame * 2 * Math.PI) / w.period + w.phase) < 0;
+        game.ctx.scale(1, up ? 1 : -1);
+      } else game.ctx.rotate(game.frame * 0.25);
+      paintSaw(game.ctx, w);
+      game.ctx.restore();
+    });
   game.boards.forEach((b) => {
     game.ctx.fillStyle = "#ffd23f";
     game.ctx.beginPath();
@@ -323,5 +293,42 @@ export function drawThings(game: Game) {
     if (!game.boss) {
       drawFlag(game, game.levelWidth - 40, game.level.sea || 216);
     }
+  }
+}
+
+/* Malt eine Säge bzw. einen Fisch um den Ursprung (ohne Drehung/Spiegelung); Schicht und Ansicht „saws“ nutzen es */
+export function paintSaw(ctx: CanvasRenderingContext2D, saw: Saw) {
+  if (saw.kind === "fish") {
+    ctx.fillStyle = "#ff9a3c";
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 7, saw.radius, 0, 0, 7);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(-6, saw.radius - 2);
+    ctx.lineTo(0, saw.radius - 6);
+    ctx.lineTo(6, saw.radius - 2);
+    ctx.lineTo(0, saw.radius + 6);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-4, -5, 3, 3);
+    ctx.fillRect(1, -5, 3, 3);
+    ctx.fillStyle = "#1a0b2e";
+    ctx.fillRect(-3, -4, 1, 2);
+    ctx.fillRect(2, -4, 1, 2);
+  } else {
+    ctx.fillStyle = "#cfd6e6";
+    ctx.beginPath();
+    for (let k = 0; k < 16; k++) {
+      const a = (k * Math.PI) / 8,
+        rr = k % 2 ? saw.radius - 3 : saw.radius + 1;
+      ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
+    }
+    ctx.fill();
+    ctx.fillStyle = "#6b6f80";
+    ctx.beginPath();
+    ctx.arc(0, 0, saw.radius * 0.35, 0, 7);
+    ctx.fill();
+    ctx.fillStyle = "#ff4f2a";
+    ctx.fillRect(-1, -saw.radius * 0.35, 2, 3);
   }
 }

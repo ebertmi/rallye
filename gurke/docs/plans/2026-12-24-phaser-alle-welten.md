@@ -46,12 +46,14 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Notiz: freigeschaltet 6-2 (Bilder gleich). Fabrik/Dorf/Feuer per vorübergehend erzwungenen Ansichten verglichen (`/private/tmp/claude-501/s/975239753964/scratchpad/t2b-cmp.png`): Hintergründe stimmen. Bewusste Abweichung: Fabrikrauch liegt als ein `Graphics` je Ebene über allen Elementen der Ebene statt direkt nach seinem Schornstein (25 % Deckkraft, kaum sichtbar).
 
 - [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)
-- [ ] **T4: Sägen** (inkl. Art `fish`)
+- [x] **T4: Sägen** (inkl. Art `fish`)
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/saws.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfrage `nativeViews.has("saws")`), Bilder der freigeschalteten Level
   - Schritte: Ansicht `saws` (Tiefe −7.69) nach dem Malcode in `drawThings` (`game.saws.forEach`): je Säge ein Bild aus einer Textur je Art und Radius (Schlüssel z. B. `saw-<radius>` / `fish-<radius>`), Ursprung in der Mitte (Textur mit Rand: Säge Radius + 1, Fisch Höhe bis `radius + 6`). Säge: `setRotation(frame * 0.25)`. Fisch: Spiegeln per `setFlipY(!up)` mit `up = cos(frame * 2π / period + phase) < 0` (im Malcode `scale(1, up ? 1 : -1)`; Achtung: Spiegeln um die Mitte = Position `w.x/w.y`). Position pro Bild `w.x * dpr`, `w.y * dpr`. Malcode als Funktion `paintSaw(ctx, saw)` in `things.ts` herausziehen (nur `ctx`-Befehle nach `translate`, ohne Drehung/Spiegelung) und von Schicht und Ansicht nutzen. Lücke `saws` aus `nativeViewGaps` entfernen.
   - Prüfung: `npm test`; `__logViews` (Skript `/private/tmp/claude-501/s/975239753964/scratchpad/t13b/logviews.mjs`, Port 4396) → erwartet zusätzlich 3-2, 7-2 leer; `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen.
   - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 3-2, 7-2 (Bilder gleichwertig). Fisch (`fish`) noch ungeprüft: kommt erst mit 4-1 (T5) in den Gleichheitstest.
 
 - [ ] **T5: Bretter und Wasser**
 - [ ] **T6: Flammen und Werfer** (inkl. ihrer Geschosse)
