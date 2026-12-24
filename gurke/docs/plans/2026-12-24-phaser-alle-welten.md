@@ -12,7 +12,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 - Ansichten: `src/phaser/views/<name>.ts`, `create…View(scene, game): View { sync, destroy }`, in `factories` (`src/phaser/views/index.ts`) eintragen; die Schicht überspringt übernommene Teile per `game.nativeViews.has(name)`. Ein Level nutzt die Ansichten erst, wenn `nativeViewGaps(game)` leer ist: jede Aufgabe entfernt dort die Lücke, die sie schließt. Lücken je Level: `window.__logViews = 1` → Konsole beim Levelstart.
 - Texturen über `makeTexture` (`src/phaser/textures.ts`); Zeichenfunktionen, die nur `game.ctx` nutzen, mit Ersatz-Objekt `{ ctx } as Game` aufrufen statt kopieren. Bewegtes, das sich jedes Bild verformt, als `Graphics` mit Kommentar `/* bewusst pro Frame */`. Farben über `Phaser.Display.Color.ValueToColor` (CSS-Strings sind gemischt: `#rgb`, `#rrggbb`, `rgba(…)`), Deckkraft der Farbe mitnehmen.
 - Vorher prüfen, ob der betroffene Zeichencode Zustand ändert (Zuweisungen an `game.…` oder Objekte); falls ja, wie `advanceRunPhase` herauslösen.
-- Tiefen: Hintergrund −10 … −8, Welt-Ansichten in Zeichenreihenfolge ab −7.9 in Schritten von 0,01 (siehe Tiefen in vorhandenen Ansichten), Schicht (HUD) 10.
+- Tiefen = Zeichenreihenfolge in `draw()` / `drawThings` (`src/engine/draw/index.ts`, `things.ts`). Vergeben bzw. festgelegt: Hintergrund −10 … −8; `ground` −7.9; `signs` −7.8; Wasser −7.75; `trees` −7.7; Sägen −7.69; Bretter −7.68; Panzer −7.67; `platforms` −7.6 (auch bröckelnde); Flammen −7.58; Werfer −7.57; `foes` −7.5; Boden-Pads/Decke −7.495; `crushers` −7.49; `checkpoints` −7.48; `spikes` −7.47 (rote Stacheln −7.465); `door` −7.46; `pickles` −7.45; Trampoline −7.44; K.O.-Strahlen −7.0; `boss` −6.99; `splats` −6.98; `jar` −6.97/−6.96; `projectiles` −6.95; Reifen −6.9; `player` −6.0; `effects` −5.0 … −4.97; Schicht (HUD) 10. Ein Ort für etwas Neues: zwischen den Nachbarn in der Zeichenreihenfolge.
 
 - [x] **T1: Gleichheitstest** (Orchestrator)
   - `debug.drawLayerOnly`, `debug.nativeViewCount`, `debug.viewWidth`; `PARITY`-Modus in `test/harness/run.mjs`; `test/parity.spec.mjs`.
@@ -47,6 +47,12 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
 - [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)
 - [ ] **T4: Sägen** (inkl. Art `fish`)
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/saws.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfrage `nativeViews.has("saws")`), Bilder der freigeschalteten Level
+  - Schritte: Ansicht `saws` (Tiefe −7.69) nach dem Malcode in `drawThings` (`game.saws.forEach`): je Säge ein Bild aus einer Textur je Art und Radius (Schlüssel z. B. `saw-<radius>` / `fish-<radius>`), Ursprung in der Mitte (Textur mit Rand: Säge Radius + 1, Fisch Höhe bis `radius + 6`). Säge: `setRotation(frame * 0.25)`. Fisch: Spiegeln per `setFlipY(!up)` mit `up = cos(frame * 2π / period + phase) < 0` (im Malcode `scale(1, up ? 1 : -1)`; Achtung: Spiegeln um die Mitte = Position `w.x/w.y`). Position pro Bild `w.x * dpr`, `w.y * dpr`. Malcode als Funktion `paintSaw(ctx, saw)` in `things.ts` herausziehen (nur `ctx`-Befehle nach `translate`, ohne Drehung/Spiegelung) und von Schicht und Ansicht nutzen. Lücke `saws` aus `nativeViewGaps` entfernen.
+  - Prüfung: `npm test`; `__logViews` (Skript `/private/tmp/claude-501/s/975239753964/scratchpad/t13b/logviews.mjs`, Port 4396) → erwartet zusätzlich 3-2, 7-2 leer; `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen.
+  - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [ ] **T5: Bretter und Wasser**
 - [ ] **T6: Flammen und Werfer** (inkl. ihrer Geschosse)
 - [ ] **T7: Trampoline, bröckelnde Plattformen, Reifen**
