@@ -18,7 +18,19 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - `debug.drawLayerOnly`, `debug.nativeViewCount`, `debug.viewWidth`; `PARITY`-Modus in `test/harness/run.mjs`; `test/parity.spec.mjs`.
   - Kalibriert an Welt 1: Rauschen ohne Gurke ≤ 15 % je Feld. Gegenprobe: unsichtbare Baumkronen → 100 %, unsichtbare Äpfel (6 px) → 26–38 % → erkannt.
   - Notiz: Erste Gegenprobe mit Sammel-Gurken war ungültig (gibt es nur in Welt 5).
-- [ ] **T2: Hintergründe** (`trees`, `city`, `sea`, `dunes`, `clouds`, `factory`, `village`, `fire`): Lücke `deco:<art>` in `nativeViewGaps` einführen, dann Regel „nur `1-`“ in `usesNativeViews` entfernen; Hintergrund-Ansicht um alle Arten erweitern (je Deko-Element eine Textur, Parallaxe wie im Original; Animiertes als `Graphics`). Schaltet Level ohne weitere Lücken frei.
+- [ ] **T2a: Ruhende Hintergründe** (`trees`, `city`, `sea`, `dunes`) und Freischalten nach Lücken
+  - Modell: sonnet
+  - Dateien: `src/engine/draw/background.ts`, `src/phaser/views/background.ts`, `src/phaser/views/index.ts`, Bilder der freigeschalteten Level
+  - Schritte:
+    1. `background.ts`: den Rumpf des `switch (game.theme.deco)` in `drawBG` in eine exportierte Funktion `paintDecoration(ctx, deco, decoration, index, layer, x, base, frame, theme)` herausziehen (reines Verschieben, gleiche Reihenfolge der Zeichenbefehle; `game.ctx` → `ctx`, `game.frame` → `frame`, `game.theme` → `theme`). `drawBG` ruft sie mit denselben Werten. Bilder aller Level mit Leinwand-Schicht bleiben bytegleich (Prüfung unten).
+    2. `views/index.ts`: in `nativeViewGaps` eine Lücke `"deco:" + game.theme.deco`, wenn die Art nicht in `supportedDecos` steht (neue Konstante, zunächst `hills`, `trees`, `city`, `sea`, `dunes`); in `usesNativeViews` die Regel „ID beginnt mit `1-`“ entfernen (nur noch: keine Lücken).
+    3. `views/background.ts`: statt nur Hügel je Deko-Element eine Textur über `makeTexture`, die `paintDecoration` mit lokalem Ursprung aufruft (`x` = linker Rand der Textur plus Abstand, `base` = Unterkante der Textur): Ausmaß je Art aus dem Malcode ablesen (Breite/Höhe großzügig mit Rand, max. 2048 Gerätepixel). Texturschlüssel enthält Art, Index und Farben (die Stadt-Fenster hängen vom Index ab). Position pro Bild wie bisher bei den Hügeln (Parallaxe, auf Gerätepixel gerundet, plus Wackeln). Ebenen-Tiefen wie bisher (`depth + 1 + layer`).
+    4. Himmels-Zusätze vor den Deko-Elementen (Tiefe `depth + 0.5`): `dunes` Sonne mit Streifen (fester Ort 300/120), `city` und `sea` rosa Halbkreis (200/170) – je eine Textur, mit Wackeln verschoben, `scrollFactor` 0. Die `village`-Zusätze gehören zu T2b.
+    5. Sterne wie bisher (nicht bei `clouds`).
+  - Prüfung: (a) Nach Schritt 1 allein: `npm test` grün ohne Bildänderung (`git status --short test/golden` leer). (b) Nach allem: `npm test` zunächst; `window.__logViews`-Liste (Skript `/private/tmp/claude-501/s/975239753964/scratchpad/t13b/logviews.mjs`, Server auf Port 4396 starten und danach beenden) → welche Level jetzt `[]` haben (erwartet 2-1, 2-2, 2-3, 5-2 zusätzlich zu Welt 1); dann `npm run test:update`; `git status --short test/golden` zeigt nur Bilder dieser Level; Gleichheitstest (`npx playwright test test/parity.spec.mjs`) grün für alle freigeschalteten Level. Schlägt der Gleichheitstest fehl: Bildpaare in `test-results/parity/` ansehen; liegt es an einem Inhalt, den keine Ansicht abdeckt, diesen als Lücke in `nativeViewGaps` eintragen (nicht die Grenzen ändern) und im Bericht nennen.
+  - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+- [ ] **T2b: Bewegte Hintergründe** (`clouds`, `factory`, `village`, `fire`): wie T2a; Rauch (factory), Windrad-Flügel (village, Drehung per `setRotation`), Flammen (fire) und Mond/Hügel (village) gesondert; Wolken-Deckkraft.
 - [ ] **T3: Decke, rote Stacheln, Schwerkraft-Pads** (`ceil`, `rspikes`, `gpads`, `rpads`, `gpad`)
 - [ ] **T4: Sägen** (inkl. Art `fish`)
 - [ ] **T5: Bretter und Wasser**
