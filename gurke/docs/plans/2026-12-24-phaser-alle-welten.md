@@ -76,7 +76,26 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 4-1; Fische damit erstmals im Gleichheitstest (grün). Gleichheitstest fand fehlende Fall-Äpfel (`drops`, `dropKind: "apfel"`) und Warnhinweise → Subagent hat `views/projectiles.ts` erweitert (außerhalb der Aufgabe, nötig). Orchestrator: Lücke `drops:<art>` für Fall-Arten außer `apfel` ergänzt (Topf, Becher kommen in Welt 8). Offen fürs Aufräumen: Apfel-Malcode in `views/projectiles.ts` doppelt zu `drawProj`.
 
-- [ ] **T6: Flammen und Werfer** (inkl. ihrer Geschosse). Achtung: der Flammen-Malcode in `drawThings` legt nebenbei Partikel an (`game.particles.push`, mit `Math.random`) → das ist Zustand im Zeichencode und muss wie `advanceRunPhase` herausgelöst werden, gleiche Bedingungen und Reihenfolge der `Math.random`-Aufrufe.
+- [ ] **T6a: Werfer** (`throwers`; ihre Geschosse sind Würste, die zeigt `projectiles` schon)
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/throwers.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfrage `nativeViews.has("throwers")`), Bilder der freigeschalteten Level
+  - Schritte: Ansicht `throwers` (Tiefe −7.57): zwei Texturen aus `drawWilli({ ctx } as Game, …, arm, 1)` (`src/engine/boss/wurst.ts`), mit und ohne erhobenen Arm (`arm` truthy/falsy; Vorbild: `src/phaser/views/boss.ts`, dort dieselbe Funktion). `drawWilli` zeichnet relativ zu (x, y) im Bereich x − 6 … x + 16, y − 34 … y: Textur 24 × 36 mit Ursprung so, dass der Punkt (x, y) des Malcodes auf `t.x/t.y` liegt. Je Werfer ein Bild; pro Bild Textur nach `t.armTimer` wählen, Position `t.x * dpr`, `t.y * dpr`. Lücke `throwers` entfernen.
+  - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 6-3 leer; `npm run test:update`; nur Bilder dieses Levels geändert; Gleichheitstest grün; Bilder selbst ansehen.
+  - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level, `views/boss.ts`.
+
+- [ ] **T6b: Flammen** (`flames`)
+  - Modell: sonnet
+  - Dateien: neu `src/phaser/views/flames.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts`, `src/engine/draw/index.ts`, `src/types.d.ts`, Bilder der freigeschalteten Level
+  - Hintergrund: Der Flammen-Malcode in `drawThings` (`game.flames.forEach`) würfelt pro aktiver Flamme (Zustand `flameState(game, f) === 2`) 16 Flacker-Rechtecke mit `Math.random` und legt jedes zweite Bild einen Partikel in `game.particles` an (wieder `Math.random`). Partikel sind Zustand (die Ansicht `effects` zeigt sie), und die Ansichten-Synchronisation läuft unter `withPhaserRandom` (eigener Zufall): würfeln darf die Ansicht also nicht selbst, sonst zeigen Ansicht und Schicht (Gleichheitstest setzt `Math.random` fest) Verschiedenes und die Partikel fehlen, wenn die Welt-Zeichnung übersprungen wird.
+  - Schritte:
+    1. In `things.ts` eine exportierte Funktion `rollFlames(game: Game): FlameFlicker[]` herausziehen: läuft über `game.flames` in derselben Reihenfolge, berechnet `st` und `y0` wie heute, und nur für `st === 2`: die 16 Rechtecke (`{ x, y, w, h, color }`, exakt dieselben Formeln und `Math.random`-Aufrufe in derselben Reihenfolge) und danach den Partikel-Push (unverändert). Rückgabe je Flamme `{ flame, state: st, y0, rects }` (für `st !== 2` mit leerem `rects`). Typ `FlameFlicker` in `src/types.d.ts`; neues Feld `Game.flameFlicker: FlameFlicker[]` (nur Anzeige, nicht im Golden-Zustand).
+    2. Malcode der Schicht: `const flicker = rollFlames(game)` und dann je Eintrag Sockel (wie heute) und die fertigen `rects` zeichnen. Die Reihenfolge der `Math.random`-Aufrufe pro Bild bleibt damit gleich (alle Flammen nacheinander, je 16 × 2 Würfe, dann ggf. Partikel) – prüfen: Golden-Zustand und alle Bilder der nicht freigeschalteten Level unverändert.
+    3. Bei aktiver Ansicht (`nativeViews.has("flames")`): in `src/engine/draw/index.ts` im Zweig `skipWorld` (neben `advanceRunPhase`, unabhängig vom Blinken) `game.flameFlicker = rollFlames(game)` aufrufen; im Schicht-Zweig das Ergebnis ebenfalls in `game.flameFlicker` ablegen.
+    4. Ansicht `flames` (Tiefe −7.58): ein `Graphics`, pro Bild neu (`/* bewusst pro Frame */`): Sockel je Richtung und Zustand (Farben und Maße aus dem Malcode, inkl. Glühen `rgba(255,79,42,.35)` bei `up` und `st === 1`), dann die `rects` aus `game.flameFlicker`. Im Auto-Modus hängt `y0` von `trackY` ab: nur über `y0` aus `rollFlames` arbeiten.
+    5. Lücke `flames` entfernen.
+  - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich ★ leer (7-1 und 8-2 bleiben wegen anderer Lücken); `npm run test:update`; nur Bilder dieses Levels geändert (Level 33); Gleichheitstest grün; Bilder selbst ansehen.
+  - Nicht anfassen: Logik (`src/engine/modes`), `flameState`, `flameBox`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [ ] **T7: Trampoline, bröckelnde Plattformen, Reifen**
 - [ ] **T8: Verfolger** (`chase`)
 - [ ] **T9–T15: Bosse** je einer: panzer, lebkuchen, tomate, saege, kraehe, mixer, prinzessin (mit Geschossen und Gesichtern)
