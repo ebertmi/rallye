@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "playwright test",
     "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
-    "typecheck": "tsc -p jsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "rename": "node tools/rename/rename.mjs",

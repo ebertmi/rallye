@@ -68,7 +68,7 @@ function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
-    else if (e.name.endsWith(".js")) {
+    else if (e.name.endsWith(".ts")) {
       const src = fs.readFileSync(p, "utf8");
       const re = /^export\s+(?:const|let|function)\s+([A-Z][A-Z0-9_]+)\b/gm;
       let m;
