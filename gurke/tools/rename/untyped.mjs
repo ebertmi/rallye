@@ -70,7 +70,9 @@ for (const src of program.getSourceFiles()) {
           const defs = ls.getDefinitionAtPosition(src.fileName, p.name.getStart(src)) || [];
           const self = (d) =>
             path.resolve(d.fileName) === path.resolve(src.fileName) && d.textSpan.start === p.name.getStart(src);
-          return !defs.some((d) => !self(d));
+          /* nur Feld-Deklarationen zählen; bei Kurzschreibweise { per } zeigt die Definition sonst auf die Variable */
+          const field = (d) => ["property", "method", "getter", "setter"].includes(d.kind);
+          return !defs.some((d) => field(d) && !self(d));
         })
         .map((p) => p.name.getText(src));
       if (missing.length) hits.push(`${at(n)} {${missing.join(", ")}} (Literal-Feld ohne Typ-Deklaration)`);

@@ -159,15 +159,18 @@ export function load(S) {
           }),
       ),
     );
-  S.flames = (S.level.flames || []).map(({ x, dir, len, per, on, ph, y }) => ({
-    x,
-    dir,
-    len,
-    per,
-    on,
-    ph,
-    y: y || FLOOR,
-  }));
+  S.flames = (S.level.flames || []).map(
+    ({ x, dir, len, per, on, ph, y }) =>
+      /** @type {Flame} */ ({
+        x,
+        dir,
+        len,
+        per,
+        on,
+        ph,
+        y: y || FLOOR,
+      }),
+  );
   S.throwers = (S.level.throwers || []).map(
     ({ x, y, every, ph }) =>
       /** @type {Thrower} */ ({
@@ -374,7 +377,7 @@ export function load(S) {
         ph: x * 0.07,
       }),
   );
-  S.towers = (S.level.towers || []).map(({ x, w, top, hang }) => ({ x, w, top, hang: !!hang }));
+  S.towers = (S.level.towers || []).map(({ x, w, top, hang }) => /** @type {Tower} */ ({ x, w, top, hang: !!hang }));
   if (S.mode === "fly") {
     S.player = {
       x: S.checkpoint ? S.checkpoint.x : S.level.spawn || 40,
