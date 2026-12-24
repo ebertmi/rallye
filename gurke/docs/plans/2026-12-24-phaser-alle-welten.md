@@ -45,7 +45,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 6-2 (Bilder gleich). Fabrik/Dorf/Feuer per vorübergehend erzwungenen Ansichten verglichen (`/private/tmp/claude-501/s/975239753964/scratchpad/t2b-cmp.png`): Hintergründe stimmen. Bewusste Abweichung: Fabrikrauch liegt als ein `Graphics` je Ebene über allen Elementen der Ebene statt direkt nach seinem Schornstein (25 % Deckkraft, kaum sichtbar).
 
-- [ ] **T3: Rote Stacheln, Schwerkraft-Pads, Decke** (`rspikes`, `gpads`, `rpads`, `gpad`, `ceil`)
+- [x] **T3: Rote Stacheln, Schwerkraft-Pads, Decke** (`rspikes`, `gpads`, `rpads`, `gpad`, `ceil`)
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/hazards.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfragen `nativeViews.has("hazards")`), Bilder der freigeschalteten Level
   - Schritte: Eine Ansicht `hazards` mit drei Teilen in der Reihenfolge des Malcodes in `drawThings` (nach den Gegnern):
@@ -55,6 +55,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
     Danach die Lücken `rspikes`, `gpads`, `rpads`, `gpad`, `ceil` aus `nativeViewGaps` entfernen.
   - Prüfung: `npm test`; `__logViews` (Skript `/private/tmp/claude-501/s/975239753964/scratchpad/t13b/logviews.mjs`, Port 4396) → erwartet zusätzlich 3-3 und 7-3 leer; `npm run test:update`; nur Bilder dieser Level geändert; Gleichheitstest grün; Bilder selbst ansehen.
   - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
+  - Notiz: freigeschaltet 3-3, 4-3, 7-3 (4-3 brauchte Sägen und Pads). Bilder gleichwertig, auch bei umgedrehter Schwerkraft.
 
 - [x] **T4: Sägen** (inkl. Art `fish`)
   - Modell: sonnet

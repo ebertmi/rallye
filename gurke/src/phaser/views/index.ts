@@ -22,6 +22,7 @@ import { createProjectilesView } from "./projectiles.ts";
 import { createPlayerView } from "./player.ts";
 import { createSawsView } from "./saws.ts";
 import { createEffectsView } from "./effects.ts";
+import { createHazardsView } from "./hazards.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -51,6 +52,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["player", createPlayerView],
   ["saws", createSawsView],
   ["effects", createEffectsView],
+  ["hazards", createHazardsView],
 ];
 
 let openViews: View[] = [];
@@ -71,15 +73,10 @@ export function nativeViewGaps(game: Game): string[] {
     ["throwers", game.throwers],
     ["birds", game.birds],
     ["towers", game.towers],
-    ["rspikes", level.rspikes],
-    ["gpads", level.gpads],
-    ["rpads", level.rpads],
   ];
   for (const [name, list] of lists) if (list && list.length) gaps.push(name);
   if (level.tires) gaps.push("tires");
   if (level.water) gaps.push("water");
-  if (level.gpad) gaps.push("gpad");
-  if (level.ceil) gaps.push("ceil");
   if (level.chase) gaps.push("chase");
   if (!supportedDecos.includes(game.theme.deco)) gaps.push("deco:" + game.theme.deco);
   if (game.boss && game.boss.kind !== "wurst") gaps.push("boss:" + game.boss.kind);

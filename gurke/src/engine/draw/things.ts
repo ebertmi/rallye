@@ -179,45 +179,47 @@ export function drawThings(game: Game) {
       const y = o.kind === "biene" ? o.hoverY : o.y - o.h;
       drawFoe(game, o, y);
     });
-  (game.level.rspikes || []).forEach(({ from: a, to: b }) => {
-    game.ctx.fillStyle = "#e8e8ff";
-    for (let x = a; x < b - 1; x += 8) {
+  if (!game.nativeViews.has("hazards")) {
+    (game.level.rspikes || []).forEach(({ from: a, to: b }) => {
+      game.ctx.fillStyle = "#e8e8ff";
+      for (let x = a; x < b - 1; x += 8) {
+        game.ctx.beginPath();
+        game.ctx.moveTo(x, 40);
+        game.ctx.lineTo(x + 4, 50);
+        game.ctx.lineTo(x + 8, 40);
+        game.ctx.fill();
+      }
+    });
+    const pad = (a, b, up) => {
+      game.ctx.fillStyle = (up ? game.gravityDir > 0 : game.gravityDir < 0) ? "#7ef9ff" : "#3a6a7a";
+      const y = up ? floorY : 40;
+      game.ctx.fillRect(a, up ? y - 3 : y, b - a, 3);
       game.ctx.beginPath();
-      game.ctx.moveTo(x, 40);
-      game.ctx.lineTo(x + 4, 50);
-      game.ctx.lineTo(x + 8, 40);
+      if (up) {
+        game.ctx.moveTo(a + 2, y - 6);
+        game.ctx.lineTo((a + b) / 2, y - 16 - Math.sin(game.frame * 0.15) * 2);
+        game.ctx.lineTo(b - 2, y - 6);
+      } else {
+        game.ctx.moveTo(a + 2, y + 6);
+        game.ctx.lineTo((a + b) / 2, y + 16 + Math.sin(game.frame * 0.15) * 2);
+        game.ctx.lineTo(b - 2, y + 6);
+      }
       game.ctx.fill();
-    }
-  });
-  const pad = (a, b, up) => {
-    game.ctx.fillStyle = (up ? game.gravityDir > 0 : game.gravityDir < 0) ? "#7ef9ff" : "#3a6a7a";
-    const y = up ? floorY : 40;
-    game.ctx.fillRect(a, up ? y - 3 : y, b - a, 3);
-    game.ctx.beginPath();
-    if (up) {
-      game.ctx.moveTo(a + 2, y - 6);
-      game.ctx.lineTo((a + b) / 2, y - 16 - Math.sin(game.frame * 0.15) * 2);
-      game.ctx.lineTo(b - 2, y - 6);
-    } else {
-      game.ctx.moveTo(a + 2, y + 6);
-      game.ctx.lineTo((a + b) / 2, y + 16 + Math.sin(game.frame * 0.15) * 2);
-      game.ctx.lineTo(b - 2, y + 6);
-    }
-    game.ctx.fill();
-  };
-  if (game.level.gpad) pad(game.level.gpad.from, game.level.gpad.to, 1);
-  (game.level.gpads || []).forEach(({ from: a, to: b }) => pad(a, b, 1));
-  (game.level.rpads || []).forEach(({ from: a, to: b }) => pad(a, b, 0));
-  if (game.level.ceil) {
-    game.ctx.fillStyle = "#3a2a5a";
-    game.ctx.fillRect(game.cameraX, 0, game.viewWidth, game.level.ceil - 14);
-    game.ctx.fillStyle = "#e8e8ff";
-    for (let x = Math.floor(game.cameraX / 10) * 10; x < game.cameraX + game.viewWidth; x += 10) {
-      game.ctx.beginPath();
-      game.ctx.moveTo(x, game.level.ceil - 14);
-      game.ctx.lineTo(x + 5, game.level.ceil - 2);
-      game.ctx.lineTo(x + 10, game.level.ceil - 14);
-      game.ctx.fill();
+    };
+    if (game.level.gpad) pad(game.level.gpad.from, game.level.gpad.to, 1);
+    (game.level.gpads || []).forEach(({ from: a, to: b }) => pad(a, b, 1));
+    (game.level.rpads || []).forEach(({ from: a, to: b }) => pad(a, b, 0));
+    if (game.level.ceil) {
+      game.ctx.fillStyle = "#3a2a5a";
+      game.ctx.fillRect(game.cameraX, 0, game.viewWidth, game.level.ceil - 14);
+      game.ctx.fillStyle = "#e8e8ff";
+      for (let x = Math.floor(game.cameraX / 10) * 10; x < game.cameraX + game.viewWidth; x += 10) {
+        game.ctx.beginPath();
+        game.ctx.moveTo(x, game.level.ceil - 14);
+        game.ctx.lineTo(x + 5, game.level.ceil - 2);
+        game.ctx.lineTo(x + 10, game.level.ceil - 14);
+        game.ctx.fill();
+      }
     }
   }
   if (!game.nativeViews.has("crushers"))
