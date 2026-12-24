@@ -13,6 +13,7 @@ export function stepRunHazards(S) {
   if (S.P.y > 250 || (S.P.y < -50 && !S.L.tower)) die(S, S.P.y > 250 ? "Abgestürzt!" : "Ins All!");
   if (S.L.chase && S.P.x < S.cam - 12) die(S, S.L.chaser === "evelyn" ? "Weggeknuddelt!" : "Zu langsam!");
   if (S.L.water && S.P.y + S.P.h > FLOOR + 8) die(S, "Platsch!");
+  /** @type {Box} */
   const pb = { x: S.P.x + 3, y: S.P.y + 3, w: S.P.w - 6, h: S.P.h - 4 };
   S.SW.forEach((w) => {
     const nx = Math.max(S.P.x + 3, Math.min(w.x, S.P.x + S.P.w - 3)),
@@ -39,6 +40,7 @@ export function stepRunHazards(S) {
   );
   S.FO.forEach((o) => {
     if (o.dead) return;
+    /** @type {Box} */
     const ob = { x: o.x, y: o.kind === "biene" ? o.yy : o.y - o.h, w: o.w, h: o.h };
     if (hit(pb, ob)) {
       if (S.megaT > 0 || (o.kind !== "igel" && S.P.vy > 1 && S.P.y + S.P.h - ob.y < 12)) {

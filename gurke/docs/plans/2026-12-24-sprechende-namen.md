@@ -35,7 +35,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Nicht anfassen: Laufzeitcode.
   - Notiz: Sonnet fand die Felder über eine annotierte Wegwerf-Kopie (Typfehler auswerten), gut. `BossType.gnd` stand irrtümlich in names.json (gehört nur zu `Projectile`), vom Orchestrator entfernt. `GameApi.debug` ist noch `any`.
 
-- [ ] **T3: Engine-Funktionen typisieren**
+- [x] **T3: Engine-Funktionen typisieren**
   - Modell: sonnet
   - Dateien: alle `gurke/src/engine/**/*.js`, `gurke/src/types.d.ts`
   - Schritte: Jede Funktion mit erstem Parameter `S` bekommt `@param {Game} S` (vorhandenes JSDoc ergänzen). Boss-Methoden (`init`, `upd`, `draw`, `hitBy`, `weak`, `deadFx`) und Funktionen mit Boss-Parameter `b` bekommen `@param {Boss} b`; `BOSS`-Einträge `@type {BossType}`. Andere Parameter, die Laufzeitobjekte sind (`p` Geschoss, `f` Boden …), ebenso. Neue Typfehler nur durch Ergänzen/Korrigieren von `types.d.ts` oder JSDoc-Casts beheben, nie durch Code-Änderung.
@@ -44,7 +44,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Zuschnitt (vom Orchestrator nach T2 ergänzt, Ausgangsstand 4580 Stellen): in drei Durchgängen, je ein Subagent, Zwischenstand jeweils global grün und committet.
     - [x] T3a (4580 → 427 Stellen): alle `S`-Parameter in `src/engine/**` (Skript erlaubt, nur JSDoc einfügen) und die Kern-Dateien `index.js`, `load.js`, `util.js`, `fx.js`, `death.js`, `tires.js`, `themes.js`, `bazooka.js`, `draw/index.js`; `GameApi.debug` bekommt ein Interface `GameDebug` mit den Gettern, `G` in `src/app/game.js` den Typ `GameApi`.
     - [x] T3b (427 → 16): `src/engine/boss/**`.
-    - T3c: `src/engine/modes/**` und `src/engine/draw/**`; danach muss `rename:untyped` 0 melden.
+    - [x] T3c (16 → 0): `src/engine/modes/**` und `src/engine/draw/**`; danach muss `rename:untyped` 0 melden.
 
 - [ ] **T4: `Game` umbenennen**
   - Modell: haiku

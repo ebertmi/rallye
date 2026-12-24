@@ -171,6 +171,7 @@ export function drawThings(S) {
       S.cx.fillRect(f.x - 4, y0 - 21, 6, 10);
     }
     if (st !== 2) return;
+    /** @type {Box} */
     const b = f.dir === "up" ? { x: f.x, y: y0 - f.len, w: 16, h: f.len } : flameBox(f);
     for (let k = 0; k < 16; k++) {
       const r = Math.random();

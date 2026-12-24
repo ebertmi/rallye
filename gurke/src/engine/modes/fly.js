@@ -35,6 +35,7 @@ export function stepFly(S) {
       c: ["#ffd23f", "#ff4f9a", "#7ef9ff"][S.fr % 3],
       s: 2,
     });
+  /** @type {Box} */
   const pb = { x: S.P.x + 9, y: S.P.y + 5, w: 17, h: 17 }; /* großzügige Trefferbox */
   if (S.BS && S.BS.hp <= 0 && S.P.y + 30 > (S.L.sea || 216)) {
     S.P.y = (S.L.sea || 216) - 30;
@@ -124,6 +125,7 @@ export function stepFly(S) {
     if (b.x < S.cam - 50 || b.y > 280 || b.y < -60) b.dead = true;
   });
   S.TW.forEach((t) => {
+    /** @type {Box} */
     const box = t.hang ? { x: t.x, y: 0, w: t.w, h: t.top } : { x: t.x, y: t.top, w: t.w, h: VH - t.top };
     if (hit(pb, shrink(box, 1))) die(S, "Bonk!");
   });
