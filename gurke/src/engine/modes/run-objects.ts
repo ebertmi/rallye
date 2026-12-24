@@ -128,6 +128,13 @@ export function stepRunObjects(game: Game) {
       });
   });
   const solidAt = (x, y) => game.floors.some((f) => !f.falling && Math.abs(f.y - y) < 2 && x >= f.x && x <= f.x + f.w);
+  /* Stampfer, die fallen oder gelandet sind, sind für Läufer Wände wie für die Gurke.
+     Steckt ein Läufer schon drin (Stampfer fiel auf ihn), darf er herauslaufen. */
+  const blockedByCrusher = (o: Foe, nx: number) => {
+    const now: Box = { x: o.x, y: o.y - o.h, w: o.w, h: o.h },
+      next: Box = { x: nx, y: o.y - o.h, w: o.w, h: o.h };
+    return game.crushers.some((c) => (c.falling || c.landed) && overlaps(next, c) && !overlaps(now, c));
+  };
   game.foes.forEach((o) => {
     if (o.dead) {
       o.dead++;
@@ -142,7 +149,7 @@ export function stepRunObjects(game: Game) {
         return;
       }
       const nx = o.x + o.dir * o.speed;
-      if (!solidAt(o.dir > 0 ? nx + o.w - 2 : nx + 2, o.y)) {
+      if (!solidAt(o.dir > 0 ? nx + o.w - 2 : nx + 2, o.y) || blockedByCrusher(o, nx)) {
         o.dir = -o.dir;
         return;
       }

@@ -3,6 +3,8 @@
 Spec: ../specs/2026-12-24-phaser-alle-welten.md
 Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run format:check && npm run names:check && git diff --exit-code main -- 'test/golden/*.json'`
 
+Hinweis (2026-12-24, nach T18): Auf Michaels Wunsch gewollte Verhaltensänderung „Gegner laufen nicht mehr durch Stampfer“ – ändert `test/golden/level-07.json`. Ab dann gilt für den Zustand: unverändert gegenüber diesem Commit statt gegenüber `main`.
+
 ## Kontext für alle Aufgaben
 
 - Branch `gurke-phaser`; nicht nach `main` mergen, keine Version erhöhen, nicht pushen. Spiel unter `gurke/`.
