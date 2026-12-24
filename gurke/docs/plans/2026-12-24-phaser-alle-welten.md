@@ -168,7 +168,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: wie T10a Schritt 4 mit vorübergehendem Versuch (`mode` für `fly` auslassen; Gleichheitstest darf für 4-2, 6-1, 6-4, 8-1 nur an Teppich und Vögeln scheitern); `npm test` grün ohne Bild-Änderungen.
   - Nicht anfassen: Logik, `src/levels`, `test/`.
 
-- [ ] **T11b: Teppich-Welt: Vögel und Teppich** (Modus `fly` freischalten)
+- [x] **T11b: Teppich-Welt: Vögel und Teppich** (Modus `fly` freischalten)
   - Modell: sonnet
   - Dateien: `src/phaser/views/sea.ts` oder neu `src/phaser/views/birds.ts`, `src/phaser/views/player.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts`, `src/engine/draw/index.ts` (nur Abfragen), Bilder der freigeschalteten Level
   - Schritte: Vögel (`game.birds`, aktiv und nicht tot) über eine Welt-Leinwand (Schlüssel `birds-canvas`, Tiefe −7.5) mit `drawBird` – vorher prüfen, ob `drawBird` würfelt (dann `gameRandom: true`). Teppich: in der Ansicht `player` im Modus `fly` eine Welt-Leinwand wie das Auto in T10b mit `drawCarpet` (gleiche Blink-Bedingung, `gameRandom: true` falls nötig). Lücken `birds` und `mode` entfernen.

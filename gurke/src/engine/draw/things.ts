@@ -307,10 +307,11 @@ export function drawThings(game: Game) {
         }
       });
     }
-    game.birds.forEach((b) => {
-      if (!b.active || b.dead) return;
-      drawBird(game, b);
-    });
+    if (!game.nativeViews.has("birds"))
+      game.birds.forEach((b) => {
+        if (!b.active || b.dead) return;
+        drawBird(game, b);
+      });
     if (!game.boss && !game.nativeViews.has("sea")) {
       drawFlag(game, game.levelWidth - 40, game.level.sea || 216);
     }

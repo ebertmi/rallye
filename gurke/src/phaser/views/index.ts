@@ -31,6 +31,7 @@ import { createTrampolinesView } from "./trampolines.ts";
 import { createTiresView } from "./tires.ts";
 import { createTrackView } from "./track.ts";
 import { createSeaView } from "./sea.ts";
+import { createBirdsView } from "./birds.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -69,6 +70,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["tires", createTiresView],
   ["track", createTrackView],
   ["sea", createSeaView],
+  ["birds", createBirdsView],
 ];
 
 let openViews: View[] = [];
@@ -77,11 +79,7 @@ let openedLoad = -1; /* game.loadCount beim letzten Aufbau */
 /* Namen aller Level-Inhalte, die keine Ansicht abdeckt (nach loadLevel auszuwerten). Leer = Level ganz in Phaser. */
 export function nativeViewGaps(game: Game): string[] {
   const gaps: string[] = [];
-  if (game.mode === "fly") gaps.push("mode");
-  const lists: [string, unknown[] | undefined][] = [
-    ["tanks", game.tanks],
-    ["birds", game.birds],
-  ];
+  const lists: [string, unknown[] | undefined][] = [["tanks", game.tanks]];
   for (const [name, list] of lists) if (list && list.length) gaps.push(name);
   if (!supportedDecos.includes(game.theme.deco)) gaps.push("deco:" + game.theme.deco);
   return [...new Set(gaps)];
