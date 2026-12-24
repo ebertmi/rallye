@@ -161,7 +161,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 3-1, 5-1, 7-1. Welt-Leinwand ruft `drawPlayer` statt `drawCar` (zeigt auch die tote Gurke wie bisher) – richtig. `withGameRandom` für würfelnden Malcode in Ansichten.
 
-- [ ] **T11a: Teppich-Welt: Meer, Türme, Flagge**
+- [x] **T11a: Teppich-Welt: Meer, Türme, Flagge**
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/sea.ts`; geändert `src/phaser/views/index.ts`, `src/engine/draw/things.ts` (nur Abfragen), Bilder: keine (der Modus bleibt in dieser Aufgabe Lücke)
   - Schritte: Ansicht `sea` (nur im Modus `fly`), nach dem Block „Teppich-Welt“ am Ende von `drawThings`: Meer (Band in `level.seaColor || "#1f6fd1"` ab `level.sea || 216`, 40 hoch; Wellen als `TileSprite` mit 24-px-Kachel, Halbkreis r 7 `#7ef9ff`, Versatz `(frame * 0.6) % 24` nach rechts; Vorbild `src/phaser/views/water.ts`), fester Boden nach Boss-Sieg (grünes Band + gelbe Kante, sichtbar wenn `game.boss && game.boss.hp <= 0`), Türme (`game.towers`, statisch: je Turm eine Textur nach dem Malcode, hängend mit Zacken bzw. stehend mit Streifen, Farben aus `game.theme`), Flagge am Levelende (`!game.boss`: `Graphics` pro Bild nach `drawFlag` bei `levelWidth - 40`, `level.sea || 216`). Tiefen: Meer −7.75, Boden −7.74, Türme −7.6, Flagge −7.46. Im Malcode diese Teile bei `nativeViews.has("sea")` überspringen (Vögel bleiben). Lücke `towers` entfernen; `mode` bleibt.

@@ -266,50 +266,52 @@ export function drawThings(game: Game) {
     });
   /* Teppich-Welt */
   if (game.mode === "fly") {
-    game.ctx.fillStyle = game.level.seaColor || "#1f6fd1";
-    game.ctx.fillRect(game.cameraX, game.level.sea || 216, game.viewWidth, 40);
-    game.ctx.fillStyle = "#7ef9ff";
-    for (let x = Math.floor(game.cameraX / 24) * 24 - 24; x < game.cameraX + game.viewWidth + 24; x += 24) {
-      const o = (game.frame * 0.6) % 24;
-      game.ctx.beginPath();
-      game.ctx.arc(x + o, (game.level.sea || 216) + 2, 7, Math.PI, 0);
-      game.ctx.fill();
-    }
-    if (game.boss && game.boss.hp <= 0) {
-      const sy = (game.level.sea || 216) - 6;
-      game.ctx.fillStyle = "#4fae5a";
-      game.ctx.fillRect(game.cameraX, sy, game.viewWidth, 46);
-      game.ctx.fillStyle = "#ffd23f";
-      game.ctx.fillRect(game.cameraX, sy, game.viewWidth, 3);
-    } /* Boss besiegt: Wasser wird zu festem Boden */
-    game.towers.forEach((t) => {
-      if (t.x + t.w < game.cameraX - 10 || t.x > game.cameraX + game.viewWidth + 10) return;
-      game.ctx.fillStyle = game.theme.ground;
-      if (t.hang) {
-        game.ctx.fillRect(t.x, 0, t.w, t.top);
-        game.ctx.fillStyle = game.theme.edge;
-        game.ctx.fillRect(t.x, t.top - 4, t.w, 4);
-        game.ctx.fillStyle = "#e8e8ff";
-        for (let x = t.x; x < t.x + t.w - 1; x += 8) {
-          game.ctx.beginPath();
-          game.ctx.moveTo(x, t.top);
-          game.ctx.lineTo(x + 4, t.top + 7);
-          game.ctx.lineTo(x + 8, t.top);
-          game.ctx.fill();
-        }
-      } else {
-        game.ctx.fillRect(t.x, t.top, t.w, viewHeight - t.top);
-        game.ctx.fillStyle = game.theme.edge;
-        game.ctx.fillRect(t.x - 3, t.top, t.w + 6, 5);
-        game.ctx.fillStyle = "rgba(0,0,0,.2)";
-        for (let y = t.top + 12; y < viewHeight; y += 14) game.ctx.fillRect(t.x + 4, y, t.w - 8, 4);
+    if (!game.nativeViews.has("sea")) {
+      game.ctx.fillStyle = game.level.seaColor || "#1f6fd1";
+      game.ctx.fillRect(game.cameraX, game.level.sea || 216, game.viewWidth, 40);
+      game.ctx.fillStyle = "#7ef9ff";
+      for (let x = Math.floor(game.cameraX / 24) * 24 - 24; x < game.cameraX + game.viewWidth + 24; x += 24) {
+        const o = (game.frame * 0.6) % 24;
+        game.ctx.beginPath();
+        game.ctx.arc(x + o, (game.level.sea || 216) + 2, 7, Math.PI, 0);
+        game.ctx.fill();
       }
-    });
+      if (game.boss && game.boss.hp <= 0) {
+        const sy = (game.level.sea || 216) - 6;
+        game.ctx.fillStyle = "#4fae5a";
+        game.ctx.fillRect(game.cameraX, sy, game.viewWidth, 46);
+        game.ctx.fillStyle = "#ffd23f";
+        game.ctx.fillRect(game.cameraX, sy, game.viewWidth, 3);
+      } /* Boss besiegt: Wasser wird zu festem Boden */
+      game.towers.forEach((t) => {
+        if (t.x + t.w < game.cameraX - 10 || t.x > game.cameraX + game.viewWidth + 10) return;
+        game.ctx.fillStyle = game.theme.ground;
+        if (t.hang) {
+          game.ctx.fillRect(t.x, 0, t.w, t.top);
+          game.ctx.fillStyle = game.theme.edge;
+          game.ctx.fillRect(t.x, t.top - 4, t.w, 4);
+          game.ctx.fillStyle = "#e8e8ff";
+          for (let x = t.x; x < t.x + t.w - 1; x += 8) {
+            game.ctx.beginPath();
+            game.ctx.moveTo(x, t.top);
+            game.ctx.lineTo(x + 4, t.top + 7);
+            game.ctx.lineTo(x + 8, t.top);
+            game.ctx.fill();
+          }
+        } else {
+          game.ctx.fillRect(t.x, t.top, t.w, viewHeight - t.top);
+          game.ctx.fillStyle = game.theme.edge;
+          game.ctx.fillRect(t.x - 3, t.top, t.w + 6, 5);
+          game.ctx.fillStyle = "rgba(0,0,0,.2)";
+          for (let y = t.top + 12; y < viewHeight; y += 14) game.ctx.fillRect(t.x + 4, y, t.w - 8, 4);
+        }
+      });
+    }
     game.birds.forEach((b) => {
       if (!b.active || b.dead) return;
       drawBird(game, b);
     });
-    if (!game.boss) {
+    if (!game.boss && !game.nativeViews.has("sea")) {
       drawFlag(game, game.levelWidth - 40, game.level.sea || 216);
     }
   }

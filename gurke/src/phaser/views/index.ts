@@ -30,6 +30,7 @@ import { createFlamesView } from "./flames.ts";
 import { createTrampolinesView } from "./trampolines.ts";
 import { createTiresView } from "./tires.ts";
 import { createTrackView } from "./track.ts";
+import { createSeaView } from "./sea.ts";
 
 export interface View {
   sync(game: Game): void;
@@ -67,6 +68,7 @@ const factories: [string, (scene: Phaser.Scene, game: Game) => View][] = [
   ["trampolines", createTrampolinesView],
   ["tires", createTiresView],
   ["track", createTrackView],
+  ["sea", createSeaView],
 ];
 
 let openViews: View[] = [];
@@ -79,7 +81,6 @@ export function nativeViewGaps(game: Game): string[] {
   const lists: [string, unknown[] | undefined][] = [
     ["tanks", game.tanks],
     ["birds", game.birds],
-    ["towers", game.towers],
   ];
   for (const [name, list] of lists) if (list && list.length) gaps.push(name);
   if (!supportedDecos.includes(game.theme.deco)) gaps.push("deco:" + game.theme.deco);
