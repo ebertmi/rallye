@@ -387,7 +387,7 @@
       "THEMES": "themes",
       "BOSS": "bossTypes",
       "WIPE": "isWipeBoss",
-      "rnd": "drawRandom",
+      "rnd": "seededRandom",
       "hit": "overlaps",
       "proj": "spawnProjectile",
       "say": "bossSay",
