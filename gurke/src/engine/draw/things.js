@@ -38,8 +38,8 @@ export function drawThings(S) {
     S.ctx.arc(x - 8, 108, 18, 0, 7);
     S.ctx.fill();
     tr.apples.forEach((a) => {
-      if (a.st === 4 || a.st === 5) return;
-      S.ctx.fillStyle = a.st === 1 ? (S.frame % 6 < 3 ? "#ff6a6a" : "#e8323c") : "#e8323c";
+      if (a.mode === 4 || a.mode === 5) return;
+      S.ctx.fillStyle = a.mode === 1 ? (S.frame % 6 < 3 ? "#ff6a6a" : "#e8323c") : "#e8323c";
       S.ctx.beginPath();
       S.ctx.arc(a.x, a.y, 5, 0, 7);
       S.ctx.fill();
@@ -47,7 +47,7 @@ export function drawThings(S) {
       S.ctx.fillRect(a.x - 3, a.y - 3, 2, 2);
       S.ctx.fillStyle = "#4a2a10";
       S.ctx.fillRect(a.x - 0.5, a.y - 8, 1, 3);
-      if (a.st === 2 && S.level.shadows !== false) {
+      if (a.mode === 2 && S.level.shadows !== false) {
         S.ctx.fillStyle = "rgba(0,0,0,.3)";
         const s = Math.max(2, 7 - (FLOOR - a.y) / 20);
         S.ctx.beginPath();
@@ -60,17 +60,17 @@ export function drawThings(S) {
     S.ctx.save();
     S.ctx.translate(w.x, w.y);
     if (w.kind === "fish") {
-      const up = Math.cos((S.frame * 2 * Math.PI) / w.per + w.ph) < 0;
+      const up = Math.cos((S.frame * 2 * Math.PI) / w.period + w.phase) < 0;
       S.ctx.scale(1, up ? 1 : -1);
       S.ctx.fillStyle = "#ff9a3c";
       S.ctx.beginPath();
-      S.ctx.ellipse(0, 0, 7, w.r, 0, 0, 7);
+      S.ctx.ellipse(0, 0, 7, w.radius, 0, 0, 7);
       S.ctx.fill();
       S.ctx.beginPath();
-      S.ctx.moveTo(-6, w.r - 2);
-      S.ctx.lineTo(0, w.r - 6);
-      S.ctx.lineTo(6, w.r - 2);
-      S.ctx.lineTo(0, w.r + 6);
+      S.ctx.moveTo(-6, w.radius - 2);
+      S.ctx.lineTo(0, w.radius - 6);
+      S.ctx.lineTo(6, w.radius - 2);
+      S.ctx.lineTo(0, w.radius + 6);
       S.ctx.fill();
       S.ctx.fillStyle = "#fff";
       S.ctx.fillRect(-4, -5, 3, 3);
@@ -84,16 +84,16 @@ export function drawThings(S) {
       S.ctx.beginPath();
       for (let k = 0; k < 16; k++) {
         const a = (k * Math.PI) / 8,
-          rr = k % 2 ? w.r - 3 : w.r + 1;
+          rr = k % 2 ? w.radius - 3 : w.radius + 1;
         S.ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
       }
       S.ctx.fill();
       S.ctx.fillStyle = "#6b6f80";
       S.ctx.beginPath();
-      S.ctx.arc(0, 0, w.r * 0.35, 0, 7);
+      S.ctx.arc(0, 0, w.radius * 0.35, 0, 7);
       S.ctx.fill();
       S.ctx.fillStyle = "#ff4f2a";
-      S.ctx.fillRect(-1, -w.r * 0.35, 2, 3);
+      S.ctx.fillRect(-1, -w.radius * 0.35, 2, 3);
     }
     S.ctx.restore();
   });
@@ -104,27 +104,27 @@ export function drawThings(S) {
     S.ctx.fill();
     S.ctx.fillStyle = "#ff4f9a";
     S.ctx.fillRect(b.x + 6, b.y + 3, b.w - 12, 2);
-    if (b.go && b.x < b.x2) {
+    if (b.moving && b.x < b.toX) {
       S.ctx.fillStyle = "#fff";
       S.ctx.fillRect(b.x - 6 - (S.frame % 4), b.y + 4, 4, 2);
     }
   });
-  S.tanks.forEach((t) => drawTank(S, t.x, t.y, t.w, t.face, 0, S.frame));
+  S.tanks.forEach((t) => drawTank(S, t.x, t.y, t.w, t.facing, 0, S.frame));
   S.movingPlatforms.forEach((m) => {
-    if (m.gone) {
-      if (m.gone > 60 && m.crumble) {
+    if (m.goneTimer) {
+      if (m.goneTimer > 60 && m.crumbles) {
         S.ctx.fillStyle = "#e8323c";
         for (let k = 0; k < 6; k++)
           S.ctx.fillRect(
-            m.x + 12 + Math.cos(k) * (80 - m.gone) * 0.8,
-            m.y + 6 + Math.sin(k * 2) * (80 - m.gone) * 0.5,
+            m.x + 12 + Math.cos(k) * (80 - m.goneTimer) * 0.8,
+            m.y + 6 + Math.sin(k * 2) * (80 - m.goneTimer) * 0.5,
             4,
             4,
           );
       }
       return;
     }
-    if (!m.crumble) {
+    if (!m.crumbles) {
       S.ctx.fillStyle = "#c77dff";
       S.ctx.fillRect(m.x, m.y, m.w, m.h);
       S.ctx.fillStyle = S.theme.edge;
@@ -133,7 +133,7 @@ export function drawThings(S) {
       S.ctx.fillRect(m.x + 2, m.y + m.h - 2, m.w - 4, 2);
       return;
     }
-    const sq = m.st > 22 ? 1 + (m.st - 22) / 20 : 1;
+    const sq = m.crumbleTimer > 22 ? 1 + (m.crumbleTimer - 22) / 20 : 1;
     S.ctx.fillStyle = "#e8323c";
     S.ctx.beginPath();
     S.ctx.ellipse(m.x + m.w / 2, m.y + 9, (m.w / 2) * sq, 11 / sq, 0, 0, 7);
@@ -203,7 +203,7 @@ export function drawThings(S) {
         s: 2,
       });
   });
-  S.throwers.forEach((t) => drawWilli(S, t.x, t.y, t.arm, 1));
+  S.throwers.forEach((t) => drawWilli(S, t.x, t.y, t.armTimer, 1));
   S.foes.forEach((o) => {
     if (o.dead > 20) return;
     const y = o.kind === "biene" ? o.yy : o.y - o.h;
@@ -261,13 +261,13 @@ export function drawThings(S) {
   S.checkpoints.forEach((c) => {
     S.ctx.fillStyle = "#cfd6e6";
     S.ctx.fillRect(c.x, c.y - 40, 2, 40);
-    S.ctx.fillStyle = c.on ? "#7fd66b" : "#ff4f9a";
+    S.ctx.fillStyle = c.active ? "#7fd66b" : "#ff4f9a";
     S.ctx.beginPath();
     S.ctx.moveTo(c.x + 2, c.y - 40);
     S.ctx.lineTo(c.x + 18 + Math.sin(S.frame * 0.2) * 2, c.y - 34);
     S.ctx.lineTo(c.x + 2, c.y - 28);
     S.ctx.fill();
-    if (c.on) {
+    if (c.active) {
       S.ctx.fillStyle = "#fff";
       S.ctx.font = "bold 7px sans-serif";
       S.ctx.fillText("✓", c.x + 4, c.y - 31);
@@ -315,7 +315,7 @@ export function drawThings(S) {
       }
     });
     S.birds.forEach((b) => {
-      if (!b.act || b.dead) return;
+      if (!b.active || b.dead) return;
       drawBird(S, b);
     });
     if (!S.boss) {

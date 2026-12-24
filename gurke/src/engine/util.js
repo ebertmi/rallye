@@ -31,9 +31,9 @@ export const shrink = (b, m) => ({ x: b.x + m, y: b.y + m, w: b.w - 2 * m, h: b.
  * @param {Flame} f
  */
 export const flameState = (S, f) => {
-  const t = (S.frame + f.ph) % f.per,
-    onT = f.per * f.on;
-  return t < onT ? 2 : t > f.per - 22 ? 1 : 0;
+  const t = (S.frame + f.phase) % f.period,
+    onT = f.period * f.onTime;
+  return t < onT ? 2 : t > f.period - 22 ? 1 : 0;
 };
 
 /**

@@ -41,7 +41,7 @@ export function progBar(S, p) {
 
 /** @param {Game} S */
 export function drawMega(S) {
-  if (!S.megaPickup || S.megaPickup.got) return;
+  if (!S.megaPickup || S.megaPickup.collected) return;
   const x = S.megaPickup.x,
     y = S.megaPickup.y + Math.sin(S.frame * 0.08) * 3;
   S.ctx.fillStyle = `rgba(127,214,107,${0.25 + 0.15 * Math.sin(S.frame * 0.2)})`;

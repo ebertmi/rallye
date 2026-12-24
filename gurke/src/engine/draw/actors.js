@@ -7,11 +7,11 @@ import { drawCape } from "../../levels/capes.js";
  * @param {Bird} b
  */
 export function drawBird(S, b) {
-  const flap = Math.sin(S.frame * 0.4 + b.ph) > 0,
-    warn = b.kind === "d" && b.st === 1;
+  const flap = Math.sin(S.frame * 0.4 + b.phase) > 0,
+    warn = b.kind === "d" && b.mode === 1;
   S.ctx.save();
   S.ctx.translate(b.x, b.y);
-  if (b.kind === "d" && b.st === 2) S.ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI);
+  if (b.kind === "d" && b.mode === 2) S.ctx.rotate(Math.atan2(b.vy, b.vx) + Math.PI);
   S.ctx.fillStyle = warn
     ? S.frame % 4 < 2
       ? "#ff4f2a"
@@ -62,7 +62,7 @@ export function drawFoe(S, o, y) {
   S.ctx.translate(-x - o.w / 2, -y - o.h);
   if (o.kind === "zwiebel" || o.kind === "knoblauch") {
     const kn = o.kind === "knoblauch",
-      w = Math.sin(S.frame * 0.3 + o.ph) * 1.5;
+      w = Math.sin(S.frame * 0.3 + o.phase) * 1.5;
     S.ctx.fillStyle = kn ? "#f7f1e3" : "#e9d7ff";
     S.ctx.beginPath();
     S.ctx.ellipse(x + 9, y + 11, 9, 8, 0, 0, 7);
@@ -121,7 +121,7 @@ export function drawFoe(S, o, y) {
     S.ctx.fillRect(x + (o.dir < 0 ? 0 : 17), y + 13, 2, 2);
     S.ctx.fillRect(x + (o.dir < 0 ? 3 : 14), y + 11, 2, 2);
   } else if (o.kind === "tomatino") {
-    const b = Math.abs(Math.sin(S.frame * 0.25 + o.ph)) * 2; /* kleine laufende Tomate */
+    const b = Math.abs(Math.sin(S.frame * 0.25 + o.phase)) * 2; /* kleine laufende Tomate */
     S.ctx.fillStyle = "#e8323c";
     S.ctx.beginPath();
     S.ctx.ellipse(x + 7, y + 8 - b, 7, 6, 0, 0, 7);

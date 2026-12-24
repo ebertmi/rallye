@@ -45,7 +45,7 @@ export function load(S) {
   S.bulletTimeLeft = S.level.boss ? 3 : 4;
   S.bulletTimeCooldown = 0;
   S.megaTimer = 0;
-  if (S.level.mega) S.megaPickup = { x: S.level.mega.x, y: FLOOR - 30, got: false };
+  if (S.level.mega) S.megaPickup = { x: S.level.mega.x, y: FLOOR - 30, collected: false };
   S.floors = (S.level.floor || []).map(
     ({ from: a, to: b, fall: t, y }) =>
       /** @type {Floor} */ ({
@@ -53,30 +53,51 @@ export function load(S) {
         w: b - a,
         y: y || FLOOR,
         h: y && y < FLOOR ? 10 : 60,
-        t: t || 0,
-        fall: false,
+        trigger: t || 0,
+        falling: false,
         vy: 0,
-        st: 0,
+        crumbleTimer: 0,
       }),
   );
   (S.level.roof || []).forEach(({ from: a, to: b }) =>
-    S.floors.push({ x: a, w: b - a, y: -20, h: (S.level.roofY || 40) + 20, t: 0, fall: false, vy: 0, st: 0, roof: 1 }),
+    S.floors.push({
+      x: a,
+      w: b - a,
+      y: -20,
+      h: (S.level.roofY || 40) + 20,
+      trigger: 0,
+      falling: false,
+      vy: 0,
+      crumbleTimer: 0,
+      isRoof: 1,
+    }),
   );
   S.spikes = (S.level.spikes || []).map(
     ({ from: a, to: b, trig: t, y, back }) =>
       /** @type {Spike} */ ({
         x: a,
         w: b - a,
-        t: t || 0,
+        trigger: t || 0,
         h: t ? 0 : 10,
         y: y || FLOOR,
-        back: back || 0,
+        backAfter: back || 0,
       }),
   ); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
   S.crushers = [];
   (S.level.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
     /** @type {Crusher} */
-    const c = { x: a, w: b - a, h: 25, y: -40, t, back: back || 0, on: false, vy: 0, done: false, gy: FLOOR - 25 };
+    const c = {
+      x: a,
+      w: b - a,
+      h: 25,
+      y: -40,
+      trigger: t,
+      back: back || 0,
+      falling: false,
+      vy: 0,
+      landed: false,
+      groundY: FLOOR - 25,
+    };
     S.crushers.push(c);
     if (stack)
       S.crushers.push({
@@ -84,25 +105,25 @@ export function load(S) {
         w: b - a,
         h: 25,
         y: -40,
-        t,
-        on: false,
+        trigger: t,
+        falling: false,
         vy: 0,
-        done: false,
-        gy: FLOOR - 50,
+        landed: false,
+        groundY: FLOOR - 50,
         after: c,
-        wait: stack,
+        waitTimer: stack,
       });
   }); /* stack: zweiter Block fällt kurz danach obendrauf */
   S.saws = (S.level.saws || []).map(
     ({ x, y, r, ax, ay, per, ph, kind }) =>
       /** @type {Saw} */ ({
-        cx: x,
-        cy: y,
-        r,
-        ax,
-        ay,
-        per: per / EASE,
-        ph,
+        centerX: x,
+        centerY: y,
+        radius: r,
+        ampX: ax,
+        ampY: ay,
+        period: per / EASE,
+        phase: ph,
         kind,
         x,
         y,
@@ -113,9 +134,9 @@ export function load(S) {
       /** @type {Board} */ ({
         x,
         w,
-        x2,
-        sp,
-        go: false,
+        toX: x2,
+        speed: sp,
+        moving: false,
         y: FLOOR,
         h: 6,
       }),
@@ -124,38 +145,38 @@ export function load(S) {
     .map(
       ({ x, y, w, ax, ay, per, ph }) =>
         /** @type {MovingPlatform} */ ({
-          cx: x,
-          cy: y,
+          centerX: x,
+          centerY: y,
           x,
           y,
           w,
           h: 14,
-          ax,
-          ay,
-          per,
-          ph,
-          st: 0,
-          gone: 0,
-          crumble: 1,
+          ampX: ax,
+          ampY: ay,
+          period: per,
+          phase: ph,
+          crumbleTimer: 0,
+          goneTimer: 0,
+          crumbles: 1,
         }),
     )
     .concat(
       (S.level.plats || []).map(
         ({ x, y, w, ax, ay, per, ph }) =>
           /** @type {MovingPlatform} */ ({
-            cx: x,
-            cy: y,
+            centerX: x,
+            centerY: y,
             x,
             y,
             w,
             h: 10,
-            ax: ax || 0,
-            ay: ay || 0,
-            per: per || 100,
-            ph: ph || 0,
-            st: 0,
-            gone: 0,
-            crumble: 0,
+            ampX: ax || 0,
+            ampY: ay || 0,
+            period: per || 100,
+            phase: ph || 0,
+            crumbleTimer: 0,
+            goneTimer: 0,
+            crumbles: 0,
           }),
       ),
     );
@@ -165,9 +186,9 @@ export function load(S) {
         x,
         dir,
         len,
-        per,
-        on,
-        ph,
+        period: per,
+        onTime: on,
+        phase: ph,
         y: y || FLOOR,
       }),
   );
@@ -177,8 +198,8 @@ export function load(S) {
         x,
         y,
         every: Math.round((every * (S.level.throwSlow || 1)) / EASE),
-        ph: ph || 0,
-        arm: 0,
+        phase: ph || 0,
+        armTimer: 0,
       }),
   );
   S.tanks = (S.level.tanks || []).map(
@@ -188,14 +209,14 @@ export function load(S) {
         y: FLOOR - 24,
         w,
         h: 24,
-        a,
-        b,
-        sp,
+        fromX: a,
+        toX: b,
+        speed: sp,
         every,
         dir: -1,
-        n: 0,
-        pause: 0,
-        face: -1,
+        shotCount: 0,
+        pauseTimer: 0,
+        facing: -1,
         dx: 0,
       }),
   );
@@ -203,16 +224,16 @@ export function load(S) {
     ({ x, from: a, to: b, speed: sp, kind, y }) =>
       /** @type {Foe} */ ({
         x,
-        a,
-        b,
-        sp,
+        fromX: a,
+        toX: b,
+        speed: sp,
         kind: kind || "zwiebel",
         y: y || FLOOR,
         dir: -1,
         dead: 0,
         w: kind === "biene" ? 16 : kind === "tomatino" ? 14 : 18,
         h: kind === "biene" ? 14 : kind === "tomatino" ? 14 : 18,
-        ph: x * 0.1,
+        phase: x * 0.1,
       }),
   );
   S.trees = [];
@@ -222,20 +243,20 @@ export function load(S) {
     for (let k = 0; k < n; k++) {
       const ang = -Math.PI * 0.9 + ((k + 0.5) / n) * Math.PI * 0.8;
       tr.apples.push({
-        hx: x + Math.cos(ang) * 26,
-        hy: 118 + Math.sin(ang) * 14 + 16,
+        homeX: x + Math.cos(ang) * 26,
+        homeY: 118 + Math.sin(ang) * 14 + 16,
         x: 0,
         y: 0,
-        st: 0,
+        mode: 0,
         vy: 0,
         regrow: regrow || 0,
-        ahead: ahead || 90,
-        wait: 0,
+        lead: ahead || 90,
+        waitTimer: 0,
       });
     }
     tr.apples.forEach((a) => {
-      a.x = a.hx;
-      a.y = a.hy;
+      a.x = a.homeX;
+      a.y = a.homeY;
     });
     S.trees.push(tr);
   });
@@ -244,7 +265,7 @@ export function load(S) {
       /** @type {Dropper} */ ({
         x,
         every: Math.round((every / EASE) * (S.mode === "fly" ? 1.25 : 1)),
-        ph: ph || 0,
+        phase: ph || 0,
       }),
   );
   S.checkpoints = (S.level.cps || []).map(
@@ -252,7 +273,7 @@ export function load(S) {
       /** @type {Checkpoint} */ ({
         x,
         y: y || FLOOR,
-        on: S.checkpoint && S.checkpoint.x >= x,
+        active: S.checkpoint && S.checkpoint.x >= x,
       }),
   );
   S.door = S.level.door
@@ -298,9 +319,9 @@ export function load(S) {
     S.megaPickup = null;
     for (const d of [60, 90, 40, 120, 30, 150]) {
       const x = S.player.x + 8 + d;
-      const f = S.floors.find((f) => !f.t && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
+      const f = S.floors.find((f) => !f.trigger && f.y === FLOOR && x > f.x + 10 && x < f.x + f.w - 10);
       if (f && !(S.level.spikes || []).some(({ from: a, to: b }) => x > a - 16 && x < b + 16)) {
-        S.megaPickup = { x, y: FLOOR - 30, got: false };
+        S.megaPickup = { x, y: FLOOR - 30, collected: false };
         break;
       }
     }
@@ -347,7 +368,7 @@ export function load(S) {
       if (nx - e > 40) {
         for (const d of [140, 180, 110, 220, 260, 300, 90]) {
           if (okNB(e - d)) {
-            S.nitroBottles.push({ x: e - d, got: false });
+            S.nitroBottles.push({ x: e - d, collected: false });
             break;
           }
         }
@@ -356,7 +377,7 @@ export function load(S) {
     for (let x = 350; x < end - 100; x += 20) {
       if (!okNB(x)) continue;
       if (S.nitroBottles.some((b) => Math.abs(b.x - x) < 420)) continue;
-      S.nitroBottles.push({ x, got: false });
+      S.nitroBottles.push({ x, collected: false });
     }
     S.nitroBottles.forEach((b) => (b.y = trackY(S, b.x) - 24));
   }
@@ -366,15 +387,15 @@ export function load(S) {
       /** @type {Bird} */ ({
         x,
         y,
-        y0: y,
+        baseY: y,
         kind: kind || "w",
-        sp: sp || 1.6,
-        act: false,
-        st: 0,
+        speed: sp || 1.6,
+        active: false,
+        mode: 0,
         vx: 0,
         vy: 0,
         dead: false,
-        ph: x * 0.07,
+        phase: x * 0.07,
       }),
   );
   S.towers = (S.level.towers || []).map(({ x, w, top, hang }) => /** @type {Tower} */ ({ x, w, top, hang: !!hang }));
@@ -420,7 +441,7 @@ export function placeJar(S) {
       (S.level.trees || []).some(({ x: t }) => Math.abs(x - t) < 40);
     for (let d = 0; d < 400 && !S.jar; d += 10)
       for (const x of [S.levelWidth * 0.35 + d, S.levelWidth * 0.35 - d]) {
-        const f = S.floors.find((f) => !f.t && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12);
+        const f = S.floors.find((f) => !f.trigger && f.y === FLOOR && x > f.x + 12 && x < f.x + f.w - 12);
         if (f && !bad(x) && x > 80) {
           S.jar = { x, y: FLOOR - 26 };
           break;

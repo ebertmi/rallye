@@ -19,7 +19,7 @@ export function stepRunHazards(S) {
   S.saws.forEach((w) => {
     const nx = Math.max(S.player.x + 3, Math.min(w.x, S.player.x + S.player.w - 3)),
       ny = Math.max(S.player.y + 3, Math.min(w.y, S.player.y + S.player.h - 3));
-    if (Math.hypot(w.x - nx, w.y - ny) < w.r - 3) die(S, w.kind === "fish" ? "Fischfutter!" : "Zersägt!");
+    if (Math.hypot(w.x - nx, w.y - ny) < w.radius - 3) die(S, w.kind === "fish" ? "Fischfutter!" : "Zersägt!");
   });
   S.flames.forEach((f) => {
     if (flameState(S, f) === 2) {
@@ -36,7 +36,7 @@ export function stepRunHazards(S) {
   });
   S.trees.forEach((tr) =>
     tr.apples.forEach((a) => {
-      if (a.st === 2 && hit(pb, { x: a.x - 5, y: a.y - 5, w: 10, h: 10 })) die(S, "Apfel-Bonk!");
+      if (a.mode === 2 && hit(pb, { x: a.x - 5, y: a.y - 5, w: 10, h: 10 })) die(S, "Apfel-Bonk!");
     }),
   );
   S.foes.forEach((o) => {
@@ -77,8 +77,8 @@ export function stepRunHazards(S) {
   }
   /* Essiggürkchen einsammeln */
   S.pickles.forEach((k) => {
-    if (!k.got && hit(S.player, { x: k.x - 7, y: k.y - 9, w: 14, h: 18 })) {
-      k.got = true;
+    if (!k.collected && hit(S.player, { x: k.x - 7, y: k.y - 9, w: 14, h: 18 })) {
+      k.collected = true;
       S.picklesCollected++;
       S.sfx("ding");
       emit(S, k.x, k.y, 10, ["#7fd66b", "#3fae4f", "#ffffff", "#ffd23f"], 2, 0.05, 22);
@@ -87,7 +87,7 @@ export function stepRunHazards(S) {
   });
   /* Trampoline */
   S.trampolines.forEach((t) => {
-    if (t.sq) t.sq--;
+    if (t.squash) t.squash--;
     if (
       S.gravityDir > 0 &&
       S.player.vy >= 0 &&
@@ -103,7 +103,7 @@ export function stepRunHazards(S) {
       S.player.bounceTimer = 18;
       S.player.doubleJumpReady = 1;
       S.player.squash = -8;
-      t.sq = 12;
+      t.squash = 12;
       S.sfx("boing");
       emit(S, t.x, t.y - 6, 8, ["#ff4f9a", "#ffffff", "#7ef9ff"], 1.8, 0.1, 18);
     }
@@ -111,12 +111,12 @@ export function stepRunHazards(S) {
   /* Checkpoints */
   S.checkpoints.forEach((c) => {
     if (
-      !c.on &&
+      !c.active &&
       (S.level.tower
         ? Math.abs(S.player.x + 8 - c.x) < 40 && Math.abs(S.player.y + S.player.h - c.y) < 20
         : S.player.x > c.x)
     ) {
-      c.on = true;
+      c.active = true;
       S.checkpoint = { x: c.x, y: c.y };
       S.sfx("ding");
       emit(S, c.x + 4, c.y - 30, 14, ["#ffd23f", "#7ef9ff", "#ff4f9a"], 2.5, 0.1, 30);

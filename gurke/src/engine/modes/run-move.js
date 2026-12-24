@@ -104,8 +104,8 @@ export function stepRunMove(S) {
         S.player.onGround = true;
         S.player.carryVx = 0;
         S.player.standingOn = s.b || null;
-        if (s.f && s.f.t === -1 && !s.f.st) {
-          s.f.st = 1;
+        if (s.f && s.f.trigger === -1 && !s.f.crumbleTimer) {
+          s.f.crumbleTimer = 1;
           S.sfx("shake");
         }
       } else {

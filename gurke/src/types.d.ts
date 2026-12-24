@@ -386,30 +386,30 @@ interface Projectile {
 interface Bird {
   x: number;
   y: number;
-  y0: number;
+  baseY: number;
   kind: string;
-  sp: number;
-  act: boolean;
-  st: number;
+  speed: number;
+  active: boolean;
+  mode: number;
   vx: number;
   vy: number;
   dead: boolean;
-  ph: number;
-  t?: number;
+  phase: number;
+  timer?: number;
 }
 interface Board {
   x: number;
   y: number;
   w: number;
   h: number;
-  x2: number;
-  sp: number;
-  go: boolean;
+  toX: number;
+  speed: number;
+  moving: boolean;
 }
 interface Checkpoint {
   x: number;
   y: number;
-  on: boolean;
+  active: boolean;
 }
 interface CheckpointState {
   x: number;
@@ -421,52 +421,52 @@ interface Crusher {
   y: number;
   w: number;
   h: number;
-  t: number;
+  trigger: number;
   back?: number;
-  on: boolean;
+  falling: boolean;
   vy: number;
-  done: boolean;
-  gy: number;
+  landed: boolean;
+  groundY: number;
   after?: Crusher;
-  wait?: number;
+  waitTimer?: number;
 }
 interface Dropper {
   x: number;
   every: number;
-  ph: number;
+  phase: number;
 }
 interface Floor {
   x: number;
   y: number;
   w: number;
   h: number;
-  t: number;
-  fall: boolean;
+  trigger: number;
+  falling: boolean;
   vy: number;
-  st: number;
-  roof?: number;
+  crumbleTimer: number;
+  isRoof?: number;
 }
 interface Flame {
   x: number;
   y: number;
   dir: string; // "up", "down" oder seitwärts
   len: number;
-  per: number;
-  on: number;
-  ph: number;
+  period: number;
+  onTime: number;
+  phase: number;
 }
 interface Foe {
   x: number;
   y: number;
   w: number;
   h: number;
-  a: number;
-  b: number;
-  sp: number;
+  fromX: number;
+  toX: number;
+  speed: number;
   kind: string;
   dir: number;
   dead: number;
-  ph: number;
+  phase: number;
   vy?: number;
   yy?: number; // Flughöhe der Biene
 }
@@ -475,26 +475,26 @@ interface MovingPlatform {
   y: number;
   w: number;
   h: number;
-  cx: number;
-  cy: number;
-  ax: number;
-  ay: number;
-  per: number;
-  ph: number;
-  st: number;
-  gone: number;
-  crumble: number;
+  centerX: number;
+  centerY: number;
+  ampX: number;
+  ampY: number;
+  period: number;
+  phase: number;
+  crumbleTimer: number;
+  goneTimer: number;
+  crumbles: number;
 }
 interface Saw {
   x: number;
   y: number;
-  cx: number;
-  cy: number;
-  r: number;
-  ax: number;
-  ay: number;
-  per: number;
-  ph: number;
+  centerX: number;
+  centerY: number;
+  radius: number;
+  ampX: number;
+  ampY: number;
+  period: number;
+  phase: number;
   kind?: string;
 }
 interface Spike {
@@ -502,45 +502,45 @@ interface Spike {
   y: number;
   w: number;
   h: number;
-  t: number;
-  back: number;
+  trigger: number;
+  backAfter: number;
 }
 interface Tank {
   x: number;
   y: number;
   w: number;
   h: number;
-  a: number;
-  b: number;
-  sp: number;
+  fromX: number;
+  toX: number;
+  speed: number;
   every: number;
   dir: number;
-  n: number;
-  pause: number;
-  face: number;
+  shotCount: number;
+  pauseTimer: number;
+  facing: number;
   dx: number;
 }
 interface Thrower {
   x: number;
   y: number;
   every: number;
-  ph: number;
-  arm: number;
+  phase: number;
+  armTimer: number;
 }
 interface Tire {
   x: number;
   y: number;
   vx: number;
   vy: number;
-  warn: number;
-  rot: number;
+  warnTimer: number;
+  rotation: number;
   side: number;
   dead?: number;
 }
 interface Trampoline {
   x: number;
   y: number;
-  sq: number;
+  squash: number;
 }
 interface Tree {
   x: number;
@@ -549,14 +549,14 @@ interface Tree {
 interface Apple {
   x: number;
   y: number;
-  hx: number;
-  hy: number;
-  st: number;
+  homeX: number;
+  homeY: number;
+  mode: number;
   vy: number;
   regrow: number;
-  ahead: number;
-  wait: number;
-  t?: number;
+  lead: number;
+  waitTimer: number;
+  timer?: number;
 }
 interface Door {
   x: number;
@@ -571,7 +571,7 @@ interface Door {
 interface Pickup {
   x: number;
   y?: number; // Nitro-Flaschen bekommen y erst nach dem Anlegen
-  got: boolean;
+  collected: boolean;
 }
 interface Jar {
   x: number;

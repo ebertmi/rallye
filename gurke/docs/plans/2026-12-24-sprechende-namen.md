@@ -64,7 +64,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Schritte und Prüfung: wie T5 mit diesen drei Typen; `npm run rename:verify -- --types Boss,BossType,Projectile`.
 
   - Notiz: 1. Versuch (haiku) korrekt angehalten: verify fand `projectiles[].g: nur neu` und 3 geänderte Bilder. Ursache: Standardwerte in `Object.assign({ g: 0, rot: 0, … }, o)` hatten keinen deklarierten Typ, Werkzeug und `untyped` sahen sie nicht. Lücke im Werkzeug, kein Modellfehler; siehe T3d.
-- [ ] **T7: Fallen, Gegner und Dinge umbenennen**
+- [x] **T7: Fallen, Gegner und Dinge umbenennen**
   - Modell: haiku
   - Schritte und Prüfung: wie T5 mit `Bird`, `Board`, `Checkpoint`, `Crusher`, `Dropper`, `Floor`, `Flame`, `Foe`, `MovingPlatform`, `Saw`, `Spike`, `Tank`, `Thrower`, `Tire`, `Trampoline`, `Apple`, `Pickup`; `rename:verify -- --types` mit genau dieser Liste (Komma, ohne Leerzeichen).
 

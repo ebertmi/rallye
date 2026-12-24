@@ -17,18 +17,18 @@ export function stepTires(S, pb) {
         ty = trackY(S, x),
         ok = [0, 60, 120, 180].every((d) => trackY(S, x - d) != null);
       if (ty != null && ok && S.car.x > 300 && S.car.x < S.level.finish - 400)
-        S.tires.push({ x, y: ty - 8, vx: -1.7, vy: 0, warn: 50, rot: 0, side: 1 });
+        S.tires.push({ x, y: ty - 8, vx: -1.7, vy: 0, warnTimer: 50, rotation: 0, side: 1 });
       else S.tireTimer = 15;
     } else {
       const side = Math.random() < 0.5 ? -1 : 1,
         x = side > 0 ? S.cameraX + S.viewWidth + 20 : S.cameraX - 20,
         y = Math.max(S.cameraY + 30, Math.min(S.cameraY + VH - 40, S.player.y - 20));
-      S.tires.push({ x, y, vx: -side * 2.1, vy: -2.2, warn: 50, rot: 0, side });
+      S.tires.push({ x, y, vx: -side * 2.1, vy: -2.2, warnTimer: 50, rotation: 0, side });
     }
   }
   S.tires.forEach((t) => {
-    if (t.warn > 0) {
-      t.warn--;
+    if (t.warnTimer > 0) {
+      t.warnTimer--;
       if (S.mode === "car") {
         t.x = S.cameraX + S.viewWidth + 30;
         const ty = trackY(S, t.x);
@@ -38,11 +38,11 @@ export function stepTires(S, pb) {
         }
         t.y = ty - 8;
       } else t.x = t.side > 0 ? S.cameraX + S.viewWidth + 20 : S.cameraX - 20;
-      if (t.warn === 0) S.sfx("throw");
+      if (t.warnTimer === 0) S.sfx("throw");
       return;
     }
     t.x += t.vx;
-    t.rot += t.vx * 0.12;
+    t.rotation += t.vx * 0.12;
     if (S.mode === "car") {
       t.vy += 0.3;
       t.y += t.vy;
@@ -82,7 +82,7 @@ export function stepTires(S, pb) {
 /** @param {Game} S */
 export function drawTires(S) {
   S.tires.forEach((t) => {
-    if (t.warn > 0) {
+    if (t.warnTimer > 0) {
       const ex = t.side > 0 ? S.cameraX + S.viewWidth - 10 : S.cameraX + 10;
       S.ctx.fillStyle = `rgba(255,79,42,${0.35 + 0.45 * /** @type {any} */ (S.frame % 8 < 4)})`;
       S.ctx.beginPath();
@@ -97,7 +97,7 @@ export function drawTires(S) {
     }
     S.ctx.save();
     S.ctx.translate(t.x, t.y);
-    S.ctx.rotate(t.rot);
+    S.ctx.rotate(t.rotation);
     S.ctx.fillStyle = "#1b1b1f";
     S.ctx.beginPath();
     S.ctx.arc(0, 0, 8, 0, 7);

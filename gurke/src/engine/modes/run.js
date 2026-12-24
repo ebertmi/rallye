@@ -23,13 +23,15 @@ export function solids(S) {
     )
   ) /* Turm-Plattformen: von unten durchspringbar */
     .concat(
-      S.crushers.filter((c) => c.on || c.done).map((c) => /** @type {Solid} */ ({ x: c.x, y: c.y, w: c.w, h: c.h })),
+      S.crushers
+        .filter((c) => c.falling || c.landed)
+        .map((c) => /** @type {Solid} */ ({ x: c.x, y: c.y, w: c.w, h: c.h })),
     )
     .concat(S.boards.map((b) => /** @type {Solid} */ ({ x: b.x, y: b.y, w: b.w, h: b.h, b })))
     .concat(S.tanks.map((t) => /** @type {Solid} */ ({ x: t.x, y: t.y + 4, w: t.w, h: t.h - 4, b: t, tank: 1 })))
     .concat(
       S.movingPlatforms
-        .filter((m) => !m.gone)
+        .filter((m) => !m.goneTimer)
         .map((m) => /** @type {Solid} */ ({ x: m.x, y: m.y, w: m.w, h: m.h, b: m, mp: 1 })),
     );
 }

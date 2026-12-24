@@ -53,9 +53,9 @@ export function stepRunPlayer(S) {
     S.player.coyoteTime = 0;
     S.player.carryVx =
       S.player.standingOn &&
-      /** @type {Board} */ (S.player.standingOn).go &&
-      S.player.standingOn.x < /** @type {Board} */ (S.player.standingOn).x2
-        ? /** @type {Board} */ (S.player.standingOn).sp
+      /** @type {Board} */ (S.player.standingOn).moving &&
+      S.player.standingOn.x < /** @type {Board} */ (S.player.standingOn).toX
+        ? /** @type {Board} */ (S.player.standingOn).speed
         : S.player.standingOn && S.tanks.includes(/** @type {Tank} */ (S.player.standingOn))
           ? /** @type {Tank} */ (S.player.standingOn).dx
           : 0;
@@ -137,10 +137,10 @@ export function stepRunPlayer(S) {
   if (S.player.spinTimer > 0) S.player.spinTimer--;
   if (
     S.megaPickup &&
-    !S.megaPickup.got &&
+    !S.megaPickup.collected &&
     hit(S.player, { x: S.megaPickup.x - 10, y: S.megaPickup.y - 12, w: 20, h: 24 })
   ) {
-    S.megaPickup.got = true;
+    S.megaPickup.collected = true;
     S.megaTimer = 300;
     S.player.y -= 48;
     S.player.w = 48;

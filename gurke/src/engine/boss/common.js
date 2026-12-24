@@ -257,7 +257,7 @@ export function stepProj(S) {
         px = ctr ? p.x : p.x + p.w / 2,
         bot = ctr ? p.y + 3 : p.y + p.h;
       for (const m of S.movingPlatforms) {
-        if (m.gone || px < m.x - 2 || px > m.x + m.w + 2) continue;
+        if (m.goneTimer || px < m.x - 2 || px > m.x + m.w + 2) continue;
         if (bot >= m.y && bot - p.vy <= m.y + 2) {
           p.life = 0;
           if (p.kind === "topf" || p.kind === "pfanne") S.sfx("clang");

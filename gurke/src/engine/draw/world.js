@@ -6,7 +6,7 @@ import { trackY } from "../modes/car.js";
 /** @param {Game} S */
 export function drawPickles(S) {
   S.pickles.forEach((k) => {
-    if (k.got) return;
+    if (k.collected) return;
     const y = k.y + Math.sin(S.frame * 0.08 + k.x) * 2;
     S.ctx.save();
     S.ctx.translate(k.x, y);
@@ -36,7 +36,7 @@ export function drawPickles(S) {
 /** @param {Game} S */
 export function drawTramps(S) {
   S.trampolines.forEach((t) => {
-    const q = t.sq > 0 ? Math.sin((t.sq / 12) * Math.PI) * 4 : 0,
+    const q = t.squash > 0 ? Math.sin((t.squash / 12) * Math.PI) * 4 : 0,
       x = t.x - 13,
       y = t.y;
     S.ctx.fillStyle = "#7ef9ff";
@@ -54,15 +54,15 @@ export function drawTramps(S) {
 export function drawGround(S) {
   S.floors.forEach((f) => {
     if (f.x + f.w < S.cameraX - 10 || f.x > S.cameraX + S.viewWidth + 10) return;
-    S.ctx.fillStyle = f.t === -1 ? "#c77dff" : S.theme.ground;
+    S.ctx.fillStyle = f.trigger === -1 ? "#c77dff" : S.theme.ground;
     S.ctx.fillRect(f.x, f.y, f.w, f.h);
     S.ctx.fillStyle = "rgba(0,0,0,.12)";
     if (f.h > 20)
       for (let x = f.x + 6; x < f.x + f.w - 4; x += 18) S.ctx.fillRect(x, f.y + 12 + (((x / 18) | 0) % 2) * 14, 8, 4);
     S.ctx.fillStyle = S.theme.edge;
-    if (f.roof) S.ctx.fillRect(f.x, f.y + f.h - 4, f.w, 4);
+    if (f.isRoof) S.ctx.fillRect(f.x, f.y + f.h - 4, f.w, 4);
     else S.ctx.fillRect(f.x, f.y, f.w, 4);
-    if (f.t === -1 && f.st) {
+    if (f.trigger === -1 && f.crumbleTimer) {
       S.ctx.fillStyle = "rgba(255,255,255,.5)";
       S.ctx.fillRect(f.x + (S.frame % 4), f.y, f.w - 3, 2);
     }
@@ -72,7 +72,7 @@ export function drawGround(S) {
 /** @param {Game} S */
 export function drawNitroBottles(S) {
   S.nitroBottles.forEach((b) => {
-    if (b.got || b.x < S.cameraX - 20 || b.x > S.cameraX + S.viewWidth + 20) return;
+    if (b.collected || b.x < S.cameraX - 20 || b.x > S.cameraX + S.viewWidth + 20) return;
     const y = b.y + Math.sin(S.frame * 0.1 + b.x) * 2;
     S.ctx.fillStyle = `rgba(126,249,255,${0.18 + 0.1 * Math.sin(S.frame * 0.2)})`;
     S.ctx.beginPath();

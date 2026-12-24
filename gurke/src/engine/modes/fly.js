@@ -60,9 +60,9 @@ export function stepFly(S) {
     S.bulletTimeLeft > 0 &&
     S.birds.some(
       (b) =>
-        b.act &&
+        b.active &&
         !b.dead &&
-        ((b.kind === "d" && b.st === 2) || b.kind === "s") &&
+        ((b.kind === "d" && b.mode === 2) || b.kind === "s") &&
         b.x > S.player.x - 10 &&
         Math.hypot(b.x - S.player.x - 17, b.y - S.player.y - 12) < 95,
     )
@@ -78,29 +78,29 @@ export function stepFly(S) {
     if (b.dead) return;
     const ox = b.x,
       oy = b.y;
-    if (!b.act && b.x < S.cameraX + S.viewWidth + 30) {
-      b.act = true;
+    if (!b.active && b.x < S.cameraX + S.viewWidth + 30) {
+      b.active = true;
       if (Math.random() < 0.5) S.sfx("bird");
     }
-    if (!b.act) return;
+    if (!b.active) return;
     if (b.kind === "w") {
-      b.x -= b.sp * EASE;
-      b.y = b.y0 + Math.sin(S.frame * 0.05 + b.ph) * 24;
+      b.x -= b.speed * EASE;
+      b.y = b.baseY + Math.sin(S.frame * 0.05 + b.phase) * 24;
     } else if (b.kind === "s") {
-      b.x -= b.sp * 1.8 * EASE;
+      b.x -= b.speed * 1.8 * EASE;
     } else if (b.kind === "d") {
-      if (b.st === 0) {
-        b.x -= b.sp;
-        b.y = b.y0 + Math.sin(S.frame * 0.08 + b.ph) * 6;
+      if (b.mode === 0) {
+        b.x -= b.speed;
+        b.y = b.baseY + Math.sin(S.frame * 0.08 + b.phase) * 6;
         if (b.x - S.player.x < 150) {
-          b.st = 1;
-          b.t = 22;
+          b.mode = 1;
+          b.timer = 22;
           S.sfx("caw");
         }
-      } else if (b.st === 1) {
-        b.x -= b.sp * 0.3;
-        if (--b.t <= 0) {
-          b.st = 2;
+      } else if (b.mode === 1) {
+        b.x -= b.speed * 0.3;
+        if (--b.timer <= 0) {
+          b.mode = 2;
           const ddx = S.player.x + 17 - b.x,
             ddy = S.player.y + 12 - b.y,
             d = Math.hypot(ddx, ddy) || 1;
@@ -113,13 +113,13 @@ export function stepFly(S) {
         b.y += b.vy;
       }
     } else if (b.kind === "h") {
-      b.x -= b.sp * 0.5;
+      b.x -= b.speed * 0.5;
       b.y += (S.player.y + 6 - b.y) * 0.02;
     }
-    if (tf < 1 && b.act) {
+    if (tf < 1 && b.active) {
       b.x = ox + (b.x - ox) * tf;
       b.y = oy + (b.y - oy) * tf;
-      if (b.kind === "w") b.ph -= 0.05 * (1 - tf);
+      if (b.kind === "w") b.phase -= 0.05 * (1 - tf);
     }
     if (hit(pb, S.boss ? { x: b.x - 6, y: b.y - 4, w: 12, h: 8 } : { x: b.x - 5, y: b.y - 3, w: 10, h: 6 }))
       die(S, "Vogel-Attacke!");
@@ -131,7 +131,7 @@ export function stepFly(S) {
     if (hit(pb, shrink(box, 1))) die(S, "Bonk!");
   });
   S.droppers.forEach((d) => {
-    if ((S.frame + d.ph) % d.every === 0 && d.x > S.cameraX - 20 && d.x < S.cameraX + S.viewWidth + 60)
+    if ((S.frame + d.phase) % d.every === 0 && d.x > S.cameraX - 20 && d.x < S.cameraX + S.viewWidth + 60)
       /** @param {Game} S */
       proj(S, {
         x: d.x - 9,
@@ -149,8 +149,8 @@ export function stepFly(S) {
   hitProj(S, pb);
   if (S.boss) stepBossCommon(S);
   S.checkpoints.forEach((c) => {
-    if (!c.on && S.player.x > c.x) {
-      c.on = true;
+    if (!c.active && S.player.x > c.x) {
+      c.active = true;
       S.checkpoint = { x: c.x, y: 90 };
       S.sfx("ding");
       float(S, S.player.x + 17, S.player.y - 10, "Checkpoint!", "#7ef9ff");

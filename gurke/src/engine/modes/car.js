@@ -62,8 +62,8 @@ export function stepCar(S) {
   S.car.jumpHeld = S.keys.J;
   if (S.car.onGround) S.car.airNitro = 0;
   S.nitroBottles.forEach((b) => {
-    if (!b.got && Math.abs(b.x - S.car.x) < 22 && Math.abs(b.y - (S.car.y - 12)) < 26) {
-      b.got = true;
+    if (!b.collected && Math.abs(b.x - S.car.x) < 22 && Math.abs(b.y - (S.car.y - 12)) < 26) {
+      b.collected = true;
       S.car.nitro = Math.min(100, S.car.nitro + 55);
       S.sfx("powerup");
       emit(S, b.x, b.y, 14, ["#7ef9ff", "#4fa8ff", "#ffffff"], 2.5, 0.05, 24);
@@ -144,16 +144,16 @@ export function stepCar(S) {
     }
   });
   S.saws.forEach((w) => {
-    const a = Math.sin((S.frame * 2 * Math.PI) / w.per + w.ph);
-    w.x = w.cx + w.ax * a;
-    w.y = w.cy + w.ay * a;
+    const a = Math.sin((S.frame * 2 * Math.PI) / w.period + w.phase);
+    w.x = w.centerX + w.ampX * a;
+    w.y = w.centerY + w.ampY * a;
     const nx = Math.max(cb.x, Math.min(w.x, cb.x + cb.w)),
       ny = Math.max(cb.y, Math.min(w.y, cb.y + cb.h));
-    if (Math.hypot(w.x - nx, w.y - ny) < w.r - 2) die(S, "Zersägt!");
+    if (Math.hypot(w.x - nx, w.y - ny) < w.radius - 2) die(S, "Zersägt!");
   });
   S.checkpoints.forEach((c) => {
-    if (!c.on && S.car.x > c.x) {
-      c.on = true;
+    if (!c.active && S.car.x > c.x) {
+      c.active = true;
       S.checkpoint = { x: c.x, y: 0 };
       S.sfx("ding");
       float(S, c.x, (trackY(S, c.x) ?? FLOOR) - 44, "Checkpoint!", "#7ef9ff");
