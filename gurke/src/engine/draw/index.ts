@@ -18,7 +18,7 @@ import { drawHUD, drawIris, drawJar, drawKOFx, drawKORays, drawMega } from "./hu
 import { drawKochFace, drawPrinzFace } from "../boss/prinzessin.ts";
 import { advanceRunPhase, drawPlayer } from "./actors.ts";
 import { drawProj } from "./projectiles.ts";
-import { drawThings } from "./things.ts";
+import { drawThings, rollFlames } from "./things.ts";
 import { drawTires } from "../tires.ts";
 
 export function draw(game: Game) {
@@ -38,6 +38,8 @@ export function draw(game: Game) {
   /* Welt 1 ganz in Phaser: die Schicht ist nur noch HUD; Welt-Zeichnen entfällt, die Lauf-Phase zählt trotzdem */
   const skipWorld = game.nativeViews.size > 0;
   if (skipWorld && !(game.invincibleTimer > 0 && game.frame % 6 < 3)) advanceRunPhase(game);
+  if (skipWorld && game.nativeViews.has("flames"))
+    game.flameFlicker = rollFlames(game); /* würfelt Flackern und Partikel wie die Schicht */
   if (!skipWorld) {
     game.ctx.save();
     game.ctx.translate(

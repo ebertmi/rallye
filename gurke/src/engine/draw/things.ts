@@ -7,6 +7,49 @@ import { drawWilli } from "../boss/wurst.ts";
 import { flameBox, flameState } from "../util.ts";
 import { trackY } from "../modes/car.ts";
 
+/* Würfelt die Flammen eines Bildes (Flacker-Rechtecke und Partikel) in der Reihenfolge der Schicht.
+   Je Flamme erst die 16 Rechtecke, dann ihr Partikel. Schicht und Ansicht „flames“ zeigen dasselbe Ergebnis. */
+export function rollFlames(game: Game): FlameFlicker[] {
+  return game.flames.map((f) => {
+    const st = flameState(game, f),
+      y0 = game.mode === "car" ? (trackY(game, f.x + 8) ?? floorY) : f.y;
+    const rects: FlameFlicker["rects"] = [];
+    if (st === 2) {
+      const b: Box = f.dir === "up" ? { x: f.x, y: y0 - f.len, w: 16, h: f.len } : flameBox(f);
+      for (let k = 0; k < 16; k++) {
+        const r = Math.random();
+        const color = ["#ffd23f", "#ff9a3c", "#ff4f2a", "#fff3b0"][k % 4];
+        if (f.dir === "up") {
+          const yy = y0 - 6 - r * b.h,
+            ww = 16 * (1 - r * 0.6);
+          rects.push({ x: f.x + 8 - ww / 2 + (Math.random() - 0.5) * 4, y: yy, w: ww, h: 6, color });
+        } else if (f.dir === "down") {
+          const yy = y0 + r * b.h,
+            ww = 16 * (1 - r * 0.6);
+          rects.push({ x: f.x + 8 - ww / 2 + (Math.random() - 0.5) * 4, y: yy, w: ww, h: 6, color });
+        } else {
+          const xx = f.x - 4 - r * b.w,
+            hh = 12 * (1 - r * 0.5);
+          rects.push({ x: xx, y: y0 - 16 - hh / 2 + (Math.random() - 0.5) * 3, w: 7, h: hh, color });
+        }
+      }
+      if (game.frame % 2 === 0)
+        game.particles.push({
+          x: b.x + Math.random() * b.w,
+          y: b.y + Math.random() * 8,
+          vx: 0,
+          vy: -1,
+          gravity: -0.02,
+          life: 16,
+          maxLife: 16,
+          color: "rgba(255,200,80,.7)",
+          size: 2,
+        });
+    }
+    return { flame: f, state: st, baseY: y0, rects };
+  });
+}
+
 export function drawThings(game: Game) {
   if (game.level.water && !game.nativeViews.has("water")) {
     game.ctx.fillStyle = "#1f6fd1";
@@ -122,9 +165,9 @@ export function drawThings(game: Game) {
     game.ctx.fillRect(m.x + 7, m.y + 9, 2, 3);
     game.ctx.fillRect(m.x + m.w - 9, m.y + 9, 2, 3);
   });
-  game.flames.forEach((f) => {
-    const st = flameState(game, f),
-      y0 = game.mode === "car" ? (trackY(game, f.x + 8) ?? floorY) : f.y;
+  const flicker = rollFlames(game);
+  game.flameFlicker = flicker;
+  flicker.forEach(({ flame: f, state: st, baseY: y0, rects }) => {
     if (f.dir === "up") {
       game.ctx.fillStyle = st === 1 ? "#ff4f2a" : "#5a5a7a";
       game.ctx.fillRect(f.x, y0 - 6, 16, 6);
@@ -141,37 +184,10 @@ export function drawThings(game: Game) {
       game.ctx.fillStyle = st === 1 ? "#ff4f2a" : "#3a3a5a";
       game.ctx.fillRect(f.x - 4, y0 - 21, 6, 10);
     }
-    if (st !== 2) return;
-    const b: Box = f.dir === "up" ? { x: f.x, y: y0 - f.len, w: 16, h: f.len } : flameBox(f);
-    for (let k = 0; k < 16; k++) {
-      const r = Math.random();
-      game.ctx.fillStyle = ["#ffd23f", "#ff9a3c", "#ff4f2a", "#fff3b0"][k % 4];
-      if (f.dir === "up") {
-        const yy = y0 - 6 - r * b.h,
-          ww = 16 * (1 - r * 0.6);
-        game.ctx.fillRect(f.x + 8 - ww / 2 + (Math.random() - 0.5) * 4, yy, ww, 6);
-      } else if (f.dir === "down") {
-        const yy = y0 + r * b.h,
-          ww = 16 * (1 - r * 0.6);
-        game.ctx.fillRect(f.x + 8 - ww / 2 + (Math.random() - 0.5) * 4, yy, ww, 6);
-      } else {
-        const xx = f.x - 4 - r * b.w,
-          hh = 12 * (1 - r * 0.5);
-        game.ctx.fillRect(xx, y0 - 16 - hh / 2 + (Math.random() - 0.5) * 3, 7, hh);
-      }
-    }
-    if (game.frame % 2 === 0)
-      game.particles.push({
-        x: b.x + Math.random() * b.w,
-        y: b.y + Math.random() * 8,
-        vx: 0,
-        vy: -1,
-        gravity: -0.02,
-        life: 16,
-        maxLife: 16,
-        color: "rgba(255,200,80,.7)",
-        size: 2,
-      });
+    rects.forEach((r) => {
+      game.ctx.fillStyle = r.color;
+      game.ctx.fillRect(r.x, r.y, r.w, r.h);
+    });
   });
   if (!game.nativeViews.has("throwers")) game.throwers.forEach((t) => drawWilli(game, t.x, t.y, t.armTimer, 1));
   if (!game.nativeViews.has("foes"))

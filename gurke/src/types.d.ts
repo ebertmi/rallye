@@ -455,6 +455,13 @@ interface Flame {
   onTime: number;
   phase: number;
 }
+/** Eine Flamme mit ihren Flacker-Rechtecken dieses Bildes (nur Anzeige) */
+interface FlameFlicker {
+  flame: Flame;
+  state: number;
+  baseY: number;
+  rects: { x: number; y: number; w: number; h: number; color: string }[];
+}
 interface Foe {
   x: number;
   y: number;
@@ -789,6 +796,8 @@ interface Box {
 interface Game {
   /** Bildteile, die Phaser-Ansichten zeigen (src/phaser/views); die Leinwand-Schicht lässt sie aus */
   nativeViews: Set<string>;
+  /** gewürfeltes Flackern der Flammen dieses Bildes (nur Anzeige, nicht im Golden-Zustand) */
+  flameFlicker: FlameFlicker[];
   /** zählt loadLevel-Aufrufe (Start, Wiederbeleben, Checkpoint): Ansichten bauen sich danach neu auf */
   loadCount: number;
   /** Wackel-Versatz des aktuellen Bildes (aus draw), für die Phaser-Ansichten */

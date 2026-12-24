@@ -83,7 +83,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 6-3 leer; `npm run test:update`; nur Bilder dieses Levels geändert; Gleichheitstest grün; Bilder selbst ansehen.
   - Nicht anfassen: Logik, `src/levels`, `test/` außer Bildern freigeschalteter Level, `views/boss.ts`.
 
-- [ ] **T6b: Flammen** (`flames`)
+- [x] **T6b: Flammen** (`flames`)
   - Modell: sonnet
   - Dateien: neu `src/phaser/views/flames.ts`, `src/phaser/views/index.ts`, `src/engine/draw/things.ts`, `src/engine/draw/index.ts`, `src/types.d.ts`, Bilder der freigeschalteten Level
   - Hintergrund: Der Flammen-Malcode in `drawThings` (`game.flames.forEach`) würfelt pro aktiver Flamme (Zustand `flameState(game, f) === 2`) 16 Flacker-Rechtecke mit `Math.random` und legt jedes zweite Bild einen Partikel in `game.particles` an (wieder `Math.random`). Partikel sind Zustand (die Ansicht `effects` zeigt sie), und die Ansichten-Synchronisation läuft unter `withPhaserRandom` (eigener Zufall): würfeln darf die Ansicht also nicht selbst, sonst zeigen Ansicht und Schicht (Gleichheitstest setzt `Math.random` fest) Verschiedenes und die Partikel fehlen, wenn die Welt-Zeichnung übersprungen wird.
