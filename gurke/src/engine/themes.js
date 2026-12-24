@@ -1,5 +1,6 @@
 // @ts-check
 // Themes der Welten: Himmel-, Boden- und Kantenfarben, Deko je Welt
+/** @type {Theme[]} */
 export const THEMES = [
   {
     name: "Gemüsegarten",

@@ -5,6 +5,7 @@ import { float } from "../fx.js";
 import { clampCam } from "../util.js";
 
 /* Tür springt weg (door.hops) */
+/** @param {Game} S */
 export function stepRunDoor(S) {
   if (S.D && !S.D.moving && S.D.hops.length) {
     const h = S.D.hops[0];
@@ -42,6 +43,7 @@ export function stepRunDoor(S) {
 }
 
 /* Kamera (auch Verfolgung und Turm) */
+/** @param {Game} S */
 export function stepRunCamera(S) {
   /* Kamera */
   if (S.L.chase) {

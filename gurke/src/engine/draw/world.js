@@ -3,6 +3,7 @@
 import { FLOOR } from "../constants.js";
 import { trackY } from "../modes/car.js";
 
+/** @param {Game} S */
 export function drawPickles(S) {
   S.PK.forEach((k) => {
     if (k.got) return;
@@ -32,6 +33,7 @@ export function drawPickles(S) {
   });
 }
 
+/** @param {Game} S */
 export function drawTramps(S) {
   S.TRA.forEach((t) => {
     const q = t.sq > 0 ? Math.sin((t.sq / 12) * Math.PI) * 4 : 0,
@@ -48,6 +50,7 @@ export function drawTramps(S) {
   });
 }
 
+/** @param {Game} S */
 export function drawGround(S) {
   S.F.forEach((f) => {
     if (f.x + f.w < S.cam - 10 || f.x > S.cam + S.VW + 10) return;
@@ -66,6 +69,7 @@ export function drawGround(S) {
   });
 }
 
+/** @param {Game} S */
 export function drawNitroBottles(S) {
   S.NB.forEach((b) => {
     if (b.got || b.x < S.cam - 20 || b.x > S.cam + S.VW + 20) return;
@@ -90,6 +94,7 @@ export function drawNitroBottles(S) {
   });
 }
 
+/** @param {Game} S */
 export function drawTrack(S) {
   S.TRK.forEach((s) => {
     S.cx.fillStyle = S.T.ground;
@@ -157,6 +162,7 @@ export function drawTrack(S) {
   }
 }
 
+/** @param {Game} S */
 export function drawFlag(S, x, y) {
   S.cx.fillStyle = "#fff";
   S.cx.fillRect(x, y - 60, 3, 60);
@@ -167,6 +173,7 @@ export function drawFlag(S, x, y) {
     }
 }
 
+/** @param {Game} S */
 export function drawSpikes(S) {
   S.SP.forEach((s) => {
     if (s.h <= 0) return;
@@ -185,6 +192,7 @@ export function drawSpikes(S) {
 }
 
 /* Hinweisschilder (Anleitung): [x, "Text"] – Holzschild auf einem Pfosten */
+/** @param {Game} S */
 export function drawSigns(S) {
   (S.L.signs || []).forEach(({ x, text: t }) => {
     if (x < S.cam - 120 || x > S.cam + S.VW + 40) return;
@@ -205,6 +213,7 @@ export function drawSigns(S) {
   });
 }
 
+/** @param {Game} S */
 export function drawDoor(S) {
   if (!S.D || S.MODE === "car") return;
   if (S.BS && (S.BS.hp > 0 || S.BS.dead)) return;

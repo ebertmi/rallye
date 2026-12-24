@@ -5,9 +5,14 @@ import { hit } from "./util.js";
 import { emit, float, shake, splat } from "./fx.js";
 import { BOSS } from "./boss/index.js";
 
+/** @param {Game} S */
 export const WIPE = (S) => S.BS && S.BS.kind === "prinzessin";
 
 /* bei Evelyn: Abschminktücher statt Bazooka */
+/**
+ * @param {Game} S
+ * @param {Boss} b
+ */
 export function bossDown(S, b) {
   b.hp--;
   b.inv = 60;
@@ -34,6 +39,7 @@ export function bossDown(S, b) {
   } else BOSS[b.kind].hitBy(S, b);
 }
 
+/** @param {Game} S */
 export function stepBazooka(S) {
   const b = S.BS;
   if (!b || b.hp <= 0) return;
@@ -53,6 +59,7 @@ export function stepBazooka(S) {
   }
   if (S.BZ) {
     S.BZ.t++;
+    /** @type {Box} */
     const pb =
       S.MODE === "fly"
         ? { x: S.P.x + 4, y: S.P.y, w: 26, h: 26 }
@@ -120,6 +127,7 @@ export function stepBazooka(S) {
   if (b.bzGiven === 2 && --b.bzWait <= 0) b.bzGiven = 0; /* alle Schüsse daneben: nach 6 s kommt eine neue */
 }
 
+/** @param {Game} S */
 export function drawBazHint(S) {
   if (!S.P || !S.P.baz || S.dead || (S.BS && S.BS.hp <= 0)) return;
   const t = WIPE(S)
@@ -144,6 +152,7 @@ export function drawBazHint(S) {
   S.cx.globalAlpha = 1;
 }
 
+/** @param {Game} S */
 export function drawBazooka(S) {
   const tube = (x, y, f) => {
     S.cx.fillStyle = "#3f6b2a";

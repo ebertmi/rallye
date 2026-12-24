@@ -5,6 +5,7 @@ import { drawBazHint } from "../bazooka.js";
 import { drawScreenSplats } from "../fx.js";
 import { gurke } from "./actors.js";
 
+/** @param {Game} S */
 export function progBar(S, p) {
   /* Ladebalken oben rechts mit Prozentzahl */
   S.progMax = S.fin ? 1 : Math.max(p, S.dead ? S.progMax : p);
@@ -38,6 +39,7 @@ export function progBar(S, p) {
   S.cx.textAlign = "left";
 }
 
+/** @param {Game} S */
 export function drawMega(S) {
   if (!S.MEGA || S.MEGA.got) return;
   const x = S.MEGA.x,
@@ -57,6 +59,7 @@ export function drawMega(S) {
   S.cx.textAlign = "left";
 }
 
+/** @param {Game} S */
 export function drawJar(S) {
   if (!S.JAR || S.jarSt !== 0) return;
   const x = S.JAR.x - 6,
@@ -79,6 +82,7 @@ export function drawJar(S) {
   S.cx.fillRect(x + 1, y + 4, 1, 9);
 }
 
+/** @param {Game} S */
 export function drawPowHUD(S) {
   let x = 6;
   const y = 24;
@@ -122,6 +126,7 @@ export function drawPowHUD(S) {
   }
 }
 
+/** @param {Game} S */
 export function drawKORays(S) {
   const t = S.KO.t,
     al = Math.min(1, t / 10) * Math.max(0, 1 - (t - 140) / 60) * 0.35;
@@ -142,6 +147,7 @@ export function drawKORays(S) {
   S.cx.restore();
 }
 
+/** @param {Game} S */
 export function drawKOFx(S) {
   S.RING.forEach((r) => {
     S.cx.globalAlpha = Math.max(0, 1 - r.r / r.max);
@@ -162,6 +168,7 @@ export function drawKOFx(S) {
   });
 }
 
+/** @param {Game} S */
 export function drawKOText(S) {
   if (!S.KO || S.KO.t > 215) return;
   const t = S.KO.t;
@@ -205,6 +212,7 @@ export function drawKOText(S) {
   S.cx.globalAlpha = 1;
 }
 
+/** @param {Game} S */
 export function drawHUD(S) {
   S.HX = (S.VW - 400) / 2;
   drawKOText(S);
@@ -278,6 +286,7 @@ export function drawHUD(S) {
   }
 }
 
+/** @param {Game} S */
 export function drawIris(S) {
   let r = null;
   if (S.dead >= 50 && S.dead < 66) r = 260 * (1 - (S.dead - 50) / 16);
@@ -301,6 +310,7 @@ export function drawIris(S) {
   S.cx.fill("evenodd");
 }
 
+/** @param {Game} S */
 export function drawPause(S) {
   S.cx.save();
   S.cx.fillStyle = "rgba(13,5,32,.86)";

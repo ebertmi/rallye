@@ -3,6 +3,7 @@
 import { FLOOR, VH } from "../constants.js";
 import { rnd } from "../util.js";
 
+/** @param {Game} S */
 export function drawBG(S) {
   if (!S.SKY) {
     S.SKY = S.cx.createLinearGradient(0, 0, 0, VH);
@@ -241,6 +242,7 @@ export function drawBG(S) {
 }
 
 /* ---------- Hintergrund: vorberechnete Deko je Level ---------- */
+/** @param {Game} S */
 export function initBackground(S) {
   S.rng = 7 + (S.L.seed || S.L.name.length * 31);
   S.DECO = [];

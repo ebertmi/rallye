@@ -191,6 +191,7 @@ addEventListener("blur", () => {
   keys.L = keys.R = keys.J = keys.F = false;
 });
 
+/** @type {GameApi | null} */
 let G = null,
   cur = null;
 export function play(n) {

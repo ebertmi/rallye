@@ -7,6 +7,7 @@ import { die } from "./death.js";
 import { trackY } from "./modes/car.js";
 
 /* Alte Autoreifen fliegen von der Seite herein (L.tires = Abstand in Frames). Vorher blinkt ein Warnzeichen am Rand. */
+/** @param {Game} S */
 export function stepTires(S, pb) {
   if (!S.L.tires) return;
   if (--S.tyT <= 0 && !S.fin) {
@@ -61,6 +62,7 @@ export function stepTires(S, pb) {
       if (t.y > S.camY + VH + 40) t.dead = 1;
     }
     if (t.x < S.cam - 60 || t.x > S.cam + S.VW + 60) t.dead = 1;
+    /** @type {Box} */
     const box = { x: t.x - 6, y: t.y - 6, w: 12, h: 12 };
     if (!t.dead && hit(pb, box)) {
       if (S.MODE !== "car" && (S.megaT > 0 || (S.P.vy > 1 && S.P.y + S.P.h - box.y < 12))) {
@@ -77,6 +79,7 @@ export function stepTires(S, pb) {
   S.TY = S.TY.filter((t) => !t.dead);
 }
 
+/** @param {Game} S */
 export function drawTires(S) {
   S.TY.forEach((t) => {
     if (t.warn > 0) {

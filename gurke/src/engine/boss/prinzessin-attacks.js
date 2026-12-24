@@ -6,6 +6,7 @@ import { shake } from "../fx.js";
 import { say, proj, aimed } from "./common.js";
 
 /* Endboss: Angriffsfolgen je Phase, danach erschöpft („Puh!“) und verwundbar */
+/** @param {Game} S */
 export function princessAttacks(S, b) {
   const ph = b.hp > (b.max * 2) / 3 ? 1 : b.hp > b.max / 3 ? 2 : 3;
   b.phase = ph;
@@ -26,6 +27,7 @@ export function princessAttacks(S, b) {
       if (b.shock) {
         b.shock = 0;
         [-1, 1].forEach((d) =>
+          /** @param {Game} S */
           proj(S, {
             x: b.x + b.w / 2 - 6 + d * 20,
             y: FLOOR - 12,
@@ -119,6 +121,7 @@ export function princessAttacks(S, b) {
     if (tt === 20 || (cnt === 2 && tt === 70)) {
       b.arm = 10;
       const h = hand();
+      /** @param {Game} S */
       proj(S, {
         x: h.x,
         y: FLOOR - 12,
@@ -142,6 +145,7 @@ export function princessAttacks(S, b) {
       b.k++;
       b.arm = 6;
       const x = Math.max(10, Math.min(380, S.P.x + 8 + (Math.random() - 0.5) * 120));
+      /** @param {Game} S */
       proj(S, {
         x: x - 9,
         y: -30,
@@ -163,6 +167,7 @@ export function princessAttacks(S, b) {
       const h = hand(),
         hi = tt === 24 ? Math.random() < 0.5 : !b.lastHi;
       b.lastHi = hi;
+      /** @param {Game} S */
       proj(S, {
         x: h.x,
         y: hi ? FLOOR - 44 : FLOOR - 14,
@@ -199,6 +204,7 @@ export function princessAttacks(S, b) {
       b.arm = 10;
       const hi = b.k % 2 === 0;
       const h = hand();
+      /** @param {Game} S */
       proj(S, {
         x: h.x,
         y: hi ? 128 : FLOOR - 14,

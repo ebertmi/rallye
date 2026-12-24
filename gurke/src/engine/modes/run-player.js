@@ -5,6 +5,7 @@ import { emit, float, shake } from "../fx.js";
 import { hit } from "../util.js";
 
 /* Eingabe, Sprung, Doppelsprung, Gleiten, Extras */
+/** @param {Game} S */
 export function stepRunPlayer(S) {
   S.fr++;
   const flip = S.L.flip ? -1 : 1,
@@ -45,7 +46,11 @@ export function stepRunPlayer(S) {
     S.P.ground = false;
     S.P.coy = 0;
     S.P.carry =
-      S.P.on && S.P.on.go && S.P.on.x < S.P.on.x2 ? S.P.on.sp : S.P.on && S.TK.includes(S.P.on) ? S.P.on.dx : 0;
+      S.P.on && /** @type {Board} */ (S.P.on).go && S.P.on.x < /** @type {Board} */ (S.P.on).x2
+        ? /** @type {Board} */ (S.P.on).sp
+        : S.P.on && S.TK.includes(/** @type {Tank} */ (S.P.on))
+          ? /** @type {Tank} */ (S.P.on).dx
+          : 0;
     S.P.on = null;
     S.P.sq = -6;
     S.sfx("jump");

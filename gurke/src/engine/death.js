@@ -6,6 +6,7 @@ import { emit, float, shake } from "./fx.js";
 import { load } from "./load.js";
 
 /* ---------- Tod: weich mit Hüpfer, Drehung, Funken und Kreisblende ---------- */
+/** @param {Game} S */
 export function die(S, why) {
   if (S.dead || S.fin || window.__god || S.inv > 0) return;
   if (S.megaT > 0 && S.P.y < 240) return; /* MEGA-GURKE ist unverwundbar, nur Abgründe zählen */
@@ -46,6 +47,7 @@ export function die(S, why) {
   S.ui.died(S.deaths);
 }
 
+/** @param {Game} S */
 export function stepDead(S) {
   S.dead++;
   S.P.dx += S.P.dvx;
@@ -63,6 +65,7 @@ export function stepDead(S) {
   }
 }
 
+/** @param {Game} S */
 export function finish(S) {
   if (S.fin) return;
   S.fin = 1;
@@ -72,6 +75,7 @@ export function finish(S) {
   if (S.MODE === "car") AU.engineOff();
 }
 
+/** @param {Game} S */
 export function stepFin(S) {
   S.finT++;
   if (S.finT % 6 === 0)

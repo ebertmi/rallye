@@ -2,6 +2,7 @@
 // Zeichnen: Geschosse
 import { FLOOR } from "../constants.js";
 
+/** @param {Game} S */
 export function drawProj(S) {
   S.PR.forEach((p) => {
     if (p.warn > 0) {

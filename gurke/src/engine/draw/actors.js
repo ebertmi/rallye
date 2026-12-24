@@ -2,6 +2,7 @@
 // Zeichnen: Spielfiguren (Gurke, Auto, Teppich), Gegner und Vögel
 import { drawCape } from "../../levels/capes.js";
 
+/** @param {Game} S */
 export function drawBird(S, b) {
   const flap = Math.sin(S.fr * 0.4 + b.ph) > 0,
     warn = b.kind === "d" && b.st === 1;
@@ -44,6 +45,7 @@ export function drawBird(S, b) {
   S.cx.restore();
 }
 
+/** @param {Game} S */
 export function drawFoe(S, o, y) {
   const x = o.x,
     sq = o.dead ? Math.max(0.15, 1 - o.dead / 10) : 1;
@@ -154,6 +156,7 @@ export function drawFoe(S, o, y) {
 }
 
 /* Gurke, 16 x 24 */
+/** @param {Game} S */
 export function gurke(S, x, y, f, o) {
   o = o || {};
   if (S.CAPE) drawCape(S.cx, x, y, f, S.CAPE, S.fr, o.v == null ? 1 : o.v);
@@ -194,6 +197,7 @@ export function gurke(S, x, y, f, o) {
   r("#1f6b2c", 10, 21 + (step < 0 ? -1 : 0), 2, 3);
 }
 
+/** @param {Game} S */
 export function drawPlayer(S) {
   if (S.dead) {
     if (S.dead < 66) {
@@ -240,6 +244,7 @@ export function drawPlayer(S) {
     S.cx.rotate(((S.P.face * (16 - S.P.spin)) / 16) * Math.PI * 2);
     S.cx.translate(-S.P.x - 8, -S.P.y - 12);
   }
+  /** @param {Game} S */
   gurke(S, S.P.x, S.P.y + (S.P.ground && Math.abs(S.P.vx) > 0.5 ? -Math.abs(Math.sin(S.P.run)) * 1.5 : 0), S.P.face, {
     run: S.P.ground && Math.abs(S.P.vx) > 0.5 ? S.P.run : 0,
     v: S.P.glide ? 1.6 : Math.abs(S.P.vx) / 2.5 + (S.P.ground ? 0 : 0.5),
@@ -247,6 +252,7 @@ export function drawPlayer(S) {
   S.cx.restore();
 }
 
+/** @param {Game} S */
 export function drawCar(S) {
   S.cx.save();
   S.cx.translate(S.C.x, S.C.y);
@@ -337,6 +343,7 @@ export function drawCar(S) {
   S.cx.restore();
 }
 
+/** @param {Game} S */
 export function drawCarpet(S) {
   const x = S.P.x,
     y = S.P.y;

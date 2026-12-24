@@ -674,6 +674,18 @@ interface BazookaPickup {
   t: number;
 }
 
+/** Fläche, auf der der Spieler stehen kann (aus solids() in modes/run.js) */
+interface Solid {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  f?: Floor;
+  b?: Board | Tank | MovingPlatform;
+  mp?: number;
+  tank?: number;
+}
+
 /** Tasten, die der Spieler gedrückt hält (gemeinsam mit window.keys und den Touch-Knöpfen) */
 interface Keys {
   L: boolean;
@@ -702,7 +714,72 @@ interface GameApi {
   setPaused(v: boolean): void;
   readonly deaths: number;
   /** Lesezugriff und Schritt-Funktionen für Golden- und Smoke-Test */
-  debug: any; // viele Getter, die Namen sind der Vertrag mit test/; wird mit der Umbenennung neu geschrieben
+  debug: GameDebug;
+}
+
+/** Nur lesbare Sicht auf den Zustand plus Schritt-Funktionen (die Namen sind der Vertrag mit test/) */
+interface GameDebug extends Readonly<
+  Pick<
+    Game,
+    | "D"
+    | "SP"
+    | "CR"
+    | "TY"
+    | "tyT"
+    | "SW"
+    | "NB"
+    | "MEGA"
+    | "deaths"
+    | "megaAt"
+    | "FO"
+    | "megaT"
+    | "BD"
+    | "BZ"
+    | "JAR"
+    | "jarSt"
+    | "bt"
+    | "btN"
+    | "P"
+    | "BI"
+    | "C"
+    | "BS"
+    | "cam"
+    | "fr"
+    | "dead"
+    | "fin"
+    | "PR"
+    | "F"
+    | "MP"
+    | "FL"
+    | "TH"
+    | "TRS"
+    | "TW"
+    | "TK"
+    | "DR"
+    | "OB"
+    | "CPS"
+    | "PK"
+    | "TRA"
+    | "gs"
+    | "camY"
+    | "wind"
+    | "slow"
+  >
+> {
+  trackY(x: number): number | null;
+  step(...a: any[]): any;
+  draw(...a: any[]): any;
+  die(...a: any[]): any;
+  finish(...a: any[]): any;
+  setCp(x: number, y?: number): void;
+}
+
+/** Rechteck für Kollisionen (hit, shrink) */
+interface Box {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /** Zustand eines laufenden Levels (früher lokale Variablen in runLevel) */

@@ -8,6 +8,7 @@ import { say, proj, blink, deadFx } from "./common.js";
 export const lebkuchen = {
   name: "LEBKUCHEN-LORD",
   init: (S, o) => ({ x: 250, y: FLOOR - 46, w: 46, h: 46, jt: 0, kb: 0 }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp,
       spd = 0.65 + fast * 0.35;
@@ -46,6 +47,7 @@ export const lebkuchen = {
         b.ground = true;
         shake(S, 4, 10);
         S.sfx("land");
+        /** @param {Game} S */
         proj(S, {
           x: b.x - 4,
           y: FLOOR - 12,
@@ -56,6 +58,7 @@ export const lebkuchen = {
           gnd: "none",
           life: 200,
         });
+        /** @param {Game} S */
         proj(S, {
           x: b.x + b.w - 8,
           y: FLOOR - 12,
@@ -71,6 +74,7 @@ export const lebkuchen = {
     b.x = Math.max(0, Math.min(S.VW - b.w, b.x));
   },
   weak: (S) => true,
+  /** @param {Game} S */
   hitBy(S, b) {
     b.kb = (b.x + b.w / 2 > S.P.x + 8 ? 1 : -1) * 4;
     b.jt = -30;
@@ -79,6 +83,7 @@ export const lebkuchen = {
   draw: drawLebkuchen,
 };
 
+/** @param {Game} S */
 function drawLebkuchen(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

@@ -15,6 +15,7 @@ import { initBackground } from "./draw/background.js";
 import { draw } from "./draw/index.js";
 import { drawPause } from "./draw/hud.js";
 
+/** @param {Game} S */
 function fitView(S) {
   const r = S.cv.getBoundingClientRect(),
     asp = r.width > 50 && r.height > 50 ? r.width / r.height : 400 / 240;
@@ -27,6 +28,7 @@ function fitView(S) {
 }
 
 /* ---------- Schleife ---------- */
+/** @param {Game} S */
 function step(S) {
   if (S.shakeT > 0) S.shakeT--;
   else S.shakeA = 0;
@@ -48,6 +50,7 @@ function step(S) {
 }
 
 /* ein Bildschirm-Frame: feste 60-Hz-Schritte, dann zeichnen */
+/** @param {Game} S */
 function frame(S, t) {
   if (S.stopped) return;
   S.raf = requestAnimationFrame((t) => frame(S, t));

@@ -22,6 +22,7 @@ import { drawProj } from "./projectiles.js";
 import { drawThings } from "./things.js";
 import { drawTires } from "../tires.js";
 
+/** @param {Game} S */
 export function draw(S) {
   S.cx.save();
   let sx = 0,
@@ -71,10 +72,9 @@ export function draw(S) {
     g.addColorStop(1, "rgba(255,79,42,0)");
     S.cx.fillStyle = g;
     S.cx.fillRect(0, 0, 40, VH);
-    (S.L.chaser === "evelyn" ? (...a) => drawPrinzFace(S, ...a) : (...a) => drawKochFace(S, ...a))(
-      6,
-      90 + Math.sin(S.fr * 0.05) * 30,
-    );
+    (S.L.chaser === "evelyn"
+      ? (...a) => /** @type {any} */ (drawPrinzFace)(S, ...a)
+      : (...a) => /** @type {any} */ (drawKochFace)(S, ...a))(6, 90 + Math.sin(S.fr * 0.05) * 30);
   }
   drawIris(S);
   S.cx.restore();

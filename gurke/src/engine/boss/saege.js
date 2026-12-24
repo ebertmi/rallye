@@ -7,6 +7,7 @@ import { say, proj, blink, deadFx } from "./common.js";
 export const saege = {
   name: "SÄGE-BOT 3000",
   init: (S, o) => ({ x: 320, y: FLOOR - 30, w: 40, h: 30, st: "aim", t: 40, face: -1 }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp;
     b.t--;
@@ -16,6 +17,7 @@ export const saege = {
       if (b.t % 4 === 0) emit(S, b.x + b.w / 2, b.y, 2, ["#ffd23f", "#fff"], 2, 0.1, 12);
       if (fast >= 1 && b.t === 20)
         [-1.6, 1.6].forEach((v) =>
+          /** @param {Game} S */
           proj(S, {
             x: b.x + b.w / 2,
             y: b.y - 4,
@@ -55,6 +57,7 @@ export const saege = {
   weak: (S, b) => b.st === "dizzy",
   spiky: (S, b) => b.st !== "dizzy",
   soft: 1,
+  /** @param {Game} S */
   hitBy(S, b) {
     b.st = "aim";
     b.t = 60;
@@ -63,6 +66,7 @@ export const saege = {
   draw: drawSaege,
 };
 
+/** @param {Game} S */
 function drawSaege(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

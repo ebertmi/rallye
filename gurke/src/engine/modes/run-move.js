@@ -7,6 +7,7 @@ import { die } from "../death.js";
 import { solids } from "./run.js";
 
 /* Bewegung + Kollision (inkl. Klettern, Panzer überrollt) */
+/** @param {Game} S */
 export function stepRunMove(S) {
   const flip = S.L.flip ? -1 : 1;
   /* Bewegung + Kollision */

@@ -7,6 +7,7 @@ import { hit, shrink } from "../util.js";
 import { hitProj, proj, stepBossCommon, stepProj } from "../boss/common.js";
 
 /* ---------- Spielschritt: Teppich ---------- */
+/** @param {Game} S */
 export function stepFly(S) {
   S.fr++;
   if (!S.BS) S.cam = Math.min(S.W - S.VW, S.cam + (S.L.scroll || 1.2) * 0.9);
@@ -128,6 +129,7 @@ export function stepFly(S) {
   });
   S.DR.forEach((d) => {
     if ((S.fr + d.ph) % d.every === 0 && d.x > S.cam - 20 && d.x < S.cam + S.VW + 60)
+      /** @param {Game} S */
       proj(S, {
         x: d.x - 9,
         y: -30,

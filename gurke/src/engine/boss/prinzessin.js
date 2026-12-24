@@ -22,6 +22,7 @@ export const prinzessin = {
     sweat: 0,
     pr: 1,
   }),
+  /** @param {Game} S */
   upd(S, b) {
     princessAttacks(S, b);
     if (b.st !== "intro" && b.st !== "tired" && !b.sayT && Math.random() < 0.004) {
@@ -36,6 +37,7 @@ export const prinzessin = {
   weak: (S, b) => b.st === "tired",
   bouncy: (S, b) => b.st !== "tired",
   soft: 1,
+  /** @param {Game} S */
   hitBy(S, b) {
     b.st = "angry";
     b.t = 50;
@@ -55,6 +57,7 @@ export const prinzessin = {
 };
 
 /* Passenger Princess Evelyn: lange braune Haare, Krönchen, Sonnenbrille im Haar, rosa Kleid – eigene Figur */
+/** @param {Game} S */
 function drawPrinz(S, b) {
   if (blink(S, b)) return;
   S.cx.save();
@@ -191,6 +194,7 @@ function drawPrinz(S, b) {
   S.cx.restore();
 }
 
+/** @param {Game} S */
 export function drawPrinzFace(S, x, y) {
   S.cx.fillStyle = "#6b3e1f";
   S.cx.beginPath();
@@ -226,6 +230,7 @@ export function drawPrinzFace(S, x, y) {
   }
 }
 
+/** @param {Game} S */
 export function drawKochFace(S, x, y) {
   S.cx.fillStyle = "#8a5a3a";
   S.cx.beginPath();

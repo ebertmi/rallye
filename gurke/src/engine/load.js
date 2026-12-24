@@ -7,6 +7,7 @@ import { trackY } from "./modes/car.js";
 import { makeBoss } from "./boss/common.js";
 
 /* ---------- Laden / Neustart ---------- */
+/** @param {Game} S */
 export function load(S) {
   S.fr = 0;
   S.G = S.L.g || 0.5;
@@ -68,6 +69,7 @@ export function load(S) {
   })); /* back = n: klappt erst hoch, wenn die Tür n-mal gesprungen ist und man zurück nach links läuft */
   S.CR = [];
   (S.L.crush || []).forEach(({ from: a, to: b, trig: t, back, stack }) => {
+    /** @type {Crusher} */
     const c = { x: a, w: b - a, h: 25, y: -40, t, back: back || 0, on: false, vy: 0, done: false, gy: FLOOR - 25 };
     S.CR.push(c);
     if (stack)
@@ -169,6 +171,7 @@ export function load(S) {
   }));
   S.TRS = [];
   (S.L.trees || []).forEach(({ x, apples: n, regrow, lead: ahead }) => {
+    /** @type {Tree} */
     const tr = { x, apples: [] };
     for (let k = 0; k < n; k++) {
       const ang = -Math.PI * 0.9 + ((k + 0.5) / n) * Math.PI * 0.8;
@@ -328,6 +331,7 @@ export function load(S) {
 }
 
 /* Einmachglas auf sicheren Boden um 35 % des Levels legen (nach load) */
+/** @param {Game} S */
 export function placeJar(S) {
   if (
     S.PW.jar &&

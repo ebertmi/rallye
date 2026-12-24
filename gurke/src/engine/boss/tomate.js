@@ -7,6 +7,7 @@ import { say, proj, blink, deadFx } from "./common.js";
 export const tomate = {
   name: "TOMATEN-KÖNIG",
   init: (S, o) => ({ x: 300, y: FLOOR - 40, w: 44, h: 40, wait: 70, sq: 0 }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp;
     if (b.sq) b.sq--;
@@ -34,6 +35,7 @@ export const tomate = {
         shake(S, 3, 8);
         S.sfx("splat");
         [-1, 1].forEach((d) =>
+          /** @param {Game} S */
           proj(S, {
             x: b.x + b.w / 2 - 6 + d * 16,
             y: FLOOR - 12,
@@ -51,6 +53,7 @@ export const tomate = {
     b.x = Math.max(0, Math.min(S.VW - b.w, b.x));
   },
   weak: (S) => true,
+  /** @param {Game} S */
   hitBy(S, b) {
     say(b, ["Matsch!", "Meine Krone!", "Ketchup!", "Nein!"][b.max - b.hp - 1] || "Matsch!");
     b.wait = 80;
@@ -58,6 +61,7 @@ export const tomate = {
   draw: drawTomate,
 };
 
+/** @param {Game} S */
 function drawTomate(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

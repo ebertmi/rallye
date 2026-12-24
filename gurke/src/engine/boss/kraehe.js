@@ -7,6 +7,7 @@ import { say, proj, blink, deadFx } from "./common.js";
 export const kraehe = {
   name: "RIESEN-KRÄHE",
   init: (S, o) => ({ x: 280, y: 50, w: 48, h: 30, st: "circle", t: 200, a: 0, tx: 0, ty: 0 }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp;
     b.t--;
@@ -22,6 +23,7 @@ export const kraehe = {
         const dx = S.P.x + 17 - (b.x + b.w / 2),
           dy = S.P.y + 12 - (b.y + b.h / 2),
           a = Math.atan2(dy, dx);
+        /** @param {Game} S */
         proj(S, {
           x: b.x + b.w / 2,
           y: b.y + b.h / 2,
@@ -79,6 +81,7 @@ export const kraehe = {
   },
   weak: (S, b) => b.st === "tired",
   soft: 1,
+  /** @param {Game} S */
   hitBy(S, b) {
     b.st = "up";
     b.t = 60;
@@ -87,6 +90,7 @@ export const kraehe = {
   draw: drawKraehe,
 };
 
+/** @param {Game} S */
 function drawKraehe(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

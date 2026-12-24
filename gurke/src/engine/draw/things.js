@@ -8,6 +8,7 @@ import { drawWilli } from "../boss/wurst.js";
 import { flameBox, flameState } from "../util.js";
 import { trackY } from "../modes/car.js";
 
+/** @param {Game} S */
 export function drawThings(S) {
   if (S.L.water) {
     S.cx.fillStyle = "#1f6fd1";

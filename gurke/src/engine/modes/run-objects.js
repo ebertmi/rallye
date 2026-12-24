@@ -7,6 +7,7 @@ import { proj, stepProj } from "../boss/common.js";
 import { die } from "../death.js";
 
 /* bewegte Dinge: Sägen, Plattformen, Stampfer, Werfer, Gegner … */
+/** @param {Game} S */
 export function stepRunObjects(S) {
   /* bewegte Dinge */
   S.SW.forEach((w) => {
@@ -46,6 +47,7 @@ export function stepRunObjects(S) {
     if (Math.abs(t.x - S.P.x) < 420 && S.fr % t.every === 0) {
       const hi = ++t.n % 3 === 0,
         mx = t.face < 0 ? t.x - 12 : t.x + t.w + 2;
+      /** @param {Game} S */
       proj(S, {
         x: mx,
         y: hi ? FLOOR - 38 : FLOOR - 12,
@@ -100,6 +102,7 @@ export function stepRunObjects(S) {
         tx = Math.max(t.x - rg, Math.min(t.x + rg, S.P.x + 8 + S.P.vx * tt * 0.85)),
         ty = FLOOR - 10,
         g = 0.2;
+      /** @param {Game} S */
       proj(S, {
         x: sx,
         y: sy,

@@ -8,6 +8,7 @@ import { BOSS } from "./index.js";
 import { stepBazooka, bossDown } from "../bazooka.js";
 
 /* ---------- Bosse ---------- */
+/** @param {Game} S */
 export function makeBoss(S, o) {
   const b = {
     kind: o.kind,
@@ -35,6 +36,7 @@ export function say(b, t, n) {
   b.sayT = n || 70;
 }
 
+/** @param {Game} S */
 export function proj(S, o) {
   const p = Object.assign({ vx: 0, vy: 0, g: 0, rot: 0, vr: 0, w: 10, h: 10, life: 400, gnd: "die", kind: "ball" }, o);
   p.vx *= EASE;
@@ -45,6 +47,7 @@ export function proj(S, o) {
 }
 
 /* alles 10 % langsamer, gleiche Flugbahn */
+/** @param {Game} S */
 export function aimed(S, sx, sy, t, kind, extra, lead) {
   const tx = S.P.x + 8 + S.P.vx * t * (lead ?? 0.8),
     ty = FLOOR - 10,
@@ -60,6 +63,7 @@ export function aimed(S, sx, sy, t, kind, extra, lead) {
 }
 
 /* Hoher, langsamer Bogenwurf auf die aktuelle Position (nie flach) */
+/** @param {Game} S */
 export function lob(S, sx, sy, kind) {
   const g = 0.18,
     vy = -5.2,
@@ -70,6 +74,7 @@ export function lob(S, sx, sy, kind) {
   S.sfx("throw");
 }
 
+/** @param {Game} S */
 export function stepBossCommon(S) {
   const b = S.BS;
   stepBazooka(S);
@@ -178,6 +183,7 @@ export function stepBossCommon(S) {
 }
 
 /* Wurfgeschosse und Kugeln */
+/** @param {Game} S */
 export function stepProj(S) {
   const ground = S.MODE === "fly" ? 250 : FLOOR;
   S.PR.forEach((p) => {
@@ -243,6 +249,7 @@ export function stepProj(S) {
   S.PR = S.PR.filter((p) => p.life > 0 && p.x > S.cam - 80 && p.x < S.cam + S.VW + 80 && p.y < 300);
 }
 
+/** @param {Game} S */
 export function hitProj(S, pb) {
   pb = { x: pb.x + 1, y: pb.y + 1, w: pb.w - 2, h: pb.h - 2 };
   S.PR.forEach((p) => {
@@ -282,10 +289,12 @@ export function hitProj(S, pb) {
   });
 }
 
+/** @param {Game} S */
 export function blink(S, b) {
   return b.inv && S.fr % 6 < 3;
 }
 
+/** @param {Game} S */
 export function deadFx(S, b) {
   if (b.hp <= 0) {
     const t = b.dead / 90;

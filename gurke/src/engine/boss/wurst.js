@@ -8,6 +8,7 @@ import { say, lob, blink, deadFx } from "./common.js";
 export const wurst = {
   name: "WURST-WILLI XL",
   init: (S, o) => ({ x: 300, y: FLOOR - 46, w: 30, h: 46, cool: 60, n: 0, arm: 0 }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp;
     if (b.arm) b.arm--;
@@ -42,6 +43,7 @@ export const wurst = {
     }
   },
   weak: (S) => true,
+  /** @param {Game} S */
   hitBy(S, b) {
     b.cool = Math.max(b.cool, 90);
     say(b, ["Aua, mein Senf!", "Na warte!", "Wurst-Alarm!"][b.max - b.hp - 1] || "Aua!");
@@ -49,6 +51,7 @@ export const wurst = {
   draw: drawWurst,
 };
 
+/** @param {Game} S */
 export function drawWilli(S, x, y, arm, s) {
   S.cx.fillStyle = "#ffffff";
   S.cx.fillRect(x + 2, y - 30, 14, 5);
@@ -69,6 +72,7 @@ export function drawWilli(S, x, y, arm, s) {
   S.cx.fillRect(x + 11, y - 6, 4, 6);
 }
 
+/** @param {Game} S */
 function drawWurst(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

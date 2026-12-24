@@ -3,6 +3,7 @@
 import { FLOOR, VH } from "./constants.js";
 
 /* Splatter: Tropfen fliegen, Flecken bleiben ein paar Sekunden am Boden, bei Bossen auch auf dem Bildschirm */
+/** @param {Game} S */
 export function splat(S, x, y, cols, big) {
   const n = big ? 60 : 40;
   for (let k = 0; k < n; k++) {
@@ -44,6 +45,7 @@ export function splat(S, x, y, cols, big) {
   }
 }
 
+/** @param {Game} S */
 export function drawSplats(S) {
   S.SPL.forEach((s) => {
     S.cx.globalAlpha = Math.min(1, s.life / 60) * 0.85;
@@ -57,6 +59,7 @@ export function drawSplats(S) {
   S.cx.globalAlpha = 1;
 }
 
+/** @param {Game} S */
 export function drawScreenSplats(S) {
   S.SCR.forEach((s) => {
     const t = s.life / s.max;
@@ -75,6 +78,7 @@ export function drawScreenSplats(S) {
 }
 
 /* ---------- Effekte ---------- */
+/** @param {Game} S */
 export function emit(S, x, y, n, colors, spd, g, life, size) {
   for (let k = 0; k < n; k++) {
     const a = Math.random() * Math.PI * 2,
@@ -93,15 +97,18 @@ export function emit(S, x, y, n, colors, spd, g, life, size) {
   }
 }
 
+/** @param {Game} S */
 export function float(S, x, y, t, c, big) {
   S.FX.push({ x, y, t, c: c || "#ffd23f", life: 60, big });
 }
 
+/** @param {Game} S */
 export function shake(S, a, t) {
   S.shakeA = Math.max(S.shakeA, a);
   S.shakeT = Math.max(S.shakeT, t);
 }
 
+/** @param {Game} S */
 export function drawParticles(S) {
   S.PT.forEach((p) => {
     S.cx.globalAlpha = Math.max(0, p.life / p.max);
@@ -111,6 +118,7 @@ export function drawParticles(S) {
   S.cx.globalAlpha = 1;
 }
 
+/** @param {Game} S */
 export function stepParticles(S) {
   S.CF.forEach((f) => {
     f.x += f.vx + Math.sin(f.a) * 0.6;
@@ -142,6 +150,7 @@ export function stepParticles(S) {
   S.FX = S.FX.filter((f) => f.life > 0);
 }
 
+/** @param {Game} S */
 export function drawFX(S) {
   S.FX.forEach((f) => {
     S.cx.globalAlpha = Math.min(1, f.life / 20);

@@ -8,6 +8,7 @@ import { clampCam, flameState, hit, shrink } from "../util.js";
 import { stepTires } from "../tires.js";
 
 /* ---------- Spielschritt: Auto ---------- */
+/** @param {Game} S */
 export function trackY(S, x) {
   for (const s of S.TRK) {
     if (x >= s[0][0] && x <= s[s.length - 1][0]) {
@@ -24,6 +25,7 @@ export function trackY(S, x) {
   return null;
 }
 
+/** @param {Game} S */
 export function stepCar(S) {
   S.fr++;
   const targ = S.keys.R ? 4.8 : S.keys.L ? 1 : 2.6;
@@ -122,6 +124,7 @@ export function stepCar(S) {
   if (S.C.ground && S.C.vx > 3.5 && S.fr % 3 === 0)
     emit(S, S.C.x - 14, S.C.y - 2, 1, ["rgba(232,216,176,.8)"], 0.6, -0.02, 16, 3);
   AU.engine(S.C.vx, S.C.boost);
+  /** @type {Box} */
   const cb = { x: S.C.x - 15, y: S.C.y - 17, w: 30, h: 14 };
   S.SP.forEach((s) => {
     const y = trackY(S, s.x + s.w / 2) ?? FLOOR;
@@ -135,6 +138,7 @@ export function stepCar(S) {
   S.FL.forEach((f) => {
     if (flameState(S, f) === 2) {
       const y = trackY(S, f.x + 8) ?? FLOOR,
+        /** @type {Box} */
         b = { x: f.x, y: y - f.len, w: 16, h: f.len };
       if (hit(cb, shrink(b, 2))) die(S, "Gegrillt!");
     }

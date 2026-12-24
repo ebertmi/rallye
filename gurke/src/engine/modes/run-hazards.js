@@ -8,6 +8,7 @@ import { die, finish } from "../death.js";
 import { stepTires } from "../tires.js";
 
 /* Gefahren, Boss, Essiggürkchen, Trampoline, Checkpoints, Tür */
+/** @param {Game} S */
 export function stepRunHazards(S) {
   if (S.P.y > 250 || (S.P.y < -50 && !S.L.tower)) die(S, S.P.y > 250 ? "Abgestürzt!" : "Ins All!");
   if (S.L.chase && S.P.x < S.cam - 12) die(S, S.L.chaser === "evelyn" ? "Weggeknuddelt!" : "Zu langsam!");

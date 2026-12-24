@@ -25,6 +25,7 @@ export const panzer = {
     toll: 0,
     tollCd: 300,
   }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp;
     if (b.recoil) b.recoil--;
@@ -189,6 +190,7 @@ export const panzer = {
       b.cool = 110 - fast * 12;
       b.recoil = 8;
       const mx = b.face < 0 ? b.x - 12 : b.x + b.w + 2;
+      /** @param {Game} S */
       proj(S, {
         x: mx,
         y: hi ? FLOOR - 40 : FLOOR - 12,
@@ -203,6 +205,7 @@ export const panzer = {
     }
   },
   weak: (S, b) => !b.toll && (b.side === 0 || b.side === 2),
+  /** @param {Game} S */
   hitBy(S, b) {
     if (b.side === 0) b.lap = Math.max(b.lap, 240);
     b.dir = S.P.x < b.x ? 1 : -1;
@@ -213,6 +216,7 @@ export const panzer = {
   draw: drawPanzer,
 };
 
+/** @param {Game} S */
 export function drawTank(S, x, y, w, face, recoil, f) {
   S.cx.save();
   if (face > 0) {
@@ -238,6 +242,7 @@ export function drawTank(S, x, y, w, face, recoil, f) {
   S.cx.restore();
 }
 
+/** @param {Game} S */
 function drawPanzer(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

@@ -8,6 +8,7 @@ import { say, proj, blink, deadFx } from "./common.js";
 export const mixer = {
   name: "MIXER-MAX",
   init: (S, o) => ({ x: 300, y: FLOOR - 60, w: 46, h: 60, jt: 0, st: "walk", t: 200, spin: 0 }),
+  /** @param {Game} S */
   upd(S, b) {
     const fast = b.max - b.hp;
     b.t--;
@@ -45,6 +46,7 @@ export const mixer = {
     } else if (b.st === "suck") {
       S.wind = Math.sign(b.x + b.w / 2 - (S.P.x + 8)) * (0.9 + fast * 0.2);
       if (b.t % (24 - fast * 4) === 0)
+        /** @param {Game} S */
         proj(S, {
           x: b.x + b.w / 2,
           y: b.y + 4,
@@ -66,6 +68,7 @@ export const mixer = {
     b.x = Math.max(0, Math.min(S.VW - b.w, b.x));
   },
   weak: (S) => true,
+  /** @param {Game} S */
   hitBy(S, b) {
     b.st = "walk";
     b.t = 160;
@@ -76,6 +79,7 @@ export const mixer = {
   draw: drawMixer,
 };
 
+/** @param {Game} S */
 function drawMixer(S, b) {
   if (blink(S, b)) return;
   S.cx.save();

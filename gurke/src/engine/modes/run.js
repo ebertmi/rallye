@@ -7,21 +7,25 @@ import { stepRunHazards } from "./run-hazards.js";
 import { stepRunCamera, stepRunDoor } from "./run-camera.js";
 
 /* ---------- Spielschritt: Jump'n'Run ---------- */
+/** @param {Game} S */
 export function solids(S) {
-  return S.F.map((f) => ({
-    x: f.x,
-    y: f.y,
-    w: f.w,
-    h: f.h,
-    f,
-    mp: S.L.tower && f.h === 10 ? 1 : 0,
-  })) /* Turm-Plattformen: von unten durchspringbar */
+  return /** @type {Solid[]} */ (
+    S.F.map((f) => ({
+      x: f.x,
+      y: f.y,
+      w: f.w,
+      h: f.h,
+      f,
+      mp: S.L.tower && f.h === 10 ? 1 : 0,
+    }))
+  ) /* Turm-Plattformen: von unten durchspringbar */
     .concat(S.CR.filter((c) => c.on || c.done).map((c) => ({ x: c.x, y: c.y, w: c.w, h: c.h })))
     .concat(S.BD.map((b) => ({ x: b.x, y: b.y, w: b.w, h: b.h, b })))
     .concat(S.TK.map((t) => ({ x: t.x, y: t.y + 4, w: t.w, h: t.h - 4, b: t, tank: 1 })))
     .concat(S.MP.filter((m) => !m.gone).map((m) => ({ x: m.x, y: m.y, w: m.w, h: m.h, b: m, mp: 1 })));
 }
 
+/** @param {Game} S */
 export function stepRun(S) {
   /* Reihenfolge wie im ursprünglichen Ein-Funktions-Schritt */
   stepRunPlayer(S);
