@@ -13,6 +13,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 - Godmode: `window.__god = 1` (Gurke stirbt nicht, `src/engine/death.ts`).
 - Laufzeit-Objekte und Feldnamen stehen in `src/types.d.ts` (`Game`, `Floor`, `Spike`, `Crusher`, `Saw`, `MovingPlatform`, `Foe`, `Flame`, `Dropper`, `Checkpoint`, `Door`).
 - Namensregeln: englisch, camelCase, ≥ 3 Zeichen (`npm run names:check`); Kommentare und Texte der Oberfläche deutsch. Neue Felder zuerst in `src/types.d.ts`. Formatierung mit Prettier (`npx prettier --write <dateien>`).
+- Vite sperrt das Projekt pro Prozess; läuft schon ein Dev-Server (z. B. Michaels auf Port 5173, nicht anfassen), eigene Vite-Server mit `--bypass-lock` starten.
 - Temporäres nur unter `/private/tmp/claude-501/s/975239753964/scratchpad`. Eigene Server (Vite) nur über ihre eigene Prozess-ID beenden.
 - Bericht: geänderte Dateien, Ausgaben der Prüfungen (Exit-Codes einzeln, nicht durch `| tail` verdecken), Zweifel.
 
@@ -28,7 +29,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: globaler Prüfbefehl grün; `git diff --stat` zeigt nur die drei Dateien.
   - Nicht anfassen: Spiellogik, Zeichencode, Tests.
 
-- [ ] **T2: Level-Daten live neu laden (HMR)**
+- [x] **T2: Level-Daten live neu laden (HMR)**
   - Modell: sonnet
   - Dateien: `src/levels/index.ts`, `src/types.d.ts` (falls nötig), neu `src/levels/hot.ts`
   - Hintergrund: Ändert man `world2.ts`, sucht Vite einen Modul-Kreis, der die Änderung annimmt; ohne Annahme lädt die Seite komplett neu. `levels/index.ts` wird von `app/progress.ts` und weiteren importiert – deshalb muss `levels/index.ts` selbst die Welt-Module annehmen und `LEVELS`/`BONUS` an Ort und Stelle erneuern (die Objekte/Arrays behalten ihre Identität, alle Importeure sehen die neuen Daten).
@@ -43,7 +44,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
        ```
        Im Rückruf: aus den neuen Modulen (für nicht geänderte ist der Eintrag `undefined` → aktuelle Daten behalten; die aktuellen Welt-Arrays dafür in einer Liste `worlds` merken) eine neue Level-Liste bauen, auf Kopien `prepareLevels` laufen lassen; bei Fehler `emitLevelsChanged(error)` und nichts ändern; sonst `LEVELS.splice(0, LEVELS.length, ...neu)` und die Felder von `BONUS` per `Object.keys`-Löschen und `Object.assign` ersetzen, dann `emitLevelsChanged()`. Die Welt-Module exportieren `WORLD1` … `WORLD8` bzw. `BONUS` (Namen dort nachsehen).
     4. `import.meta.hot` ist im Build `undefined`; der Block fällt weg. Für TypeScript ggf. `/// <reference types="vite/client" />` in `src/globals.d.ts` (prüfen, ob schon vorhanden).
-  - Prüfung: globaler Prüfbefehl grün. Zusätzlich von Hand: `npx vite --port 4318 --strictPort` starten, `http://localhost:4318/?alle` in Playwright öffnen (Skript im Scratchpad), in `src/levels/world1.ts` den Namen von Level 1-1 vorübergehend ändern, 1 s warten, im Browser `levelByN(1).name` lesen → neuer Name, und prüfen, dass die Seite nicht neu geladen hat (z. B. vorher `window.__mark = 1` setzen, danach noch vorhanden). Änderung zurücknehmen (`git checkout src/levels/world1.ts`), Server beenden. Ergebnis berichten.
+  - Prüfung: globaler Prüfbefehl grün. Zusätzlich von Hand: `npx vite --port 4318 --strictPort --bypass-lock` starten, `http://localhost:4318/?alle` in Playwright öffnen (Skript im Scratchpad), in `src/levels/world1.ts` den Namen von Level 1-1 vorübergehend ändern, 1 s warten, im Browser `levelByN(1).name` lesen → neuer Name, und prüfen, dass die Seite nicht neu geladen hat (z. B. vorher `window.__mark = 1` setzen, danach noch vorhanden). Änderung zurücknehmen (`git checkout src/levels/world1.ts`), Server beenden. Ergebnis berichten.
   - Nicht anfassen: Level-Inhalte, `validate.ts`, `schema.ts`.
 
 - [ ] **T3: Werkstatt-Grundgerüst (Start, Leiste, Zeitsteuerung, Neuladen)**
@@ -72,7 +73,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
        - `restart(x: number | null)`: `pendingX = x`; `play(levelN)`.
        - Neuladen: `onLevelsChanged((error) => …)` aus `src/levels/hot.ts`: bei Fehler `message = error.message` (rot), Spiel läuft weiter; sonst `message = "neu geladen"` und `restart(game && game.mode === "run" ? game.player.x + game.player.w / 2 : null)`.
        - Für Tests: `window.__werkstatt = { get state() { return { levelN, paused, speed, overlayOn, frame: game?.frame ?? 0, message }; } }` (Typ in `src/globals.d.ts` als `any` ergänzen wie `__god`).
-  - Prüfung: globaler Prüfbefehl grün. Von Hand mit Playwright-Skript im Scratchpad gegen `npx vite --port 4318 --strictPort`: `http://localhost:4318/?werkstatt=2-3` → Leiste sichtbar, `__werkstatt.state.levelN === 7`; Taste `P` → Frame steht (zweimal mit 300 ms Abstand lesen); Taste `.` → Frame +1; keine Seitenfehler. `npm run build` und `grep -r "gurke-werkstatt" dist` → kein Treffer. Ergebnisse berichten.
+  - Prüfung: globaler Prüfbefehl grün. Von Hand mit Playwright-Skript im Scratchpad gegen `npx vite --port 4318 --strictPort --bypass-lock`: `http://localhost:4318/?werkstatt=2-3` → Leiste sichtbar, `__werkstatt.state.levelN === 7`; Taste `P` → Frame steht (zweimal mit 300 ms Abstand lesen); Taste `.` → Frame +1; keine Seitenfehler. `npm run build` und `grep -r "gurke-werkstatt" dist` → kein Treffer. Ergebnisse berichten.
   - Nicht anfassen: Spiellogik, Zeichencode, `src/app/game.ts` außer Import von `setDevHooks`/`play` (nur lesen).
 
 - [ ] **T4: Einblendung**
@@ -95,7 +96,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Modell: sonnet
   - Dateien: neu `playwright.werkstatt.config.mjs`, neu `test/werkstatt/werkstatt.spec.mjs`; geändert `package.json`, `playwright.config.mjs` (nur `testIgnore` für `test/werkstatt/**`)
   - Schritte:
-    1. `playwright.werkstatt.config.mjs`: wie `playwright.config.mjs` aufgebaut (dort nachsehen), aber `testDir: "./test/werkstatt"`, `webServer: { command: "npx vite --port 4318 --strictPort --host localhost", url: "http://localhost:4318/index.html", timeout: 120_000, reuseExistingServer: false }`, `use.baseURL: "http://localhost:4318"`. In `playwright.config.mjs` `testIgnore: ["**/werkstatt/**"]` ergänzen.
+    1. `playwright.werkstatt.config.mjs`: wie `playwright.config.mjs` aufgebaut (dort nachsehen), aber `testDir: "./test/werkstatt"`, `webServer: { command: "npx vite --port 4318 --strictPort --host localhost --bypass-lock", url: "http://localhost:4318/index.html", timeout: 120_000, reuseExistingServer: false }`, `use.baseURL: "http://localhost:4318"`. In `playwright.config.mjs` `testIgnore: ["**/werkstatt/**"]` ergänzen.
     2. `test/werkstatt/werkstatt.spec.mjs` (Seite öffnen mit `page.goto("/index.html?werkstatt=…")`, Seitenfehler sammeln, warten bis `window.__werkstatt` und `__werkstatt.state.frame > 0`):
        - „Werkstatt startet“: `?werkstatt=2-3` → `#werkstatt` sichtbar, `state.levelN === 7`, `state.overlayOn === true`, keine Seitenfehler.
        - „Pause und Einzelbild“: Taste `p` → `paused`; Frame zweimal im Abstand von 300 ms gleich; Taste `.` → Frame genau +1.
