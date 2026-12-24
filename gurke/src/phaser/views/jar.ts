@@ -1,8 +1,9 @@
 // Ansicht Mega-Gurke und Glas (Probe Welt 1): Texturen, Leuchten über Alpha/Skalierung.
-// Entspricht drawMega und drawJar (src/engine/draw/hud.ts). Mit Umhang zeichnet die Leinwand-Schicht die Mega-Gurke.
+// Entspricht drawMega und drawJar (src/engine/draw/hud.ts). Der Umhang ist ein eigenes Bild (capeKey aus player.ts).
 import type * as Phaser from "phaser";
 import { gurke } from "../../engine/draw/actors.ts";
 import { makeTexture } from "../textures.ts";
+import { capeKey } from "./player.ts";
 import type { View } from "./index.ts";
 
 const megaDepth = -6.97,
@@ -17,6 +18,7 @@ export function createJarView(scene: Phaser.Scene, game: Game): View {
     ctx.fill();
   });
   const megaGlow = scene.add.image(0, 0, megaGlowKey).setDepth(megaDepth);
+  const megaCape = scene.add.image(0, 0, "__DEFAULT").setDepth(megaDepth); /* Umhang hinter der Gurke */
   const mega = scene.add.image(0, 0, "__DEFAULT").setDepth(megaDepth);
   const jarGlowKey = makeTexture(scene, "jar-glow", 28, 28, dpr, (ctx) => {
     ctx.fillStyle = "rgba(126,249,255,.25)";
@@ -45,9 +47,10 @@ export function createJarView(scene: Phaser.Scene, game: Game): View {
     sync(game) {
       const dpr = game.dpr;
       /* Mega-Gurke (Textur: Mitte bei (20, 24)) */
-      const showMega = !!game.megaPickup && !game.megaPickup.collected && !game.cape;
+      const showMega = !!game.megaPickup && !game.megaPickup.collected;
       megaGlow.setVisible(showMega);
       mega.setVisible(showMega);
+      megaCape.setVisible(showMega && !!game.cape);
       if (showMega) {
         const x = game.megaPickup.x,
           y = game.megaPickup.y + Math.sin(game.frame * 0.08) * 3;
@@ -59,6 +62,7 @@ export function createJarView(scene: Phaser.Scene, game: Game): View {
           ctx.fillText("MEGA", 20, 8);
         });
         megaGlow.setPosition(x * dpr, y * dpr).setAlpha((0.25 + 0.15 * Math.sin(game.frame * 0.2)) / 1);
+        if (game.cape) megaCape.setTexture(capeKey(scene, game, 1)).setPosition(x * dpr, y * dpr);
         mega
           .setTexture(key)
           .setOrigin(0.5, 24 / 40)
@@ -77,6 +81,7 @@ export function createJarView(scene: Phaser.Scene, game: Game): View {
     },
     destroy() {
       megaGlow.destroy();
+      megaCape.destroy();
       mega.destroy();
       jarGlow.destroy();
       jarBody.destroy();

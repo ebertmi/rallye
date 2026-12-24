@@ -199,6 +199,14 @@ export function gurke(
   r("#1f6b2c", 10, 21 + (step < 0 ? -1 : 0), 2, 3);
 }
 
+/* Laufphase weiterzählen (früher in drawPlayer; steht im Zustand, daher unabhängig davon, wer zeichnet) */
+export function advanceRunPhase(game: Game) {
+  if (game.dead) return;
+  if (game.mode === "car" || game.mode === "fly") return;
+  if (game.finished && game.door) return;
+  if (game.player.onGround && Math.abs(game.player.vx) > 0.5) game.player.runPhase += 0.35;
+}
+
 export function drawPlayer(game: Game) {
   if (game.dead) {
     if (game.dead < 66) {
@@ -231,7 +239,6 @@ export function drawPlayer(game: Game) {
           ? 1 + game.player.squash * 0.025
           : 1,
     sy = 1 / sx;
-  if (game.player.onGround && Math.abs(game.player.vx) > 0.5) game.player.runPhase += 0.35;
   game.ctx.save();
   if (game.gravityDir < 0) {
     game.ctx.translate(0, 2 * game.player.y + game.player.h);

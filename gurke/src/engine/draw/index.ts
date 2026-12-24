@@ -16,7 +16,7 @@ import {
 import { drawFX, drawParticles, drawSplats } from "../fx.ts";
 import { drawHUD, drawIris, drawJar, drawKOFx, drawKORays, drawMega } from "./hud.ts";
 import { drawKochFace, drawPrinzFace } from "../boss/prinzessin.ts";
-import { drawPlayer } from "./actors.ts";
+import { advanceRunPhase, drawPlayer } from "./actors.ts";
 import { drawProj } from "./projectiles.ts";
 import { drawThings } from "./things.ts";
 import { drawTires } from "../tires.ts";
@@ -58,11 +58,15 @@ export function draw(game: Game) {
   )
     bossTypes[game.boss.kind].draw(game, game.boss);
   if (!game.nativeViews.has("splats")) drawSplats(game);
-  if (!game.nativeViews.has("jar") || game.cape) drawMega(game); /* mit Umhang zeichnet die Schicht die Mega-Gurke */
+  if (!game.nativeViews.has("jar")) drawMega(game);
   if (!game.nativeViews.has("jar")) drawJar(game);
   drawProj(game);
   drawTires(game);
-  if (!(game.invincibleTimer > 0 && game.frame % 6 < 3)) drawPlayer(game);
+  if (!(game.invincibleTimer > 0 && game.frame % 6 < 3)) {
+    advanceRunPhase(game); /* zählt den Zustand hoch, egal ob Phaser oder Schicht zeichnet */
+    /* Auto und Teppich zeichnet weiter die Schicht; die Ansicht „player“ zeigt nur die Gurke */
+    if (!game.nativeViews.has("player") || game.mode === "car" || game.mode === "fly") drawPlayer(game);
+  }
   if (game.boss) drawBazooka(game);
   drawParticles(game);
   drawFX(game);
