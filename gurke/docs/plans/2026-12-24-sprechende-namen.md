@@ -87,6 +87,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Prüfung: `npm run names:check` ohne Befund; global grün.
 
   - Notiz: 1. Anlauf stoppte, weil `rename.mjs` bei teilweise umbenannten Typen abbrach (jetzt: schon umbenannte Felder überspringen). `names:check` fand `powers.dj`: Orchestrator legte Interface `Powers` an, benannte zu `doubleJump` um; das `ui`-Literal in `app/game.js` hatte keinen Kontexttyp (Golden schlug an, 42/66), daher `runLevel` typisiert und `untyped.mjs` prüft nun auch Literale in `src/app/` mit Kontexttyp aus `types.d.ts`.
-- [ ] **T11: Abnahme (Orchestrator)**
+- [x] **T11: Abnahme (Orchestrator)**
   - Modell: opus
   - Schritte: alle Prüfungen; `git diff <Stand vor T4> -- gurke/test/golden/screens` leer; `/code-review high`; danach weiter mit T25 des Umbau-Plans (Handtest durch Michael, erst nach Zustimmung `npm run bump` → 1.78 und Merge).
+  - Notiz: Golden-Beweis über die ganze Umbenennung (`verify-golden.mjs f23d436`, alle Typen) 33/33, Bilder unverändert; alle Prüfungen grün. `/code-review high`: ein Befund (Testserver lauschte auf allen Schnittstellen), behoben. Offen: T25 des Umbau-Plans (Handtest durch Michael, dann `npm run bump` → 1.78 und Merge).

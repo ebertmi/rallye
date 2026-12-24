@@ -42,4 +42,4 @@ http
       res.end(data);
     });
   })
-  .listen(PORT, () => console.log(`Server läuft auf http://localhost:${PORT}`));
+  .listen(PORT, "localhost", () => console.log(`Server läuft auf http://localhost:${PORT}`)); /* nur lokal erreichbar */
