@@ -1,3 +1,4 @@
+// @ts-check
 // Die Tabelle der Soundeffekte (SFX), gebaut aus den Grundbausteinen tone und noise.
 import { tone, noise } from "./index.js";
 

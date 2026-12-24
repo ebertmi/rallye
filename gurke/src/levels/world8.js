@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 8: Dorf & Landstraße (4 Level)
 export const WORLD8 = [
   {

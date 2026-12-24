@@ -1,3 +1,4 @@
+// @ts-check
 // Laden und Neustart eines Levels: Startzustand, Plattformen, Gegner, Einmachglas
 import { FLOOR, EASE } from "./constants.js";
 import { clampCam, focusX } from "./util.js";

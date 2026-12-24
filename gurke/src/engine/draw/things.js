@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Gegenstände und Gegner der Welt
 import { FLOOR, VH } from "../constants.js";
 import { drawBird, drawFoe } from "./actors.js";

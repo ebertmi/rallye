@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Welt und Hindernisse (Boden, Strecke, Stacheln, Federn, Pickles, Schilder, Tür, Flagge, Nitro)
 import { FLOOR } from "../constants.js";
 import { trackY } from "../modes/car.js";

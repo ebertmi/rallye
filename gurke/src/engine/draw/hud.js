@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Anzeigen über dem Spiel (HUD, Fortschritt, Power-Anzeige, Krug, K.O.-Effekte, Iris, Pause)
 import { FLOOR, RAINBOW, VH } from "../constants.js";
 import { drawBazHint } from "../bazooka.js";

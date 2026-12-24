@@ -1,3 +1,4 @@
+// @ts-check
 // Auto-Spielart: Streckenhöhe, Schanzen, Nitro und Schritt
 import { emit, float, shake } from "../fx.js";
 import { die, finish } from "../death.js";

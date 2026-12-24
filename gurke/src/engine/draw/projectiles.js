@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Geschosse
 import { FLOOR } from "../constants.js";
 
@@ -5,7 +6,7 @@ export function drawProj(S) {
   S.PR.forEach((p) => {
     if (p.warn > 0) {
       const gy = S.MODE === "fly" ? S.L.sea || 216 : FLOOR;
-      S.cx.fillStyle = `rgba(255,79,42,${0.25 + 0.35 * (S.fr % 8 < 4)})`;
+      S.cx.fillStyle = `rgba(255,79,42,${0.25 + 0.35 * /** @type {any} */ (S.fr % 8 < 4)})`;
       S.cx.beginPath();
       S.cx.ellipse(p.x + p.w / 2, gy + 1, 11 - p.warn * 0.1, 3, 0, 0, 7);
       S.cx.fill();

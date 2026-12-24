@@ -1,3 +1,4 @@
+// @ts-check
 // Alle Bosse als Tabelle nach Art
 import { wurst } from "./wurst.js";
 import { panzer } from "./panzer.js";

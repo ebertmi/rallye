@@ -1,3 +1,4 @@
+// @ts-check
 // Boss Sägeblatt: Verhalten und Zeichnung
 import { FLOOR } from "../constants.js";
 import { emit, shake } from "../fx.js";

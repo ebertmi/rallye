@@ -1,3 +1,4 @@
+// @ts-check
 // Spiel: Tastatur, Touch, Pause, Level starten, beenden und gewinnen
 import { AU } from "../audio/index.js";
 import { runLevel } from "../engine/index.js";
@@ -26,7 +27,7 @@ export const keys = { L: false, R: false, J: false, F: false };
 document.querySelectorAll(".dpad button").forEach((b) => {
   let t0 = 0,
     tm = 0; /* kurzes Antippen trotzdem mindestens ~3 Bilder lang halten, sonst verpasst das Spiel es */
-  const k = b.dataset.k,
+  const k = /** @type {any} */ (b).dataset.k,
     on = (e) => {
       e.preventDefault();
       if (G && G.paused) return;
@@ -161,12 +162,17 @@ document.addEventListener("visibilitychange", () => {
 document.addEventListener(
   "touchmove",
   (e) => {
-    if (!$("game").hidden && !(e.target.closest && e.target.closest(".overlay"))) e.preventDefault();
+    if (
+      !$("game").hidden &&
+      !(/** @type {any} */ (e.target).closest && /** @type {any} */ (e.target).closest(".overlay"))
+    )
+      e.preventDefault();
   },
   { passive: false },
 ); /* Ergebnis-Fenster bleibt scrollbar */
 document.addEventListener("selectstart", (e) => {
-  if (!(e.target.closest && e.target.closest("input,textarea"))) e.preventDefault();
+  if (!(/** @type {any} */ (e.target).closest && /** @type {any} */ (e.target).closest("input,textarea")))
+    e.preventDefault();
 }); /* kein Text markieren */
 let lastTouch = 0;
 document.addEventListener(
@@ -222,7 +228,7 @@ export function play(n) {
     powers: { dj: done(4), glide: wornCape() > 0, jar: true },
     arm: (n, icon) => {
       const b = document.querySelector(".dpad .df");
-      b.hidden = !n;
+      /** @type {any} */ (b).hidden = !n;
       $("bzIc").textContent = icon || "💥";
       b.setAttribute(
         "aria-label",

@@ -1,3 +1,4 @@
+// @ts-check
 // Jump'n'Run, Teil 4: Gefahren, Boss, Einsammeln, Checkpoints, Ziel
 import { FLOOR, SPLC } from "../constants.js";
 import { emit, float, shake, splat } from "../fx.js";

@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 4: Hafen (4 Level)
 export const WORLD4 = [
   {

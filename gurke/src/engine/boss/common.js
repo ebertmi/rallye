@@ -1,3 +1,4 @@
+// @ts-check
 // Gemeinsame Boss-Grundlagen: Erzeugen, Sprechblasen, Geschosse, Treffer, Blinken, Todeseffekte
 import { FLOOR, EASE, RAINBOW } from "../constants.js";
 import { hit } from "../util.js";

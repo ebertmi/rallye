@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 7: Fabrik (4 Level)
 export const WORLD7 = [
   {

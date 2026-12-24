@@ -1,3 +1,4 @@
+// @ts-check
 // Konstanten der Engine: Bildhöhe, Boden, Physik, Todeswörter und Farben
 export const VH = 240,
   FLOOR = 200,

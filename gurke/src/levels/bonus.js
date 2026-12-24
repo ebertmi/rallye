@@ -1,3 +1,4 @@
+// @ts-check
 // Bonus-Level: Flammenwerfer
 export const BONUS = {
   name: "Flammenwerfer",

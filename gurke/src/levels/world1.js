@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 1: Gemüsegarten (4 Level)
 export const WORLD1 = [
   {

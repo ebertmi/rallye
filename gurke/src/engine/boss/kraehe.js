@@ -1,3 +1,4 @@
+// @ts-check
 // Boss Krähe: Verhalten und Zeichnung
 import { FLOOR } from "../constants.js";
 import { shake } from "../fx.js";

@@ -1,3 +1,4 @@
+// @ts-check
 // Schema der Level-Daten: benannte Felder pro Liste (Reihenfolge wie im alten Array-Format)
 /* pro Listen-Schlüssel die Feldnamen in der Array-Reihenfolge, optionale Felder mit ? */
 export const LIST_FIELDS = {

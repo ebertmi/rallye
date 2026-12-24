@@ -1,3 +1,4 @@
+// @ts-check
 // Jump'n'Run, Teil 3: Bewegung und Kollision der Gurke
 import { FLOOR } from "../constants.js";
 import { emit, shake } from "../fx.js";

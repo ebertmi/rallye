@@ -1,3 +1,4 @@
+// @ts-check
 // Tod und Level-Ende: Gurke stirbt, Sieg-Animation
 import { AU } from "../audio/index.js";
 import { DEATH_WORDS } from "./constants.js";

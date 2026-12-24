@@ -1,3 +1,4 @@
+// @ts-check
 // Jump'n'Run, Teil 1: Eingabe, Sprung, Gleiten, Extras (MEGA, Einmachglas)
 import { JV, SPD } from "../constants.js";
 import { emit, float, shake } from "../fx.js";

@@ -1,3 +1,4 @@
+// @ts-check
 // Endboss Passenger Princess Evelyn: Eintrag und Zeichenfunktionen
 import { FLOOR } from "../constants.js";
 import { shake } from "../fx.js";

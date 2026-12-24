@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 3: Neon-Straße (4 Level)
 export const WORLD3 = [
   {

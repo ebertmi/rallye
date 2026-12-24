@@ -1,3 +1,4 @@
+// @ts-check
 /* Rette die Gurke – Töne und Musik, alles selbst synthetisiert (WebAudio): Kontext, Busse, Musik und das AU-Objekt */
 import { SFX } from "./sfx.js";
 

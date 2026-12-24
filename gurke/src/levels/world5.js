@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 5: Wüste (4 Level)
 export const WORLD5 = [
   {

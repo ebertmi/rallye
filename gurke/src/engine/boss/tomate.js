@@ -1,3 +1,4 @@
+// @ts-check
 // Boss Tomate: Verhalten und Zeichnung
 import { FLOOR } from "../constants.js";
 import { splat, shake } from "../fx.js";

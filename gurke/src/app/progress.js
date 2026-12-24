@@ -1,3 +1,4 @@
+// @ts-check
 // Speicherstand, Level-Zugriff und Capes
 import { LEVELS, BONUS } from "../levels/index.js";
 export const ALL = new URLSearchParams(location.search).has("alle");

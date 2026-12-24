@@ -1,3 +1,4 @@
+// @ts-check
 // Jump'n'Run, Teil 2: bewegte Dinge, Fallen und Gegner
 import { FLOOR } from "../constants.js";
 import { emit, shake, splat } from "../fx.js";

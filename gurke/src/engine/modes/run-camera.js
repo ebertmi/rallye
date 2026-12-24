@@ -1,3 +1,4 @@
+// @ts-check
 // Jump'n'Run, Teil 5: Tür-Sprünge und Kamera
 import { FLOOR } from "../constants.js";
 import { float } from "../fx.js";

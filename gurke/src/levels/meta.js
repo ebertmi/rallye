@@ -1,3 +1,4 @@
+// @ts-check
 // Welten-Liste und Aura-Formeln
 export const WORLDS = [
   { name: "Gemüsegarten", icon: "🥕" },

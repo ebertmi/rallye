@@ -1,3 +1,4 @@
+// @ts-check
 // Effekte: Partikel, Schwebetexte, Bildschirmwackeln, Splatter
 import { FLOOR, VH } from "./constants.js";
 

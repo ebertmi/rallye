@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Hintergrund mit vorberechneter Deko und Sternen je Level
 import { FLOOR, VH } from "../constants.js";
 import { rnd } from "../util.js";

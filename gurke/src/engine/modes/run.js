@@ -1,3 +1,4 @@
+// @ts-check
 // Jump'n'Run-Spielart: Kollisionsflächen und Schritt
 import { stepRunPlayer } from "./run-player.js";
 import { stepRunObjects } from "./run-objects.js";

@@ -1,3 +1,4 @@
+// @ts-check
 // Alte Autoreifen: Bewegung und Zeichnung
 import { FLOOR, VH } from "./constants.js";
 import { hit } from "./util.js";
@@ -80,7 +81,7 @@ export function drawTires(S) {
   S.TY.forEach((t) => {
     if (t.warn > 0) {
       const ex = t.side > 0 ? S.cam + S.VW - 10 : S.cam + 10;
-      S.cx.fillStyle = `rgba(255,79,42,${0.35 + 0.45 * (S.fr % 8 < 4)})`;
+      S.cx.fillStyle = `rgba(255,79,42,${0.35 + 0.45 * /** @type {any} */ (S.fr % 8 < 4)})`;
       S.cx.beginPath();
       S.cx.arc(ex, t.y, 8, 0, 7);
       S.cx.fill();

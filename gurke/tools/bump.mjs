@@ -19,7 +19,7 @@ function dateien(dir, prefix) {
   const liste = [];
   for (const e of readdirSync(dir, { withFileTypes: true })) {
     if (e.isDirectory()) liste.push(...dateien(join(dir, e.name), prefix + e.name + "/"));
-    else liste.push(prefix + e.name);
+    else if (e.name.endsWith(".js")) liste.push(prefix + e.name); /* nur Module, keine .d.ts */
   }
   return liste;
 }

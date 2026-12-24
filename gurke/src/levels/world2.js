@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 2: Obstwiese (4 Level)
 export const WORLD2 = [
   {

@@ -1,3 +1,4 @@
+// @ts-check
 // Boss Lebkuchen-Lord: Verhalten und Zeichnung
 import { FLOOR } from "../constants.js";
 import { die } from "../death.js";

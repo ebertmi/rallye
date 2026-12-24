@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Spielfiguren (Gurke, Auto, Teppich), Gegner und Vögel
 import { drawCape } from "../../levels/capes.js";
 

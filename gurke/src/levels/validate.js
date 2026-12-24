@@ -1,3 +1,4 @@
+// @ts-check
 // Prüft ein Level im neuen Format gegen das Schema (unbekannte Schlüssel, fehlende/unbekannte Felder)
 import { LIST_FIELDS, TUPLE_FIELDS, HOP_FIELDS, SCALARS, OBJECT_KEYS, DERIVED_KEYS } from "./schema.js";
 

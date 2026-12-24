@@ -1,3 +1,4 @@
+// @ts-check
 // Bildschirme: Titel, Levelübersicht, Ergebnis, Ende, Ton-Knopf
 import { AU } from "../audio/index.js";
 import { WORLDS, auraBase, auraBoost, auraPenalty } from "../levels/meta.js";
@@ -81,9 +82,9 @@ export function renderMap() {
   $("worlds")
     .querySelectorAll(".cape:not([disabled])")
     .forEach((b) => {
-      const id = Number(b.dataset.c);
+      const id = Number(/** @type {any} */ (b).dataset.c);
       capeLoop(b.querySelector("canvas"), id, 1.4);
-      b.onclick = () => {
+      /** @type {any} */ (b).onclick = () => {
         AU.sfx("click");
         S.cape = id;
         save();
@@ -95,7 +96,7 @@ export function renderMap() {
   $("worlds")
     .querySelectorAll(".tile:not([disabled])")
     .forEach(
-      (b) =>
+      /** @param {any} b */ (b) =>
         (b.onclick = () => {
           AU.sfx("click");
           play(Number(b.dataset.n));
@@ -200,7 +201,7 @@ export function ending(L, deaths, aura, prev, before, newCape) {
   endScene();
   $("eOk").onclick = () => {
     $("ending").hidden = true;
-    endScene.stop && endScene.stop();
+    /** @type {any} */ (endScene).stop && /** @type {any} */ (endScene).stop();
     showResult(L, deaths, aura, prev, before, newCape);
   };
 }

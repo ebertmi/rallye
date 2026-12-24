@@ -1,3 +1,4 @@
+// @ts-check
 // Zeichnen: Einstiegspunkt, ruft alle Zeichenfunktionen in der richtigen Reihenfolge auf
 import { BOSS } from "../boss/index.js";
 import { VH } from "../constants.js";

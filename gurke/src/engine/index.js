@@ -1,3 +1,4 @@
+// @ts-check
 /* Rette die Gurke – Spiel-Engine.
    Drei Spielarten: "run" (Jump'n'Run, scrollt), "car" (Auto mit Schanzen und Nitro), "fly" (fliegender Teppich).
    Alles selbst gezeichnet auf einem 400 x 240 Canvas. */
@@ -48,7 +49,7 @@ function step(S) {
 
 export function runLevel(cv, L, ui) {
   /** @type {import("./types.js").State} */
-  const S = { cv, L, ui };
+  const S = /** @type {import("./types.js").State} */ ({ cv, L, ui });
   S.cx = S.cv.getContext("2d");
   S.dpr = Math.min(
     2,
@@ -326,10 +327,10 @@ export function runLevel(cv, L, ui) {
       get slow() {
         return S.slow;
       },
-      step: (...a) => step(S, ...a),
-      draw: (...a) => draw(S, ...a),
-      die: (...a) => die(S, ...a),
-      finish: (...a) => finish(S, ...a),
+      step: (...a) => /** @type {any} */ (step)(S, ...a),
+      draw: (...a) => /** @type {any} */ (draw)(S, ...a),
+      die: (...a) => /** @type {any} */ (die)(S, ...a),
+      finish: (...a) => /** @type {any} */ (finish)(S, ...a),
       setCp(x, y) {
         S.cpt = { x, y: y || FLOOR };
         load(S);

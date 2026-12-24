@@ -1,3 +1,4 @@
+// @ts-check
 // Endboss: Angriffsfolgen je Phase (princessAttacks)
 import { FLOOR } from "../constants.js";
 import { die } from "../death.js";

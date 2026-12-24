@@ -1,3 +1,4 @@
+// @ts-check
 // Teppich-Spielart: Schritt mit Scroll und Boss-Finale
 import { die, finish } from "../death.js";
 import { float } from "../fx.js";

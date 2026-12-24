@@ -1,3 +1,4 @@
+// @ts-check
 // Themes der Welten: Himmel-, Boden- und Kantenfarben, Deko je Welt
 export const THEMES = [
   {

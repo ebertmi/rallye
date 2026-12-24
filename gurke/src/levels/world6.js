@@ -1,3 +1,4 @@
+// @ts-check
 // Welt 6: Wolkenland (4 Level)
 export const WORLD6 = [
   {

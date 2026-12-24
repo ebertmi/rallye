@@ -1,3 +1,4 @@
+// @ts-check
 // Boss Mixer: Verhalten und Zeichnung
 import { FLOOR } from "../constants.js";
 import { die } from "../death.js";

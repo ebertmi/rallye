@@ -1,3 +1,4 @@
+// @ts-check
 // Alle Level im neuen Format: zusammensetzen, nummerieren, prüfen
 import { WORLD1 } from "./world1.js";
 import { WORLD2 } from "./world2.js";

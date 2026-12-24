@@ -1,3 +1,4 @@
+// @ts-check
 // Bazooka-Boss: Schuss, Treffer, Hinweis und Zeichnung
 import { FLOOR, SPLC, RAINBOW } from "./constants.js";
 import { hit } from "./util.js";

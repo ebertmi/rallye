@@ -1,3 +1,4 @@
+// @ts-check
 // Kleine Hilfsfunktionen der Engine: Zufall, Kamera, Kollision, Flammen
 
 export const rnd = (S) => (S.rng = (S.rng * 16807) % 2147483647) / 2147483647;

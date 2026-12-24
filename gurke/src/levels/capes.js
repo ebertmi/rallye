@@ -1,3 +1,4 @@
+// @ts-check
 // Capes und Cape-Zeichnung
 /* Capes: nach jedem Boss-Level (x-4) gibt es ein neues. Index 1-8 = Welt. */
 export const CAPES = [

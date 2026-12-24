@@ -1,3 +1,4 @@
+// @ts-check
 // Boss Wurst-Willi XL: Verhalten und Zeichnung
 import { FLOOR } from "../constants.js";
 import { die } from "../death.js";
