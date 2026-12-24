@@ -29,8 +29,12 @@ export function draw(game: Game) {
     sx = (Math.random() - 0.5) * game.shakeAmount * 2;
     sy = (Math.random() - 0.5) * game.shakeAmount * 2;
   }
+  game.shakeX = sx; /* für die Phaser-Ansichten */
+  game.shakeY = sy;
+  /* Teile, die Phaser zeigt, fehlen in der Schicht: dort muss sie durchsichtig sein */
+  if (game.nativeViews.size) game.ctx.clearRect(0, 0, game.viewWidth, viewHeight);
   game.ctx.translate(sx, sy);
-  drawBG(game);
+  if (!game.nativeViews.has("background")) drawBG(game);
   game.ctx.save();
   game.ctx.translate(
     -Math.round(game.cameraX * game.dpr) / game.dpr,

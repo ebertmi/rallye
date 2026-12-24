@@ -782,6 +782,11 @@ interface Box {
 
 /** Zustand eines laufenden Levels (früher lokale Variablen in runLevel) */
 interface Game {
+  /** Bildteile, die Phaser-Ansichten zeigen (src/phaser/views); die Leinwand-Schicht lässt sie aus */
+  nativeViews: Set<string>;
+  /** Wackel-Versatz des aktuellen Bildes (aus draw), für die Phaser-Ansichten */
+  shakeX: number;
+  shakeY: number;
   isArena: boolean;
   boards: Board[];
   birds: Bird[];

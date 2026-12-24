@@ -83,6 +83,11 @@ export function presentLayer() {
   layerTexture.refresh();
 }
 
+/* Die Szene, in der die Ansichten ihre Objekte anlegen. */
+export function getLevelScene(): Phaser.Scene {
+  return levelScene;
+}
+
 /* Ein Bild von Hand rendern, ohne Szenen-Update (für Tests: keine Logik, kein zusätzliches Zeichnen). */
 export function renderNow() {
   const renderer = phaserGame.renderer;

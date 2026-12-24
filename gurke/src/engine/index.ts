@@ -13,7 +13,15 @@ import { stepRun } from "./modes/run.ts";
 import { initBackground } from "./draw/background.ts";
 import { draw } from "./draw/index.ts";
 import { drawPause } from "./draw/hud.ts";
-import { sizeLayer, setFrameCallback, clearFrameCallback, presentLayer, renderNow } from "../phaser/host.ts";
+import {
+  sizeLayer,
+  setFrameCallback,
+  clearFrameCallback,
+  presentLayer,
+  renderNow,
+  getLevelScene,
+} from "../phaser/host.ts";
+import { openLevelViews, syncLevelViews, closeLevelViews } from "../phaser/views/index.ts";
 
 function fitView(game: Game) {
   const r = game.canvas.getBoundingClientRect(),
@@ -56,6 +64,7 @@ function frame(game: Game, delta: number) {
     draw(game);
     drawPause(game);
     presentLayer();
+    syncLevelViews(game);
     return;
   }
   while (game.frameAccumulator >= 1000 / 60) {
@@ -64,6 +73,7 @@ function frame(game: Game, delta: number) {
   }
   draw(game);
   presentLayer();
+  syncLevelViews(game);
 }
 
 export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
@@ -174,6 +184,7 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
   game.paused = false;
   loadLevel(game);
   placeJar(game);
+  openLevelViews(getLevelScene(), game);
   const frameCallback = (delta: number) => frame(game, delta);
   setFrameCallback(frameCallback);
   game.api = {
@@ -181,6 +192,7 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
       removeEventListener("resize", onResize);
       game.stopped = true;
       clearFrameCallback(frameCallback);
+      closeLevelViews();
       sound.engineOff();
     },
     get paused() {
@@ -329,6 +341,7 @@ export function runLevel(cv: HTMLCanvasElement, level: Level, ui: GameUi) {
       draw: () => {
         draw(game);
         presentLayer();
+        syncLevelViews(game);
         renderNow();
       },
       die: (...a) => (die as any)(game, ...a),
