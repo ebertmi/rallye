@@ -27,12 +27,13 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
   - Nicht anfassen: `src/`.
   - Notiz: Kollisionen brauchen keine Zwischennamen: alle Stellen werden auf einem Stand berechnet und gemeinsam ersetzt. `verify-golden` bekam `--types <Typen der Aufgabe>` (sonst gilt die ganze Tabelle) und erkennt verschachtelte Objekte nur, wenn **alle** ihre Felder im Interface aus `src/types.d.ts` stehen (Abgleich über ein einziges Feld wie `t` hatte `CR[].after` fälschlich als Knockout erkannt). Trockenlauf mit `Knockout` und `Game.megaT` (Getter, Harness, Golden) in Wegwerf-Kopie grün.
 
-- [ ] **T2: Typen anlegen (alte Namen)**
+- [x] **T2: Typen anlegen (alte Namen)**
   - Modell: sonnet
   - Dateien: neu `gurke/src/types.d.ts`; `gurke/src/engine/types.js` löschen; alle `import("./types.js").State`/`State`-Verweise auf `Game` umstellen; `gurke/jsconfig.json` (nur falls nötig).
   - Schritte: Je Typ aus `names.json` (`types` und `fieldTypes`, dazu `Tree`, `Jar`, `Tower`, `Obstacle`, `Level` (Felder aus `src/levels/schema.js`), `Theme`) ein globales Interface mit **allen** heute benutzten Feldern unter **alten** Namen. Felder finden: Objekt-Literale in `src/engine/load.js` und den `push`-Stellen, `grep -rhoE "\bS\.P\.[A-Za-z_]+" src` usw.; Boss: alle `b.<feld>` in `src/engine/boss/`, `bazooka.js`, `fx.js`, `death.js` (Felder, die nur manche Bosse haben, optional). Typen genau (`number`, `boolean`, `string`, Interfaces, Unions wie `Board | Tank | MovingPlatform` für `Player.on`); `any` nur mit Kommentar warum. `Game` ersetzt `State` (alle 91 Felder).
   - Prüfung: global grün.
   - Nicht anfassen: Laufzeitcode.
+  - Notiz: Sonnet fand die Felder über eine annotierte Wegwerf-Kopie (Typfehler auswerten), gut. `BossType.gnd` stand irrtümlich in names.json (gehört nur zu `Projectile`), vom Orchestrator entfernt. `GameApi.debug` ist noch `any`.
 
 - [ ] **T3: Engine-Funktionen typisieren**
   - Modell: sonnet
