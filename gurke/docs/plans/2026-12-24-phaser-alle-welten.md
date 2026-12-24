@@ -109,7 +109,17 @@ Prüfbefehl (global): `cd gurke && npm test && npm run typecheck && npm run form
 
   - Notiz: freigeschaltet 5-3, 8-2. Gleichheitstest fand Fehler in `views/foes.ts` (Tomatino-Auge per `flipX` statt wie im Malcode versetzt) → Subagent hat die Blickrichtung in die Textur-Phase genommen (außerhalb der Aufgabe, richtig).
 
-- [ ] **T8: Verfolger** (`chase`)
+- [ ] **T8: Verfolger und Becher** (`chase`, `drops:becher`)
+  - Modell: sonnet
+  - Dateien: `src/phaser/views/index.ts`, `src/phaser/views/projectiles.ts`, `src/engine/draw/projectiles.ts`, Bilder der freigeschalteten Level
+  - Hintergrund: Die Verfolger-Anzeige (roter Verlauf links und Gesicht von Koch bzw. Evelyn, `if (game.level.chase)` in `src/engine/draw/index.ts`) liegt in Bildschirm-Koordinaten nach dem HUD und wird von der Schicht immer gezeichnet, auch bei aktiven Ansichten. Die Lücke `chase` ist deshalb unnötig. 8-3 fehlt außerdem der herabfallende Becher (`dropKind: "becher"`).
+  - Schritte:
+    1. In `drawProj` den Malcode von `case "becher"` nach `translate(p.w / 2, p.h / 2)` und `rotate` als exportierte Funktion `paintBecher(ctx)` herausziehen; die Schicht ruft sie dort auf.
+    2. Ansicht `projectiles`: Becher als Textur aus `paintBecher` (Ursprung Mitte; Textur groß genug für −8 … +10 in x und −12 … +8 in y, z. B. 24 × 24 mit Ursprung (8, 12) in Spielpunkten), Position `(p.x + p.w / 2, p.y + p.h / 2)`, `setRotation(p.rotation)`; im Bilder-Pool die Textur je Art setzen (`setTexture`), damit ein wiederverwendetes Bild die richtige Art zeigt. Den Überspringen-Zweig in `drawProj` um `becher` ergänzen.
+    3. In `nativeViewGaps`: die Zeile `if (level.chase) gaps.push("chase");` entfernen und die Liste der unterstützten Fall-Arten auf `["apfel", "becher"]` erweitern.
+  - Prüfung: `npm test`; `__logViews` → erwartet zusätzlich 8-3 leer; `npm run test:update`; nur Bilder dieses Levels geändert; Gleichheitstest grün; Bilder selbst ansehen (Verfolger-Gesicht links muss weiter sichtbar sein).
+  - Nicht anfassen: Logik, Verfolger-Malcode in `src/engine/draw/index.ts`, `src/levels`, `test/` außer Bildern freigeschalteter Level.
+
 - [ ] **T9–T15: Bosse** je einer: panzer, lebkuchen, tomate, saege, kraehe, mixer, prinzessin (mit Geschossen und Gesichtern)
 - [ ] **T16: Modus Auto** (Strecke, Nitro, Hindernisse, Auto)
 - [ ] **T17: Modus Teppich** (Teppich, Vögel, Türme)
