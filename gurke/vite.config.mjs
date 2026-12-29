@@ -1,6 +1,8 @@
 import { defineConfig } from "vite";
+import { levelEditPlugin } from "./tools/level-edit/vite-plugin.mjs";
 export default defineConfig({
   base: "./",
+  plugins: [levelEditPlugin()],
   build: {
     outDir: "dist",
     emptyOutDir: true,

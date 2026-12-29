@@ -4,6 +4,7 @@ export default defineConfig({
   testDir: "./test/werkstatt",
   testMatch: /.*\.spec\.mjs/,
   fullyParallel: false,
+  workers: 1 /* save.spec.mjs ändert Level-Dateien, Live-Neuladen würde andere Tests stören */,
   reporter: "list",
   timeout: 60_000,
   use: {

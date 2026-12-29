@@ -44,7 +44,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: erste Fassung löschte beim `delete` Kommentare des Nachbarn und fügte bei `insert` zwischen Kommentar und Element ein; nach Rückmeldung behoben (getFullStart), Tests ergänzt. Orchestrator-Prüflauf über alle 2259 Pfade der echten Level: delete ok, set auf gleichen Wert bytegleich (außer Umbruch beim Ersetzen der ganzen Tür in 6-2).
 
-- [ ] **T2: Vite-Plugin zum Speichern**
+- [x] **T2: Vite-Plugin zum Speichern**
   - Modell: sonnet
   - Dateien: neu `tools/level-edit/vite-plugin.mjs`; geändert `vite.config.mjs`; neu `test/werkstatt/save.spec.mjs`
   - Schritte:
@@ -58,6 +58,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
     4. `npm run werkstatt:check` muss grün bleiben (Plugin ist nur `serve`).
   - Prüfung: `npm run test:werkstatt` grün, `git status --short src/levels` leer, globaler Prüfbefehl grün.
   - Nicht anfassen: Spiel-Code, Level-Dateien (außer im Test vorübergehend).
+
+  - Notiz: Plan hatte nur die localhost-Prüfung; fremde Webseiten im Browser kommen aber auch von localhost. Nach Rückmeldung: nur `application/json`, eigene Origin, `sec-fetch-site` same-origin; Tests dafür. Werkstatt-Tests mit `workers: 1`.
 
 - [ ] **T3: Editor-Daten: Ops, Startwerte, Formen**
   - Modell: sonnet
