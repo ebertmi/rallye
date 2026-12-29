@@ -121,7 +121,7 @@ test("Hinzufügen und Löschen", async ({ page }) => {
     const sawCount = (t) => (t.match(/\{ x: \d+, y: \d+, r: /g) ?? []).length;
     await openEditor(page);
     const before = await page.evaluate(() => levelByN(7).saws.length);
-    await page.locator(".gurke-werkstatt button", { hasText: /^saws$/ }).click();
+    await page.locator('.gurke-werkstatt button[data-list="saws"]').click();
     const p = await toScreen(page, 150, 120);
     await page.mouse.click(p.x, p.y);
     await page.waitForFunction((n) => levelByN(7).saws.length === n, before + 1, { timeout: 3000 });
@@ -174,6 +174,33 @@ test("Ungültiger Wert im Panel", async ({ page }) => {
     expect(bar).toMatch(/abc|Zahl|ungültig|Fehler|number/i);
     expect(fs.readFileSync(FILE, "utf8")).toBe(original);
   });
+});
+
+test("Panel: Tabs, Hilfetexte und Palette nach Level-Modus", async ({ page }) => {
+  await openEditor(page);
+  const panel = page.locator("#werkstatt-panel");
+  /* Lauf-Level 2-3: Vögel (nur Teppich) fehlen in der Palette, Säge ist da */
+  await expect(panel.locator('button[data-list="saws"]')).toHaveCount(1);
+  await expect(panel.locator('button[data-list="birds"]')).toHaveCount(0);
+  /* Objekt gewählt: Beschreibung des Feldes steht dabei */
+  await page.evaluate(() => window.__werkstatt.editor.select("foes", 0));
+  await expect(panel).toContainText("Läuft zwischen from und to");
+  await expect(panel).toContainText("Tempo (px pro Frame)");
+  /* Tab Level: Einzelwerte mit Hilfe, ohne Teppich-Werte */
+  await panel.locator('button[data-tab="level"]').click();
+  await expect(panel).toContainText("Tipp ab dem 3. Tod");
+  await expect(panel).not.toContainText("Scrolltempo");
+  await expect(panel.locator('button[data-list="saws"]')).toHaveCount(0);
+  /* neue Auswahl wechselt zurück zu Objekte */
+  await page.evaluate(() => window.__werkstatt.editor.select("saws", 0));
+  await expect(panel).toContainText("Säge · saws[0]");
+  /* erstes Teppich-Level: Vögel in der Palette, kein Boden */
+  const flyId = await page.evaluate(() => {
+    for (let n = 1; n <= 33; n++) if (levelByN(n).mode === "fly") return levelByN(n).id;
+  });
+  await openEditor(page, `/index.html?werkstatt=${encodeURIComponent(flyId)}`);
+  await expect(panel.locator('button[data-list="birds"]')).toHaveCount(1);
+  await expect(panel.locator('button[data-list="floor"]')).toHaveCount(0);
 });
 
 test("Alle Level: Auswahl und Panel", async ({ page }) => {

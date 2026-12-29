@@ -1,6 +1,7 @@
 // Panel zum Bearbeiten der Werte des gewählten Eintrags (oder der Einzelwerte des Levels)
 import { LIST_FIELDS, OBJECT_KEYS, SCALARS } from "../../levels/schema.ts";
 import { KIND_VALUES, DIR_VALUES } from "./defaults.ts";
+import { doorHelp, listHelp, scalarHelp, levelMode, listWorks, modesText, modeNames } from "./help.ts";
 import type { LevelOp } from "./ops.ts";
 
 /* Auswahl wie im Editor: Listen-Eintrag, Tür oder nichts */
@@ -18,13 +19,17 @@ export type PanelHost = {
 let panelHost: PanelHost;
 let panel: HTMLDivElement | null = null;
 let builtFor: Level | null = null; /* Level-Objekt beim letzten Aufbau (Live-Neuladen erkennen) */
+type Tab = "objects" | "level";
+let tab: Tab = "objects";
+let lastSelection = ""; /* um bei neuer Auswahl auf den Tab „Objekte“ zu wechseln */
 
 export function initPanel(host: PanelHost) {
   panelHost = host;
   panel = document.createElement("div");
   panel.className = "gurke-werkstatt";
+  panel.id = "werkstatt-panel";
   panel.style.cssText =
-    "position:fixed;right:0;top:50px;width:240px;max-height:80vh;overflow:auto;z-index:1000;" +
+    "position:fixed;right:0;top:50px;width:280px;max-height:85vh;overflow:auto;z-index:1000;" +
     "font:12px monospace;background:rgba(0,0,0,.8);color:#fff;padding:6px;display:none";
   /* Eingaben im Panel lösen keine Spiel-Tasten aus */
   for (const type of ["keydown", "keyup", "keypress"]) panel.addEventListener(type, (e) => e.stopPropagation());
@@ -35,7 +40,9 @@ export function initPanel(host: PanelHost) {
 
 /* hat ein Eingabefeld des Panels den Fokus? */
 function hasFocus(): boolean {
-  return !!panel && panel.contains(document.activeElement) && document.activeElement !== panel;
+  const active = document.activeElement;
+  /* nur Eingabefelder zählen: ein angeklickter Knopf (Reiter, Palette) darf den Neuaufbau nicht sperren */
+  return !!panel && !!active && panel.contains(active) && ["INPUT", "SELECT", "TEXTAREA"].includes(active.tagName);
 }
 
 /* Panel bei Bedarf neu aufbauen (nicht während einer Eingabe); `force` baut auch bei gleichem Level neu */
@@ -67,59 +74,146 @@ function fieldSpecs(names: string[]): FieldSpec[] {
 
 function build(root: HTMLDivElement, level: Level) {
   root.replaceChildren();
-  buildValues(root, level);
-  addPalette(root);
+  const sel = panelHost.getSelection();
+  const selKey = sel ? JSON.stringify(sel) : "";
+  if (selKey && selKey !== lastSelection) tab = "objects";
+  lastSelection = selKey;
+  addTabs(root);
+  if (tab === "level") buildLevel(root, level);
+  else buildObjects(root, level, sel);
 }
 
-/* Abschnitt „Hinzufügen“: ein Knopf je Listen-Schlüssel */
-function addPalette(root: HTMLDivElement) {
-  const head = document.createElement("div");
-  head.style.cssText = "font-weight:bold;margin:8px 0 4px;border-top:1px solid #666;padding-top:4px";
-  head.textContent = "Hinzufügen";
-  root.appendChild(head);
-  for (const listKey of Object.keys(LIST_FIELDS)) {
+/* Reiter oben: Objekte | Level */
+function addTabs(root: HTMLDivElement) {
+  const bar = document.createElement("div");
+  bar.style.cssText = "display:flex;gap:4px;margin-bottom:6px;position:sticky;top:-6px;background:#111;padding:2px 0";
+  for (const [key, text] of [
+    ["objects", "Objekte"],
+    ["level", "Level"],
+  ] as [Tab, string][]) {
     const button = document.createElement("button");
     button.type = "button";
-    button.textContent = listKey;
+    button.dataset.tab = key;
+    button.textContent = text;
+    const active = tab === key;
+    button.style.cssText =
+      "flex:1;font:bold 12px monospace;padding:3px;border:1px solid #888;cursor:pointer;" +
+      (active ? "background:#fd4;color:#000" : "background:#333;color:#fff");
+    button.addEventListener("click", () => {
+      tab = key;
+      refreshPanel();
+    });
+    bar.appendChild(button);
+  }
+  root.appendChild(bar);
+}
+
+function addNote(root: HTMLElement, text: string, color = "#aaa") {
+  const note = document.createElement("div");
+  note.style.cssText = `color:${color};font-size:11px;margin:2px 0 6px;white-space:normal`;
+  note.textContent = text;
+  root.appendChild(note);
+  return note;
+}
+
+function addHeading(root: HTMLElement, text: string) {
+  const head = document.createElement("div");
+  head.style.cssText = "font-weight:bold;margin:8px 0 4px;border-top:1px solid #666;padding-top:4px";
+  head.textContent = text;
+  root.appendChild(head);
+}
+
+/* Reiter „Objekte“: gewähltes Objekt, Warnungen, Palette */
+function buildObjects(root: HTMLDivElement, level: Level, sel: PanelSelection) {
+  const raw = level as Record<string, any>;
+  const mode = levelMode(level);
+  const title = document.createElement("div");
+  title.style.cssText = "font-weight:bold;margin-bottom:2px";
+  root.appendChild(title);
+  if (!sel) {
+    title.textContent = "Nichts ausgewählt";
+    addNote(root, "Objekt im Bild anklicken oder unten eines hinzufügen.");
+  } else if ("door" in sel) {
+    title.textContent = "Tür · door";
+    addNote(root, "Ziel des Levels. Tür-Sprünge (hops) nur im Code.");
+    for (const spec of fieldSpecs(OBJECT_KEYS.door.filter((n) => n !== "hops?")))
+      addField(
+        root,
+        spec.name,
+        raw.door?.[spec.name],
+        spec.optional,
+        "any",
+        ["door", spec.name],
+        "",
+        doorHelp[spec.name],
+      );
+  } else {
+    const entry = raw[sel.listKey]?.[sel.index];
+    const help = listHelp[sel.listKey];
+    title.textContent = `${help?.label ?? sel.listKey} · ${sel.listKey}[${sel.index}]`;
+    if (!entry) {
+      addNote(root, "(nichts)");
+    } else {
+      if (help) addNote(root, help.text);
+      if (!listWorks(sel.listKey, mode))
+        addNote(root, `⚠ wirkt nur in: ${modesText(help.modes)} – dieses ist ein ${modeNames[mode]}`, "#f66");
+      for (const spec of fieldSpecs((LIST_FIELDS as any)[sel.listKey]))
+        addField(
+          root,
+          spec.name,
+          entry[spec.name],
+          spec.optional,
+          "any",
+          [sel.listKey, sel.index, spec.name],
+          sel.listKey,
+          help?.fields[spec.name],
+        );
+    }
+  }
+  /* Listen im Level, die in diesem Modus nichts bewirken */
+  for (const listKey of Object.keys(LIST_FIELDS)) {
+    const list = raw[listKey];
+    if (Array.isArray(list) && list.length && !listWorks(listKey, mode))
+      addNote(
+        root,
+        `⚠ ${listHelp[listKey].label} (${listKey}, ${list.length}×) wirkt nur in: ${modesText(listHelp[listKey].modes)}`,
+        "#f66",
+      );
+  }
+  addPalette(root, mode);
+}
+
+/* Abschnitt „Hinzufügen“: ein Knopf je Objekt-Art, die im Modus des Levels wirkt */
+function addPalette(root: HTMLDivElement, mode: ReturnType<typeof levelMode>) {
+  addHeading(root, `Hinzufügen (${modeNames[mode]})`);
+  for (const listKey of Object.keys(LIST_FIELDS)) {
+    if (!listWorks(listKey, mode)) continue;
+    const help = listHelp[listKey];
+    const button = document.createElement("button");
+    button.type = "button";
+    button.dataset.list = listKey;
+    button.textContent = help?.label ?? listKey;
+    button.title = `${listKey}: ${help?.text ?? ""}`;
     button.style.cssText = "font:12px monospace;margin:1px";
     button.addEventListener("click", () => panelHost.startPlacing(listKey));
     root.appendChild(button);
   }
 }
 
-function buildValues(root: HTMLDivElement, level: Level) {
-  const sel = panelHost.getSelection();
+/* Reiter „Level“: Einzelwerte, die im Modus des Levels wirken (oder schon gesetzt sind) */
+function buildLevel(root: HTMLDivElement, level: Level) {
   const raw = level as Record<string, any>;
+  const mode = levelMode(level);
   const title = document.createElement("div");
-  title.style.cssText = "font-weight:bold;margin-bottom:4px";
+  title.style.cssText = "font-weight:bold;margin-bottom:2px";
+  title.textContent = `Level · ${modeNames[mode]}`;
   root.appendChild(title);
-  if (sel) {
-    const door = "door" in sel;
-    const entry = door ? raw.door : raw[sel.listKey]?.[sel.index];
-    if (!entry) {
-      title.textContent = "(nichts)";
-      return;
-    }
-    title.textContent = door ? "door" : `${sel.listKey}[${sel.index}]`;
-    const listKey = door ? "" : sel.listKey;
-    const names = door ? OBJECT_KEYS.door.filter((n) => n !== "hops?") : (LIST_FIELDS as any)[listKey];
-    const base: (string | number)[] = door ? ["door"] : [listKey, sel.index];
-    for (const spec of fieldSpecs(names)) {
-      addField(root, spec.name, entry[spec.name], spec.optional, "any", [...base, spec.name], listKey);
-    }
-  } else {
-    title.textContent = "Level";
-    for (const [key, type] of Object.entries(SCALARS)) {
-      addField(
-        root,
-        key,
-        raw[key],
-        key !== "name",
-        type,
-        [key],
-        "",
-      ); /* der Name ist Pflicht (Zuordnung beim Speichern) */
-    }
+  addNote(root, "Leeres Feld + Enter entfernt den Wert (Standard gilt).");
+  for (const [key, type] of Object.entries(SCALARS)) {
+    const help = scalarHelp[key];
+    if (help?.modes && !help.modes.includes(mode) && raw[key] === undefined) continue;
+    /* der Name ist Pflicht (Zuordnung beim Speichern) */
+    addField(root, key, raw[key], key !== "name", type, [key], "", help?.text);
   }
 }
 
@@ -131,6 +225,7 @@ function addField(
   type: string,
   path: (string | number)[],
   listKey: string,
+  helpText?: string,
 ) {
   const row = document.createElement("label");
   row.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin:2px 0";
@@ -177,7 +272,9 @@ function addField(
   const isList = Array.isArray(value) || (path[0] === "door" && name === "cp");
   input.addEventListener("change", () => apply(input.value, name, optional, isNumber, isBoolean, path, isList));
   row.appendChild(input);
+  if (helpText) row.title = helpText;
   root.appendChild(row);
+  if (helpText) addNote(root, helpText).style.margin = "0 0 4px";
 }
 
 /* Felder, die Zahlen sind, auch wenn sie gerade fehlen (alles außer Text-, Art- und Richtungsfeldern) */
