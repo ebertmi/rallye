@@ -53,6 +53,7 @@ interface LevelSaw {
   per: number;
   ph: number;
   kind?: string;
+  trig?: number; // steht still (Position bei Phase ph), bis die Gurke x = trig erreicht; nur Lauf-Modus
 }
 interface LevelFoe {
   x: number;
@@ -503,6 +504,8 @@ interface Saw {
   period: number;
   phase: number;
   kind?: string;
+  trigger?: number; // wartet, bis die Mitte der Gurke x = trigger erreicht
+  startFrame?: number; // Frame, in dem sie losgefahren ist
 }
 interface Spike {
   x: number;

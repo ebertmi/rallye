@@ -257,7 +257,7 @@ Felder in Schema-Reihenfolge, `?` = optional.
 | `spikes` | `from`, `to`, `trig?`, `y?`, `back?` | Stacheln. Mit `trig`: klappen hoch, wenn x > trig. `back = n`: erst nach dem n-ten Tür-Sprung, beim Zurücklaufen (player.x < trig) |
 | `rspikes` | `from`, `to` | Stacheln an der Decke |
 | `crush` | `from`, `to`, `trig`, `back?`, `stack?` | Stampfer: fällt, wenn x > trig, und bleibt als Block liegen. `back = n > 0`: nach n Tür-Sprüngen, wenn player.x < trig. `back = -n`: nach n Tür-Sprüngen, wenn player.x > trig. `stack = frames`: zweiter Block fällt so viele Frames später obendrauf |
-| `saws` | `x`, `y`, `r`, `ax`, `ay`, `per`, `ph`, `kind?` | Kreissäge auf Sinusbahn mit Radius `r`; `kind: "fish"` ist ein springender Fisch (4-1) |
+| `saws` | `x`, `y`, `r`, `ax`, `ay`, `per`, `ph`, `kind?` | Kreissäge auf Sinusbahn mit Radius `r`; `kind: "fish"` ist ein springender Fisch (4-1). Mit `trig`: steht still an der Stelle für Phase `ph`, bis die Gurke x = trig erreicht, dann fährt sie los (nur Lauf-Modus; Beispiel 2-3: hinter der Tür versteckt) |
 | `foes` | `x`, `from`, `to`, `speed`, `kind?`, `y?` | Patrouille zwischen `from` und `to`. `kind`: `zwiebel` (Standard), `knoblauch`, `igel` (nicht draufspringen), `biene`, `tomatino`. Sie drehen an Abgründen um |
 | `trees` | `x`, `apples`, `regrow?`, `lead?` | Apfelbaum, Äpfel fallen, wenn die Gurke sich nähert (vorher wackeln sie). `lead` = Vorlauf in px (Standard 90), `regrow` = Nachwachsen. Äpfel rollen nicht |
 | `drops` | `x`, `every`, `ph` + `dropKind` | Dinge von oben mit rotem Schatten, alle `every` Frames (`topf`, `becher`, `apfel` …) |

@@ -7,7 +7,7 @@ export const LIST_FIELDS = {
   spikes: ["from", "to", "trig?", "y?", "back?"],
   rspikes: ["from", "to"],
   crush: ["from", "to", "trig", "back?", "stack?"],
-  saws: ["x", "y", "r", "ax", "ay", "per", "ph", "kind?"],
+  saws: ["x", "y", "r", "ax", "ay", "per", "ph", "kind?", "trig?"],
   foes: ["x", "from", "to", "speed", "kind?", "y?"],
   trees: ["x", "apples", "regrow?", "lead?"],
   drops: ["x", "every", "ph"],

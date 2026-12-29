@@ -113,7 +113,7 @@ export function loadLevel(game: Game) {
       });
   }); /* stack: zweiter Block fällt kurz danach obendrauf */
   game.saws = (game.level.saws || []).map(
-    ({ x, y, r, ax, ay, per, ph, kind }) =>
+    ({ x, y, r, ax, ay, per, ph, kind, trig }) =>
       ({
         centerX: x,
         centerY: y,
@@ -123,6 +123,7 @@ export function loadLevel(game: Game) {
         period: per / ease,
         phase: ph,
         kind,
+        ...(trig === undefined ? {} : { trigger: trig }),
         x,
         y,
       }) as Saw,

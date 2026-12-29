@@ -77,6 +77,8 @@ export const WORLD2: Level[] = [
     ],
     crush: [{ from: 360, to: 395, trig: 340 }],
     foes: [{ x: 380, from: 300, to: 440, speed: 0.6 }],
+    /* versteckt hinter der Tür; kommt waagerecht heraus, sobald die Gurke über den letzten Abgrund ist */
+    saws: [{ x: 815, y: 188, r: 10, ax: 55, ay: 0, per: 135, ph: 1.5708, trig: 745 }],
     door: { x: 860, y: 200 },
     tip: "Links ist rechts und rechts ist links!",
   },

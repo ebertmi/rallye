@@ -9,7 +9,11 @@ import { die } from "../death.ts";
 export function stepRunObjects(game: Game) {
   /* bewegte Dinge */
   game.saws.forEach((w) => {
-    const a = Math.sin((game.frame * 2 * Math.PI) / w.period + w.phase);
+    /* Säge mit Auslöser: steht (bei Phase ph), bis die Gurke trig erreicht, und fährt dann ab Zeit 0 los */
+    if (w.trigger !== undefined && w.startFrame === undefined && game.player.x + game.player.w / 2 >= w.trigger)
+      w.startFrame = game.frame;
+    const time = w.trigger === undefined ? game.frame : w.startFrame === undefined ? 0 : game.frame - w.startFrame;
+    const a = Math.sin((time * 2 * Math.PI) / w.period + w.phase);
     w.x = w.centerX + w.ampX * a;
     w.y = w.centerY + w.ampY * a;
   });

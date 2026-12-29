@@ -94,6 +94,10 @@ export function drawOverlay(game: Game, mouse: { x: number; y: number } | null) 
     const text = "▼ " + crusher.trigger + (crusher.back ? " / " + crusher.back : "");
     verticalMark(ctx, crusher.trigger, crusher.y + 20, text);
   }
+  for (const saw of game.saws || []) {
+    if (saw.trigger === undefined || !seen(saw.trigger, saw.trigger)) continue;
+    verticalMark(ctx, saw.trigger, saw.centerY - 30, "⚙ " + saw.trigger + (saw.startFrame === undefined ? "" : " ✓"));
+  }
 
   ctx.strokeStyle = "rgba(126,249,255,.6)";
   ctx.fillStyle = "rgba(126,249,255,.6)";
