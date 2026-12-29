@@ -20,7 +20,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 - Dev-Server für eigene Versuche: `npx vite --port 4318 --strictPort --host localhost --bypass-lock` (auf 5173 läuft evtl. Michaels Server: nicht anfassen); eigene Server nur über ihre Prozess-ID beenden. Temporäres nur unter `/private/tmp/claude-501/s/975239753964/scratchpad`.
 - Bericht: geänderte Dateien, Exit-Codes der Prüfungen einzeln (nicht durch `| tail` verdecken), Zweifel.
 
-- [ ] **T1: Level-Datei an einer Stelle ändern (Node-Werkzeug)**
+- [x] **T1: Level-Datei an einer Stelle ändern (Node-Werkzeug)**
   - Modell: sonnet
   - Dateien: neu `tools/level-edit/edit.mjs`, neu `test/level-edit.spec.mjs`
   - Schritte:
@@ -41,6 +41,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
        - Falscher `levelName` → Fehler. Bonus (`levelIndex: null`) funktioniert.
   - Prüfung: `npx playwright test test/level-edit.spec.mjs` grün; globaler Prüfbefehl grün.
   - Nicht anfassen: Level-Dateien, Spiel-Code.
+
+  - Notiz: erste Fassung löschte beim `delete` Kommentare des Nachbarn und fügte bei `insert` zwischen Kommentar und Element ein; nach Rückmeldung behoben (getFullStart), Tests ergänzt. Orchestrator-Prüflauf über alle 2259 Pfade der echten Level: delete ok, set auf gleichen Wert bytegleich (außer Umbruch beim Ersetzen der ganzen Tür in 6-2).
 
 - [ ] **T2: Vite-Plugin zum Speichern**
   - Modell: sonnet
