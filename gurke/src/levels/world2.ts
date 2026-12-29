@@ -81,6 +81,7 @@ export const WORLD2: Level[] = [
     saws: [{ x: 815, y: 188, r: 10, ax: 55, ay: 0, per: 135, ph: 1.5708, trig: 745 }],
     door: { x: 860, y: 200 },
     tip: "Links ist rechts und rechts ist links!",
+    pickles: [{ x: 155, y: 180 }],
   },
   {
     name: "Döner-Panzer",
