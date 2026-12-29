@@ -130,7 +130,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: Handprüfung vom Orchestrator (Säge in 2-3 gesetzt, Kommentar bleibt, Undo bytegleich).
 
-- [ ] **T8: Ende-zu-Ende-Tests des Editors**
+- [x] **T8: Ende-zu-Ende-Tests des Editors**
   - Modell: sonnet
   - Dateien: neu `test/werkstatt/editor.spec.mjs`
   - Schritte: Jede Prüfung sichert die betroffene Level-Datei vorher und stellt sie in `finally` wieder her; nach dem Test `git status --short src/levels` leer.
@@ -141,6 +141,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
     5. Alle Level: für alle 33 IDs `?werkstatt=<id>` öffnen, `E` drücken, für jeden vorhandenen Listen-Eintrag-Typ den ersten Eintrag per `page.evaluate` auswählen (Test-Hilfe `__werkstatt.editor.select(listKey, index)` in `editor/index.ts` ergänzen) → keine Seitenfehler, Panel zeigt den Eintrag.
   - Prüfung: `npm run test:werkstatt` grün (zweimal hintereinander, um Reste auszuschließen); globaler Prüfbefehl grün.
   - Nicht anfassen: Spiel-Code.
+
+  - Notiz: Orchestrator ersetzte die fest eingetragenen Listen-Schlüssel durch `Object.keys(LIST_FIELDS)` und entfernte einen ungenutzten Import.
 
 - [ ] **T9: Abnahme und Doku** (Orchestrator)
   - Modell: opus

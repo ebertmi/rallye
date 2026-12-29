@@ -68,6 +68,11 @@ export function initEditor(editorHost: EditorHost) {
     get state() {
       return { editing, selection, dragging: drag !== null, ...historySize() };
     },
+    /* Test-Hilfe: Eintrag direkt auswählen */
+    select(listKey: string, index: number) {
+      selection = { listKey, index };
+      refreshPanel();
+    },
   };
   /* auf window, damit das Ziehen auch außerhalb des Bildes weitergeht */
   window.addEventListener("pointermove", onPointerMove);
