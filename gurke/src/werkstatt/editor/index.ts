@@ -23,6 +23,8 @@ export type EditorHost = {
   getLevel: () => Level | null;
   setPaused: (value: boolean) => void;
   restart: (x: number | null) => void;
+  /* Bearbeiten an/aus: die Werkstatt übernimmt Kamera, Neustart und Pause */
+  editingChanged: (editing: boolean) => void;
   setMessage: (text: string, isError?: boolean) => void;
   toWorld: (clientX: number, clientY: number) => { x: number; y: number };
 };
@@ -185,15 +187,8 @@ function toggleEditing() {
   selection = null;
   placing = null;
   refreshPanel();
-  if (editing) {
-    const game = host.getGame();
-    host.restart(game && game.mode === "run" ? game.player.x + game.player.w / 2 : null);
-    host.setPaused(true);
-    host.setMessage("Bearbeiten an");
-  } else {
-    host.setPaused(false);
-    host.setMessage("Bearbeiten aus");
-  }
+  host.editingChanged(editing);
+  host.setMessage(editing ? "Bearbeiten an" : "Bearbeiten aus");
 }
 
 function deleteSelected() {

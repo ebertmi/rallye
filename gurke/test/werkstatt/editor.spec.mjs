@@ -204,6 +204,58 @@ test("Panel: Tabs, Hilfetexte und Palette nach Level-Modus", async ({ page }) =>
   await expect(panel.locator('button[data-list="floor"]')).toHaveCount(0);
 });
 
+test("Bearbeiten: Kamera scrollen, bleibt beim Speichern, Start an der sichtbaren Stelle", async ({ page }) => {
+  await withFile(FILE, async (original) => {
+    await openEditor(page);
+    const cam = () => page.evaluate(() => ({ x: __game.debug.cameraX, view: window.__werkstatt.state.view }));
+    const width = await page.evaluate(() => __game.debug.viewWidth);
+    await page.keyboard.press("End");
+    await page.waitForTimeout(100);
+    expect((await cam()).x).toBe(900 - width);
+    await page.keyboard.press("ArrowLeft");
+    await page.waitForTimeout(100);
+    expect((await cam()).x).toBe(900 - width - 40);
+    await page.keyboard.press("Shift+ArrowLeft");
+    await page.waitForTimeout(100);
+    expect((await cam()).x).toBe(900 - width - 240);
+    await page.keyboard.press("End");
+    /* Mausrad scrollt ebenfalls */
+    const box = await page.locator("#cv").boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -200);
+    await page.waitForTimeout(200);
+    const afterWheel = (await cam()).x;
+    expect(afterWheel).toBeLessThan(900 - width);
+    /* Speichern (Panel) → Live-Neuladen: Kamera bleibt stehen */
+    await page.evaluate(() => window.__werkstatt.editor.select("saws", 0));
+    const radius = page
+      .locator("#werkstatt-panel label", { has: page.locator("span", { hasText: /^r$/ }) })
+      .locator("input");
+    await radius.fill("11");
+    await radius.press("Enter");
+    await waitFile((t) => t !== original);
+    await page.waitForFunction(() => !window.__werkstatt.editor.state.busy);
+    await page.waitForTimeout(300);
+    expect((await cam()).x).toBe(afterWheel);
+    /* Verlassen: Gurke startet links im sichtbaren Bereich, Kamera bleibt dort */
+    await page.evaluate(() => document.activeElement.blur()); /* Eingabefeld verlassen, sonst landet „e“ dort */
+    await page.keyboard.press("e");
+    await page.waitForTimeout(300);
+    const after = await page.evaluate(() => ({
+      x: __game.debug.player.x,
+      cam: __game.debug.cameraX,
+      editing: window.__werkstatt.editor.state.editing,
+      view: window.__werkstatt.state.view,
+    }));
+    expect(after.editing).toBe(false);
+    expect(after.view).toBeNull();
+    expect(after.x).toBeGreaterThan(afterWheel);
+    expect(after.x).toBeLessThan(afterWheel + width);
+    /* Kamera sofort an der üblichen Stelle (Gurke 170 px vom linken Rand), kein Hingleiten von x 0 */
+    expect(Math.abs(after.cam - (after.x + 8 - 170))).toBeLessThan(5);
+  });
+});
+
 test("Alle Level: Auswahl und Panel", async ({ page }) => {
   test.setTimeout(180_000);
   const errors = [];
