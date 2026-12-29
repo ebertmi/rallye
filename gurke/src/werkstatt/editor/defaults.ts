@@ -44,7 +44,7 @@ export function defaultEntry(listKey: string, x: number, y: number): Record<stri
     case "throwers":
       return { x, y, every: 120, ph: 0 };
     case "flames":
-      return { x, dir: "up", len: 40, per: 120, on: 60, ph: 0 };
+      return { x, dir: "up", len: 40, per: 120, on: 0.5, ph: 0 };
     case "boards":
       return { x, w: 50, toX: x + 150, speed: 1 };
     case "gpads":

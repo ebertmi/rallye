@@ -92,6 +92,29 @@ test("Ziehen rastet auf 5, mit Alt frei", async ({ page }) => {
   });
 });
 
+test("Anklicken allein speichert nichts (auch bei Werten, die nicht auf 5 liegen)", async ({ page }) => {
+  await withFile(FILE, async (original) => {
+    /* Stampfer in 2-3 auf krumme Werte setzen, dann nur anklicken */
+    const odd = original.replace(
+      "crush: [{ from: 360, to: 395, trig: 340 }]",
+      "crush: [{ from: 362, to: 397, trig: 341 }]",
+    );
+    expect(odd).not.toBe(original);
+    fs.writeFileSync(FILE, odd);
+    await page.waitForTimeout(1500);
+    await openEditor(page);
+    const point = await toScreen(page, 379, 32);
+    await page.mouse.click(point.x, point.y);
+    await page.waitForTimeout(1500);
+    expect(await page.evaluate(() => window.__werkstatt.editor.state.selection)).toEqual({
+      listKey: "crush",
+      index: 0,
+    });
+    expect(fs.readFileSync(FILE, "utf8")).toBe(odd);
+    expect(await page.evaluate(() => window.__werkstatt.editor.state.undo)).toBe(0);
+  });
+});
+
 test("Hinzufügen und Löschen", async ({ page }) => {
   await withFile(FILE, async (original) => {
     const comments = (t) => t.match(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g) ?? [];
@@ -126,11 +149,11 @@ test("Undo und Redo", async ({ page }) => {
     await dragWorld(page, { x: 377, y: 32 }, 23, false);
     await waitFile((t) => t !== original);
     const changed = fs.readFileSync(FILE, "utf8");
-    await page.waitForFunction(() => window.__werkstatt.editor.state.undo > 0);
+    await page.waitForFunction(() => window.__werkstatt.editor.state.undo > 0 && !window.__werkstatt.editor.state.busy);
     await page.keyboard.press("ControlOrMeta+z");
     await waitFile((t) => t === original);
     expect(fs.readFileSync(FILE)).toEqual(Buffer.from(original));
-    await page.waitForFunction(() => window.__werkstatt.editor.state.redo > 0);
+    await page.waitForFunction(() => window.__werkstatt.editor.state.redo > 0 && !window.__werkstatt.editor.state.busy);
     await page.keyboard.press("ControlOrMeta+Shift+z");
     await waitFile((t) => t === changed);
   });

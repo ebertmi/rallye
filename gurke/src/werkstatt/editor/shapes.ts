@@ -63,8 +63,9 @@ export function moveFields(
   } else if (kind === "from" || kind === "to" || kind === "trig" || kind === "fall" || kind === "toX") {
     shift(kind, dx);
   } else if (kind === "path") {
-    shift("ax", dx);
-    shift("ay", dy);
+    /* fehlendes ax/ay zählt als 0 */
+    out.ax = snap((e.ax ?? 0) + dx, free);
+    out.ay = snap((e.ay ?? 0) + dy, free);
   }
   return out;
 }

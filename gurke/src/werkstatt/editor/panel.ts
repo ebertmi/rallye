@@ -110,7 +110,15 @@ function buildValues(root: HTMLDivElement, level: Level) {
   } else {
     title.textContent = "Level";
     for (const [key, type] of Object.entries(SCALARS)) {
-      addField(root, key, raw[key], true, type, [key], "");
+      addField(
+        root,
+        key,
+        raw[key],
+        key !== "name",
+        type,
+        [key],
+        "",
+      ); /* der Name ist Pflicht (Zuordnung beim Speichern) */
     }
   }
 }
@@ -147,7 +155,7 @@ function addField(
   } else {
     const field = document.createElement("input");
     field.type = "text";
-    field.value = value === undefined || value === null ? "" : String(value);
+    field.value = value === undefined || value === null ? "" : Array.isArray(value) ? value.join(", ") : String(value);
     if (name === "dir") {
       const list = document.createElement("datalist");
       list.id = "gurke-dir-values";
@@ -165,7 +173,9 @@ function addField(
   /* Zahl oder Text: nach vorhandenem Wert bzw. Schema-Typ */
   const isNumber = type === "any" ? typeof value === "number" || isNumericField(name) : type === "number";
   const isBoolean = type === "boolean" || typeof value === "boolean";
-  input.addEventListener("change", () => apply(input.value, name, optional, isNumber, isBoolean, path));
+  /* Zahlenlisten wie door.cp: Komma-getrennt bearbeiten */
+  const isList = Array.isArray(value) || (path[0] === "door" && name === "cp");
+  input.addEventListener("change", () => apply(input.value, name, optional, isNumber, isBoolean, path, isList));
   row.appendChild(input);
   root.appendChild(row);
 }
@@ -182,6 +192,7 @@ function apply(
   isNumber: boolean,
   isBoolean: boolean,
   path: (string | number)[],
+  isList = false,
 ) {
   const trimmed = text.trim();
   if (trimmed === "") {
@@ -193,7 +204,13 @@ function apply(
     return;
   }
   let value: any = text;
-  if (isBoolean) {
+  if (isList) {
+    value = trimmed.split(",").map((part) => Number(part.trim()));
+    if (value.some((n: number) => !Number.isFinite(n))) {
+      panelHost.setMessage(`${name}: nur Zahlen, durch Komma getrennt`, true);
+      return;
+    }
+  } else if (isBoolean) {
     if (trimmed !== "true" && trimmed !== "false") {
       panelHost.setMessage(`${name}: nur true oder false`, true);
       return;

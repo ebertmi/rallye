@@ -221,7 +221,14 @@ Zum Bauen und Abstimmen: `npm run dev`, dann `http://localhost:5173/?werkstatt=2
 - **Live-Neuladen:** Level-Datei unter `src/levels/` ändern und speichern. Das Spiel übernimmt die neuen Daten sofort, ohne die Seite neu zu laden, und startet das Level neu. Die Gurke steht dann wieder an ihrer letzten x-Position (nur im Lauf-Modus; Auto und Teppich starten von vorn). Die Spielzeit beginnt bei 0, Takte und Auslöser verhalten sich also wie beim echten Start. Fehlerhafte Daten (z. B. ein unbekannter Feldname) zeigen eine rote Meldung, das alte Level läuft weiter.
 - **Einblendung** (`O`): Raster alle 50, Mauskoordinaten, Böden mit `from`–`to` und `y`, Fall- und Bröckel-Böden, Auslöse-Linien von Stacheln und Stampfern, Bahnen von Sägen und bewegten Plattformen mit Takt, Laufbereiche der Gegner, Takte von Flammen und Fall-Gegenständen, Checkpoints und Sprungziele der Tür.
 - **Tasten:** `P` Pause, `.` Einzelbild, `1`/`2`/`3` Tempo ½/¼/normal, `G` Godmode an/aus, `R` Level neu. Klick aufs Bild kopiert `x, y` in die Zwischenablage, Alt + Klick setzt die Gurke dorthin. (Nicht `W` bzw. Umschalt: die steuern im Spiel Springen bzw. F.)
-- Der Code liegt in `src/werkstatt/` und kommt nicht in den Build (`npm run werkstatt:check`). Tests: `npm run test:werkstatt` (gegen den Dev-Server).
+- **Bearbeiten-Modus** (`E`): Das Spiel steht, alle Objekte stehen an ihrer Startposition. Jede Änderung wird sofort in die Level-Datei geschrieben; das Live-Neuladen zeigt sie gleich. `E` noch einmal startet das Level zum Testspielen.
+  - **Auswählen:** Klick auf ein Objekt (Rahmen um alle Objekte; Stampfer hängen im Spiel über dem Bild und haben im Editor ein Band oben). Leerer Klick oder `Esc` hebt die Auswahl auf.
+  - **Ziehen:** am Objekt oder an seinen Griffen: weiß = verschieben, gelb = Kanten `from`/`to`, rot = Auslöser `trig` bzw. Fall-Kante `fall`, türkis = Bahn (`ax`/`ay`) bzw. Ziel `toX`. Werte rasten auf 5 ein, mit gehaltener Alt-Taste pixelgenau. Die Tür lässt sich verschieben, aber nicht löschen.
+  - **Panel rechts:** alle Felder des gewählten Objekts (optionale mit `?`; leeren = Feld entfernen) bzw. ohne Auswahl die Einzelwerte des Levels. Übernehmen mit Enter oder beim Verlassen des Feldes. Ungültige Werte (keine Zahl, unbekannte Art) werden abgelehnt, die Datei bleibt unverändert.
+  - **Hinzufügen:** Knopf der Objekt-Art im Panel, dann Klick ins Bild. Neue Objekte bekommen Startwerte (`src/werkstatt/editor/defaults.ts`).
+  - **Tasten:** `Entf` löschen, `D` kopieren (20 weiter rechts), `Strg/Cmd+Z` rückgängig, `Strg/Cmd+Umschalt+Z` wiederholen (solange die Seite offen ist; danach hilft Git).
+  - Geschrieben wird über ein Vite-Plugin (`tools/level-edit/`, nur Dev-Server, nur von der eigenen Seite). Es ändert nur die betroffene Stelle der Datei per TypeScript-Syntaxbaum und formatiert mit Prettier; Kommentare bleiben erhalten. Nicht per Ziehen: Auto-Strecken (`track`), Tür-Sprünge (`hops`), Boss.
+- Der Code liegt in `src/werkstatt/` und `tools/level-edit/` und kommt nicht in den Build (`npm run werkstatt:check`). Tests: `npm run test:werkstatt` (gegen den Dev-Server; ändert Level-Dateien kurz und stellt sie wieder her), dazu `test/level-edit.spec.mjs` und `test/editor-data.spec.mjs` in `npm test`.
 
 ### 4.1 Allgemein
 
@@ -339,7 +346,7 @@ Ein gültiges Run-Level im neuen Format (wird von `validateLevel` ohne Fehler ak
 
 Erledigt (Phase 1 des Umbaus): Engine in Module aufgeteilt, expliziter Zustand `game` statt Closure, Level mit benannten Feldern und Schema-Prüfung, Typen per JSDoc überall, Golden-Test.
 
-- **Phaser (Phase 2):** alle Welten laufen über Phaser. Level-Werkstatt (Stufe 1) ist da; Stufe 2 (Objekte anklicken, ziehen und in die Level-Datei zurückschreiben) kommt bei Bedarf.
+- **Phaser (Phase 2):** alle Welten laufen über Phaser. Level-Werkstatt mit Editor (Stufe 1 und 2) ist da.
 - **Schwierigkeit zentralisieren:** `ease`, `throwSlow`, `E` bei Evelyn … sind an mehreren Stellen verteilt.
 - **Typen schärfen:** Die wenigen `any` in `src/types.d.ts` (je mit Kommentar) durch genaue Typen ersetzen.
 - **Golden-Test:** deckt den Turm in 5-3 kaum ab, und er hängt am bisherigen Verhalten; bei einem Phaser-Umbau muss er neu bewertet werden.

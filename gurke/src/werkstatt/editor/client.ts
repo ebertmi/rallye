@@ -2,7 +2,11 @@
 import type { LevelOp } from "./ops.ts";
 
 type Entry = { levelN: number; before: string; after: string };
-export type SaveResult = { ok: boolean; error?: string };
+export type SaveResult = {
+  ok: boolean;
+  error?: string;
+  changed?: boolean;
+}; /* changed: Datei geändert, Live-Neuladen folgt */
 
 const undoStack: Entry[] = [];
 const redoStack: Entry[] = [];
@@ -32,7 +36,7 @@ export async function saveOps(levelN: number, levelName: string, ops: LevelOp[])
     undoStack.push({ levelN, before: answer.before as string, after: answer.after as string });
     redoStack.length = 0;
   }
-  return { ok: true };
+  return { ok: true, changed: answer.before !== answer.after };
 }
 
 export async function undo(): Promise<SaveResult> {
@@ -42,7 +46,7 @@ export async function undo(): Promise<SaveResult> {
   if (!answer.ok) return { ok: false, error: answer.error ?? "Rückgängig fehlgeschlagen" };
   undoStack.pop();
   redoStack.push(entry);
-  return { ok: true };
+  return { ok: true, changed: true };
 }
 
 export async function redo(): Promise<SaveResult> {
@@ -52,5 +56,5 @@ export async function redo(): Promise<SaveResult> {
   if (!answer.ok) return { ok: false, error: answer.error ?? "Wiederholen fehlgeschlagen" };
   redoStack.pop();
   undoStack.push(entry);
-  return { ok: true };
+  return { ok: true, changed: true };
 }

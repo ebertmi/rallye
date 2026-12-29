@@ -144,8 +144,9 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: Orchestrator ersetzte die fest eingetragenen Listen-Schlüssel durch `Object.keys(LIST_FIELDS)` und entfernte einen ungenutzten Import.
 
-- [ ] **T9: Abnahme und Doku** (Orchestrator)
+- [x] **T9: Abnahme und Doku** (Orchestrator)
   - Modell: opus
   - Dateien: `README.md` (Abschnitt „Level-Werkstatt“ um den Editor ergänzen: Modus `E`, Griffe, Panel, Palette, Tasten, Undo, Grenzen), Plan abhaken
   - Schritte: von Hand ein Stück Level umbauen (Ziehen, Panel, Palette, Undo) und die Datei-Diffs ansehen; `/code-review high` über die Editor-Commits; Übergabe an Michael.
   - Prüfung: globaler Prüfbefehl grün.
+  - Notiz: Handabnahme in 1-2 (Tipp im Panel, Checkpoint aus der Palette: Diff genau zwei Zeilen). `/code-review high e97e338..HEAD` fand 9 Fehler, alle behoben: bloßes Anklicken speicherte gerundete Werte; Flammen-Startwert `on` war Frames statt Anteil; schnelle Folge-Änderungen rechneten mit alten Indizes (jetzt gesperrt bis zum Neuladen, mit Meldung); Panel im Bonus-Level nicht aktualisiert; `name` ließ sich löschen; Auswahl nach Kopieren/Platzieren vor Erfolg gesetzt; `door.cp` als Zahl statt Liste; Bahn-Griff mit fehlendem `ax`/`ay` ergab NaN; Auswahl nach Undo/Redo zeigte auf anderes Objekt. Neue Tests: Anklicken speichert nichts (Gegenprobe ohne Fix rot), Bahn-Griff, Flammen-Startwert, Level ohne Namen.

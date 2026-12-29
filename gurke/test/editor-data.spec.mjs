@@ -56,3 +56,17 @@ test("moveFields: move verschiebt x, from, to", () => {
   expect(moveFields("foes", foe, "move", 7, 0, true)).toEqual({ x: 107, from: 67, to: 147 });
   expect(moveFields("foes", foe, "to", 7, 3, false)).toEqual({ to: 145 });
 });
+
+test("moveFields: Bahn-Griff mit fehlendem ay zählt es als 0", () => {
+  expect(moveFields("plats", { x: 100, y: 120, w: 50, ax: 40 }, "path", 7, 12, false)).toEqual({ ax: 45, ay: 10 });
+});
+
+test("Startwert der Flamme: on ist ein Anteil des Takts", () => {
+  const flame = defaultEntry("flames", 100, 150);
+  expect(flame.on).toBeGreaterThan(0);
+  expect(flame.on).toBeLessThan(1);
+});
+
+test("checkOps lehnt ein Level ohne Namen ab", () => {
+  expect(() => checkOps({ name: "Test", floor: [] }, [{ op: "delete", path: ["name"] }])).toThrow(/Namen/);
+});

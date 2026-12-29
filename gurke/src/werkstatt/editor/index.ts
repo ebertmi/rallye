@@ -1,4 +1,5 @@
 // Editor der Werkstatt: Bearbeiten-Modus, Auswahl, Löschen, Kopieren, Undo (nur Dev-Server)
+import { onLevelsChanged } from "../../levels/hot.ts";
 import { LIST_FIELDS } from "../../levels/schema.ts";
 import { checkOps, rawLevel, type LevelOp } from "./ops.ts";
 import {
@@ -49,10 +50,30 @@ let host: EditorHost;
 let editing = false;
 let selection: Selection = null;
 let placing: string | null = null; /* Platzieren-Modus: Liste, in die der nächste Klick einfügt */
-let busy = false; /* ein Speichervorgang läuft: weitere Eingaben warten nicht, sie werden ignoriert */
+/* ein Speichervorgang läuft – bis die Datei gespeichert UND neu geladen ist (sonst rechnen weitere Eingaben
+   mit alten Indizes); weitere Eingaben werden so lange ignoriert */
+let busy = false;
+let busyTimer: ReturnType<typeof setTimeout> | null = null;
+
+/* nach dem Speichern auf das Live-Neuladen warten (höchstens 3 s) */
+function waitForReload() {
+  busy = true;
+  if (busyTimer) clearTimeout(busyTimer);
+  busyTimer = setTimeout(releaseBusy, 3000);
+}
+function releaseBusy() {
+  if (busyTimer) clearTimeout(busyTimer);
+  busyTimer = null;
+  busy = false;
+  refreshPanel(); /* auch beim Bonus-Level, dessen Objekt beim Neuladen gleich bleibt */
+}
 
 export function initEditor(editorHost: EditorHost) {
   host = editorHost;
+  onLevelsChanged(() => {
+    if (busy) releaseBusy();
+    else refreshPanel();
+  });
   initPanel({
     getLevel: () => host.getLevel(),
     getSelection: () => validSelection(host.getLevel()),
@@ -66,7 +87,7 @@ export function initEditor(editorHost: EditorHost) {
   });
   (window as any).__werkstatt.editor = {
     get state() {
-      return { editing, selection, dragging: drag !== null, ...historySize() };
+      return { editing, selection, dragging: drag !== null, busy, ...historySize() };
     },
     /* Test-Hilfe: Eintrag direkt auswählen */
     select(listKey: string, index: number) {
@@ -115,30 +136,47 @@ function report(result: SaveResult, okText: string) {
   else host.setMessage(result.error ?? "Fehler", true);
 }
 
-async function commit(ops: LevelOp[], okText: string) {
+/* prüfen und speichern; true, wenn gespeichert */
+async function commit(ops: LevelOp[], okText: string): Promise<boolean> {
   const level = host.getLevel();
-  if (!level || busy) return;
+  if (!level) return false;
+  if (busy) {
+    host.setMessage("Moment, speichere noch …", true);
+    return false;
+  }
   try {
     checkOps(level, ops);
   } catch (err) {
     host.setMessage(err instanceof Error ? err.message : String(err), true);
-    return;
+    return false;
   }
   busy = true;
+  let result: SaveResult = { ok: false };
   try {
-    report(await saveOps(host.getLevelN(), level.name, ops), okText);
+    result = await saveOps(host.getLevelN(), level.name, ops);
+    report(result, okText);
   } finally {
-    busy = false;
+    if (result.ok && result.changed) waitForReload();
+    else busy = false;
   }
+  return result.ok;
 }
 
 async function history(action: () => Promise<SaveResult>, okText: string) {
-  if (busy) return;
+  if (busy) {
+    host.setMessage("Moment, speichere noch …", true);
+    return;
+  }
   busy = true;
+  let result: SaveResult = { ok: false };
   try {
-    report(await action(), okText);
+    result = await action();
+    report(result, okText);
   } finally {
-    busy = false;
+    /* die Liste hat sich geändert: alte Indizes zeigen evtl. auf andere Objekte */
+    if (result.ok) selection = null;
+    if (result.ok && result.changed) waitForReload();
+    else busy = false;
   }
 }
 
@@ -182,9 +220,12 @@ function copySelected() {
   const entry = rawLevel(level)[sel.listKey][sel.index];
   const copy = structuredClone(entry);
   for (const field of SHIFT_FIELDS) if (typeof copy[field] === "number") copy[field] += 20;
-  selection = { listKey: sel.listKey, index: sel.index + 1 };
-  refreshPanel();
-  void commit([{ op: "insert", path: [sel.listKey], index: sel.index + 1, value: copy }], "gespeichert (kopiert)");
+  void commit([{ op: "insert", path: [sel.listKey], index: sel.index + 1, value: copy }], "gespeichert (kopiert)").then(
+    (saved) => {
+      if (saved) selection = { listKey: sel.listKey, index: sel.index + 1 };
+      refreshPanel();
+    },
+  );
 }
 
 /* Taste behandeln; true = verbraucht */
@@ -245,6 +286,8 @@ function endDrag(e: PointerEvent) {
   current.dx = point.x - current.startX;
   current.dy = point.y - current.startY;
   current.free = e.altKey;
+  /* bloßes Anklicken ist kein Verschieben (sonst würden Werte beim Auswählen auf 5 gerundet) */
+  if (Math.abs(current.dx) < 1 && Math.abs(current.dy) < 1) return;
   const base: (string | number)[] = "door" in current.sel ? ["door"] : [current.sel.listKey, current.sel.index];
   const ops: LevelOp[] = [];
   for (const [field, value] of Object.entries(dragFields(current, entry)))
@@ -274,9 +317,12 @@ export function editorPointerDown(e: PointerEvent): boolean {
     const list = (level as any)[listKey];
     const index = Array.isArray(list) ? list.length : 0;
     const value = defaultEntry(listKey, point.x, point.y);
-    selection = { listKey, index };
-    refreshPanel();
-    void commit([{ op: "insert", path: [listKey], index, value }], `gespeichert (${listKey} hinzugefügt)`);
+    void commit([{ op: "insert", path: [listKey], index, value }], `gespeichert (${listKey} hinzugefügt)`).then(
+      (saved) => {
+        if (saved) selection = { listKey, index };
+        refreshPanel();
+      },
+    );
     return true;
   }
   const startDrag = (sel: NonNullable<Selection>, kind: HandleKind) => {

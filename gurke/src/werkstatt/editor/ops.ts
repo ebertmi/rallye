@@ -54,6 +54,7 @@ export function applyOps(raw: Record<string, any>, ops: LevelOp[]): Record<strin
 /* prüft Ops auf einer Kopie: Schema und bekannte Werte; wirft mit deutscher Meldung */
 export function checkOps(level: Level, ops: LevelOp[]): void {
   const raw = applyOps(rawLevel(level), ops);
+  if (typeof raw.name !== "string" || raw.name === "") throw new Error("Das Level braucht einen Namen");
   validateLevel(raw);
   for (const listKey of Object.keys(KIND_VALUES)) {
     const list = raw[listKey];
