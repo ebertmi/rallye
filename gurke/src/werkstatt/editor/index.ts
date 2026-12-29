@@ -12,6 +12,7 @@ import {
   type Handle,
   type HandleKind,
 } from "./shapes.ts";
+import { defaultEntry } from "./defaults.ts";
 import { initPanel, refreshPanel, syncPanel } from "./panel.ts";
 import { saveOps, undo, redo, historySize, type SaveResult } from "./client.ts";
 
@@ -47,6 +48,7 @@ let drag: Drag | null = null;
 let host: EditorHost;
 let editing = false;
 let selection: Selection = null;
+let placing: string | null = null; /* Platzieren-Modus: Liste, in die der nächste Klick einfügt */
 let busy = false; /* ein Speichervorgang läuft: weitere Eingaben warten nicht, sie werden ignoriert */
 
 export function initEditor(editorHost: EditorHost) {
@@ -57,6 +59,10 @@ export function initEditor(editorHost: EditorHost) {
     isEditing: () => editing,
     commit: (ops, okText) => void commit(ops, okText),
     setMessage: (text, isError) => host.setMessage(text, isError),
+    startPlacing: (listKey) => {
+      placing = listKey;
+      host.setMessage(`Klick setzt ${listKey}, Esc bricht ab`);
+    },
   });
   (window as any).__werkstatt.editor = {
     get state() {
@@ -134,6 +140,7 @@ async function history(action: () => Promise<SaveResult>, okText: string) {
 function toggleEditing() {
   editing = !editing;
   selection = null;
+  placing = null;
   refreshPanel();
   if (editing) {
     const game = host.getGame();
@@ -195,7 +202,9 @@ export function editorKey(e: KeyboardEvent): boolean {
   if (key === "Delete" || key === "Backspace") deleteSelected();
   else if (key === "d" || key === "D") copySelected();
   else if (key === "Escape") {
-    selection = null;
+    if (placing) host.setMessage("Platzieren abgebrochen");
+    else selection = null;
+    placing = null;
     refreshPanel();
   } else return false;
   return true;
@@ -253,6 +262,18 @@ export function editorPointerDown(e: PointerEvent): boolean {
   const level = host.getLevel();
   if (!level) return true;
   const point = host.toWorld(e.clientX, e.clientY);
+  if (placing) {
+    const listKey = placing;
+    if (e.button !== 0 || busy) return true;
+    placing = null;
+    const list = (level as any)[listKey];
+    const index = Array.isArray(list) ? list.length : 0;
+    const value = defaultEntry(listKey, point.x, point.y);
+    selection = { listKey, index };
+    refreshPanel();
+    void commit([{ op: "insert", path: [listKey], index, value }], `gespeichert (${listKey} hinzugefügt)`);
+    return true;
+  }
   const startDrag = (sel: NonNullable<Selection>, kind: HandleKind) => {
     if (e.button === 0 && !busy) drag = { sel, kind, startX: point.x, startY: point.y, dx: 0, dy: 0, free: e.altKey };
   };

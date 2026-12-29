@@ -119,7 +119,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: Subagent ergänzte in `src/werkstatt/index.ts`, dass Tasten in Eingabefeldern nicht als Werkstatt-Tasten zählen. Handprüfung (speed 0.9, kind knoblauch, abc abgelehnt, Undo bytegleich) vom Orchestrator gemacht.
 
-- [ ] **T7: Palette zum Hinzufügen**
+- [x] **T7: Palette zum Hinzufügen**
   - Modell: sonnet
   - Dateien: `src/werkstatt/editor/panel.ts`, `src/werkstatt/editor/index.ts`
   - Schritte:
@@ -127,6 +127,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
     2. Klick auf einen Knopf → Platzieren-Modus (Leiste zeigt „Klick setzt <listKey>, Esc bricht ab“); nächster Klick ins Bild → `insert` von `defaultEntry(listKey, x, y)` am Ende der Liste; danach ist der neue Eintrag gewählt.
   - Prüfung: globaler Prüfbefehl grün; von Hand (Datei sichern/wiederherstellen): in 2-3 eine Säge setzen → neuer Eintrag in `saws`, Kommentar über `saws` bleibt; Strg+Z → Datei bytegleich.
   - Nicht anfassen: Spiel-Code.
+
+  - Notiz: Handprüfung vom Orchestrator (Säge in 2-3 gesetzt, Kommentar bleibt, Undo bytegleich).
 
 - [ ] **T8: Ende-zu-Ende-Tests des Editors**
   - Modell: sonnet

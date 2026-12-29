@@ -12,6 +12,7 @@ export type PanelHost = {
   isEditing: () => boolean;
   commit: (ops: LevelOp[], okText: string) => void;
   setMessage: (text: string, isError?: boolean) => void;
+  startPlacing: (listKey: string) => void;
 };
 
 let panelHost: PanelHost;
@@ -66,6 +67,27 @@ function fieldSpecs(names: string[]): FieldSpec[] {
 
 function build(root: HTMLDivElement, level: Level) {
   root.replaceChildren();
+  buildValues(root, level);
+  addPalette(root);
+}
+
+/* Abschnitt „Hinzufügen“: ein Knopf je Listen-Schlüssel */
+function addPalette(root: HTMLDivElement) {
+  const head = document.createElement("div");
+  head.style.cssText = "font-weight:bold;margin:8px 0 4px;border-top:1px solid #666;padding-top:4px";
+  head.textContent = "Hinzufügen";
+  root.appendChild(head);
+  for (const listKey of Object.keys(LIST_FIELDS)) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = listKey;
+    button.style.cssText = "font:12px monospace;margin:1px";
+    button.addEventListener("click", () => panelHost.startPlacing(listKey));
+    root.appendChild(button);
+  }
+}
+
+function buildValues(root: HTMLDivElement, level: Level) {
   const sel = panelHost.getSelection();
   const raw = level as Record<string, any>;
   const title = document.createElement("div");
