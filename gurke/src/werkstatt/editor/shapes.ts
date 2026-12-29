@@ -8,6 +8,9 @@ export type Handle = { kind: HandleKind; x: number; y: number };
 /* Rahmen eines Eintrags in Weltkoordinaten (ungefähr) */
 export function entryBox(listKey: string, entry: Record<string, any>): Box {
   const e = entry;
+  /* Dinge an der Decke: Stampfer hängen im Spiel über dem Bild, im Editor als Band oben (y 20–45) */
+  if (listKey === "crush") return { x: e.from, y: 20, w: e.to - e.from, h: 25 };
+  if (listKey === "rspikes" || listKey === "roof") return { x: e.from, y: 0, w: e.to - e.from, h: 14 };
   if (e.r !== undefined) return { x: e.x - e.r, y: e.y - e.r, w: e.r * 2, h: e.r * 2 };
   if (e.from !== undefined && e.to !== undefined && e.x === undefined) {
     const y = e.y ?? 200;

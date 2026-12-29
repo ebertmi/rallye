@@ -3,6 +3,7 @@ import { LEVELS, BONUS } from "../levels/index.ts";
 import { play, setDevHooks } from "../app/game.ts";
 import { onLevelsChanged } from "../levels/hot.ts";
 import { drawOverlay } from "./overlay.ts";
+import { initEditor, editorKey, editorPointerDown, drawEditor, isEditing } from "./editor/index.ts";
 
 let levelId = ""; /* gemerkt wird die ID, nicht die Nummer: Live-Neuladen kann neu nummerieren */
 let levelN = 0;
@@ -37,6 +38,7 @@ const hooks: Partial<GameUi> = {
     /* Maus jedes Bild neu umrechnen: die Kamera bewegt sich auch, wenn die Maus stillsteht */
     if (mouseClient) ({ x: mouseX, y: mouseY } = gamePoint(mouseClient.x, mouseClient.y));
     if (overlayOn) drawOverlay(g, mouseClient ? { x: mouseX, y: mouseY } : null);
+    drawEditor(g);
     if (pendingX !== null) {
       placePlayerAt(pendingX);
       pendingX = null;
@@ -92,6 +94,7 @@ function updateBar() {
     `Tempo ${speed}`,
     `Godmode ${window.__god ? "an" : "aus"}`,
   ];
+  if (isEditing()) parts.push("BEARBEITEN");
   if (paused) parts.push("pausiert");
   parts.push(`${mouseX}, ${mouseY}`);
   const text = parts.join(" · ") + (message ? " · " + message : "");
@@ -116,12 +119,23 @@ function buildBar() {
   textLine = document.createElement("div");
   const keysLine = document.createElement("div");
   keysLine.textContent =
-    "O Einblendung · P Pause · . Einzelbild · 1/2/3 Tempo ½/¼/1 · G Godmode · R neu · Klick kopiert x,y · Alt+Klick setzt Gurke";
+    "E Bearbeiten · O Einblendung · P Pause · . Einzelbild · 1/2/3 Tempo ½/¼/1 · G Godmode · R neu · Klick kopiert x,y · Alt+Klick setzt Gurke";
   bar.append(textLine, keysLine);
   document.body.appendChild(bar);
 }
 
+/* aktuelles Level aus den (ggf. live neu geladenen) Daten */
+function currentLevel(): Level | null {
+  return [...LEVELS, BONUS][levelN - 1] ?? null;
+}
+
 function onKey(e: KeyboardEvent) {
+  if (editorKey(e)) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    updateBar();
+    return;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const key = e.key;
   let handled = true;
@@ -169,7 +183,14 @@ export function startWerkstatt(levelIdText: string) {
 
   const canvas = document.getElementById("cv") as HTMLCanvasElement;
   /* Klicks gehören der Werkstatt: das Spiel soll dabei weder Bazooka feuern noch die Pause beenden */
-  canvas.addEventListener("pointerdown", (e) => e.stopImmediatePropagation(), true);
+  canvas.addEventListener(
+    "pointerdown",
+    (e) => {
+      editorPointerDown(e);
+      e.stopImmediatePropagation();
+    },
+    true,
+  );
   canvas.addEventListener("mousemove", (e) => {
     mouseClient = { x: e.clientX, y: e.clientY };
   });
@@ -177,6 +198,7 @@ export function startWerkstatt(levelIdText: string) {
     mouseClient = null;
   });
   canvas.addEventListener("click", (e) => {
+    if (isEditing()) return;
     const point = gamePoint(e.clientX, e.clientY);
     if (e.altKey) placePlayerAt(point.x); /* nicht Umschalt: Umschalt ist im Spiel F (Bazooka, Durchfallen) */
     else {
@@ -199,6 +221,18 @@ export function startWerkstatt(levelIdText: string) {
       return { levelId, levelN, paused, speed, overlayOn, frame: game?.frame ?? 0, message, mouseX, mouseY };
     },
   };
+
+  initEditor({
+    getGame: () => game,
+    getLevelN: () => levelN,
+    getLevel: currentLevel,
+    setPaused: (value) => {
+      paused = value;
+    },
+    restart,
+    setMessage,
+    toWorld: gamePoint,
+  });
 
   updateBar();
   restart(null);

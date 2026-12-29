@@ -75,7 +75,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: zusätzlich `doorMoveFields` in `shapes.ts`; `KIND_VALUES`/`DIR_VALUES` in `UPPER_OK` von `tools/rename/check-names.mjs` (wie `LIST_FIELDS`).
 
-- [ ] **T4: Bearbeiten-Modus, Auswahl, Löschen, Kopieren, Undo**
+- [x] **T4: Bearbeiten-Modus, Auswahl, Löschen, Kopieren, Undo**
   - Modell: sonnet
   - Dateien: neu `src/werkstatt/editor/index.ts`, neu `src/werkstatt/editor/client.ts`; geändert `src/werkstatt/index.ts`
   - Schritte:
@@ -90,6 +90,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
        - Für Tests: `window.__werkstatt.editor = { get state() { return { editing, selection, undo: undoStack.length, redo: redoStack.length } } }`.
   - Prüfung: globaler Prüfbefehl grün; von Hand mit Playwright gegen den Dev-Server (Level-Datei vorher sichern, danach wiederherstellen): `?werkstatt=2-3`, `E`, Klick auf den Stampfer → `selection = { listKey: "crush", index: 0 }`; `Entf` → Datei ohne den Stampfer; `Strg+Z` → Datei bytegleich wie vorher. Bericht mit Ergebnissen.
   - Nicht anfassen: Spiel-Code, `tools/level-edit/`.
+
+  - Notiz: Orchestrator korrigierte `entryBox` für Stampfer (hängen im Spiel über dem Bild; Editor-Band y 20–45), Deckenstacheln und Dach (y 0–14) und sperrte das Löschen der Tür.
 
 - [ ] **T5: Ziehen mit Griffen**
   - Modell: sonnet
