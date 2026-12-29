@@ -30,6 +30,8 @@ const UPPER_OK = new Set([
   "SCALARS",
   "OBJECT_KEYS",
   "DERIVED_KEYS",
+  "KIND_VALUES",
+  "DIR_VALUES",
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `WORLD${n}`),
 ]);
 

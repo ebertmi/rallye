@@ -61,7 +61,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: Plan hatte nur die localhost-Prüfung; fremde Webseiten im Browser kommen aber auch von localhost. Nach Rückmeldung: nur `application/json`, eigene Origin, `sec-fetch-site` same-origin; Tests dafür. Werkstatt-Tests mit `workers: 1`.
 
-- [ ] **T3: Editor-Daten: Ops, Startwerte, Formen**
+- [x] **T3: Editor-Daten: Ops, Startwerte, Formen**
   - Modell: sonnet
   - Dateien: neu `src/werkstatt/editor/ops.ts`, neu `src/werkstatt/editor/defaults.ts`, neu `src/werkstatt/editor/shapes.ts`, neu `test/editor-data.spec.mjs`
   - Schritte:
@@ -72,6 +72,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
     4. `test/editor-data.spec.mjs` (ohne Browser, Node importiert die `.ts`-Dateien direkt): für jeden Schlüssel in `LIST_FIELDS`: `defaultEntry` existiert und `validateLevel` akzeptiert ein Level `{ name: "Test", [key]: [defaultEntry(key, 100, 150)] }`; `applyOps` für `set`/`insert`/`delete` (inkl. fehlender Liste); `checkOps` lehnt `foes[0].kind = "banane"` ab; `moveFields("foes", …, "move", 7, 0, false)` verschiebt `x`, `from`, `to` um 5.
   - Prüfung: `npx playwright test test/editor-data.spec.mjs` grün; globaler Prüfbefehl grün.
   - Nicht anfassen: `src/werkstatt/index.ts`, Spiel-Code.
+
+  - Notiz: zusätzlich `doorMoveFields` in `shapes.ts`; `KIND_VALUES`/`DIR_VALUES` in `UPPER_OK` von `tools/rename/check-names.mjs` (wie `LIST_FIELDS`).
 
 - [ ] **T4: Bearbeiten-Modus, Auswahl, Löschen, Kopieren, Undo**
   - Modell: sonnet
