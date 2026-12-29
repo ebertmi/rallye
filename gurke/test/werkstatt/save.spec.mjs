@@ -1,7 +1,8 @@
 import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 
-const FILE = "src/levels/world2.ts";
+/* Kopie, die der Test-Server statt src/levels nutzt (playwright.werkstatt.config.mjs) */
+const FILE = ".werkstatt-test/levels/world2.ts";
 
 /* Schickt eine Anfrage an das Speicher-Plugin des Dev-Servers */
 const post = (page, body) =>

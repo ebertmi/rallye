@@ -8,3 +8,4 @@ docs/
 package-lock.json
 *.md
 dist/
+.werkstatt-test/

@@ -6,16 +6,35 @@ import { fileURLToPath } from "node:url";
 import { applyLevelEdit } from "./edit.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
+/* Ordner der Level-Dateien: normal src/levels; die Werkstatt-Tests setzen GURKE_LEVEL_DIR auf eine Kopie,
+   damit sie nie in die echten Dateien schreiben (siehe levelDirPlugin) */
+export const LEVEL_DIR = path.resolve(ROOT, process.env.GURKE_LEVEL_DIR || "src/levels");
+const LEVEL_FILE = /^\.\/(world[1-8]|bonus)\.ts$/;
+
+/* Vite-Plugin: leitet die Imports der Welt-Dateien aus src/levels/index.ts auf LEVEL_DIR um */
+export function levelDirPlugin() {
+  const levelsIndex = path.join(ROOT, "src/levels/index.ts");
+  return {
+    name: "gurke-level-dir",
+    apply: "serve",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (!process.env.GURKE_LEVEL_DIR || !importer || !LEVEL_FILE.test(source)) return null;
+      if (path.resolve(importer.split("?")[0]) !== levelsIndex) return null;
+      return path.join(LEVEL_DIR, source.slice(2));
+    },
+  };
+}
 const LOCAL_ADDRESSES = new Set(["127.0.0.1", "::1", "::ffff:127.0.0.1"]);
 const MAX_BODY = 5_000_000;
 
 /* Datei und Listen-Index zu einer Level-Nummer; null bei ungültiger Nummer */
 function locateLevel(levelN) {
   if (!Number.isInteger(levelN)) return null;
-  if (levelN === 33) return { filePath: path.join(ROOT, "src/levels/bonus.ts"), levelIndex: null };
+  if (levelN === 33) return { filePath: path.join(LEVEL_DIR, "bonus.ts"), levelIndex: null };
   if (levelN < 1 || levelN > 32) return null;
   return {
-    filePath: path.join(ROOT, `src/levels/world${Math.ceil(levelN / 4)}.ts`),
+    filePath: path.join(LEVEL_DIR, `world${Math.ceil(levelN / 4)}.ts`),
     levelIndex: (levelN - 1) % 4,
   };
 }

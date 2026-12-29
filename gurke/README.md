@@ -228,7 +228,7 @@ Zum Bauen und Abstimmen: `npm run dev`, dann `http://localhost:5173/?werkstatt=2
   - **Hinzufügen:** Knopf der Objekt-Art im Panel, dann Klick ins Bild. Neue Objekte bekommen Startwerte (`src/werkstatt/editor/defaults.ts`).
   - **Tasten:** `Entf` löschen, `D` kopieren (20 weiter rechts), `Strg/Cmd+Z` rückgängig, `Strg/Cmd+Umschalt+Z` wiederholen (solange die Seite offen ist; danach hilft Git).
   - Geschrieben wird über ein Vite-Plugin (`tools/level-edit/`, nur Dev-Server, nur von der eigenen Seite). Es ändert nur die betroffene Stelle der Datei per TypeScript-Syntaxbaum und formatiert mit Prettier; Kommentare bleiben erhalten. Nicht per Ziehen: Auto-Strecken (`track`), Tür-Sprünge (`hops`), Boss.
-- Der Code liegt in `src/werkstatt/` und `tools/level-edit/` und kommt nicht in den Build (`npm run werkstatt:check`). Tests: `npm run test:werkstatt` (gegen den Dev-Server; ändert Level-Dateien kurz und stellt sie wieder her), dazu `test/level-edit.spec.mjs` und `test/editor-data.spec.mjs` in `npm test`.
+- Der Code liegt in `src/werkstatt/` und `tools/level-edit/` und kommt nicht in den Build (`npm run werkstatt:check`). Tests: `npm run test:werkstatt` (gegen einen eigenen Dev-Server auf Port 4318, der eine Kopie der Level-Dateien in `.werkstatt-test/levels` nutzt; `src/levels` bleibt unberührt, ein offener Editor wird nicht gestört), dazu `test/level-edit.spec.mjs` und `test/editor-data.spec.mjs` in `npm test`.
 
 ### 4.1 Allgemein
 

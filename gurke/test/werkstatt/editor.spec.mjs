@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 import fs from "node:fs";
 import { LIST_FIELDS } from "../../src/levels/schema.ts";
 
-const FILE = "src/levels/world2.ts";
+/* Kopie, die der Test-Server statt src/levels nutzt (playwright.werkstatt.config.mjs) */
+const FILE = ".werkstatt-test/levels/world2.ts";
 /* Listen-Schlüssel aus dem Schema: neue Listen sind damit automatisch im Test */
 const LIST_KEYS = Object.keys(LIST_FIELDS);
 const LEVEL_URL = "/index.html?werkstatt=2-3";
