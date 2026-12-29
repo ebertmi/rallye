@@ -12,6 +12,7 @@ import {
   type Handle,
   type HandleKind,
 } from "./shapes.ts";
+import { initPanel, refreshPanel, syncPanel } from "./panel.ts";
 import { saveOps, undo, redo, historySize, type SaveResult } from "./client.ts";
 
 export type EditorHost = {
@@ -50,6 +51,13 @@ let busy = false; /* ein Speichervorgang läuft: weitere Eingaben warten nicht, 
 
 export function initEditor(editorHost: EditorHost) {
   host = editorHost;
+  initPanel({
+    getLevel: () => host.getLevel(),
+    getSelection: () => validSelection(host.getLevel()),
+    isEditing: () => editing,
+    commit: (ops, okText) => void commit(ops, okText),
+    setMessage: (text, isError) => host.setMessage(text, isError),
+  });
   (window as any).__werkstatt.editor = {
     get state() {
       return { editing, selection, dragging: drag !== null, ...historySize() };
@@ -126,6 +134,7 @@ async function history(action: () => Promise<SaveResult>, okText: string) {
 function toggleEditing() {
   editing = !editing;
   selection = null;
+  refreshPanel();
   if (editing) {
     const game = host.getGame();
     host.restart(game && game.mode === "run" ? game.player.x + game.player.w / 2 : null);
@@ -146,6 +155,7 @@ function deleteSelected() {
   }
   const path: (string | number)[] = [sel.listKey, sel.index];
   selection = null;
+  refreshPanel();
   void commit([{ op: "delete", path }], "gespeichert (gelöscht)");
 }
 
@@ -161,6 +171,7 @@ function copySelected() {
   const copy = structuredClone(entry);
   for (const field of SHIFT_FIELDS) if (typeof copy[field] === "number") copy[field] += 20;
   selection = { listKey: sel.listKey, index: sel.index + 1 };
+  refreshPanel();
   void commit([{ op: "insert", path: [sel.listKey], index: sel.index + 1, value: copy }], "gespeichert (kopiert)");
 }
 
@@ -183,8 +194,10 @@ export function editorKey(e: KeyboardEvent): boolean {
   if (mod || e.altKey) return false;
   if (key === "Delete" || key === "Backspace") deleteSelected();
   else if (key === "d" || key === "D") copySelected();
-  else if (key === "Escape") selection = null;
-  else return false;
+  else if (key === "Escape") {
+    selection = null;
+    refreshPanel();
+  } else return false;
   return true;
 }
 
@@ -269,6 +282,7 @@ export function editorPointerDown(e: PointerEvent): boolean {
     if (!best || area < best.area) best = { selection: item.selection, area };
   }
   selection = best ? best.selection : null;
+  refreshPanel();
   if (selection) startDrag(selection, "move");
   return true;
 }
@@ -285,6 +299,7 @@ const HANDLE_COLORS: Record<HandleKind, string> = {
 
 /* Rahmen über das Spiel zeichnen (Weltkoordinaten wie in overlay.ts) */
 export function drawEditor(game: Game) {
+  syncPanel();
   if (!editing) return;
   const level = host.getLevel();
   if (!level) return;

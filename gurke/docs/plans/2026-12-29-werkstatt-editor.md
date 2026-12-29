@@ -106,7 +106,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: ein Lauf von `test:werkstatt` hing direkt danach (vermutlich noch laufender Server des Subagents); Wiederholung grün in 14 s.
 
-- [ ] **T6: Panel zum Bearbeiten der Werte**
+- [x] **T6: Panel zum Bearbeiten der Werte**
   - Modell: sonnet
   - Dateien: neu `src/werkstatt/editor/panel.ts`; geändert `src/werkstatt/editor/index.ts`
   - Schritte:
@@ -116,6 +116,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
     4. Panel nach Live-Neuladen und nach Auswahlwechsel neu aufbauen; Eingaben im Panel lösen keine Spiel-/Werkstatt-Tasten aus.
   - Prüfung: globaler Prüfbefehl grün; von Hand (Datei sichern/wiederherstellen): Gegner in 2-3 wählen, `speed` auf `0.9` → Datei; `kind` auf `knoblauch` → Datei; `speed` auf `abc` → Meldung, Datei unverändert.
   - Nicht anfassen: Spiel-Code, `tools/level-edit/`.
+
+  - Notiz: Subagent ergänzte in `src/werkstatt/index.ts`, dass Tasten in Eingabefeldern nicht als Werkstatt-Tasten zählen. Handprüfung (speed 0.9, kind knoblauch, abc abgelehnt, Undo bytegleich) vom Orchestrator gemacht.
 
 - [ ] **T7: Palette zum Hinzufügen**
   - Modell: sonnet

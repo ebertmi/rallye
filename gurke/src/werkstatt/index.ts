@@ -130,6 +130,8 @@ function currentLevel(): Level | null {
 }
 
 function onKey(e: KeyboardEvent) {
+  /* Eingabefelder (z. B. im Editor-Panel) behalten ihre Tasten */
+  if ((e.target as HTMLElement | null)?.closest?.("input, select, textarea")) return;
   if (editorKey(e)) {
     e.preventDefault();
     e.stopImmediatePropagation();
