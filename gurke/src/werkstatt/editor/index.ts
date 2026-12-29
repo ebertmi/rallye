@@ -1,7 +1,17 @@
 // Editor der Werkstatt: Bearbeiten-Modus, Auswahl, Löschen, Kopieren, Undo (nur Dev-Server)
 import { LIST_FIELDS } from "../../levels/schema.ts";
 import { checkOps, rawLevel, type LevelOp } from "./ops.ts";
-import { entryBox, doorBox, type Box } from "./shapes.ts";
+import {
+  entryBox,
+  doorBox,
+  entryHandles,
+  doorHandles,
+  moveFields,
+  doorMoveFields,
+  type Box,
+  type Handle,
+  type HandleKind,
+} from "./shapes.ts";
 import { saveOps, undo, redo, historySize, type SaveResult } from "./client.ts";
 
 export type EditorHost = {
@@ -20,6 +30,19 @@ const LIST_KEYS = Object.keys(LIST_FIELDS);
 /* Felder, die beim Kopieren um 20 nach rechts wandern */
 const SHIFT_FIELDS = ["x", "from", "to", "trig", "toX"];
 
+/* laufendes Ziehen: Startpunkt und Verschiebung in Welt-Einheiten */
+type Drag = {
+  sel: NonNullable<Selection>;
+  kind: HandleKind;
+  startX: number;
+  startY: number;
+  dx: number;
+  dy: number;
+  free: boolean;
+};
+const HANDLE_REACH = 5; /* größter Abstand zum Griff, der ihn noch trifft */
+
+let drag: Drag | null = null;
 let host: EditorHost;
 let editing = false;
 let selection: Selection = null;
@@ -29,9 +52,15 @@ export function initEditor(editorHost: EditorHost) {
   host = editorHost;
   (window as any).__werkstatt.editor = {
     get state() {
-      return { editing, selection, ...historySize() };
+      return { editing, selection, dragging: drag !== null, ...historySize() };
     },
   };
+  /* auf window, damit das Ziehen auch außerhalb des Bildes weitergeht */
+  window.addEventListener("pointermove", onPointerMove);
+  window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", () => {
+    drag = null;
+  });
 }
 
 export function isEditing() {
@@ -159,12 +188,79 @@ export function editorKey(e: KeyboardEvent): boolean {
   return true;
 }
 
-/* Klick im Bearbeiten-Modus: Auswahl setzen; true = verbraucht */
+/* Eintrag (oder Tür) zu einer Auswahl */
+function entryOf(level: Level, sel: NonNullable<Selection>): Record<string, any> | null {
+  if ("door" in sel) return (level.door as any) ?? null;
+  const list = (level as any)[sel.listKey];
+  return Array.isArray(list) ? (list[sel.index] ?? null) : null;
+}
+
+function handlesOf(sel: NonNullable<Selection>, entry: Record<string, any>): Handle[] {
+  return "door" in sel ? doorHandles(entry) : entryHandles(sel.listKey, entry);
+}
+
+/* neue Feldwerte für das laufende Ziehen */
+function dragFields(drag: Drag, entry: Record<string, any>): Record<string, number> {
+  return "door" in drag.sel
+    ? doorMoveFields(entry, drag.dx, drag.dy, drag.free)
+    : moveFields(drag.sel.listKey, entry, drag.kind, drag.dx, drag.dy, drag.free);
+}
+
+/* Ziehen beenden: geänderte Felder als set-Ops speichern */
+function endDrag(e: PointerEvent) {
+  if (!drag) return;
+  const current = drag;
+  drag = null;
+  const level = host.getLevel();
+  const entry = level ? entryOf(level, current.sel) : null;
+  if (!entry) return;
+  const point = host.toWorld(e.clientX, e.clientY);
+  current.dx = point.x - current.startX;
+  current.dy = point.y - current.startY;
+  current.free = e.altKey;
+  const base: (string | number)[] = "door" in current.sel ? ["door"] : [current.sel.listKey, current.sel.index];
+  const ops: LevelOp[] = [];
+  for (const [field, value] of Object.entries(dragFields(current, entry)))
+    if (entry[field] !== value) ops.push({ op: "set", path: [...base, field], value });
+  if (ops.length) void commit(ops, "gespeichert (verschoben)");
+}
+
+/* Maus bewegt: Vorschau des Ziehens aktualisieren */
+function onPointerMove(e: PointerEvent) {
+  if (!drag) return;
+  const point = host.toWorld(e.clientX, e.clientY);
+  drag.dx = point.x - drag.startX;
+  drag.dy = point.y - drag.startY;
+  drag.free = e.altKey;
+}
+
+/* Klick im Bearbeiten-Modus: Griff ziehen, sonst Auswahl setzen (und mit `move` ziehen); true = verbraucht */
 export function editorPointerDown(e: PointerEvent): boolean {
   if (!editing) return false;
   const level = host.getLevel();
   if (!level) return true;
   const point = host.toWorld(e.clientX, e.clientY);
+  const startDrag = (sel: NonNullable<Selection>, kind: HandleKind) => {
+    if (e.button === 0 && !busy) drag = { sel, kind, startX: point.x, startY: point.y, dx: 0, dy: 0, free: e.altKey };
+  };
+  const current = validSelection(level);
+  const currentEntry = current ? entryOf(level, current) : null;
+  if (current && currentEntry) {
+    let nearest: Handle | null = null;
+    let nearestDist = Infinity;
+    for (const handle of handlesOf(current, currentEntry)) {
+      const dist = Math.hypot(handle.x - point.x, handle.y - point.y);
+      /* bei Gleichstand gewinnt der spätere Griff (nicht `move`) */
+      if (dist <= HANDLE_REACH && dist <= nearestDist) {
+        nearest = handle;
+        nearestDist = dist;
+      }
+    }
+    if (nearest) {
+      startDrag(current, nearest.kind);
+      return true;
+    }
+  }
   let best: { selection: Selection; area: number } | null = null;
   for (const item of allBoxes(level)) {
     const b = item.box;
@@ -173,8 +269,19 @@ export function editorPointerDown(e: PointerEvent): boolean {
     if (!best || area < best.area) best = { selection: item.selection, area };
   }
   selection = best ? best.selection : null;
+  if (selection) startDrag(selection, "move");
   return true;
 }
+
+const HANDLE_COLORS: Record<HandleKind, string> = {
+  move: "#ffffff",
+  from: "#ffd23f",
+  to: "#ffd23f",
+  trig: "#ff4d4d",
+  fall: "#ff4d4d",
+  path: "#3fe0d0",
+  toX: "#3fe0d0",
+};
 
 /* Rahmen über das Spiel zeichnen (Weltkoordinaten wie in overlay.ts) */
 export function drawEditor(game: Game) {
@@ -197,6 +304,37 @@ export function drawEditor(game: Game) {
     ctx.lineWidth = chosen ? 2 : 1;
     const b = item.box;
     ctx.strokeRect(Math.round(b.x - game.cameraX) + 0.5, Math.round(b.y - game.cameraY) + 0.5, b.w, b.h);
+  }
+  const entry = sel ? entryOf(level, sel) : null;
+  if (sel && entry) {
+    /* Griffe des gewählten Eintrags (Quadrat 5 × 5) */
+    for (const handle of handlesOf(sel, entry)) {
+      ctx.fillStyle = HANDLE_COLORS[handle.kind];
+      ctx.fillRect(Math.round(handle.x - game.cameraX - 2.5), Math.round(handle.y - game.cameraY - 2.5), 5, 5);
+    }
+    /* Vorschau beim Ziehen: Box an der neuen Stelle gestrichelt, daneben die neuen Werte */
+    if (drag && drag.dx * drag.dx + drag.dy * drag.dy > 0) {
+      const fields = dragFields(drag, entry);
+      const moved = { ...entry, ...fields };
+      const box = "door" in sel ? doorBox(moved) : entryBox(sel.listKey, moved);
+      const bx = Math.round(box.x - game.cameraX) + 0.5;
+      const by = Math.round(box.y - game.cameraY) + 0.5;
+      ctx.strokeStyle = "#ffd23f";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      ctx.strokeRect(bx, by, box.w, box.h);
+      ctx.setLineDash([]);
+      ctx.font = "8px monospace";
+      ctx.textBaseline = "top";
+      ctx.fillStyle = "#ffd23f";
+      ctx.fillText(
+        Object.entries(fields)
+          .map(([field, value]) => `${field} ${value}`)
+          .join("  "),
+        bx + box.w + 4,
+        by,
+      );
+    }
   }
   ctx.restore();
 }

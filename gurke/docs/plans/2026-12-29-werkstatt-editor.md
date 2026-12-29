@@ -93,7 +93,7 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
 
   - Notiz: Orchestrator korrigierte `entryBox` für Stampfer (hängen im Spiel über dem Bild; Editor-Band y 20–45), Deckenstacheln und Dach (y 0–14) und sperrte das Löschen der Tür.
 
-- [ ] **T5: Ziehen mit Griffen**
+- [x] **T5: Ziehen mit Griffen**
   - Modell: sonnet
   - Dateien: `src/werkstatt/editor/index.ts`
   - Schritte:
@@ -103,6 +103,8 @@ Prüfbefehl (global): `cd gurke && npm test && npm run test:werkstatt && npm run
     4. `pointerup`: Änderungen aus `moveFields(listKey, entry, kind, dx, dy, e.altKey)` als `set`-Ops (je Feld eine Op), `checkOps`, speichern. Kein Speichern, wenn sich nichts geändert hat.
   - Prüfung: globaler Prüfbefehl grün; von Hand (Datei sichern/wiederherstellen): Stampfer in 2-3 um ~23 px nach rechts ziehen → `from`/`to`/`trig` je + 25 in der Datei, `git diff` zeigt nur diese Zeile; mit Alt → + 23.
   - Nicht anfassen: `shapes.ts`-Regeln (bei Bedarf Fehler melden statt ändern), Spiel-Code.
+
+  - Notiz: ein Lauf von `test:werkstatt` hing direkt danach (vermutlich noch laufender Server des Subagents); Wiederholung grün in 14 s.
 
 - [ ] **T6: Panel zum Bearbeiten der Werte**
   - Modell: sonnet
