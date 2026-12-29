@@ -19,4 +19,4 @@ Wichtigste Regeln:
 
 Ablauf und Rollen: [docs/WORKFLOW.md](docs/WORKFLOW.md): `/spec` → `/tasks` → `/implement` → `/code-review`.
 - Eigener Branch, Commits heißen `Gurke Refactor: …` (eine Aufgabe = ein Commit). Die Version wird erst beim Merge nach `main` erhöht.
-- Stand: Phaser (Phase 2) und Level-Werkstatt (Stufe 1) auf Branch `gurke-phaser`; Merge nach `main` erst nach Michaels Handytest.
+- Stand: Phaser (Phase 2) und Level-Werkstatt mit Editor (Stufe 1 und 2) seit 1.79 auf `main`. Michaels Handytest des Phaser-Spiels steht noch aus.
