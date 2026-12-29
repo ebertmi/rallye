@@ -19,7 +19,7 @@ for (const [t, map] of Object.entries(NAMES.types))
   if (!only || t === only) Object.keys(map).forEach((k) => fields.add(k));
 
 const cfg = ts.parseJsonConfigFileContent(
-  ts.readConfigFile(path.join(ROOT, "jsconfig.json"), ts.sys.readFile).config,
+  ts.readConfigFile(path.join(ROOT, "tsconfig.json"), ts.sys.readFile).config,
   ts.sys,
   ROOT,
 );

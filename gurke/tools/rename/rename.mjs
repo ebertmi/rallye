@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const NAMES = JSON.parse(fs.readFileSync(path.join(ROOT, "tools/rename/names.json"), "utf8"));
 const TYPES_FILE = path.join(ROOT, "src/types.d.ts");
-const ENGINE_INDEX = path.join(ROOT, "src/engine/index.js");
+const ENGINE_INDEX = path.join(ROOT, "src/engine/index.ts");
 const HARNESS = path.join(ROOT, "test/harness/run.mjs");
 
 const args = process.argv.slice(2);
@@ -30,8 +30,8 @@ if (!typeName === !group) {
   process.exit(2);
 }
 
-/* ---------- Sprachdienst über jsconfig.json ---------- */
-const cfgPath = path.join(ROOT, "jsconfig.json");
+/* ---------- Sprachdienst über tsconfig.json ---------- */
+const cfgPath = path.join(ROOT, "tsconfig.json");
 const cfg = ts.parseJsonConfigFileContent(ts.readConfigFile(cfgPath, ts.sys.readFile).config, ts.sys, ROOT);
 const files = new Map(cfg.fileNames.map((f) => [path.resolve(f), fs.readFileSync(f, "utf8")]));
 const host = {
@@ -109,7 +109,7 @@ if (typeName) {
     const c = renameAt(TYPES_FILE, member.name.getStart(src), newName, `${typeName}.${oldName}`);
     console.log(`${typeName}.${oldName} → ${newName}: ${c} Stellen`);
   }
-  /* Game: auch die debug-Getter in src/engine/index.js (gleicher Name wie das Feld) */
+  /* Game: auch die debug-Getter in src/engine/index.ts (gleicher Name wie das Feld) */
   if (typeName === "Game") {
     const idx = sf(ENGINE_INDEX);
     walk(idx, (n) => {
@@ -139,7 +139,7 @@ if (group) {
     params: (f) => inDir(f, "src/engine/"),
     bossParam: (f) => inDir(f, "src/engine/"),
     engine: (f) => inDir(f, "src/engine/"),
-    app: (f) => inDir(f, "src/app/", "src/main.js"),
+    app: (f) => inDir(f, "src/app/", "src/main.ts"),
     audio: (f) => inDir(f, "src/audio/"),
   }[group];
   if (!scope) throw new Error(`Unbekannte Gruppe ${group}`);

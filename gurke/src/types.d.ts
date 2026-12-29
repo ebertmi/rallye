@@ -53,6 +53,7 @@ interface LevelSaw {
   per: number;
   ph: number;
   kind?: string;
+  trig?: number; // steht still (Position bei Phase ph), bis die Gurke x = trig erreicht; nur Lauf-Modus
 }
 interface LevelFoe {
   x: number;
@@ -455,6 +456,13 @@ interface Flame {
   onTime: number;
   phase: number;
 }
+/** Eine Flamme mit ihren Flacker-Rechtecken dieses Bildes (nur Anzeige) */
+interface FlameFlicker {
+  flame: Flame;
+  state: number;
+  baseY: number;
+  rects: { x: number; y: number; w: number; h: number; color: string }[];
+}
 interface Foe {
   x: number;
   y: number;
@@ -496,6 +504,8 @@ interface Saw {
   period: number;
   phase: number;
   kind?: string;
+  trigger?: number; // wartet, bis die Mitte der Gurke x = trigger erreicht
+  startFrame?: number; // Frame, in dem sie losgefahren ist
 }
 interface Spike {
   x: number;
@@ -705,6 +715,10 @@ interface GameUi {
   died: (deaths: number) => void;
   won: (deaths: number, pickles?: number) => void;
   jar?: (n: number) => void;
+  /* nur Werkstatt (Entwickler-Werkzeug): darf die Zeit pro Bildschirm-Frame ändern (0 = angehalten) */
+  adjustDelta?: (delta: number, game: Game) => number;
+  /* nur Werkstatt (Entwickler-Werkzeug): zeichnet nach draw in die Leinwand-Schicht */
+  afterDraw?: (game: Game) => void;
 }
 
 /** Was runLevel nach außen gibt (Steuerung und Fenster in den Golden-Test) */
@@ -763,8 +777,13 @@ interface GameDebug {
   readonly cameraY: number;
   readonly wind: number;
   readonly slow: number;
+  readonly viewWidth: number;
+  /** Anzahl aktiver Phaser-Ansichten (0 = Level zeichnet ganz über die Leinwand-Schicht) */
+  readonly nativeViewCount: number;
 
   trackY(x: number): number | null;
+  /** Gleichheitstest: denselben Zustand nur mit der Leinwand-Schicht zeichnen */
+  drawLayerOnly(): void;
   step(...a: any[]): any; // Argumente werden durchgereicht
   draw(...a: any[]): any; // Argumente werden durchgereicht
   die(...a: any[]): any; // Argumente werden durchgereicht
@@ -782,6 +801,15 @@ interface Box {
 
 /** Zustand eines laufenden Levels (früher lokale Variablen in runLevel) */
 interface Game {
+  /** Bildteile, die Phaser-Ansichten zeigen (src/phaser/views); die Leinwand-Schicht lässt sie aus */
+  nativeViews: Set<string>;
+  /** gewürfeltes Flackern der Flammen dieses Bildes (nur Anzeige, nicht im Golden-Zustand) */
+  flameFlicker: FlameFlicker[];
+  /** zählt loadLevel-Aufrufe (Start, Wiederbeleben, Checkpoint): Ansichten bauen sich danach neu auf */
+  loadCount: number;
+  /** Wackel-Versatz des aktuellen Bildes (aus draw), für die Phaser-Ansichten */
+  shakeX: number;
+  shakeY: number;
   isArena: boolean;
   boards: Board[];
   birds: Bird[];
@@ -857,13 +885,11 @@ interface Game {
   irisTimer: number;
   jarState: number;
   keys: Keys;
-  lastTime: number;
   megaAfterDeaths: number;
   megaTimer: number;
   paused: boolean;
   picklesCollected: number;
   maxProgress: number;
-  animationFrame: number;
   rng: number;
   sfx: (name: string) => void;
   shakeAmount: number;

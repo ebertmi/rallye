@@ -30,6 +30,8 @@ const UPPER_OK = new Set([
   "SCALARS",
   "OBJECT_KEYS",
   "DERIVED_KEYS",
+  "KIND_VALUES",
+  "DIR_VALUES",
   ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `WORLD${n}`),
 ]);
 
@@ -68,7 +70,7 @@ function walk(dir) {
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
     const p = path.join(dir, e.name);
     if (e.isDirectory()) walk(p);
-    else if (e.name.endsWith(".js")) {
+    else if (e.name.endsWith(".ts")) {
       const src = fs.readFileSync(p, "utf8");
       const re = /^export\s+(?:const|let|function)\s+([A-Z][A-Z0-9_]+)\b/gm;
       let m;

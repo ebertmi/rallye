@@ -4,11 +4,14 @@
   "type": "module",
   "scripts": {
     "bump": "node tools/bump.mjs",
-    "importmap": "node tools/bump.mjs --same",
-    "importmap:check": "node tools/bump.mjs --check",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "test": "playwright test",
+    "test:werkstatt": "playwright test -c playwright.werkstatt.config.mjs",
+    "werkstatt:check": "vite build && ! grep -rq gurke-werkstatt dist",
     "test:update": "rm -rf test/golden/screens && UPDATE_GOLDEN=1 playwright test",
-    "typecheck": "tsc -p jsconfig.json",
+    "typecheck": "tsc -p tsconfig.json",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "rename": "node tools/rename/rename.mjs",
@@ -18,7 +21,9 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.57.0",
+    "phaser": "^4.3.0",
     "prettier": "^3.10.3",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^8.4.6"
   }
 }

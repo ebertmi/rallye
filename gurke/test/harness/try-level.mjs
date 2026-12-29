@@ -1,5 +1,5 @@
 /* Zum Ausprobieren (kein Test): node test/harness/try-level.mjs 1 4 9
-   Der Server (node test/server.mjs) muss auf Port 4317 (oder $PORT) laufen. */
+   Der Server muss auf Port 4317 (oder $PORT) laufen: npm run build && npx vite preview --port 4317 --host localhost */
 import { chromium } from "@playwright/test";
 import { openGame } from "./page.mjs";
 import { runInPage, FRAMES, SNAP_EVERY, SHOT_FRAMES } from "./run.mjs";
