@@ -63,7 +63,7 @@ export const WORLD2: Level[] = [
     w: 900,
     flip: true,
     floor: [
-      { from: 0, to: 130 },
+      { from: 0, to: 85 },
       { from: 130, to: 175, fall: 100 },
       { from: 175, to: 450 },
       { from: 500, to: 560 },
